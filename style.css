@@ -293,3 +293,9 @@ a { color: var(--deep); }
 .rm-status.err { background: #fff7f9; border: 1.5px solid var(--pink); color: #a3123a; }
 @media (max-width: 520px) { .rm-card { padding: 16px; } .rm-submit { align-self: stretch; } }
 .rm-form[hidden] { display: none; }
+
+/* Mobile nav (Dec 8, 2026): three pills share the row evenly so none is cut off at 320-414px. Not sticky. */
+@media (max-width: 520px) {
+  .site-header .main-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; width: 100%; }
+  .site-header .main-nav a { min-width: 0; padding: 8px 3px; font-size: clamp(.68rem, 3.2vw, .8rem); letter-spacing: -.01em; text-align: center; }
+}
