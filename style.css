@@ -299,3 +299,32 @@ a { color: var(--deep); }
   .site-header .main-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; width: 100%; }
   .site-header .main-nav a { min-width: 0; padding: 8px 3px; font-size: clamp(.68rem, 3.2vw, .8rem); letter-spacing: -.01em; text-align: center; }
 }
+
+/* Level switch (Dec 8, 2026): Level 10 & Elite | Level 9, above the board buttons. */
+.rk-level-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 22px 0 0;
+}
+.rk-level-tabs button {
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px 10px;
+  border: 2px solid var(--pink);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--pink);
+  font: inherit;
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.rk-level-tabs button:hover { background: var(--tint); }
+.rk-level-tabs button[aria-pressed="true"] { background: var(--pink); color: #fff; }
+.rk-level-tabs button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.rk-level-tabs + .rk-board-tabs { margin-top: 10px; }
+@media (max-width: 400px) {
+  .rk-level-tabs button { font-size: .92rem; padding: 8px 6px; }
+}

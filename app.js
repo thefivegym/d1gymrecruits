@@ -11,6 +11,40 @@
     fx: { label: "Floor", key: "floor_exercise" }
   };
   var board = "aa";
+  // Level switch (Dec 8, 2026): ?level=9 shows the separate Level 9 boards.
+  var level = "10";
+
+  function levelFromUrl() {
+    try {
+      return new URLSearchParams(window.location.search).get("level") === "9" ? "9" : "10";
+    } catch (e) {
+      return "10";
+    }
+  }
+
+  function section() {
+    if (level === "9") return (data && data.level9) || { athletes: [], event_boards: {} };
+    return data;
+  }
+
+  function paintLevels() {
+    document.querySelectorAll("#rk-level-tabs button").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-level") === level ? "true" : "false");
+    });
+    document.body.classList.toggle("rk-level9", level === "9");
+  }
+
+  function selectLevel(next, push) {
+    level = next === "9" ? "9" : "10";
+    if (push && window.history && window.history.pushState) {
+      var url = new URL(window.location.href);
+      if (level === "9") url.searchParams.set("level", "9");
+      else url.searchParams.delete("level");
+      window.history.pushState({ level: level }, "", url.pathname + url.search + url.hash);
+    }
+    paintLevels();
+    renderTable();
+  }
 
   function boardFromUrl() {
     try {
@@ -22,10 +56,11 @@
   }
 
   function boardRows() {
-    if (board !== "aa" && data.event_boards && data.event_boards[BOARDS[board].key]) {
-      return data.event_boards[BOARDS[board].key];
+    var src = section();
+    if (board !== "aa" && src.event_boards && src.event_boards[BOARDS[board].key]) {
+      return src.event_boards[BOARDS[board].key];
     }
-    return data.athletes;
+    return src.athletes || [];
   }
 
   function paintTabs() {
@@ -161,7 +196,8 @@
     });
     document.getElementById("rk-empty").hidden = rows.length !== 0;
     var noun = rows.length === 1 ? "gymnast" : "gymnasts";
-    document.getElementById("rk-count").textContent = BOARDS[board].label + ": " + rows.length + " " + noun;
+    document.getElementById("rk-count").textContent = (level === "9" ? "Level 9" : "Level 10 & Elite") + " · " +
+      BOARDS[board].label + ": " + rows.length + " " + noun;
     document.querySelectorAll(".rk-table th").forEach(function (th) {
       var key = th.querySelector("button").getAttribute("data-sort");
       th.setAttribute("aria-sort", key === sortKey ? (sortDir === "asc" ? "ascending" : "descending") : "none");
@@ -180,6 +216,13 @@
       "<p>Updated " + escapeText(data.updated || "") + ". " +
       (cover.athletes_published || 0) + " gymnasts are on the board. " +
       (cover.not_ranked || 0) + " are Not Ranked.</p>";
+    var l9 = data.level9 && data.level9.coverage;
+    if (l9) {
+      cov.innerHTML +=
+        "<h3>Level 9</h3><p>" + escapeText(l9.summary) + "</p>" +
+        "<p>" + (l9.athletes_published || 0) + " gymnasts are on the Level 9 All-Around board. " +
+        (l9.not_ranked || 0) + " are Not Ranked.</p>";
+    }
     var updated = document.getElementById("rk-updated");
     if (data.updated) updated.textContent = "Updated weekly · Last updated " + formatDate(data.updated);
   }
@@ -219,9 +262,18 @@
       selectBoard(target.getAttribute("data-board"), true);
     });
   });
+  document.querySelectorAll("#rk-level-tabs button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      selectLevel(btn.getAttribute("data-level"), true);
+    });
+  });
   window.addEventListener("popstate", function () {
+    level = levelFromUrl();
+    paintLevels();
     if (data) selectBoard(boardFromUrl(), false);
   });
+  level = levelFromUrl();
+  paintLevels();
   board = boardFromUrl();
   paintTabs();
   syncStarFilter();
