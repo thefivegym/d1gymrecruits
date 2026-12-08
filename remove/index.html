@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Request a Removal — D1 Gym Recruits</title>
+<meta name="description" content="Gymnast or parent/guardian who'd like a name removed from the D1 Gym Recruits rankings? Fill out this short form.">
+<link rel="canonical" href="https://d1gymrecruits.com/remove/">
+<meta name="robots" content="index, follow">
+<meta property="og:site_name" content="D1 Gym Recruits">
+<meta property="og:title" content="Request a Removal — D1 Gym Recruits">
+<meta property="og:description" content="Gymnast or parent/guardian who'd like a name removed from the rankings? Fill out this short form.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://d1gymrecruits.com/remove/">
+<meta property="og:image" content="https://d1gymrecruits.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffe3ea">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/style.css?v=20261208e">
+</head>
+<body class="recruits-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand-link" href="/" aria-label="D1 Gym Recruits home">
+      <img src="/logo-96.png" width="44" height="44" alt="D1 Gym Recruits logo">
+      <span class="brand-name">D1 Gym Recruits<small>Women's Gymnastics</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Site">
+      <a href="/">Recruit Rankings</a>
+      <a href="/tickets-camps/">Tickets &amp; Camps</a>
+    </nav>
+  </div>
+</header>
+
+<main class="rk-main">
+  <section class="rk-hero">
+    <p class="rk-kicker">Removal request</p>
+    <h1 class="rk-title">Request a name removal</h1>
+    <p class="rk-lede">Gymnast or parent/guardian who'd like a name removed from the rankings? Fill out this form and we'll follow up by email.</p>
+  </section>
+
+  <section class="rm-card">
+    <div id="rm-status" class="rm-status" role="status" aria-live="polite" tabindex="-1" hidden></div>
+    <form id="rm-form" class="rm-form" method="post" action="https://forms.d1gymrecruits.com/" novalidate>
+      <div class="rm-field">
+        <label for="gymnast_name">Gymnast name <span class="rm-req">required</span></label>
+        <input id="gymnast_name" name="gymnast_name" type="text" maxlength="120" autocomplete="off" required>
+      </div>
+      <div class="rm-field">
+        <label for="club_level">Club and level <span class="rm-opt">optional</span></label>
+        <input id="club_level" name="club_level" type="text" maxlength="160" placeholder="e.g. Club name, Level 10" autocomplete="off">
+      </div>
+      <div class="rm-field">
+        <label for="requester_name">Your name <span class="rm-req">required</span></label>
+        <input id="requester_name" name="requester_name" type="text" maxlength="120" autocomplete="name" required>
+      </div>
+      <div class="rm-field">
+        <label for="relationship">Your relationship to the gymnast <span class="rm-req">required</span></label>
+        <select id="relationship" name="relationship" required>
+          <option value="">Choose one</option>
+          <option value="gymnast">Gymnast</option>
+          <option value="parent">Parent/guardian</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="rm-field">
+        <label for="requester_email">Your email <span class="rm-req">required</span></label>
+        <input id="requester_email" name="requester_email" type="email" maxlength="200" autocomplete="email" inputmode="email" required>
+      </div>
+      <div class="rm-field">
+        <label for="notes">Reason or notes <span class="rm-opt">optional</span></label>
+        <textarea id="notes" name="notes" rows="4" maxlength="2000"></textarea>
+      </div>
+      <div class="rm-hp" aria-hidden="true">
+        <label for="website">Leave this field empty</label>
+        <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      <input type="hidden" name="t" id="rm-t" value="">
+      <button class="rm-submit" id="rm-submit" type="submit">Send removal request</button>
+      <p class="rm-fine">We use the information you send only to review and respond to your request.</p>
+    </form>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="footer-brand">D1 Gym Recruits</p>
+    <p>Recruit rankings built on D1 Gym Recruits' own criteria and ranking system, using national-level competition results from 2023 through 2026: an All-Around board and a board for each event. Stars are assigned separately on each board. Rankings are updated weekly. Gymnast or parent/guardian who'd like a name removed? <a href="/remove/">Contact us</a>.</p>
+    <p><a href="/#methodology">Methodology</a> · <a href="/tickets-camps/">Tickets &amp; Camps</a></p>
+  </div>
+</footer>
+<script src="/remove/remove.js?v=20261208e" defer></script>
+</body>
+</html>

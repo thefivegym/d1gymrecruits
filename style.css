@@ -268,3 +268,28 @@ a { color: var(--deep); }
 }
 .rk-criteria + .rk-updated { margin-top: 6px; }
 
+
+/* Removal request form */
+.rm-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin: 22px 0 8px; }
+.rm-form { display: flex; flex-direction: column; gap: 16px; }
+.rm-field { display: flex; flex-direction: column; gap: 6px; }
+.rm-field label { font-weight: 700; font-size: .9rem; color: var(--deep); }
+.rm-req, .rm-opt { font-weight: 600; font-size: .7rem; letter-spacing: .04em; text-transform: uppercase; margin-left: 6px; }
+.rm-req { color: var(--pink); }
+.rm-opt { color: var(--muted); }
+.rm-field input, .rm-field select, .rm-field textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+.rm-field textarea { resize: vertical; min-height: 110px; }
+.rm-field input:focus-visible, .rm-field select:focus-visible, .rm-field textarea:focus-visible { outline: 2px solid var(--pink); outline-offset: 1px; border-color: var(--pink); }
+.rm-field [aria-invalid="true"] { border-color: var(--pink); background: #fff7f9; }
+.rm-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.rm-submit { align-self: flex-start; font: inherit; font-family: var(--display); font-weight: 800; font-size: 1rem; padding: 12px 22px; border-radius: 999px; border: 0; background: var(--pink); color: #fff; cursor: pointer; }
+.rm-submit:hover { background: #e8426d; }
+.rm-submit:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
+.rm-submit[disabled] { opacity: .6; cursor: default; }
+.rm-fine { margin: 0; color: var(--muted); font-size: .8rem; }
+.rm-status { border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; font-weight: 600; line-height: 1.45; }
+.rm-status[hidden] { display: none; }
+.rm-status.ok { background: var(--tint); border: 1.5px solid var(--green); color: var(--deep); }
+.rm-status.err { background: #fff7f9; border: 1.5px solid var(--pink); color: #a3123a; }
+@media (max-width: 520px) { .rm-card { padding: 16px; } .rm-submit { align-self: stretch; } }
+.rm-form[hidden] { display: none; }
