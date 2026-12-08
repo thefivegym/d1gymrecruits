@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://d1gymrecruits.com/sitemap.xml
