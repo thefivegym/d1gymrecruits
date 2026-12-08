@@ -255,3 +255,15 @@ body.tc-page .site-footer a { color: inherit; }
   white-space: nowrap;
   border: 0;
 }
+
+/* Mobile fix (Dec 8, 2026): no pinned/sticky chrome on narrow screens. Headers and the
+   Tickets & Camps tools bar scroll away with the page, so an in-app browser's floating
+   URL bar or bottom toolbar never sits on top of the nav links or board tabs. */
+body.recruits-page { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 760px) {
+  html:has(body.tc-page) { height: auto; overflow: visible; }
+  body.tc-page { height: auto; max-height: none; overflow: visible; padding-bottom: 0; }
+  body.tc-page .tc-scroll { flex: none; min-height: 0; overflow: visible; padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  body.tc-page .site-footer { margin-top: 24px; }
+}
+.site-header, .tc-pin, .main-nav, .rk-board-tabs, .tc-tabs { position: static; }

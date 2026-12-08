@@ -166,6 +166,12 @@ function jumpTo(id) {
   const node = document.getElementById(id);
   const scroller = document.getElementById("tc-scroll");
   if (!node || !scroller) return;
+  // Narrow screens: the page itself scrolls (header and tools bar are not pinned).
+  if (scroller.scrollHeight <= scroller.clientHeight + 1) {
+    const top = node.getBoundingClientRect().top + window.scrollY - 8;
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    return;
+  }
   const top = node.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 8;
   scroller.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
 }
