@@ -20,7 +20,7 @@ a { color: var(--deep); }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; padding-top: 10px; padding-bottom: 10px; }
 .brand-link { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--deep); min-width: 0; }
 .brand-link img { width: 44px; height: 44px; border-radius: 50%; display: block; flex: none; }
-.brand-name { font-family: var(--display); font-weight: 800; font-size: clamp(1.2rem, 5vw, 1.5rem); letter-spacing: -.01em; line-height: 1; color: var(--deep); white-space: nowrap; }
+.brand-name { font-family: var(--display); font-weight: 800; font-size: clamp(1.2rem, 5vw, 1.5rem); letter-spacing: -.01em; line-height: 1; color: var(--pink); white-space: nowrap; }
 .brand-name small { display: block; margin-top: 4px; font-family: "DM Sans", system-ui, sans-serif; font-weight: 700; font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--green); }
 .main-nav { display: flex; gap: 6px; }
 .main-nav a { padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--green); background: #fff; color: var(--deep); text-decoration: none; font-weight: 700; font-size: .86rem; white-space: nowrap; }
@@ -51,12 +51,12 @@ a { color: var(--deep); }
 }
 .rk-title {
   margin: 0;
+  color: var(--pink);
   font-family: var(--display);
   font-size: clamp(2.1rem, 8vw, 3.2rem);
   font-weight: 800;
   letter-spacing: -.02em;
   line-height: 1;
-  color: var(--ink);
 }
 .rk-lede, .rk-updated { color: var(--muted); line-height: 1.5; }
 .rk-lede { margin: 12px 0 0; font-size: 1rem; }
@@ -166,6 +166,7 @@ a { color: var(--deep); }
   padding-top: 8px;
 }
 .rk-method h2, .rk-method h3 { margin: 0 0 8px; }
+.rk-method h2 { color: var(--pink); font-family: var(--display); font-size: 1.7rem; letter-spacing: -.01em; }
 .rk-method h3 { margin-top: 22px; font-size: 1.05rem; }
 .rk-method p, .rk-method li { color: var(--ink); line-height: 1.55; }
 .rk-method p { margin: 8px 0; }
