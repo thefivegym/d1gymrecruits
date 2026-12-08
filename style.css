@@ -1,40 +1,38 @@
-/* D1 Gym Recruits - watermelon: black #111, white, pink #ff4f7b, rind green #2e9e5b */
+/* D1 Gym Recruits - watermelon: white, pink #ff4f7b, rind green #2e9e5b, deep green #1b5e3a (no black) */
 :root {
-  --bg: #fff; --card: #fff; --ink: #111; --muted: #5b5b64; --line: #f1c9d3; --tint: #ffe3ea;
-  --brand: #111; --accent: #ff4f7b; --onaccent: #111; --pink: #ff4f7b; --green: #2e9e5b; --deep: #1b5e3a;
-  --up: #1b5e3a; --radius: 14px; --shadow: 0 1px 2px rgba(17,17,17,.06), 0 4px 16px rgba(17,17,17,.06);
+  --bg: #fff; --card: #fff; --ink: #1b5e3a; --muted: #3f7a5a; --line: #f6c4d1; --tint: #ffe3ea;
+  --brand: #1b5e3a; --accent: #ff4f7b; --pink: #ff4f7b; --green: #2e9e5b; --deep: #1b5e3a;
+  --up: #1b5e3a; --radius: 14px; --shadow: 0 1px 2px rgba(27,94,58,.06), 0 4px 16px rgba(255,79,123,.10);
   --display: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
   font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
   -webkit-text-size-adjust: 100%;
-}
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #111; --card: #1b1b1b; --ink: #fff; --muted: #b6b6be; --line: #333; --tint: #2b1a20; --up: #4fc57f; --shadow: none; }
 }
 @font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 800; font-display: swap; src: url("/fonts/display-800.woff") format("woff"); }
 @font-face { font-family: "DM Sans"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("/fonts/body-var.woff") format("woff"); }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body { min-height: 100vh; display: flex; flex-direction: column; font-weight: 500; }
-a { color: var(--up); }
+a { color: var(--deep); }
 .wrap { width: 100%; max-width: 860px; margin: 0 auto; padding: 0 14px; }
 
-.site-header { background: #111; color: #fff; border-bottom: 4px solid var(--pink); box-shadow: 0 4px 0 var(--green); margin-bottom: 4px; }
+.site-header { background: var(--tint); color: var(--deep); border-bottom: 4px solid var(--pink); box-shadow: 0 4px 0 var(--green); margin-bottom: 4px; }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; padding-top: 10px; padding-bottom: 10px; }
-.brand-link { display: flex; align-items: center; gap: 11px; text-decoration: none; color: #fff; min-width: 0; }
+.brand-link { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--deep); min-width: 0; }
 .brand-link img { width: 44px; height: 44px; border-radius: 50%; display: block; flex: none; }
-.brand-name { font-family: var(--display); font-weight: 800; font-size: clamp(1.2rem, 5vw, 1.5rem); letter-spacing: -.01em; line-height: 1; color: #fff; white-space: nowrap; }
-.brand-name small { display: block; margin-top: 4px; font-family: "DM Sans", system-ui, sans-serif; font-weight: 700; font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--pink); }
+.brand-name { font-family: var(--display); font-weight: 800; font-size: clamp(1.2rem, 5vw, 1.5rem); letter-spacing: -.01em; line-height: 1; color: var(--deep); white-space: nowrap; }
+.brand-name small { display: block; margin-top: 4px; font-family: "DM Sans", system-ui, sans-serif; font-weight: 700; font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--green); }
 .main-nav { display: flex; gap: 6px; }
-.main-nav a { padding: 8px 14px; border-radius: 999px; border: 1px solid #444; color: #fff; text-decoration: none; font-weight: 700; font-size: .86rem; white-space: nowrap; }
+.main-nav a { padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--green); background: #fff; color: var(--deep); text-decoration: none; font-weight: 700; font-size: .86rem; white-space: nowrap; }
 .main-nav a:hover { border-color: var(--pink); }
-.main-nav a[aria-current="page"] { background: var(--pink); border-color: var(--pink); color: #111; }
+.main-nav a[aria-current="page"] { background: var(--deep); border-color: var(--deep); color: #fff; }
 .main-nav a:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
 @media (max-width: 520px) { .main-nav { width: 100%; } .main-nav a { flex: 1 1 0; text-align: center; padding: 9px 6px; } }
 
-.site-footer { margin-top: auto; background: #111; color: #d6d6dc; border-top: 4px solid var(--pink); font-size: .84rem; line-height: 1.55; }
+.site-footer { margin-top: auto; background: var(--deep); color: #fff; border-top: 4px solid var(--pink); font-size: .84rem; line-height: 1.55; }
 .site-footer .wrap { padding-top: 18px; padding-bottom: 24px; }
 .site-footer p { margin: 8px 0; }
-.site-footer a { color: var(--pink); }
+.site-footer a { color: #ffc2d1; }
 .footer-brand { font-family: var(--display); font-weight: 800; color: #fff; font-size: 1.05rem; }
 
 .recruits-page { background: var(--bg); }
@@ -44,8 +42,7 @@ a { color: var(--up); }
   padding: 18px 0 48px;
 }
 .rk-kicker {
-  color: var(--up) !important;
-  margin: 0 0 6px;
+    margin: 0 0 6px;
   color: var(--muted);
   font-size: .78rem;
   font-weight: 800;
@@ -219,8 +216,7 @@ a { color: var(--up); }
   white-space: nowrap;
 }
 .rk-board-tabs button:hover { background: var(--tint); }
-@media (prefers-color-scheme: dark) { .rk-board-tabs button:hover { background: #2b1a20; } }
-.rk-board-tabs button[aria-selected="true"] { background: var(--pink); color: #111; }
+.rk-board-tabs button[aria-selected="true"] { background: var(--deep); color: #fff; }
 .rk-board-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (max-width: 400px) {
   .rk-board-tabs button { font-size: .8rem; padding: 6px 2px; }
@@ -254,8 +250,8 @@ a { color: var(--up); }
   top: -1px;
   box-sizing: border-box;
 }
-.rk-cs-c { background: var(--pink); color: #111; border: 1.5px solid var(--pink); }
-.rk-cs-s { background: var(--deep); color: #fff; border: 1.5px solid var(--green); }
+.rk-cs-c { background: #fff; color: var(--deep); border: 2px solid var(--pink); }
+.rk-cs-s { background: var(--deep); color: #fff; border: 2px solid var(--deep); }
 .rk-cs-key {
   margin: -2px 0 12px;
   color: var(--muted);
