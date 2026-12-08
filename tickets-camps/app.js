@@ -6,7 +6,9 @@ let PROGRAMS = [];
 
 const CONFERENCES = ["SEC", "Big Ten", "Big 12", "ACC", "Pac-12", "Mountain West", "MAC", "EAGL", "MPSF", "GEC", "MIC"];
 
-const state = { tab: "tickets", query: "", conference: "All", sort: "conference" };
+/* One mode per page: <body data-tc-mode="camps"> on /college-camps/, "tickets" on /college-tickets/. */
+const MODE = document.body.getAttribute("data-tc-mode") === "camps" ? "camps" : "tickets";
+const state = { tab: MODE, query: "", conference: "All", sort: "conference" };
 
 function esc(value) {
   return String(value).replace(/[&<>"']/g, (ch) => ({
@@ -120,10 +122,6 @@ function render(opts) {
     if (again) again.focus();
   }
 
-  document.getElementById("tc-tab-tickets").setAttribute("aria-selected", state.tab === "tickets" ? "true" : "false");
-  document.getElementById("tc-tab-camps").setAttribute("aria-selected", state.tab === "camps" ? "true" : "false");
-  document.getElementById("tc-tab-tickets").tabIndex = state.tab === "tickets" ? 0 : -1;
-  document.getElementById("tc-tab-camps").tabIndex = state.tab === "camps" ? 0 : -1;
   document.getElementById("tc-sort-conf").setAttribute("aria-pressed", state.sort === "conference" ? "true" : "false");
   document.getElementById("tc-sort-az").setAttribute("aria-pressed", state.sort === "az" ? "true" : "false");
 
@@ -141,10 +139,12 @@ function render(opts) {
 
   const shown = visible().length;
   const anyConfirmed = PROGRAMS.some((program) =>
-    (program.ticketsConfirmed && program.price) || (program.campsConfirmed && program.campDates)
+    MODE === "tickets" ? (program.ticketsConfirmed && program.price) : (program.campsConfirmed && program.campDates)
   );
   const caution = anyConfirmed
-    ? " Prices and camp dates are listed only when the official page stated them. Confirm details on the school\u2019s site before you buy or register."
+    ? (MODE === "tickets"
+      ? " Prices are listed only when the official page stated them. Confirm details on the school\u2019s site before you buy."
+      : " Camp dates are listed only when the official page stated them. Confirm details on the school\u2019s site before you register.")
     : "";
   document.getElementById("tc-note").textContent =
     "Links are added as each program confirms them. " +
@@ -155,12 +155,6 @@ function render(opts) {
   if (scroll) document.getElementById("tc-scroll").scrollTop = 0;
 }
 
-function setTab(tab) {
-  if (state.tab === tab) return;
-  state.tab = tab;
-  render();
-  document.getElementById(tab === "tickets" ? "tc-tab-tickets" : "tc-tab-camps").focus();
-}
 
 function jumpTo(id) {
   const node = document.getElementById(id);
@@ -176,13 +170,6 @@ function jumpTo(id) {
   scroller.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
 }
 
-document.getElementById("tc-tab-tickets").addEventListener("click", () => setTab("tickets"));
-document.getElementById("tc-tab-camps").addEventListener("click", () => setTab("camps"));
-document.querySelector(".tc-tabs").addEventListener("keydown", (event) => {
-  if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-  event.preventDefault();
-  setTab(state.tab === "tickets" ? "camps" : "tickets");
-});
 document.getElementById("tc-search").addEventListener("input", (event) => {
   state.query = event.target.value;
   render({ scrollTop: true });
@@ -212,4 +199,4 @@ document.getElementById("tc-jump").addEventListener("change", (event) => {
 fetch("/tickets-camps/programs.json", { cache: "no-cache" })
   .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
   .then((data) => { PROGRAMS = data; render(); })
-  .catch(() => { document.getElementById("tc-note").textContent = "The ticket and camp links could not be loaded. Please try again."; });
+  .catch(() => { document.getElementById("tc-note").textContent = MODE === "camps" ? "The camp links could not be loaded. Please try again." : "The ticket links could not be loaded. Please try again."; });
