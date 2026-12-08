@@ -1,39 +1,41 @@
-/* D1 Gym Recruits - navy #14112b, gold #ffcf4a, red #e5243b, card #1a1730 */
+/* D1 Gym Recruits - watermelon: black #111, white, pink #ff4f7b, rind green #2e9e5b */
 :root {
-  --bg: #f5f4fa; --card: #fff; --ink: #17142b; --muted: #6b6880; --line: #e6e3f0;
-  --brand: #14112b; --accent: #ffcf4a; --live: #e5243b; --up: #3a6df0;
-  --radius: 14px; --shadow: 0 1px 2px rgba(20,17,43,.06), 0 4px 16px rgba(20,17,43,.06);
-  font-family: Poppins, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bg: #fff; --card: #fff; --ink: #111; --muted: #5b5b64; --line: #f1c9d3; --tint: #ffe3ea;
+  --brand: #111; --accent: #ff4f7b; --onaccent: #111; --pink: #ff4f7b; --green: #2e9e5b; --deep: #1b5e3a;
+  --up: #1b5e3a; --radius: 14px; --shadow: 0 1px 2px rgba(17,17,17,.06), 0 4px 16px rgba(17,17,17,.06);
+  --display: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+  font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-text-size-adjust: 100%;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0e0c1c; --card: #1a1730; --ink: #f1effa; --muted: #a29fb8; --line: #2c2847; --up: #7da0ff; --shadow: none; }
+  :root { --bg: #111; --card: #1b1b1b; --ink: #fff; --muted: #b6b6be; --line: #333; --tint: #2b1a20; --up: #4fc57f; --shadow: none; }
 }
-@font-face { font-family: Poppins; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/poppins-600.woff") format("woff"); }
-@font-face { font-family: Poppins; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/poppins-700.woff") format("woff"); }
-@font-face { font-family: Poppins; font-style: normal; font-weight: 800; font-display: swap; src: url("/fonts/poppins-800.woff") format("woff"); }
-@font-face { font-family: Poppins; font-style: italic; font-weight: 900; font-display: swap; src: url("/fonts/poppins-black-italic.woff") format("woff"); }
+@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 800; font-display: swap; src: url("/fonts/display-800.woff") format("woff"); }
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("/fonts/body-var.woff") format("woff"); }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
-body { min-height: 100vh; display: flex; flex-direction: column; font-weight: 600; }
+body { min-height: 100vh; display: flex; flex-direction: column; font-weight: 500; }
 a { color: var(--up); }
 .wrap { width: 100%; max-width: 860px; margin: 0 auto; padding: 0 14px; }
 
-.site-header { background: var(--brand); border-bottom: 3px solid var(--accent); }
-.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; padding-bottom: 10px; }
-.brand-link { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--accent); min-width: 0; }
-.brand-link img { width: 46px; height: 46px; border-radius: 50%; display: block; flex: none; }
-.brand-name { font-weight: 900; font-style: italic; font-size: clamp(1.15rem, 5vw, 1.55rem); letter-spacing: -.01em; line-height: 1; color: var(--accent); white-space: nowrap; }
-.brand-name small { display: block; margin-top: 4px; font-style: normal; font-weight: 700; font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: #fff; }
-.header-links { display: flex; gap: 10px; flex: none; }
-.social-link { display: inline-flex; width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: 50%; color: var(--accent); border: 1px solid rgba(255,207,74,.45); }
-.social-link:hover { background: rgba(255,207,74,.15); }
+.site-header { background: #111; color: #fff; border-bottom: 4px solid var(--pink); box-shadow: 0 4px 0 var(--green); margin-bottom: 4px; }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; padding-top: 10px; padding-bottom: 10px; }
+.brand-link { display: flex; align-items: center; gap: 11px; text-decoration: none; color: #fff; min-width: 0; }
+.brand-link img { width: 44px; height: 44px; border-radius: 50%; display: block; flex: none; }
+.brand-name { font-family: var(--display); font-weight: 800; font-size: clamp(1.2rem, 5vw, 1.5rem); letter-spacing: -.01em; line-height: 1; color: #fff; white-space: nowrap; }
+.brand-name small { display: block; margin-top: 4px; font-family: "DM Sans", system-ui, sans-serif; font-weight: 700; font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--pink); }
+.main-nav { display: flex; gap: 6px; }
+.main-nav a { padding: 8px 14px; border-radius: 999px; border: 1px solid #444; color: #fff; text-decoration: none; font-weight: 700; font-size: .86rem; white-space: nowrap; }
+.main-nav a:hover { border-color: var(--pink); }
+.main-nav a[aria-current="page"] { background: var(--pink); border-color: var(--pink); color: #111; }
+.main-nav a:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+@media (max-width: 520px) { .main-nav { width: 100%; } .main-nav a { flex: 1 1 0; text-align: center; padding: 9px 6px; } }
 
-.site-footer { margin-top: auto; background: var(--brand); color: #cfcbe6; border-top: 3px solid var(--accent); font-size: .84rem; line-height: 1.55; }
+.site-footer { margin-top: auto; background: #111; color: #d6d6dc; border-top: 4px solid var(--pink); font-size: .84rem; line-height: 1.55; }
 .site-footer .wrap { padding-top: 18px; padding-bottom: 24px; }
 .site-footer p { margin: 8px 0; }
-.site-footer a { color: var(--accent); }
-.footer-brand { font-weight: 900; font-style: italic; color: var(--accent); font-size: 1rem; }
+.site-footer a { color: var(--pink); }
+.footer-brand { font-family: var(--display); font-weight: 800; color: #fff; font-size: 1.05rem; }
 
 .recruits-page { background: var(--bg); }
 .rk-main {
@@ -42,6 +44,7 @@ a { color: var(--up); }
   padding: 18px 0 48px;
 }
 .rk-kicker {
+  color: var(--up) !important;
   margin: 0 0 6px;
   color: var(--muted);
   font-size: .78rem;
@@ -51,11 +54,10 @@ a { color: var(--up); }
 }
 .rk-title {
   margin: 0;
-  font-family: Poppins, system-ui, sans-serif;
-  font-style: italic;
-  font-size: clamp(2rem, 7vw, 3rem);
-  font-weight: 900;
-  letter-spacing: -.01em;
+  font-family: var(--display);
+  font-size: clamp(2.1rem, 8vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: -.02em;
   line-height: 1;
   color: var(--ink);
 }
@@ -149,11 +151,8 @@ a { color: var(--up); }
 }
 .rk-name { font-weight: 700; }
 .rk-stars { white-space: nowrap; letter-spacing: .04em; }
-.rk-stars .on { color: #c8960a; }
+.rk-stars .on { color: var(--pink); }
 .rk-stars .off { color: var(--line); }
-@media (prefers-color-scheme: dark) {
-  .rk-stars .on { color: var(--accent); }
-}
 .rk-nr {
   display: inline-block;
   border-radius: 999px;
@@ -219,8 +218,9 @@ a { color: var(--up); }
   cursor: pointer;
   white-space: nowrap;
 }
-.rk-board-tabs button:hover { background: color-mix(in srgb, #ffcf4a 18%, transparent); }
-.rk-board-tabs button[aria-selected="true"] { background: #ffcf4a; color: #14112b; }
+.rk-board-tabs button:hover { background: var(--tint); }
+@media (prefers-color-scheme: dark) { .rk-board-tabs button:hover { background: #2b1a20; } }
+.rk-board-tabs button[aria-selected="true"] { background: var(--pink); color: #111; }
 .rk-board-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (max-width: 400px) {
   .rk-board-tabs button { font-size: .8rem; padding: 6px 2px; }
@@ -245,7 +245,7 @@ a { color: var(--up); }
   height: 1.35rem;
   margin-left: .4rem;
   border-radius: 50%;
-  font-family: Poppins, system-ui, sans-serif;
+  font-family: "DM Sans", system-ui, sans-serif;
   font-weight: 700;
   font-size: .74rem;
   line-height: 1;
@@ -254,11 +254,8 @@ a { color: var(--up); }
   top: -1px;
   box-sizing: border-box;
 }
-.rk-cs-c { background: #ffcf4a; color: #14112b; border: 1.5px solid #ffcf4a; }
-.rk-cs-s { background: #14112b; color: #ffcf4a; border: 1.5px solid #ffcf4a; }
-@media (prefers-color-scheme: light) {
-  .rk-cs-s { border-color: #14112b; }
-}
+.rk-cs-c { background: var(--pink); color: #111; border: 1.5px solid var(--pink); }
+.rk-cs-s { background: var(--deep); color: #fff; border: 1.5px solid var(--green); }
 .rk-cs-key {
   margin: -2px 0 12px;
   color: var(--muted);
