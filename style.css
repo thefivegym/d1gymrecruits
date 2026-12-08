@@ -328,3 +328,4 @@ a { color: var(--deep); }
 @media (max-width: 400px) {
   .rk-level-tabs button { font-size: .92rem; padding: 8px 6px; }
 }
+.rk-level-tabs[hidden] { display: none; }

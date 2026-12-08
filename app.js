@@ -285,6 +285,11 @@
     })
     .then(function (json) {
       data = json;
+      // Never show an empty Level 9 board: hide the switch until Level 9 rankings are published.
+      var hasL9 = !!(data.level9 && data.level9.athletes && data.level9.athletes.length);
+      var switcher = document.getElementById("rk-level-tabs");
+      if (switcher) switcher.hidden = !hasL9;
+      if (!hasL9 && level === "9") { level = "10"; paintLevels(); }
       renderTable();
       renderMethod();
     })
