@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "coverage": {
     "summary": "Rankings use national-level competition results from 2023 through 2026 for Level 10 and Elite. This is not every Level 10 gymnast in the country: gymnasts who did not reach the national field are not listed. A gymnast needs a 2025 or 2026 result to be listed; older seasons are history for those gymnasts. The All-Around board lists everyone from first to last, and Not Ranked there means no meet with a complete four-event all-around in these results. Each event board (Vault, Bars, Beam, Floor) ranks gymnasts on that one event, and a gymnast is on an event board when she has a score on that event in 2025 or 2026. Stars are assigned separately on each board. Gymnasts already competing in college are left off. Level 9 has its own boards, ranked separately.",
     "seasons_in_the_file": [
@@ -17890,7 +17890,8 @@
       {
         "rank": 22,
         "name": "Jayde Cisneros",
-        "stars": 4
+        "stars": 4,
+        "cs": "S"
       },
       {
         "rank": 23,
@@ -17975,7 +17976,8 @@
       {
         "rank": 39,
         "name": "Emily Lei",
-        "stars": 4
+        "stars": 4,
+        "cs": "S"
       },
       {
         "rank": 40,
@@ -18150,7 +18152,8 @@
       {
         "rank": 74,
         "name": "Emma Novacki",
-        "stars": 4
+        "stars": 4,
+        "cs": "C"
       },
       {
         "rank": 75,
@@ -18680,7 +18683,8 @@
       {
         "rank": 180,
         "name": "Sydney Wallisch",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 181,
@@ -18835,12 +18839,14 @@
       {
         "rank": 211,
         "name": "Bailey Redd",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 212,
         "name": "Kalyx Ware",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 213,
@@ -19625,7 +19631,8 @@
       {
         "rank": 369,
         "name": "Ireland Barrus",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 370,
@@ -19760,7 +19767,8 @@
       {
         "rank": 396,
         "name": "Kaylee Williams",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 397,
@@ -21325,7 +21333,8 @@
       {
         "rank": 709,
         "name": "Ellie Drake",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 710,
@@ -21815,7 +21824,8 @@
       {
         "rank": 807,
         "name": "Summer Levell",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 808,
@@ -22235,7 +22245,8 @@
       {
         "rank": 891,
         "name": "Brooklyn Worman",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 892,
@@ -22605,7 +22616,8 @@
       {
         "rank": 965,
         "name": "Lani Storm",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 966,
@@ -23000,7 +23012,8 @@
       {
         "rank": 1044,
         "name": "Sienna Kuderka",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1045,
@@ -23983,7 +23996,8 @@
         {
           "rank": 3,
           "name": "Jayde Cisneros",
-          "stars": 5
+          "stars": 5,
+          "cs": "S"
         },
         {
           "rank": 4,
@@ -24173,7 +24187,8 @@
         {
           "rank": 40,
           "name": "Kalyx Ware",
-          "stars": 4
+          "stars": 4,
+          "cs": "S"
         },
         {
           "rank": 40,
@@ -24213,7 +24228,8 @@
         {
           "rank": 45,
           "name": "Emily Lei",
-          "stars": 4
+          "stars": 4,
+          "cs": "S"
         },
         {
           "rank": 45,
@@ -24273,7 +24289,8 @@
         {
           "rank": 58,
           "name": "Ireland Barrus",
-          "stars": 4
+          "stars": 4,
+          "cs": "C"
         },
         {
           "rank": 58,
@@ -24283,7 +24300,8 @@
         {
           "rank": 58,
           "name": "Lani Storm",
-          "stars": 4
+          "stars": 4,
+          "cs": "S"
         },
         {
           "rank": 58,
@@ -24358,7 +24376,8 @@
         {
           "rank": 77,
           "name": "Bailey Redd",
-          "stars": 4
+          "stars": 4,
+          "cs": "C"
         },
         {
           "rank": 77,
@@ -25003,7 +25022,8 @@
         {
           "rank": 205,
           "name": "Emma Novacki",
-          "stars": 3
+          "stars": 3,
+          "cs": "C"
         },
         {
           "rank": 205,
@@ -25033,7 +25053,8 @@
         {
           "rank": 205,
           "name": "Sienna Kuderka",
-          "stars": 3
+          "stars": 3,
+          "cs": "S"
         },
         {
           "rank": 205,
@@ -25218,7 +25239,8 @@
         {
           "rank": 241,
           "name": "Kaylee Williams",
-          "stars": 3
+          "stars": 3,
+          "cs": "S"
         },
         {
           "rank": 241,
@@ -27408,7 +27430,8 @@
         {
           "rank": 686,
           "name": "Ellie Drake",
-          "stars": 2
+          "stars": 2,
+          "cs": "C"
         },
         {
           "rank": 686,
@@ -27733,7 +27756,8 @@
         {
           "rank": 737,
           "name": "Summer Levell",
-          "stars": 1
+          "stars": 1,
+          "cs": "S"
         },
         {
           "rank": 754,
@@ -28088,7 +28112,8 @@
         {
           "rank": 824,
           "name": "Sydney Wallisch",
-          "stars": 1
+          "stars": 1,
+          "cs": "C"
         },
         {
           "rank": 825,
@@ -28918,7 +28943,8 @@
         {
           "rank": 989,
           "name": "Brooklyn Worman",
-          "stars": 1
+          "stars": 1,
+          "cs": "S"
         },
         {
           "rank": 989,
@@ -30425,7 +30451,8 @@
         {
           "rank": 67,
           "name": "Emma Novacki",
-          "stars": 4
+          "stars": 4,
+          "cs": "C"
         },
         {
           "rank": 67,
@@ -30765,7 +30792,8 @@
         {
           "rank": 137,
           "name": "Sydney Wallisch",
-          "stars": 4
+          "stars": 4,
+          "cs": "C"
         },
         {
           "rank": 138,
@@ -31010,7 +31038,8 @@
         {
           "rank": 186,
           "name": "Jayde Cisneros",
-          "stars": 3
+          "stars": 3,
+          "cs": "S"
         },
         {
           "rank": 187,
@@ -31260,7 +31289,8 @@
         {
           "rank": 236,
           "name": "Bailey Redd",
-          "stars": 3
+          "stars": 3,
+          "cs": "C"
         },
         {
           "rank": 236,
@@ -31720,7 +31750,8 @@
         {
           "rank": 327,
           "name": "Ellie Drake",
-          "stars": 3
+          "stars": 3,
+          "cs": "C"
         },
         {
           "rank": 327,
@@ -32075,7 +32106,8 @@
         {
           "rank": 398,
           "name": "Emily Lei",
-          "stars": 3
+          "stars": 3,
+          "cs": "S"
         },
         {
           "rank": 398,
@@ -32550,7 +32582,8 @@
         {
           "rank": 493,
           "name": "Ireland Barrus",
-          "stars": 2
+          "stars": 2,
+          "cs": "C"
         },
         {
           "rank": 493,
@@ -33055,7 +33088,8 @@
         {
           "rank": 590,
           "name": "Kalyx Ware",
-          "stars": 2
+          "stars": 2,
+          "cs": "S"
         },
         {
           "rank": 590,
@@ -33870,7 +33904,8 @@
         {
           "rank": 747,
           "name": "Summer Levell",
-          "stars": 1
+          "stars": 1,
+          "cs": "S"
         },
         {
           "rank": 759,
@@ -34975,7 +35010,8 @@
         {
           "rank": 976,
           "name": "Sienna Kuderka",
-          "stars": 1
+          "stars": 1,
+          "cs": "S"
         },
         {
           "rank": 980,
@@ -35330,7 +35366,8 @@
         {
           "rank": 1047,
           "name": "Kaylee Williams",
-          "stars": 1
+          "stars": 1,
+          "cs": "S"
         },
         {
           "rank": 1047,
@@ -35585,7 +35622,8 @@
         {
           "rank": 1101,
           "name": "Brooklyn Worman",
-          "stars": 1
+          "stars": 1,
+          "cs": "S"
         },
         {
           "rank": 1102,
@@ -35750,7 +35788,8 @@
         {
           "rank": 1133,
           "name": "Lani Storm",
-          "stars": 1
+          "stars": 1,
+          "cs": "S"
         },
         {
           "rank": 1133,
@@ -36682,7 +36721,8 @@
         {
           "rank": 85,
           "name": "Emily Lei",
-          "stars": 4
+          "stars": 4,
+          "cs": "S"
         },
         {
           "rank": 85,
@@ -36752,7 +36792,8 @@
         {
           "rank": 102,
           "name": "Kaylee Williams",
-          "stars": 4
+          "stars": 4,
+          "cs": "S"
         },
         {
           "rank": 102,
@@ -37312,7 +37353,8 @@
         {
           "rank": 217,
           "name": "Jayde Cisneros",
-          "stars": 3
+          "stars": 3,
+          "cs": "S"
         },
         {
           "rank": 218,
@@ -37462,7 +37504,8 @@
         {
           "rank": 244,
           "name": "Kalyx Ware",
-          "stars": 3
+          "stars": 3,
+          "cs": "S"
         },
         {
           "rank": 244,
@@ -37902,7 +37945,8 @@
         {
           "rank": 334,
           "name": "Brooklyn Worman",
-          "stars": 3
+          "stars": 3,
+          "cs": "S"
         },
         {
           "rank": 334,
@@ -38312,7 +38356,8 @@
         {
           "rank": 413,
           "name": "Emma Novacki",
-          "stars": 3
+          "stars": 3,
+          "cs": "C"
         },
         {
           "rank": 413,
@@ -38347,7 +38392,8 @@
         {
           "rank": 424,
           "name": "Sydney Wallisch",
-          "stars": 2
+          "stars": 2,
+          "cs": "C"
         },
         {
           "rank": 425,
@@ -39397,7 +39443,8 @@
         {
           "rank": 628,
           "name": "Ireland Barrus",
-          "stars": 2
+          "stars": 2,
+          "cs": "C"
         },
         {
           "rank": 628,
@@ -40842,7 +40889,8 @@
         {
           "rank": 923,
           "name": "Bailey Redd",
-          "stars": 1
+          "stars": 1,
+          "cs": "C"
         },
         {
           "rank": 923,
@@ -41007,7 +41055,8 @@
         {
           "rank": 951,
           "name": "Lani Storm",
-          "stars": 1
+          "stars": 1,
+          "cs": "S"
         },
         {
           "rank": 951,
@@ -41692,7 +41741,8 @@
         {
           "rank": 1093,
           "name": "Ellie Drake",
-          "stars": 1
+          "stars": 1,
+          "cs": "C"
         },
         {
           "rank": 1093,
@@ -41837,7 +41887,8 @@
         {
           "rank": 1118,
           "name": "Summer Levell",
-          "stars": 1
+          "stars": 1,
+          "cs": "S"
         },
         {
           "rank": 1123,
@@ -42142,7 +42193,8 @@
         {
           "rank": 1181,
           "name": "Sienna Kuderka",
-          "stars": 1
+          "stars": 1,
+          "cs": "S"
         },
         {
           "rank": 1184,
@@ -42604,7 +42656,8 @@
         {
           "rank": 44,
           "name": "Sydney Wallisch",
-          "stars": 4
+          "stars": 4,
+          "cs": "C"
         },
         {
           "rank": 45,
@@ -42649,7 +42702,8 @@
         {
           "rank": 52,
           "name": "Emily Lei",
-          "stars": 4
+          "stars": 4,
+          "cs": "S"
         },
         {
           "rank": 52,
@@ -42789,7 +42843,8 @@
         {
           "rank": 81,
           "name": "Jayde Cisneros",
-          "stars": 4
+          "stars": 4,
+          "cs": "S"
         },
         {
           "rank": 82,
@@ -42839,7 +42894,8 @@
         {
           "rank": 91,
           "name": "Bailey Redd",
-          "stars": 4
+          "stars": 4,
+          "cs": "C"
         },
         {
           "rank": 91,
@@ -43229,7 +43285,8 @@
         {
           "rank": 156,
           "name": "Summer Levell",
-          "stars": 4
+          "stars": 4,
+          "cs": "S"
         },
         {
           "rank": 156,
@@ -43589,7 +43646,8 @@
         {
           "rank": 237,
           "name": "Emma Novacki",
-          "stars": 3
+          "stars": 3,
+          "cs": "C"
         },
         {
           "rank": 237,
@@ -43859,7 +43917,8 @@
         {
           "rank": 286,
           "name": "Kaylee Williams",
-          "stars": 3
+          "stars": 3,
+          "cs": "S"
         },
         {
           "rank": 286,
@@ -45399,7 +45458,8 @@
         {
           "rank": 603,
           "name": "Brooklyn Worman",
-          "stars": 2
+          "stars": 2,
+          "cs": "S"
         },
         {
           "rank": 603,
@@ -45894,7 +45954,8 @@
         {
           "rank": 697,
           "name": "Ellie Drake",
-          "stars": 2
+          "stars": 2,
+          "cs": "C"
         },
         {
           "rank": 697,
@@ -45919,7 +45980,8 @@
         {
           "rank": 697,
           "name": "Kalyx Ware",
-          "stars": 2
+          "stars": 2,
+          "cs": "S"
         },
         {
           "rank": 697,
@@ -46709,7 +46771,8 @@
         {
           "rank": 861,
           "name": "Lani Storm",
-          "stars": 1
+          "stars": 1,
+          "cs": "S"
         },
         {
           "rank": 861,
@@ -46874,7 +46937,8 @@
         {
           "rank": 894,
           "name": "Ireland Barrus",
-          "stars": 1
+          "stars": 1,
+          "cs": "C"
         },
         {
           "rank": 894,
@@ -47534,7 +47598,8 @@
         {
           "rank": 1023,
           "name": "Sienna Kuderka",
-          "stars": 1
+          "stars": 1,
+          "cs": "S"
         },
         {
           "rank": 1023,
