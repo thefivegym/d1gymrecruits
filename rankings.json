@@ -1,7 +1,6 @@
 {
   "updated": "2026-12-09",
   "coverage": {
-    "summary": "This tab ranks Level 10 gymnasts. Rankings use results from 2023 through 2026: national championships, plus regular-season invitationals, state, and regional meets for the 2025 and 2026 seasons. Season scores and trends are measured on the 2025 and 2026 seasons, and each score is compared only with other Level 10 gymnasts in the same season; earlier seasons count toward experience and the nationals streak. A gymnast needs a 2025 or 2026 result to be listed, and a gymnast who has not competed at a national championship is listed once we can confirm she graduates high school in 2027 or later. A gymnast is listed on the tab that matches her most recent season: if that season includes a junior or senior international elite result she is on the Junior Elite or Senior Elite tab instead, and a gymnast who competed elite earlier but is back at Level 10 this season is on this tab, with her elite season measured against other elites. Level 10 results from a season in which she also competed elite are not counted. The All-Around board lists everyone from first to last, and Not Ranked there means no meet with a complete four-event all-around. Each event board (Vault, Bars, Beam, Floor) ranks gymnasts on that one event, and a gymnast is on an event board when she has a score on that event in 2025 or 2026. Stars are compared across all levels (see the method note). Gymnasts already competing in college are left off. Junior Elite, Senior Elite and Level 9 have their own tabs, ranked separately.",
     "seasons_in_the_file": [
       2023,
       2024,
@@ -10,9 +9,6 @@
     ],
     "athletes_published": 1757,
     "not_ranked": 233
-  },
-  "method": {
-    "summary": "Ratings are built from competition results (national championships plus regular-season, state, and regional meets), consistency, and experience. The All-Around board needs a complete four-event all-around. Each event board scores that event on its own, using the same approach, so a gymnast who competes one or two events can be ranked on the events she competed. Level 9 is ranked separately: Level 9 gymnasts are compared only with other Level 9 gymnasts, on their own boards, and move up once they compete at Level 10 or Elite. Level 10, Junior Elite, Senior Elite and Level 9 are four separate tabs: a gymnast is only compared with others on her own tab, season by season, so every score is measured against its own level, and she is on the tab that matches her most recent season. Stars are compared across all levels: every gymnast on every tab is placed in one pool, with an adjustment for level so a star means the same thing on every tab. Five stars are the smallest group and one star the largest. A ranked Senior Elite is never shown below 4 stars, and a ranked Junior Elite is never shown below 3 stars; Level 10 and Level 9 have no minimum. Ranks are within each tab."
   },
   "athletes": [
     {
@@ -43190,7 +43186,6 @@
   },
   "level9": {
     "coverage": {
-      "summary": "Level 9 is ranked separately from the Level 10, Junior Elite and Senior Elite tabs. The Level 9 boards use Level 9 results from the Level 9 Eastern and Western Championships, 2024 through 2026, plus regular-season, state, and regional Level 9 meets for the 2025 and 2026 seasons, and a Level 9 gymnast is only compared with other Level 9 gymnasts. A gymnast needs a 2025 or 2026 Level 9 result to be listed, and a gymnast who has not competed at the Eastern or Western Championships is listed once we can confirm she graduates high school in 2027 or later. Once a gymnast has a Level 10 or Elite result in the results we use, she moves off the Level 9 boards and is ranked on the Level 10, Junior Elite or Senior Elite tab. The Level 9 All-Around board needs a complete four-event all-around, and stars are compared across all levels, so a Level 9 star is measured against Level 10 and elite gymnasts too.",
       "seasons_in_the_file": [
         2024,
         2025,
@@ -67109,7 +67104,6 @@
   },
   "junior_elite": {
     "coverage": {
-      "summary": "This tab ranks gymnasts whose most recent season includes a junior international elite result and no senior result. That includes junior elites who also have older Level 10 scores; Level 10 results from a season in which she competed elite are not counted. Junior elite scores are compared only with other junior elites in the same season. The same rules apply as on the other tabs: a 2025 or 2026 result, a complete four-event all-around for the All-Around board, stars compared across all levels, and gymnasts already competing in college left off. Scores are never lined up against Level 10 scores. Each gymnast appears on one tab only, the one that matches her most recent season.",
       "seasons_in_the_file": [
         2023,
         2024,
@@ -68149,7 +68143,6 @@
   },
   "senior_elite": {
     "coverage": {
-      "summary": "This tab ranks gymnasts whose most recent season includes a senior international elite result (a junior who turned senior counts as senior). Senior elite scores are compared only with other senior elites in the same season; earlier junior elite or Level 10 seasons are measured against their own level. The same rules apply as on the other tabs: a 2025 or 2026 result, a complete four-event all-around for the All-Around board, stars compared across all levels, and gymnasts already competing in college left off. Scores are never lined up against Level 10 scores. Each gymnast appears on one tab only, the one that matches her most recent season.",
       "seasons_in_the_file": [
         2023,
         2024,
