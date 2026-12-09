@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/style.css?v=20261209four">
+<link rel="stylesheet" href="/style.css?v=20261209vc2">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://d1gymrecruits.com/#website","name":"D1 Gym Recruits","url":"https://d1gymrecruits.com/"},{"@type":"WebPage","name":"Recruit rankings","url":"https://d1gymrecruits.com/","description":"All-Around and per-event recruit rankings of women's senior elite, junior elite, Level 10, and Level 9 gymnasts on separate tabs, ranked using D1 Gym Recruits' own unique criteria and ranking system.","isPartOf":{"@id":"https://d1gymrecruits.com/#website"}}]}</script>
 </head>
 <body class="recruits-page">
@@ -38,6 +38,7 @@
       <a href="/college-camps/">College Camps</a>
       <a href="/college-tickets/">College Tickets</a>
     </nav>
+    <span class="view-circle" id="view-circle" role="status" hidden></span>
   </div>
 </header>
 
@@ -118,28 +119,9 @@
     <p class="footer-brand">D1 Gym Recruits</p>
     <p>Recruit rankings built on D1 Gym Recruits' own criteria and ranking system, using national championship results from 2023 through 2026 plus full-season results (invitationals, state, and regional meets) for 2025 and 2026: Senior Elite, Junior Elite, Level 10, and Level 9 tabs, each with an All-Around board and a board for each event. Stars are compared across all levels, with ranks within each tab. Rankings are updated weekly. Gymnast or parent/guardian who'd like a name removed? <a href="/remove/">Contact us</a>.</p>
     <p><a href="#methodology">Methodology</a> · <a href="/college-camps/">College Camps</a> · <a href="/college-tickets/">College Tickets</a></p>
-    <p class="view-count" id="view-count" hidden></p>
   </div>
 </footer>
-<script>
-(function () {
-  var el = document.getElementById("view-count");
-  if (!el || !window.fetch) return;
-  var run = function () {
-    fetch("https://forms.d1gymrecruits.com/views", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ page: "home" }),
-      keepalive: true
-    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-      if (!j || !j.ok || typeof j.views !== "number") return;
-      el.textContent = j.views.toLocaleString("en-US") + (j.views === 1 ? " view" : " views");
-      el.hidden = false;
-    }).catch(function () {});
-  };
-  if (document.readyState === "complete") run(); else window.addEventListener("load", run);
-})();
-</script>
 <script src="/app.js?v=20261209four" defer></script>
+<script src="/views.js?v=20261209vc2" defer></script>
 </body>
 </html>
