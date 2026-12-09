@@ -12,19 +12,28 @@
   };
   var board = "aa";
   // Level switch (Dec 8, 2026): ?level=9 shows the separate Level 9 boards.
+  // Dec 9, 2026: ?level=sr shows Senior Elite; the default tab is Level 10 & Junior Elite.
   var level = "10";
+  var LEVEL_LABELS = { "10": "Level 10 & Junior Elite", sr: "Senior Elite", "9": "Level 9" };
+
+  function cleanLevel(value) {
+    value = String(value || "").toLowerCase();
+    return value === "9" || value === "sr" ? value : "10";
+  }
 
   function levelFromUrl() {
     try {
-      return new URLSearchParams(window.location.search).get("level") === "9" ? "9" : "10";
+      return cleanLevel(new URLSearchParams(window.location.search).get("level"));
     } catch (e) {
       return "10";
     }
   }
 
   function section() {
-    if (level === "9") return (data && data.level9) || { athletes: [], event_boards: {} };
-    return data;
+    var empty = { athletes: [], event_boards: {} };
+    if (level === "9") return (data && data.level9) || empty;
+    if (level === "sr") return (data && data.senior_elite) || empty;
+    return data || empty;
   }
 
   function paintLevels() {
@@ -32,13 +41,14 @@
       btn.setAttribute("aria-pressed", btn.getAttribute("data-level") === level ? "true" : "false");
     });
     document.body.classList.toggle("rk-level9", level === "9");
+    document.body.classList.toggle("rk-senior", level === "sr");
   }
 
   function selectLevel(next, push) {
-    level = next === "9" ? "9" : "10";
+    level = cleanLevel(next);
     if (push && window.history && window.history.pushState) {
       var url = new URL(window.location.href);
-      if (level === "9") url.searchParams.set("level", "9");
+      if (level !== "10") url.searchParams.set("level", level);
       else url.searchParams.delete("level");
       window.history.pushState({ level: level }, "", url.pathname + url.search + url.hash);
     }
@@ -196,7 +206,7 @@
     });
     document.getElementById("rk-empty").hidden = rows.length !== 0;
     var noun = rows.length === 1 ? "gymnast" : "gymnasts";
-    document.getElementById("rk-count").textContent = (level === "9" ? "Level 9" : "Level 10 & Elite") + " · " +
+    document.getElementById("rk-count").textContent = LEVEL_LABELS[level] + " · " +
       BOARDS[board].label + ": " + rows.length + " " + noun;
     document.querySelectorAll(".rk-table th").forEach(function (th) {
       var key = th.querySelector("button").getAttribute("data-sort");
@@ -211,11 +221,20 @@
     host.innerHTML = "<p>" + escapeText(method.summary || "") + "</p>";
 
     var cov = document.getElementById("rk-coverage");
+    var hasSr = !!(data.senior_elite && data.senior_elite.coverage);
     cov.innerHTML =
+      (hasSr ? "<h3>Level 10 &amp; Junior Elite</h3>" : "") +
       "<p>" + escapeText(cover.summary) + "</p>" +
       "<p>Updated " + escapeText(data.updated || "") + ". " +
-      (cover.athletes_published || 0) + " gymnasts are on the board. " +
+      (cover.athletes_published || 0) + " gymnasts are on the " + (hasSr ? "Level 10 &amp; Junior Elite All-Around" : "") + " board. " +
       (cover.not_ranked || 0) + " are Not Ranked.</p>";
+    if (hasSr) {
+      var sr = data.senior_elite.coverage;
+      cov.innerHTML +=
+        "<h3>Senior Elite</h3><p>" + escapeText(sr.summary) + "</p>" +
+        "<p>" + (sr.athletes_published || 0) + " gymnasts are on the Senior Elite All-Around board. " +
+        (sr.not_ranked || 0) + " are Not Ranked.</p>";
+    }
     var l9 = data.level9 && data.level9.coverage;
     if (l9) {
       cov.innerHTML +=
@@ -290,6 +309,12 @@
       var switcher = document.getElementById("rk-level-tabs");
       if (switcher) switcher.hidden = !hasL9;
       if (!hasL9 && level === "9") { level = "10"; paintLevels(); }
+      // Senior Elite tab only when that board is published.
+      var hasSr = !!(data.senior_elite && data.senior_elite.athletes && data.senior_elite.athletes.length);
+      var srBtn = document.querySelector('#rk-level-tabs button[data-level="sr"]');
+      if (srBtn) srBtn.hidden = !hasSr;
+      if (switcher) switcher.classList.toggle("rk-level-tabs-3", hasSr);
+      if (!hasSr && level === "sr") { level = "10"; paintLevels(); }
       renderTable();
       renderMethod();
     })
