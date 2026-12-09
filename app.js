@@ -221,7 +221,7 @@
   // The "How we rank" popup is static HTML in index.html.
   function renderMethod() {
     var updated = document.getElementById("rk-updated");
-    if (updated && data.updated) updated.textContent = "Updated weekly · Last updated " + formatDate(data.updated);
+    if (updated && data.updated) updated.textContent = "Updated daily · Last updated " + formatDate(data.updated);
   }
 
   // "How we rank" popup (Dec 9, 2026): the small i button by the level tabs, the footer link,
