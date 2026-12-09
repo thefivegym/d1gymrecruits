@@ -136,7 +136,7 @@
   "conference": "Big Ten",
   "ticketUrl": "https://umterps.evenue.net/events/GY",
   "ticketKind": "Tickets",
-  "price": "Free admission",
+  "price": "",
   "campUrl": "https://www.marylandgymnasticscamps.com/",
   "campKind": "Camp registration",
   "campDates": "",
@@ -451,9 +451,9 @@
   "price": "Free admission",
   "campUrl": "https://goairforcefalcons.com/sports/2018/6/21/camps-gymnastics-html",
   "campKind": "Camp registration",
-  "campDates": "",
+  "campDates": "June 21–23 and June 23–25, 2027",
   "ticketsConfirmed": false,
-  "campsConfirmed": false
+  "campsConfirmed": true
  },
  {
   "school": "Northern Illinois",
@@ -609,7 +609,7 @@
   "campKind": "Camp registration",
   "campDates": "June 25–26, July 23–24, and Aug. 14, 2027",
   "ticketsConfirmed": false,
-  "campsConfirmed": false
+  "campsConfirmed": true
  },
  {
   "school": "Towson",
