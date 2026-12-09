@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/style.css?v=20261209vc2">
+<link rel="stylesheet" href="/style.css?v=20261209hwr">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://d1gymrecruits.com/#website","name":"D1 Gym Recruits","url":"https://d1gymrecruits.com/"},{"@type":"WebPage","name":"Recruit rankings","url":"https://d1gymrecruits.com/","description":"All-Around and per-event recruit rankings of women's senior elite, junior elite, Level 10, and Level 9 gymnasts on separate tabs, ranked using D1 Gym Recruits' own unique criteria and ranking system.","isPartOf":{"@id":"https://d1gymrecruits.com/#website"}}]}</script>
 </head>
 <body class="recruits-page">
@@ -48,14 +48,16 @@
     <h1 class="rk-title">Recruit rankings</h1>
     <p class="rk-criteria">Ranked using D1 Gym Recruits' own unique criteria and ranking system.</p>
     <p class="rk-updated" id="rk-updated">Updated weekly</p>
-    <p class="rk-lede">Choose the All-Around board or one event at a time. The All-Around board needs a complete four-event all-around; Not Ranked there means there was not enough information to rank her. Each event board ranks that event on its own, so gymnasts who shine on one or two events, the kind colleges recruit as specialists, show up there. There are four tabs, each ranked on its own: Senior Elite, Junior Elite, Level 10, and Level 9. Switch tabs above the board buttons.</p>
   </section>
 
-  <div class="rk-level-tabs" id="rk-level-tabs" role="group" aria-label="Level" hidden>
-    <button type="button" data-level="sr" aria-pressed="false" aria-label="Senior Elite" hidden>Sr Elite</button>
-    <button type="button" data-level="jr" aria-pressed="false" aria-label="Junior Elite" hidden>Jr Elite</button>
-    <button type="button" data-level="10" aria-pressed="true" aria-label="Level 10">Level 10</button>
-    <button type="button" data-level="9" aria-pressed="false" aria-label="Level 9">Level 9</button>
+  <div class="rk-level-row" id="methodology">
+    <div class="rk-level-tabs" id="rk-level-tabs" role="group" aria-label="Level" hidden>
+      <button type="button" data-level="sr" aria-pressed="false" aria-label="Senior Elite" hidden>Sr Elite</button>
+      <button type="button" data-level="jr" aria-pressed="false" aria-label="Junior Elite" hidden>Jr Elite</button>
+      <button type="button" data-level="10" aria-pressed="true" aria-label="Level 10">Level 10</button>
+      <button type="button" data-level="9" aria-pressed="false" aria-label="Level 9">Level 9</button>
+    </div>
+    <button type="button" class="rk-info-btn" id="hwr-open" aria-label="How we rank" aria-haspopup="dialog" aria-controls="hwr-dialog"><span aria-hidden="true">i</span></button>
   </div>
 
   <div class="rk-board-tabs" id="rk-board-tabs" role="tablist" aria-label="Ranking board">
@@ -101,27 +103,65 @@
   </div>
   <p class="rk-empty" id="rk-empty" hidden>No gymnasts match that search.</p>
 
-  <section class="rk-method" id="methodology">
-    <h2>Methodology</h2>
-    <div id="rk-method"></div>
-    <h3>Where this comes from</h3>
-    <div id="rk-coverage"></div>
-    <p class="rk-disclaimer">These rankings are an independent rating built on D1 Gym Recruits' own criteria and ranking system, using Elite, Level 10, and Level 9 competition results: national championships plus regular-season invitationals, state, and regional meets. There are four tabs, Senior Elite, Junior Elite, Level 10, and Level 9, each with an All-Around board and a board for each event: Vault, Bars, Beam, and Floor. Each tab is ranked on its own, and every score is compared only with gymnasts at the same level in the same season, so senior elites are measured against senior elites, junior elites against junior elites, and Level 9 gymnasts against other Level 9 gymnasts. Each gymnast appears on one tab only. Stars are compared across all levels: every gymnast on every tab is placed in one pool, with an adjustment for level, so a star means the same thing on every tab. A ranked Senior Elite is never shown below 4 stars, and a ranked Junior Elite is never shown below 3 stars. Ranks are within each tab. They are not affiliated with or endorsed by USA Gymnastics, the NCAA, or any club or college program. A gymnast who has not competed at a national championship is listed once we can confirm she graduates high school in 2027 or later.</p>
-    <p class="rk-removal">Gymnast or parent/guardian who'd like a name removed? <a href="/remove/">Contact us</a>.</p>
-    <aside class="rk-note" aria-label="A note about these rankings">
-      <p>These rankings are just a ranking system. They take nothing away from the talent, hard work and dedication these gymnasts, or any athletes, put into their sport. Every athlete deserves to be celebrated at every level, as long as they're having fun and giving their best effort with what they have that day.</p>
-    </aside>
-  </section>
 </main>
+
+  <dialog class="hwr-dialog" id="hwr-dialog" aria-labelledby="hwr-title">
+    <div class="hwr-card">
+      <div class="hwr-head">
+        <h2 class="hwr-title" id="hwr-title">How we rank</h2>
+        <button type="button" class="hwr-close" id="hwr-close" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="hwr-body">
+        <p class="hwr-intro">Our rankings are built on D1 Gym Recruits' own criteria, using national championship results from 2023 to 2026 and full-season results (invitationals, state and regional meets) from 2025 and 2026. More recent seasons count more, so what a gymnast is doing now matters most.</p>
+
+        <div class="hwr-block">
+          <h3>Boards</h3>
+          <p>Each tab has an All-Around board and a board for each event: Vault, Bars, Beam and Floor. The All-Around board ranks gymnasts who have competed a complete four-event all-around. Each event board ranks gymnasts on that one event, so a gymnast who shines on one or two events, the kind colleges recruit as specialists, still shows up there.</p>
+        </div>
+
+        <div class="hwr-block">
+          <h3>Tabs</h3>
+          <p>There are four tabs: Senior Elite, Junior Elite, Level 10 and Level 9. Each gymnast appears on one tab only, the one that matches her most recent season, and her rank is compared only with the other gymnasts on that tab.</p>
+        </div>
+
+        <div class="hwr-block">
+          <h3>Stars</h3>
+          <p>Stars are compared across all levels, so a star means the same thing on every tab. A ranked Senior Elite is never shown below 4 stars, and a ranked Junior Elite is never shown below 3 stars.</p>
+        </div>
+
+        <div class="hwr-block">
+          <h3>C and S flags</h3>
+          <p>A <span class="rk-cs rk-cs-c">C</span> next to a name means she has verbally committed to a college program. An <span class="rk-cs rk-cs-s">S</span> means she has signed with one.</p>
+        </div>
+
+        <div class="hwr-block">
+          <h3>Who's listed</h3>
+          <p>The rankings are for gymnasts in the class of 2027 or later who are not yet competing in college.</p>
+        </div>
+
+        <div class="hwr-block">
+          <h3>Updates and removals</h3>
+          <p>We update the rankings every week. Gymnast or parent/guardian who'd like a name removed? <a href="/remove/">Contact us</a>.</p>
+        </div>
+
+        <aside class="rk-note" aria-label="A note about these rankings">
+          <p>These rankings are just a ranking system. They take nothing away from the talent, hard work and dedication these gymnasts, or any athletes, put into their sport. Every athlete deserves to be celebrated at every level, as long as they're having fun and giving their best effort with what they have that day.</p>
+        </aside>
+
+        <p class="hwr-affiliation">These rankings are not affiliated with or endorsed by USA Gymnastics, the NCAA, or any club or college program.</p>
+        <p class="hwr-proprietary">The exact model is proprietary.</p>
+      </div>
+    </div>
+  </dialog>
 
 <footer class="site-footer">
   <div class="wrap">
     <p class="footer-brand">D1 Gym Recruits</p>
     <p>Recruit rankings built on D1 Gym Recruits' own criteria, using national championship results from 2023–2026 and full-season results (invitationals, state and regional meets) from 2025 and 2026. Four tabs: Senior Elite, Junior Elite, Level 10 and Level 9, each with All-Around and event boards. Stars are compared across all levels (Senior Elites at least 4 stars, Junior Elites at least 3), and ranks are within each tab. Updated weekly. Gymnast or parent/guardian who'd like a name removed? <a href="/remove/">Contact us</a>.</p>
-    <p><a href="#methodology">Methodology</a> · <a href="/college-camps/">College Camps</a> · <a href="/college-tickets/">College Tickets</a></p>
+    <p><a href="#how-we-rank" data-hwr-link>How we rank</a> · <a href="/college-camps/">College Camps</a> · <a href="/college-tickets/">College Tickets</a></p>
   </div>
 </footer>
-<script src="/app.js?v=20261209four" defer></script>
-<script src="/views.js?v=20261209vc2" defer></script>
+<script src="/app.js?v=20261209hwr" defer></script>
+<script src="/views.js?v=20261209hwr" defer></script>
 </body>
 </html>

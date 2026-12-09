@@ -46,3 +46,51 @@
   };
   if (document.readyState === "complete") run(); else window.addEventListener("load", run);
 })();
+
+/* Back-to-top button (Dec 9, 2026): appears after about one screen of scrolling; smooth-scrolls to the top
+   (instant when the visitor prefers reduced motion). Sits above the iOS safe-area inset, and lifts above the
+   footer when the footer is on screen so it never covers the footer links. */
+(function () {
+  if (!document.body) return;
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "back-to-top";
+  btn.setAttribute("aria-label", "Back to top");
+  btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  document.body.appendChild(btn);
+
+  var footer = document.querySelector(".site-footer");
+  var reduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  var ticking = false;
+
+  function place() {
+    ticking = false;
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var show = y > window.innerHeight * 0.9;
+    btn.classList.toggle("is-visible", show);
+    btn.setAttribute("aria-hidden", show ? "false" : "true");
+    btn.tabIndex = show ? 0 : -1;
+    var lift = 0;
+    if (footer) {
+      var top = footer.getBoundingClientRect().top;
+      if (top < window.innerHeight) lift = window.innerHeight - top;
+    }
+    btn.style.bottom = "calc(" + Math.round(lift) + "px + 12px + env(safe-area-inset-bottom, 0px))";
+  }
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(place);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+
+  btn.addEventListener("click", function () {
+    var instant = reduce && reduce.matches;
+    try { window.scrollTo({ top: 0, behavior: instant ? "auto" : "smooth" }); }
+    catch (e) { window.scrollTo(0, 0); }
+    var brand = document.querySelector(".brand-link");
+    if (brand) { brand.setAttribute("tabindex", "-1"); brand.focus({ preventScroll: true }); }
+  });
+  place();
+})();

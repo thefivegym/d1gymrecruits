@@ -376,3 +376,173 @@ a { color: var(--deep); }
   .rk-note { margin-top: 20px; padding: 12px 14px; }
   .rk-note p { font-size: .92rem; }
 }
+
+/* "How we rank" info button + popup (Dec 9, 2026). */
+.rk-level-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 22px 0 0;
+  scroll-margin-top: 12px;
+}
+.rk-level-row .rk-level-tabs { flex: 1 1 auto; min-width: 0; margin: 0; }
+.rk-level-row + .rk-board-tabs { margin-top: 10px; }
+.rk-info-btn {
+  flex: none;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--green);
+  background: #fff;
+  color: var(--green);
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: .95rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.rk-info-btn:hover { background: #eef8f1; }
+.rk-info-btn:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+@media (max-width: 360px) { .rk-info-btn { width: 24px; height: 24px; font-size: .88rem; } .rk-level-row { gap: 6px; } }
+
+html.hwr-modal-open, html.hwr-modal-open body { overflow: hidden; }
+.hwr-dialog {
+  box-sizing: border-box;
+  width: min(620px, calc(100% - 24px));
+  max-width: none;
+  max-height: min(86vh, 86dvh);
+  margin: auto;
+  padding: 0;
+  border: 2px solid var(--pink);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 10px 40px rgba(255, 79, 123, .25);
+  overflow: hidden;
+}
+.hwr-dialog::backdrop { background: rgba(46, 158, 91, .38); }
+.hwr-dialog[open] { display: flex; flex-direction: column; }
+.hwr-card { display: flex; flex-direction: column; min-height: 0; max-height: inherit; }
+.hwr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 12px 20px;
+  border-bottom: 2px solid var(--tint);
+  background: #fff;
+}
+.hwr-title {
+  margin: 0;
+  color: var(--pink);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.6rem;
+  letter-spacing: -.01em;
+}
+.hwr-close {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--green);
+  background: #fff;
+  color: var(--deep);
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.hwr-close:hover { background: #eef8f1; }
+.hwr-close:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.hwr-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 14px 20px 20px;
+}
+.hwr-intro { margin: 0 0 12px; line-height: 1.55; }
+.hwr-block {
+  margin: 0 0 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--green);
+  border-radius: 12px;
+  background: #fff;
+}
+.hwr-block h3 {
+  margin: 0 0 4px;
+  color: var(--pink);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+.hwr-block p { margin: 0; line-height: 1.55; }
+.hwr-block a, .hwr-body a { color: var(--deep); font-weight: 700; }
+.hwr-body .rk-note { margin-top: 16px; }
+.hwr-affiliation { margin: 14px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+.hwr-proprietary {
+  margin: 10px 0 0;
+  color: var(--deep);
+  font-weight: 800;
+  font-size: .92rem;
+}
+@media (max-width: 520px) {
+  .hwr-dialog { width: calc(100% - 16px); max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); border-radius: 16px; }
+  .hwr-head { padding: 12px 12px 10px 16px; }
+  .hwr-title { font-size: 1.4rem; }
+  .hwr-body { padding: 12px 14px 16px; }
+}
+
+/* Back-to-top button (Dec 9, 2026): small pink circle, bottom right, shown after about one screen of scrolling. */
+.back-to-top {
+  position: fixed;
+  right: calc(10px + env(safe-area-inset-right, 0px));
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: var(--pink);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 3px 12px rgba(255, 79, 123, .35);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
+}
+.back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity .2s ease, transform .2s ease, visibility 0s;
+}
+.back-to-top svg { width: 20px; height: 20px; display: block; }
+.back-to-top:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.back-to-top[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top { transition: none; transform: none; }
+}
+
+/* Back-to-top lane (Dec 9, 2026): on phones the rankings table stops short of the right edge so the
+   floating button never sits on top of the stars column. */
+@media (max-width: 560px) {
+  .rk-table-wrap { margin-right: 44px; }
+  .back-to-top { width: 38px; height: 38px; right: calc(4px + env(safe-area-inset-right, 0px)); }
+}

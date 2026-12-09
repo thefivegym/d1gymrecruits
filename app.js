@@ -217,32 +217,85 @@
     });
   }
 
+  // Dec 9, 2026: the old Methodology / "Where this comes from" texts are no longer published.
+  // The "How we rank" popup is static HTML in index.html.
   function renderMethod() {
-    var method = data.method;
-    var cover = data.coverage;
-    var host = document.getElementById("rk-method");
-    host.innerHTML = "<p>" + escapeText(method.summary || "") + "</p>";
-
-    var cov = document.getElementById("rk-coverage");
-    var parts = [
-      ["Senior Elite", data.senior_elite && data.senior_elite.coverage],
-      ["Junior Elite", data.junior_elite && data.junior_elite.coverage],
-      ["Level 10", cover],
-      ["Level 9", data.level9 && data.level9.coverage]
-    ];
-    var html = "";
-    parts.forEach(function (part) {
-      var c = part[1];
-      if (!c) return;
-      html += "<h3>" + part[0] + "</h3><p>" + escapeText(c.summary || "") + "</p>" +
-        "<p>" + (c.athletes_published || 0) + " gymnasts are on the " + part[0] + " All-Around board. " +
-        (c.not_ranked || 0) + " are Not Ranked.</p>";
-    });
-    html += "<p>Updated " + escapeText(data.updated || "") + ".</p>";
-    cov.innerHTML = html;
     var updated = document.getElementById("rk-updated");
-    if (data.updated) updated.textContent = "Updated weekly · Last updated " + formatDate(data.updated);
+    if (updated && data.updated) updated.textContent = "Updated weekly · Last updated " + formatDate(data.updated);
   }
+
+  // "How we rank" popup (Dec 9, 2026): the small i button by the level tabs, the footer link,
+  // /?info=1 and the old #methodology / #how-we-rank links all open it.
+  (function setupHowWeRank() {
+    var dialog = document.getElementById("hwr-dialog");
+    if (!dialog) return;
+    var opener = null;
+
+    function openPopup(from) {
+      if (dialog.open) return;
+      opener = from || document.activeElement;
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+      document.documentElement.classList.add("hwr-modal-open");
+      var close = document.getElementById("hwr-close");
+      if (close) close.focus({ preventScroll: true });
+      var body = dialog.querySelector(".hwr-body");
+      if (body) body.scrollTop = 0;
+    }
+
+    function closePopup() {
+      if (!dialog.open) return;
+      if (typeof dialog.close === "function") dialog.close();
+      else dialog.removeAttribute("open");
+    }
+
+    dialog.addEventListener("close", function () {
+      document.documentElement.classList.remove("hwr-modal-open");
+      if (opener && typeof opener.focus === "function") opener.focus({ preventScroll: true });
+      opener = null;
+      // Drop the info flag / old anchors from the address bar without jumping the page.
+      try {
+        var url = new URL(location.href);
+        var changed = false;
+        if (url.searchParams.get("info") === "1") { url.searchParams.delete("info"); changed = true; }
+        var h = url.hash.toLowerCase();
+        if (h === "#methodology" || h === "#how-we-rank") { url.hash = ""; changed = true; }
+        if (changed) history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+      } catch (e) {}
+    });
+
+    // Esc: the dialog fires "cancel"; make sure it closes even where it does not.
+    dialog.addEventListener("cancel", function (e) { e.preventDefault(); closePopup(); });
+
+    // Backdrop tap: a click whose target is the dialog element itself (outside the card).
+    dialog.addEventListener("click", function (e) {
+      if (e.target !== dialog) return;
+      var r = dialog.getBoundingClientRect();
+      var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!inside) closePopup();
+    });
+
+    var closeBtn = document.getElementById("hwr-close");
+    if (closeBtn) closeBtn.addEventListener("click", closePopup);
+
+    var openBtn = document.getElementById("hwr-open");
+    if (openBtn) openBtn.addEventListener("click", function () { openPopup(openBtn); });
+
+    document.querySelectorAll("[data-hwr-link]").forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        openPopup(a);
+      });
+    });
+
+    function wantsOpen() {
+      var h = (location.hash || "").toLowerCase();
+      if (h === "#methodology" || h === "#how-we-rank") return true;
+      try { return new URL(location.href).searchParams.get("info") === "1"; } catch (e) { return false; }
+    }
+    if (wantsOpen()) openPopup(openBtn);
+    window.addEventListener("hashchange", function () { if (wantsOpen()) openPopup(openBtn); });
+  })();
 
   function escapeText(value) {
     return String(value == null ? "" : value)
