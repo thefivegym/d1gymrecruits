@@ -713,7 +713,8 @@
     {
       "rank": 122,
       "name": "Jasmine Robles",
-      "stars": 4
+      "stars": 4,
+      "cs": "C"
     },
     {
       "rank": 123,
@@ -788,7 +789,8 @@
     {
       "rank": 135,
       "name": "Taylor Maul",
-      "stars": 4
+      "stars": 4,
+      "cs": "S"
     },
     {
       "rank": 136,
@@ -869,7 +871,8 @@
     {
       "rank": 150,
       "name": "Paige Pretorius",
-      "stars": 4
+      "stars": 4,
+      "cs": "C"
     },
     {
       "rank": 151,
@@ -1036,7 +1039,8 @@
     {
       "rank": 180,
       "name": "Lailah Danzy",
-      "stars": 4
+      "stars": 4,
+      "cs": "C"
     },
     {
       "rank": 181,
@@ -1259,7 +1263,8 @@
     {
       "rank": 220,
       "name": "Madison Denlinger",
-      "stars": 3
+      "stars": 3,
+      "cs": "C"
     },
     {
       "rank": 221,
@@ -1399,7 +1404,8 @@
     {
       "rank": 247,
       "name": "Erin Halle",
-      "stars": 3
+      "stars": 3,
+      "cs": "C"
     },
     {
       "rank": 248,
@@ -1478,7 +1484,8 @@
     {
       "rank": 262,
       "name": "Giada Gines",
-      "stars": 3
+      "stars": 3,
+      "cs": "S"
     },
     {
       "rank": 263,
@@ -1526,7 +1533,8 @@
     {
       "rank": 271,
       "name": "Paislee Bell",
-      "stars": 3
+      "stars": 3,
+      "cs": "S"
     },
     {
       "rank": 272,
@@ -1631,7 +1639,8 @@
     {
       "rank": 290,
       "name": "Brylee Haws",
-      "stars": 3
+      "stars": 3,
+      "cs": "S"
     },
     {
       "rank": 291,
@@ -1764,7 +1773,8 @@
     {
       "rank": 314,
       "name": "Ellie Ma",
-      "stars": 3
+      "stars": 3,
+      "cs": "S"
     },
     {
       "rank": 315,
@@ -1815,7 +1825,8 @@
     {
       "rank": 324,
       "name": "Wylie Pappas",
-      "stars": 3
+      "stars": 3,
+      "cs": "C"
     },
     {
       "rank": 325,
@@ -1842,7 +1853,8 @@
     {
       "rank": 329,
       "name": "Jaimeson Hubert",
-      "stars": 3
+      "stars": 3,
+      "cs": "S"
     },
     {
       "rank": 330,
@@ -1934,7 +1946,8 @@
     {
       "rank": 346,
       "name": "Claire Downing",
-      "stars": 3
+      "stars": 3,
+      "cs": "S"
     },
     {
       "rank": 347,
@@ -2051,7 +2064,8 @@
     {
       "rank": 368,
       "name": "Abrielle Bianchi",
-      "stars": 3
+      "stars": 3,
+      "cs": "S"
     },
     {
       "rank": 369,
@@ -2066,7 +2080,8 @@
     {
       "rank": 371,
       "name": "Eliana Wong",
-      "stars": 3
+      "stars": 3,
+      "cs": "S"
     },
     {
       "rank": 372,
@@ -2115,7 +2130,8 @@
     {
       "rank": 380,
       "name": "Reagan Geiger",
-      "stars": 3
+      "stars": 3,
+      "cs": "C"
     },
     {
       "rank": 381,
@@ -2183,7 +2199,8 @@
     {
       "rank": 393,
       "name": "Olivia Clark",
-      "stars": 3
+      "stars": 3,
+      "cs": "S"
     },
     {
       "rank": 394,
@@ -2351,7 +2368,8 @@
     {
       "rank": 426,
       "name": "Tabitha Kelly",
-      "stars": 2
+      "stars": 2,
+      "cs": "C"
     },
     {
       "rank": 427,
@@ -2443,7 +2461,8 @@
     {
       "rank": 444,
       "name": "Payton Green",
-      "stars": 2
+      "stars": 2,
+      "cs": "C"
     },
     {
       "rank": 445,
@@ -2497,7 +2516,8 @@
     {
       "rank": 454,
       "name": "Abby Schmitz",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 455,
@@ -2507,7 +2527,8 @@
     {
       "rank": 456,
       "name": "Nia Peterson",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 457,
@@ -2643,7 +2664,8 @@
     {
       "rank": 483,
       "name": "Ashlyn Jensen",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 484,
@@ -2664,7 +2686,8 @@
     {
       "rank": 487,
       "name": "Blakley Kutz",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 488,
@@ -2774,12 +2797,14 @@
     {
       "rank": 508,
       "name": "Nadia Yacoub",
-      "stars": 2
+      "stars": 2,
+      "cs": "C"
     },
     {
       "rank": 509,
       "name": "Melissa Fernandez Rodriguez",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 510,
@@ -2790,7 +2815,8 @@
     {
       "rank": 511,
       "name": "Haley Irving",
-      "stars": 2
+      "stars": 2,
+      "cs": "C"
     },
     {
       "rank": 512,
@@ -2800,7 +2826,8 @@
     {
       "rank": 513,
       "name": "Mia Lauritzen",
-      "stars": 2
+      "stars": 2,
+      "cs": "C"
     },
     {
       "rank": 514,
@@ -2826,7 +2853,8 @@
     {
       "rank": 518,
       "name": "Delaney Fletcher",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 519,
@@ -2851,7 +2879,8 @@
     {
       "rank": 523,
       "name": "Abigail Bernard",
-      "stars": 2
+      "stars": 2,
+      "cs": "C"
     },
     {
       "rank": 524,
@@ -2876,7 +2905,8 @@
     {
       "rank": 528,
       "name": "Teegan Smith",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 529,
@@ -2921,12 +2951,14 @@
     {
       "rank": 537,
       "name": "Tessa Trail",
-      "stars": 2
+      "stars": 2,
+      "cs": "C"
     },
     {
       "rank": 538,
       "name": "Samarah Lorgeat",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 539,
@@ -2992,7 +3024,8 @@
     {
       "rank": 551,
       "name": "Lyla Movahed",
-      "stars": 2
+      "stars": 2,
+      "cs": "C"
     },
     {
       "rank": 552,
@@ -3002,7 +3035,8 @@
     {
       "rank": 553,
       "name": "Alexandria Ocasio",
-      "stars": 2
+      "stars": 2,
+      "cs": "C"
     },
     {
       "rank": 554,
@@ -3027,7 +3061,8 @@
     {
       "rank": 558,
       "name": "Victoria Barton",
-      "stars": 2
+      "stars": 2,
+      "cs": "C"
     },
     {
       "rank": 559,
@@ -3072,7 +3107,8 @@
     {
       "rank": 567,
       "name": "Sarah Torres",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 568,
@@ -3113,7 +3149,8 @@
     {
       "rank": 575,
       "name": "Raleigh Easter",
-      "stars": 2
+      "stars": 2,
+      "cs": "C"
     },
     {
       "rank": 576,
@@ -3143,7 +3180,8 @@
     {
       "rank": 581,
       "name": "Kate Roberts",
-      "stars": 2
+      "stars": 2,
+      "cs": "C"
     },
     {
       "rank": 582,
@@ -3153,7 +3191,8 @@
     {
       "rank": 583,
       "name": "Danica Stoner",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 584,
@@ -3173,7 +3212,8 @@
     {
       "rank": 587,
       "name": "Londyn Baker",
-      "stars": 2
+      "stars": 2,
+      "cs": "C"
     },
     {
       "rank": 588,
@@ -3193,7 +3233,8 @@
     {
       "rank": 591,
       "name": "Leah Pritt",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 592,
@@ -3218,7 +3259,8 @@
     {
       "rank": 596,
       "name": "Reese Koser",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 597,
@@ -3279,7 +3321,8 @@
     {
       "rank": 608,
       "name": "Kiera Bhatia",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 609,
@@ -3304,12 +3347,14 @@
     {
       "rank": 613,
       "name": "Hannah Riccio",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 614,
       "name": "Grace Wede",
-      "stars": 2
+      "stars": 2,
+      "cs": "C"
     },
     {
       "rank": 615,
@@ -3350,7 +3395,8 @@
     {
       "rank": 622,
       "name": "Adriana Seese",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 623,
@@ -3431,7 +3477,8 @@
     {
       "rank": 638,
       "name": "Landry Bobek",
-      "stars": 2
+      "stars": 2,
+      "cs": "C"
     },
     {
       "rank": 639,
@@ -3477,17 +3524,20 @@
     {
       "rank": 647,
       "name": "Mary Vetter",
-      "stars": 2
+      "stars": 2,
+      "cs": "C"
     },
     {
       "rank": 648,
       "name": "Aila McKinley",
-      "stars": 2
+      "stars": 2,
+      "cs": "C"
     },
     {
       "rank": 649,
       "name": "Kelsey Thomas",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 650,
@@ -3587,7 +3637,8 @@
     {
       "rank": 669,
       "name": "Sari Franklin",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 670,
@@ -3607,7 +3658,8 @@
     {
       "rank": 673,
       "name": "Addison Reiser",
-      "stars": 2
+      "stars": 2,
+      "cs": "C"
     },
     {
       "rank": 674,
@@ -3622,7 +3674,8 @@
     {
       "rank": 676,
       "name": "Jocelyn Dahl",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 677,
@@ -3632,7 +3685,8 @@
     {
       "rank": 678,
       "name": "Natalia Nazzal",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 679,
@@ -3727,7 +3781,8 @@
     {
       "rank": 697,
       "name": "Sunny Leibowitz",
-      "stars": 2
+      "stars": 2,
+      "cs": "C"
     },
     {
       "rank": 698,
@@ -3737,7 +3792,8 @@
     {
       "rank": 699,
       "name": "Amanda Deslaurier",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 700,
@@ -3799,7 +3855,8 @@
     {
       "rank": 711,
       "name": "Lauren Malerich",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 712,
@@ -3835,12 +3892,14 @@
     {
       "rank": 718,
       "name": "Jordyn Mock",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 719,
       "name": "Logan Gingrich",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 720,
@@ -3886,7 +3945,8 @@
     {
       "rank": 728,
       "name": "Markell Mattingly",
-      "stars": 2
+      "stars": 2,
+      "cs": "C"
     },
     {
       "rank": 729,
@@ -3966,7 +4026,8 @@
     {
       "rank": 744,
       "name": "Anna Shepherd",
-      "stars": 2
+      "stars": 2,
+      "cs": "S"
     },
     {
       "rank": 745,
@@ -4037,7 +4098,8 @@
     {
       "rank": 758,
       "name": "Jamie McDonough",
-      "stars": 2
+      "stars": 2,
+      "cs": "C"
     },
     {
       "rank": 759,
@@ -4063,7 +4125,8 @@
     {
       "rank": 763,
       "name": "C.J. Burkhart",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 764,
@@ -4183,12 +4246,14 @@
     {
       "rank": 787,
       "name": "Ella Yuro",
-      "stars": 1
+      "stars": 1,
+      "cs": "S"
     },
     {
       "rank": 788,
       "name": "Jenna Kidd",
-      "stars": 1
+      "stars": 1,
+      "cs": "S"
     },
     {
       "rank": 789,
@@ -4198,7 +4263,8 @@
     {
       "rank": 790,
       "name": "Ella Lyle",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 791,
@@ -4224,12 +4290,14 @@
     {
       "rank": 795,
       "name": "Josie Murphy",
-      "stars": 1
+      "stars": 1,
+      "cs": "S"
     },
     {
       "rank": 796,
       "name": "Laila Isaac",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 797,
@@ -4259,7 +4327,8 @@
     {
       "rank": 802,
       "name": "Bailey Reese",
-      "stars": 1
+      "stars": 1,
+      "cs": "S"
     },
     {
       "rank": 803,
@@ -4359,7 +4428,8 @@
     {
       "rank": 822,
       "name": "Drew Eddy",
-      "stars": 1
+      "stars": 1,
+      "cs": "S"
     },
     {
       "rank": 823,
@@ -4374,7 +4444,8 @@
     {
       "rank": 825,
       "name": "Lily Mayer",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 826,
@@ -4434,7 +4505,8 @@
     {
       "rank": 837,
       "name": "Isabella Cox",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 838,
@@ -4575,7 +4647,8 @@
     {
       "rank": 865,
       "name": "Mollie Spanbauer",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 866,
@@ -4585,7 +4658,8 @@
     {
       "rank": 867,
       "name": "Kaitlyn Conway",
-      "stars": 1
+      "stars": 1,
+      "cs": "S"
     },
     {
       "rank": 868,
@@ -4700,7 +4774,8 @@
     {
       "rank": 890,
       "name": "Greta McMurphy",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 891,
@@ -4731,7 +4806,8 @@
     {
       "rank": 896,
       "name": "Elizabeth Wilson",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 897,
@@ -4771,7 +4847,8 @@
     {
       "rank": 904,
       "name": "Hannah Paterson",
-      "stars": 1
+      "stars": 1,
+      "cs": "S"
     },
     {
       "rank": 905,
@@ -4796,17 +4873,20 @@
     {
       "rank": 909,
       "name": "Isabella Trejo",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 910,
       "name": "Anna Bowsher",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 911,
       "name": "Abigail Williams",
-      "stars": 1
+      "stars": 1,
+      "cs": "S"
     },
     {
       "rank": 912,
@@ -4846,7 +4926,8 @@
     {
       "rank": 919,
       "name": "Rylie Jo Baker",
-      "stars": 1
+      "stars": 1,
+      "cs": "S"
     },
     {
       "rank": 920,
@@ -5042,7 +5123,8 @@
     {
       "rank": 958,
       "name": "Chloe Tart",
-      "stars": 1
+      "stars": 1,
+      "cs": "S"
     },
     {
       "rank": 959,
@@ -5057,7 +5139,8 @@
     {
       "rank": 961,
       "name": "Braelyn Brandt",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 962,
@@ -5072,7 +5155,8 @@
     {
       "rank": 964,
       "name": "Hadleigh Faulkner",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 965,
@@ -5162,7 +5246,8 @@
     {
       "rank": 982,
       "name": "Kelsey Andrews",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 983,
@@ -5217,7 +5302,8 @@
     {
       "rank": 993,
       "name": "Eva Iannarelli",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 994,
@@ -5372,7 +5458,8 @@
     {
       "rank": 1024,
       "name": "Lila Mendicino",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 1025,
@@ -5402,7 +5489,8 @@
     {
       "rank": 1030,
       "name": "Meredith McConnell",
-      "stars": 1
+      "stars": 1,
+      "cs": "S"
     },
     {
       "rank": 1031,
@@ -5437,7 +5525,8 @@
     {
       "rank": 1037,
       "name": "Keira Steinmetz",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 1038,
@@ -5462,12 +5551,14 @@
     {
       "rank": 1042,
       "name": "Elle Wegmann",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 1043,
       "name": "Ava Knight",
-      "stars": 1
+      "stars": 1,
+      "cs": "S"
     },
     {
       "rank": 1044,
@@ -5548,7 +5639,8 @@
     {
       "rank": 1059,
       "name": "Ashdyn Ensel",
-      "stars": 1
+      "stars": 1,
+      "cs": "S"
     },
     {
       "rank": 1060,
@@ -5568,7 +5660,8 @@
     {
       "rank": 1063,
       "name": "Breanne Haines",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 1064,
@@ -5588,7 +5681,8 @@
     {
       "rank": 1067,
       "name": "Audrey Minervini",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 1068,
@@ -5698,7 +5792,8 @@
     {
       "rank": 1089,
       "name": "Isabella Pede",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 1090,
@@ -5883,7 +5978,8 @@
     {
       "rank": 1126,
       "name": "Delaney Biles",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 1127,
@@ -5918,7 +6014,8 @@
     {
       "rank": 1133,
       "name": "Sophia Brown",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 1134,
@@ -6013,7 +6110,8 @@
     {
       "rank": 1152,
       "name": "Kate Desimone",
-      "stars": 1
+      "stars": 1,
+      "cs": "S"
     },
     {
       "rank": 1153,
@@ -6049,7 +6147,8 @@
     {
       "rank": 1159,
       "name": "Ariana Franco",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 1160,
@@ -6064,7 +6163,8 @@
     {
       "rank": 1162,
       "name": "Bella Tannuzzo",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 1163,
@@ -6314,7 +6414,8 @@
     {
       "rank": 1212,
       "name": "Cecilia Hayes",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 1213,
@@ -6689,7 +6790,8 @@
     {
       "rank": 1287,
       "name": "Emily Wilson",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 1288,
@@ -6809,7 +6911,8 @@
     {
       "rank": 1311,
       "name": "Mia Skinner",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 1312,
@@ -7005,7 +7108,8 @@
     {
       "rank": 1350,
       "name": "Olivia Simpson",
-      "stars": 1
+      "stars": 1,
+      "cs": "S"
     },
     {
       "rank": 1351,
@@ -7030,7 +7134,8 @@
     {
       "rank": 1355,
       "name": "Whitley Eppes",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 1356,
@@ -7130,7 +7235,8 @@
     {
       "rank": 1375,
       "name": "Maia Ven",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 1376,
@@ -7285,7 +7391,8 @@
     {
       "rank": 1406,
       "name": "Camilla Ruiz",
-      "stars": 1
+      "stars": 1,
+      "cs": "S"
     },
     {
       "rank": 1407,
@@ -7330,7 +7437,8 @@
     {
       "rank": 1415,
       "name": "Abigail Sprangers",
-      "stars": 1
+      "stars": 1,
+      "cs": "S"
     },
     {
       "rank": 1416,
@@ -8056,7 +8164,8 @@
     {
       "rank": 1560,
       "name": "Layla Baker",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 1561,
@@ -8071,7 +8180,8 @@
     {
       "rank": 1563,
       "name": "Logann Shoemaker",
-      "stars": 1
+      "stars": 1,
+      "cs": "C"
     },
     {
       "rank": 1564,
@@ -8296,7 +8406,8 @@
     {
       "rank": null,
       "name": "Ansley Ferguson",
-      "stars": "NR"
+      "stars": "NR",
+      "cs": "C"
     },
     {
       "rank": null,
@@ -8366,7 +8477,8 @@
     {
       "rank": null,
       "name": "Bradey Waugh",
-      "stars": "NR"
+      "stars": "NR",
+      "cs": "S"
     },
     {
       "rank": null,
@@ -8581,7 +8693,8 @@
     {
       "rank": null,
       "name": "Gabriella Kostick",
-      "stars": "NR"
+      "stars": "NR",
+      "cs": "S"
     },
     {
       "rank": null,
@@ -8611,7 +8724,8 @@
     {
       "rank": null,
       "name": "Gracie Beckman",
-      "stars": "NR"
+      "stars": "NR",
+      "cs": "C"
     },
     {
       "rank": null,
@@ -8692,7 +8806,8 @@
     {
       "rank": null,
       "name": "Isabella Harbourt",
-      "stars": "NR"
+      "stars": "NR",
+      "cs": "S"
     },
     {
       "rank": null,
@@ -8747,7 +8862,8 @@
     {
       "rank": null,
       "name": "Julie Charland",
-      "stars": "NR"
+      "stars": "NR",
+      "cs": "C"
     },
     {
       "rank": null,
@@ -8757,7 +8873,8 @@
     {
       "rank": null,
       "name": "KAYLA REJEWSKI",
-      "stars": "NR"
+      "stars": "NR",
+      "cs": "C"
     },
     {
       "rank": null,
@@ -8887,7 +9004,8 @@
     {
       "rank": null,
       "name": "Kylie Hensley",
-      "stars": "NR"
+      "stars": "NR",
+      "cs": "S"
     },
     {
       "rank": null,
@@ -9022,7 +9140,8 @@
     {
       "rank": null,
       "name": "Madison Smith",
-      "stars": "NR"
+      "stars": "NR",
+      "cs": "C"
     },
     {
       "rank": null,
@@ -9042,7 +9161,8 @@
     {
       "rank": null,
       "name": "Makenna Drake",
-      "stars": "NR"
+      "stars": "NR",
+      "cs": "C"
     },
     {
       "rank": null,
@@ -9363,7 +9483,8 @@
     {
       "rank": null,
       "name": "Teagan Bloomstrom",
-      "stars": "NR"
+      "stars": "NR",
+      "cs": "S"
     },
     {
       "rank": null,
@@ -9378,7 +9499,8 @@
     {
       "rank": null,
       "name": "Venus Thor",
-      "stars": "NR"
+      "stars": "NR",
+      "cs": "S"
     },
     {
       "rank": null,
@@ -9649,7 +9771,8 @@
       {
         "rank": 42,
         "name": "Madison Denlinger",
-        "stars": 5
+        "stars": 5,
+        "cs": "C"
       },
       {
         "rank": 43,
@@ -10116,7 +10239,8 @@
       {
         "rank": 125,
         "name": "Jasmine Robles",
-        "stars": 4
+        "stars": 4,
+        "cs": "C"
       },
       {
         "rank": 126,
@@ -10186,7 +10310,8 @@
       {
         "rank": 138,
         "name": "Kate Roberts",
-        "stars": 4
+        "stars": 4,
+        "cs": "C"
       },
       {
         "rank": 139,
@@ -10277,7 +10402,8 @@
       {
         "rank": 155,
         "name": "Brylee Haws",
-        "stars": 4
+        "stars": 4,
+        "cs": "S"
       },
       {
         "rank": 156,
@@ -10331,7 +10457,8 @@
       {
         "rank": 165,
         "name": "Paislee Bell",
-        "stars": 4
+        "stars": 4,
+        "cs": "S"
       },
       {
         "rank": 166,
@@ -10471,7 +10598,8 @@
       {
         "rank": 190,
         "name": "Lailah Danzy",
-        "stars": 4
+        "stars": 4,
+        "cs": "C"
       },
       {
         "rank": 191,
@@ -10673,7 +10801,8 @@
       {
         "rank": 226,
         "name": "Isabella Cox",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 228,
@@ -10683,7 +10812,8 @@
       {
         "rank": 229,
         "name": "Jaimeson Hubert",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 230,
@@ -10759,7 +10889,8 @@
       {
         "rank": 243,
         "name": "Ashlyn Jensen",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 244,
@@ -10779,7 +10910,8 @@
       {
         "rank": 247,
         "name": "Reagan Geiger",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 248,
@@ -10812,7 +10944,8 @@
       {
         "rank": 253,
         "name": "Giada Gines",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 254,
@@ -10939,7 +11072,8 @@
       {
         "rank": 277,
         "name": "Abrielle Bianchi",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 278,
@@ -10966,7 +11100,8 @@
       {
         "rank": 282,
         "name": "Alexandria Ocasio",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 283,
@@ -11139,7 +11274,8 @@
       {
         "rank": 314,
         "name": "Hannah Paterson",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 315,
@@ -11232,7 +11368,8 @@
       {
         "rank": 332,
         "name": "Lauren Malerich",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 333,
@@ -11247,7 +11384,8 @@
       {
         "rank": 335,
         "name": "Keira Steinmetz",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 336,
@@ -11317,7 +11455,8 @@
       {
         "rank": 348,
         "name": "Jordyn Mock",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 349,
@@ -11343,7 +11482,8 @@
       {
         "rank": 353,
         "name": "Ellie Ma",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 354,
@@ -11358,7 +11498,8 @@
       {
         "rank": 356,
         "name": "Hannah Riccio",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 357,
@@ -11373,7 +11514,8 @@
       {
         "rank": 359,
         "name": "Blakley Kutz",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 360,
@@ -11399,12 +11541,14 @@
       {
         "rank": 364,
         "name": "Landry Bobek",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 365,
         "name": "Paige Pretorius",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 366,
@@ -11463,7 +11607,8 @@
       {
         "rank": 376,
         "name": "Abby Schmitz",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 377,
@@ -11488,7 +11633,8 @@
       {
         "rank": 381,
         "name": "Londyn Baker",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 382,
@@ -11599,7 +11745,8 @@
       {
         "rank": 402,
         "name": "Olivia Clark",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 403,
@@ -11634,7 +11781,8 @@
       {
         "rank": 409,
         "name": "Madison Smith",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 409,
@@ -11737,7 +11885,8 @@
       {
         "rank": 429,
         "name": "Jenna Kidd",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 430,
@@ -11842,12 +11991,14 @@
       {
         "rank": 449,
         "name": "Eliana Wong",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 450,
         "name": "Reese Koser",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 451,
@@ -11882,7 +12033,8 @@
       {
         "rank": 457,
         "name": "Bailey Reese",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 458,
@@ -11902,7 +12054,8 @@
       {
         "rank": 461,
         "name": "Hadleigh Faulkner",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 462,
@@ -11978,7 +12131,8 @@
       {
         "rank": 476,
         "name": "Addison Reiser",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 477,
@@ -12024,7 +12178,8 @@
       {
         "rank": 485,
         "name": "Natalia Nazzal",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 486,
@@ -12034,7 +12189,8 @@
       {
         "rank": 487,
         "name": "Samarah Lorgeat",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 488,
@@ -12059,7 +12215,8 @@
       {
         "rank": 492,
         "name": "Melissa Fernandez Rodriguez",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 493,
@@ -12107,7 +12264,8 @@
       {
         "rank": 501,
         "name": "Erin Halle",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 502,
@@ -12127,7 +12285,8 @@
       {
         "rank": 505,
         "name": "Anna Shepherd",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 506,
@@ -12162,7 +12321,8 @@
       {
         "rank": 512,
         "name": "Payton Green",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 513,
@@ -12213,12 +12373,14 @@
       {
         "rank": 522,
         "name": "Tabitha Kelly",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 523,
         "name": "Grace Wede",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 524,
@@ -12268,7 +12430,8 @@
       {
         "rank": 532,
         "name": "Aila McKinley",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 534,
@@ -12452,7 +12615,8 @@
       {
         "rank": 568,
         "name": "Mia Lauritzen",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 569,
@@ -12487,7 +12651,8 @@
       {
         "rank": 575,
         "name": "Abigail Bernard",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 576,
@@ -12507,7 +12672,8 @@
       {
         "rank": 579,
         "name": "Sari Franklin",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 580,
@@ -12523,12 +12689,14 @@
       {
         "rank": 582,
         "name": "Markell Mattingly",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 583,
         "name": "Braelyn Brandt",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 584,
@@ -12575,7 +12743,8 @@
       {
         "rank": 592,
         "name": "Taylor Maul",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 593,
@@ -12676,7 +12845,8 @@
       {
         "rank": 612,
         "name": "Nadia Yacoub",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 613,
@@ -12701,7 +12871,8 @@
       {
         "rank": 617,
         "name": "Laila Isaac",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 618,
@@ -12711,7 +12882,8 @@
       {
         "rank": 619,
         "name": "Gabriella Kostick",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 620,
@@ -12726,7 +12898,8 @@
       {
         "rank": 622,
         "name": "Elizabeth Wilson",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 623,
@@ -12808,7 +12981,8 @@
       {
         "rank": 638,
         "name": "Abigail Sprangers",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 639,
@@ -12849,7 +13023,8 @@
       {
         "rank": 646,
         "name": "Julie Charland",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 647,
@@ -12859,7 +13034,8 @@
       {
         "rank": 648,
         "name": "Kaitlyn Conway",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 649,
@@ -12884,7 +13060,8 @@
       {
         "rank": 653,
         "name": "Drew Eddy",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 654,
@@ -12970,7 +13147,8 @@
       {
         "rank": 670,
         "name": "Isabella Trejo",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 671,
@@ -13051,7 +13229,8 @@
       {
         "rank": 686,
         "name": "Victoria Barton",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 687,
@@ -13072,7 +13251,8 @@
       {
         "rank": 690,
         "name": "Raleigh Easter",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 691,
@@ -13129,7 +13309,8 @@
       {
         "rank": 701,
         "name": "Adriana Seese",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 702,
@@ -13184,7 +13365,8 @@
       {
         "rank": 712,
         "name": "Wylie Pappas",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 713,
@@ -13210,7 +13392,8 @@
       {
         "rank": 717,
         "name": "Jocelyn Dahl",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 718,
@@ -13220,7 +13403,8 @@
       {
         "rank": 719,
         "name": "Nia Peterson",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 720,
@@ -13251,7 +13435,8 @@
       {
         "rank": 725,
         "name": "Elle Wegmann",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 726,
@@ -13327,7 +13512,8 @@
       {
         "rank": 740,
         "name": "Delaney Biles",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 741,
@@ -13432,7 +13618,8 @@
       {
         "rank": 761,
         "name": "Amanda Deslaurier",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 762,
@@ -13473,7 +13660,8 @@
       {
         "rank": 769,
         "name": "Sarah Torres",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 770,
@@ -13498,7 +13686,8 @@
       {
         "rank": 774,
         "name": "Logan Gingrich",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 775,
@@ -13590,7 +13779,8 @@
       {
         "rank": 792,
         "name": "Greta McMurphy",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 793,
@@ -13620,12 +13810,14 @@
       {
         "rank": 798,
         "name": "Lila Mendicino",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 799,
         "name": "Josie Murphy",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 800,
@@ -13645,7 +13837,8 @@
       {
         "rank": 803,
         "name": "Claire Downing",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 804,
@@ -13746,7 +13939,8 @@
       {
         "rank": 823,
         "name": "Chloe Tart",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 824,
@@ -13756,7 +13950,8 @@
       {
         "rank": 825,
         "name": "Bella Tannuzzo",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 826,
@@ -13842,7 +14037,8 @@
       {
         "rank": 842,
         "name": "Kelsey Thomas",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 843,
@@ -13872,7 +14068,8 @@
       {
         "rank": 848,
         "name": "KAYLA REJEWSKI",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 849,
@@ -13983,7 +14180,8 @@
       {
         "rank": 870,
         "name": "Danica Stoner",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 871,
@@ -14073,7 +14271,8 @@
       {
         "rank": 888,
         "name": "Lyla Movahed",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 889,
@@ -14089,7 +14288,8 @@
       {
         "rank": 891,
         "name": "Leah Pritt",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 892,
@@ -14180,7 +14380,8 @@
       {
         "rank": 909,
         "name": "Anna Bowsher",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 910,
@@ -14215,7 +14416,8 @@
       {
         "rank": 916,
         "name": "Rylie Jo Baker",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 917,
@@ -14230,7 +14432,8 @@
       {
         "rank": 919,
         "name": "Cecilia Hayes",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 920,
@@ -14391,7 +14594,8 @@
       {
         "rank": 951,
         "name": "Mollie Spanbauer",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 952,
@@ -14456,7 +14660,8 @@
       {
         "rank": 964,
         "name": "Venus Thor",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 965,
@@ -14497,7 +14702,8 @@
       {
         "rank": 972,
         "name": "Kiera Bhatia",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 973,
@@ -14517,7 +14723,8 @@
       {
         "rank": 976,
         "name": "Sophia Brown",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 977,
@@ -14557,7 +14764,8 @@
       {
         "rank": 984,
         "name": "Haley Irving",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 985,
@@ -14592,7 +14800,8 @@
       {
         "rank": 991,
         "name": "Teegan Smith",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 992,
@@ -14682,7 +14891,8 @@
       {
         "rank": 1009,
         "name": "Lily Mayer",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1010,
@@ -14797,7 +15007,8 @@
       {
         "rank": 1032,
         "name": "Jamie McDonough",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1033,
@@ -14812,7 +15023,8 @@
       {
         "rank": 1035,
         "name": "Eva Iannarelli",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1036,
@@ -14827,12 +15039,14 @@
       {
         "rank": 1038,
         "name": "C.J. Burkhart",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1039,
         "name": "Delaney Fletcher",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1040,
@@ -14939,7 +15153,8 @@
       {
         "rank": 1060,
         "name": "Ella Lyle",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1061,
@@ -15110,7 +15325,8 @@
       {
         "rank": 1094,
         "name": "Sunny Leibowitz",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1095,
@@ -15470,7 +15686,8 @@
       {
         "rank": 1164,
         "name": "Maia Ven",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1164,
@@ -15535,7 +15752,8 @@
       {
         "rank": 1178,
         "name": "Audrey Minervini",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1179,
@@ -15693,7 +15911,8 @@
       {
         "rank": 1209,
         "name": "Abigail Williams",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1210,
@@ -15703,7 +15922,8 @@
       {
         "rank": 1211,
         "name": "Isabella Pede",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1212,
@@ -15833,7 +16053,8 @@
       {
         "rank": 1237,
         "name": "Mary Vetter",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1238,
@@ -15848,7 +16069,8 @@
       {
         "rank": 1240,
         "name": "Meredith McConnell",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1241,
@@ -15903,7 +16125,8 @@
       {
         "rank": 1251,
         "name": "Ella Yuro",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1252,
@@ -16398,7 +16621,8 @@
       {
         "rank": 1350,
         "name": "Tessa Trail",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1351,
@@ -16458,7 +16682,8 @@
       {
         "rank": 1362,
         "name": "Mia Skinner",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1363,
@@ -16488,7 +16713,8 @@
       {
         "rank": 1368,
         "name": "Layla Baker",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1369,
@@ -16654,7 +16880,8 @@
       {
         "rank": 1401,
         "name": "Ansley Ferguson",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1402,
@@ -16804,7 +17031,8 @@
       {
         "rank": 1431,
         "name": "Logann Shoemaker",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1432,
@@ -16824,7 +17052,8 @@
       {
         "rank": 1435,
         "name": "Camilla Ruiz",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1436,
@@ -16889,7 +17118,8 @@
       {
         "rank": 1448,
         "name": "Ava Knight",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1449,
@@ -16909,7 +17139,8 @@
       {
         "rank": 1452,
         "name": "Emily Wilson",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1453,
@@ -17004,12 +17235,14 @@
       {
         "rank": 1471,
         "name": "Breanne Haines",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1472,
         "name": "Kelsey Andrews",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1473,
@@ -17064,7 +17297,8 @@
       {
         "rank": 1483,
         "name": "Ashdyn Ensel",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1484,
@@ -17219,7 +17453,8 @@
       {
         "rank": 1514,
         "name": "Ariana Franco",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1515,
@@ -17515,7 +17750,8 @@
       {
         "rank": 1573,
         "name": "Kate Desimone",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1574,
@@ -17810,7 +18046,8 @@
       {
         "rank": 1632,
         "name": "Olivia Simpson",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1633,
@@ -18100,7 +18337,8 @@
       {
         "rank": 1690,
         "name": "Whitley Eppes",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1691,
@@ -18130,7 +18368,8 @@
       {
         "rank": 1696,
         "name": "Bradey Waugh",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1697,
@@ -18403,7 +18642,8 @@
       {
         "rank": 33,
         "name": "Paige Pretorius",
-        "stars": 5
+        "stars": 5,
+        "cs": "C"
       },
       {
         "rank": 34,
@@ -18507,7 +18747,8 @@
       {
         "rank": 51,
         "name": "Paislee Bell",
-        "stars": 5
+        "stars": 5,
+        "cs": "S"
       },
       {
         "rank": 52,
@@ -19161,7 +19402,8 @@
       {
         "rank": 168,
         "name": "Jasmine Robles",
-        "stars": 4
+        "stars": 4,
+        "cs": "C"
       },
       {
         "rank": 169,
@@ -19194,7 +19436,8 @@
       {
         "rank": 174,
         "name": "Jamie McDonough",
-        "stars": 4
+        "stars": 4,
+        "cs": "C"
       },
       {
         "rank": 175,
@@ -19235,7 +19478,8 @@
       {
         "rank": 181,
         "name": "Lailah Danzy",
-        "stars": 4
+        "stars": 4,
+        "cs": "C"
       },
       {
         "rank": 182,
@@ -19265,7 +19509,8 @@
       {
         "rank": 187,
         "name": "C.J. Burkhart",
-        "stars": 4
+        "stars": 4,
+        "cs": "C"
       },
       {
         "rank": 188,
@@ -19325,7 +19570,8 @@
       {
         "rank": 198,
         "name": "Sunny Leibowitz",
-        "stars": 4
+        "stars": 4,
+        "cs": "C"
       },
       {
         "rank": 199,
@@ -19392,7 +19638,8 @@
       {
         "rank": 210,
         "name": "Jaimeson Hubert",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 211,
@@ -19418,7 +19665,8 @@
       {
         "rank": 215,
         "name": "Claire Downing",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 216,
@@ -19490,7 +19738,8 @@
       {
         "rank": 228,
         "name": "Wylie Pappas",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 229,
@@ -19527,7 +19776,8 @@
       {
         "rank": 235,
         "name": "Erin Halle",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 236,
@@ -19614,7 +19864,8 @@
       {
         "rank": 251,
         "name": "Julie Charland",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 252,
@@ -19910,7 +20161,8 @@
       {
         "rank": 306,
         "name": "Tabitha Kelly",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 307,
@@ -19925,7 +20177,8 @@
       {
         "rank": 309,
         "name": "Abby Schmitz",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 310,
@@ -19945,17 +20198,20 @@
       {
         "rank": 313,
         "name": "Gabriella Kostick",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 314,
         "name": "Taylor Maul",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 315,
         "name": "Raleigh Easter",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 316,
@@ -20026,7 +20282,8 @@
       {
         "rank": 329,
         "name": "Abrielle Bianchi",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 330,
@@ -20108,7 +20365,8 @@
       {
         "rank": 344,
         "name": "Makenna Drake",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 345,
@@ -20294,7 +20552,8 @@
       {
         "rank": 379,
         "name": "Giada Gines",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 380,
@@ -20330,7 +20589,8 @@
       {
         "rank": 386,
         "name": "Delaney Fletcher",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 387,
@@ -20386,7 +20646,8 @@
       {
         "rank": 397,
         "name": "Ashlyn Jensen",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 398,
@@ -20522,7 +20783,8 @@
       {
         "rank": 423,
         "name": "Brylee Haws",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 424,
@@ -20537,7 +20799,8 @@
       {
         "rank": 426,
         "name": "Ava Knight",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 427,
@@ -20588,7 +20851,8 @@
       {
         "rank": 436,
         "name": "Anna Shepherd",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 437,
@@ -20656,7 +20920,8 @@
       {
         "rank": 449,
         "name": "Melissa Fernandez Rodriguez",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 450,
@@ -20701,7 +20966,8 @@
       {
         "rank": 458,
         "name": "Sarah Torres",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 459,
@@ -20816,7 +21082,8 @@
       {
         "rank": 480,
         "name": "Aila McKinley",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 481,
@@ -20851,7 +21118,8 @@
       {
         "rank": 487,
         "name": "Ellie Ma",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 488,
@@ -20872,7 +21140,8 @@
       {
         "rank": 491,
         "name": "Chloe Tart",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 492,
@@ -20928,7 +21197,8 @@
       {
         "rank": 502,
         "name": "Jenna Kidd",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 503,
@@ -20950,7 +21220,8 @@
       {
         "rank": 506,
         "name": "Ella Yuro",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 507,
@@ -21010,12 +21281,14 @@
       {
         "rank": 518,
         "name": "Reese Koser",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 519,
         "name": "Mia Lauritzen",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 520,
@@ -21085,7 +21358,8 @@
       {
         "rank": 533,
         "name": "Kelsey Thomas",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 534,
@@ -21095,12 +21369,14 @@
       {
         "rank": 535,
         "name": "Anna Bowsher",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 536,
         "name": "Amanda Deslaurier",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 537,
@@ -21125,7 +21401,8 @@
       {
         "rank": 541,
         "name": "Gracie Beckman",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 542,
@@ -21151,7 +21428,8 @@
       {
         "rank": 546,
         "name": "Tessa Trail",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 547,
@@ -21166,17 +21444,20 @@
       {
         "rank": 549,
         "name": "Samarah Lorgeat",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 550,
         "name": "Logan Gingrich",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 551,
         "name": "Madison Denlinger",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 552,
@@ -21221,7 +21502,8 @@
       {
         "rank": 560,
         "name": "KAYLA REJEWSKI",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 561,
@@ -21322,7 +21604,8 @@
       {
         "rank": 580,
         "name": "Nia Peterson",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 581,
@@ -21342,7 +21625,8 @@
       {
         "rank": 584,
         "name": "Reagan Geiger",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 585,
@@ -21383,7 +21667,8 @@
       {
         "rank": 592,
         "name": "Nadia Yacoub",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 593,
@@ -21408,7 +21693,8 @@
       {
         "rank": 597,
         "name": "Olivia Clark",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 598,
@@ -21423,7 +21709,8 @@
       {
         "rank": 600,
         "name": "Mary Vetter",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 601,
@@ -21464,7 +21751,8 @@
       {
         "rank": 608,
         "name": "Eliana Wong",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 609,
@@ -21509,7 +21797,8 @@
       {
         "rank": 617,
         "name": "Teegan Smith",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 618,
@@ -21585,7 +21874,8 @@
       {
         "rank": 632,
         "name": "Adriana Seese",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 633,
@@ -21683,7 +21973,8 @@
       {
         "rank": 651,
         "name": "Haley Irving",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 652,
@@ -21738,7 +22029,8 @@
       {
         "rank": 662,
         "name": "Cecilia Hayes",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 663,
@@ -21758,7 +22050,8 @@
       {
         "rank": 666,
         "name": "Payton Green",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 667,
@@ -21805,7 +22098,8 @@
       {
         "rank": 675,
         "name": "Sari Franklin",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 676,
@@ -21815,7 +22109,8 @@
       {
         "rank": 677,
         "name": "Kate Desimone",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 678,
@@ -21870,7 +22165,8 @@
       {
         "rank": 688,
         "name": "Eva Iannarelli",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 689,
@@ -21973,17 +22269,20 @@
       {
         "rank": 708,
         "name": "Danica Stoner",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 709,
         "name": "Josie Murphy",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 710,
         "name": "Alexandria Ocasio",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 711,
@@ -21999,7 +22298,8 @@
       {
         "rank": 713,
         "name": "Kate Roberts",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 714,
@@ -22030,7 +22330,8 @@
       {
         "rank": 719,
         "name": "Londyn Baker",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 720,
@@ -22105,7 +22406,8 @@
       {
         "rank": 734,
         "name": "Abigail Bernard",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 735,
@@ -22186,7 +22488,8 @@
       {
         "rank": 750,
         "name": "Laila Isaac",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 751,
@@ -22452,7 +22755,8 @@
       {
         "rank": 802,
         "name": "Lyla Movahed",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 803,
@@ -22487,7 +22791,8 @@
       {
         "rank": 809,
         "name": "Greta McMurphy",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 810,
@@ -22542,7 +22847,8 @@
       {
         "rank": 820,
         "name": "Markell Mattingly",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 821,
@@ -22578,7 +22884,8 @@
       {
         "rank": 827,
         "name": "Mollie Spanbauer",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 828,
@@ -22725,7 +23032,8 @@
       {
         "rank": 856,
         "name": "Sophia Brown",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 857,
@@ -22932,7 +23240,8 @@
       {
         "rank": 897,
         "name": "Kiera Bhatia",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 898,
@@ -22972,7 +23281,8 @@
       {
         "rank": 905,
         "name": "Audrey Minervini",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 906,
@@ -22992,7 +23302,8 @@
       {
         "rank": 909,
         "name": "Isabella Pede",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 910,
@@ -23037,12 +23348,14 @@
       {
         "rank": 918,
         "name": "Lily Mayer",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 919,
         "name": "Elle Wegmann",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 920,
@@ -23272,7 +23585,8 @@
       {
         "rank": 964,
         "name": "Landry Bobek",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 965,
@@ -23302,7 +23616,8 @@
       {
         "rank": 970,
         "name": "Leah Pritt",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 971,
@@ -23392,7 +23707,8 @@
       {
         "rank": 988,
         "name": "Rylie Jo Baker",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 989,
@@ -23402,7 +23718,8 @@
       {
         "rank": 990,
         "name": "Victoria Barton",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 991,
@@ -23412,7 +23729,8 @@
       {
         "rank": 992,
         "name": "Ella Lyle",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 993,
@@ -23487,7 +23805,8 @@
       {
         "rank": 1007,
         "name": "Isabella Trejo",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1008,
@@ -23552,7 +23871,8 @@
       {
         "rank": 1020,
         "name": "Addison Reiser",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1021,
@@ -23828,7 +24148,8 @@
       {
         "rank": 1075,
         "name": "Hannah Paterson",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1076,
@@ -23883,7 +24204,8 @@
       {
         "rank": 1086,
         "name": "Jordyn Mock",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1087,
@@ -23958,7 +24280,8 @@
       {
         "rank": 1101,
         "name": "Breanne Haines",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1102,
@@ -24054,7 +24377,8 @@
       {
         "rank": 1120,
         "name": "Bailey Reese",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1121,
@@ -24064,7 +24388,8 @@
       {
         "rank": 1122,
         "name": "Ashdyn Ensel",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1123,
@@ -24104,7 +24429,8 @@
       {
         "rank": 1130,
         "name": "Grace Wede",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1131,
@@ -24144,7 +24470,8 @@
       {
         "rank": 1138,
         "name": "Lauren Malerich",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1139,
@@ -24169,7 +24496,8 @@
       {
         "rank": 1143,
         "name": "Lila Mendicino",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1144,
@@ -24260,7 +24588,8 @@
       {
         "rank": 1161,
         "name": "Meredith McConnell",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1162,
@@ -24280,7 +24609,8 @@
       {
         "rank": 1165,
         "name": "Hannah Riccio",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1166,
@@ -24310,12 +24640,14 @@
       {
         "rank": 1171,
         "name": "Drew Eddy",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1172,
         "name": "Jocelyn Dahl",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1173,
@@ -24325,7 +24657,8 @@
       {
         "rank": 1174,
         "name": "Mia Skinner",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1175,
@@ -24430,7 +24763,8 @@
       {
         "rank": 1195,
         "name": "Emily Wilson",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1196,
@@ -24580,7 +24914,8 @@
       {
         "rank": 1225,
         "name": "Natalia Nazzal",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1226,
@@ -24605,7 +24940,8 @@
       {
         "rank": 1230,
         "name": "Ariana Franco",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1231,
@@ -24715,7 +25051,8 @@
       {
         "rank": 1252,
         "name": "Delaney Biles",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1253,
@@ -24835,7 +25172,8 @@
       {
         "rank": 1276,
         "name": "Venus Thor",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1277,
@@ -24870,7 +25208,8 @@
       {
         "rank": 1283,
         "name": "Braelyn Brandt",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1284,
@@ -24885,7 +25224,8 @@
       {
         "rank": 1286,
         "name": "Elizabeth Wilson",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1287,
@@ -25010,7 +25350,8 @@
       {
         "rank": 1311,
         "name": "Abigail Williams",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1312,
@@ -25085,7 +25426,8 @@
       {
         "rank": 1326,
         "name": "Hadleigh Faulkner",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1327,
@@ -25125,7 +25467,8 @@
       {
         "rank": 1334,
         "name": "Camilla Ruiz",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1335,
@@ -25180,12 +25523,14 @@
       {
         "rank": 1345,
         "name": "Bella Tannuzzo",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1346,
         "name": "Kaitlyn Conway",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1347,
@@ -25285,7 +25630,8 @@
       {
         "rank": 1366,
         "name": "Kelsey Andrews",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1367,
@@ -25405,7 +25751,8 @@
       {
         "rank": 1390,
         "name": "Blakley Kutz",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1391,
@@ -25540,7 +25887,8 @@
       {
         "rank": 1417,
         "name": "Abigail Sprangers",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1418,
@@ -25585,7 +25933,8 @@
       {
         "rank": 1426,
         "name": "Olivia Simpson",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1427,
@@ -25625,7 +25974,8 @@
       {
         "rank": 1434,
         "name": "Ansley Ferguson",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1435,
@@ -25845,7 +26195,8 @@
       {
         "rank": 1478,
         "name": "Keira Steinmetz",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1479,
@@ -25978,7 +26329,8 @@
       {
         "rank": 1504,
         "name": "Kylie Hensley",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1505,
@@ -26079,7 +26431,8 @@
       {
         "rank": 1524,
         "name": "Layla Baker",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1525,
@@ -26239,7 +26592,8 @@
       {
         "rank": 1556,
         "name": "Whitley Eppes",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1557,
@@ -26384,7 +26738,8 @@
       {
         "rank": 1585,
         "name": "Isabella Cox",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1586,
@@ -26735,7 +27090,8 @@
       {
         "rank": 1655,
         "name": "Maia Ven",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1656,
@@ -26770,7 +27126,8 @@
       {
         "rank": 1662,
         "name": "Logann Shoemaker",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1663,
@@ -27091,7 +27448,8 @@
       {
         "rank": 38,
         "name": "Taylor Maul",
-        "stars": 5
+        "stars": 5,
+        "cs": "S"
       },
       {
         "rank": 39,
@@ -27778,7 +28136,8 @@
       {
         "rank": 161,
         "name": "Jasmine Robles",
-        "stars": 4
+        "stars": 4,
+        "cs": "C"
       },
       {
         "rank": 162,
@@ -27959,7 +28318,8 @@
       {
         "rank": 193,
         "name": "Haley Irving",
-        "stars": 4
+        "stars": 4,
+        "cs": "C"
       },
       {
         "rank": 194,
@@ -28103,17 +28463,20 @@
       {
         "rank": 219,
         "name": "Lyla Movahed",
-        "stars": 4
+        "stars": 4,
+        "cs": "C"
       },
       {
         "rank": 220,
         "name": "Kelsey Andrews",
-        "stars": 4
+        "stars": 4,
+        "cs": "C"
       },
       {
         "rank": 221,
         "name": "Erin Halle",
-        "stars": 4
+        "stars": 4,
+        "cs": "C"
       },
       {
         "rank": 222,
@@ -28193,7 +28556,8 @@
       {
         "rank": 236,
         "name": "Tessa Trail",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 237,
@@ -28229,7 +28593,8 @@
       {
         "rank": 243,
         "name": "Mary Vetter",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 244,
@@ -28251,7 +28616,8 @@
       {
         "rank": 247,
         "name": "Paislee Bell",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 248,
@@ -28328,7 +28694,8 @@
       {
         "rank": 262,
         "name": "Wylie Pappas",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 263,
@@ -28366,7 +28733,8 @@
       {
         "rank": 269,
         "name": "Paige Pretorius",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 270,
@@ -28551,7 +28919,8 @@
       {
         "rank": 304,
         "name": "Madison Denlinger",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 305,
@@ -28581,7 +28950,8 @@
       {
         "rank": 310,
         "name": "Makenna Drake",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 311,
@@ -28626,7 +28996,8 @@
       {
         "rank": 318,
         "name": "Venus Thor",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 319,
@@ -28659,7 +29030,8 @@
       {
         "rank": 324,
         "name": "Delaney Fletcher",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 325,
@@ -28715,7 +29087,8 @@
       {
         "rank": 334,
         "name": "Olivia Clark",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 335,
@@ -28741,7 +29114,8 @@
       {
         "rank": 339,
         "name": "Victoria Barton",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 340,
@@ -28756,7 +29130,8 @@
       {
         "rank": 342,
         "name": "Payton Green",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 343,
@@ -28833,7 +29208,8 @@
       {
         "rank": 357,
         "name": "Eliana Wong",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 358,
@@ -28929,7 +29305,8 @@
       {
         "rank": 375,
         "name": "Hannah Riccio",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 376,
@@ -29027,7 +29404,8 @@
       {
         "rank": 394,
         "name": "Teagan Bloomstrom",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 395,
@@ -29069,7 +29447,8 @@
       {
         "rank": 402,
         "name": "Lauren Malerich",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 403,
@@ -29132,7 +29511,8 @@
       {
         "rank": 414,
         "name": "Teegan Smith",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 415,
@@ -29157,7 +29537,8 @@
       {
         "rank": 419,
         "name": "Leah Pritt",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 420,
@@ -29204,7 +29585,8 @@
       {
         "rank": 428,
         "name": "Isabella Cox",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 429,
@@ -29264,7 +29646,8 @@
       {
         "rank": 440,
         "name": "Ellie Ma",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 441,
@@ -29291,12 +29674,14 @@
       {
         "rank": 445,
         "name": "Reagan Geiger",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 446,
         "name": "Giada Gines",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 447,
@@ -29311,7 +29696,8 @@
       {
         "rank": 449,
         "name": "Blakley Kutz",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 450,
@@ -29322,7 +29708,8 @@
       {
         "rank": 451,
         "name": "Nia Peterson",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 452,
@@ -29347,7 +29734,8 @@
       {
         "rank": 456,
         "name": "Isabella Harbourt",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 457,
@@ -29517,7 +29905,8 @@
       {
         "rank": 489,
         "name": "Sari Franklin",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 490,
@@ -29532,7 +29921,8 @@
       {
         "rank": 492,
         "name": "Audrey Minervini",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 493,
@@ -29552,7 +29942,8 @@
       {
         "rank": 496,
         "name": "Brylee Haws",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 497,
@@ -29607,7 +29998,8 @@
       {
         "rank": 507,
         "name": "Aila McKinley",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 508,
@@ -29622,7 +30014,8 @@
       {
         "rank": 510,
         "name": "Natalia Nazzal",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 511,
@@ -29667,7 +30060,8 @@
       {
         "rank": 519,
         "name": "Samarah Lorgeat",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 520,
@@ -29712,7 +30106,8 @@
       {
         "rank": 528,
         "name": "Ella Lyle",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 529,
@@ -29856,7 +30251,8 @@
       {
         "rank": 556,
         "name": "Ashlyn Jensen",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 557,
@@ -29923,7 +30319,8 @@
       {
         "rank": 569,
         "name": "Chloe Tart",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 570,
@@ -29993,7 +30390,8 @@
       {
         "rank": 583,
         "name": "Sunny Leibowitz",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 584,
@@ -30068,7 +30466,8 @@
       {
         "rank": 598,
         "name": "Abigail Bernard",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 599,
@@ -30083,22 +30482,26 @@
       {
         "rank": 601,
         "name": "Londyn Baker",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 602,
         "name": "Nadia Yacoub",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 603,
         "name": "Lailah Danzy",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 604,
         "name": "Amanda Deslaurier",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 605,
@@ -30113,7 +30516,8 @@
       {
         "rank": 607,
         "name": "Mia Lauritzen",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 608,
@@ -30138,7 +30542,8 @@
       {
         "rank": 612,
         "name": "Greta McMurphy",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 613,
@@ -30183,7 +30588,8 @@
       {
         "rank": 621,
         "name": "Abrielle Bianchi",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 622,
@@ -30194,12 +30600,14 @@
       {
         "rank": 623,
         "name": "Julie Charland",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 624,
         "name": "Abigail Williams",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 625,
@@ -30241,7 +30649,8 @@
       {
         "rank": 632,
         "name": "Jordyn Mock",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 633,
@@ -30322,7 +30731,8 @@
       {
         "rank": 648,
         "name": "Lila Mendicino",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 649,
@@ -30342,7 +30752,8 @@
       {
         "rank": 652,
         "name": "Tabitha Kelly",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 653,
@@ -30533,7 +30944,8 @@
       {
         "rank": 689,
         "name": "Bailey Reese",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 690,
@@ -30626,7 +31038,8 @@
       {
         "rank": 707,
         "name": "Grace Wede",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 708,
@@ -30636,7 +31049,8 @@
       {
         "rank": 709,
         "name": "Bella Tannuzzo",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 710,
@@ -30718,7 +31132,8 @@
       {
         "rank": 725,
         "name": "Adriana Seese",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 726,
@@ -30813,7 +31228,8 @@
       {
         "rank": 744,
         "name": "Alexandria Ocasio",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 745,
@@ -30962,7 +31378,8 @@
       {
         "rank": 773,
         "name": "Addison Reiser",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 774,
@@ -30977,7 +31394,8 @@
       {
         "rank": 776,
         "name": "Claire Downing",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 777,
@@ -31034,7 +31452,8 @@
       {
         "rank": 787,
         "name": "Keira Steinmetz",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 788,
@@ -31079,7 +31498,8 @@
       {
         "rank": 796,
         "name": "Kiera Bhatia",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 797,
@@ -31159,7 +31579,8 @@
       {
         "rank": 812,
         "name": "C.J. Burkhart",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 813,
@@ -31289,7 +31710,8 @@
       {
         "rank": 838,
         "name": "Anna Bowsher",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 839,
@@ -31304,7 +31726,8 @@
       {
         "rank": 841,
         "name": "Mollie Spanbauer",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 842,
@@ -31319,7 +31742,8 @@
       {
         "rank": 844,
         "name": "Braelyn Brandt",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 845,
@@ -31481,7 +31905,8 @@
       {
         "rank": 876,
         "name": "Lily Mayer",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 877,
@@ -31501,12 +31926,14 @@
       {
         "rank": 880,
         "name": "Hadleigh Faulkner",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 881,
         "name": "Ariana Franco",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 882,
@@ -31556,7 +31983,8 @@
       {
         "rank": 891,
         "name": "Kaitlyn Conway",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 892,
@@ -31606,12 +32034,14 @@
       {
         "rank": 901,
         "name": "Danica Stoner",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 902,
         "name": "Landry Bobek",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 903,
@@ -31807,7 +32237,8 @@
       {
         "rank": 941,
         "name": "Jocelyn Dahl",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 942,
@@ -31832,7 +32263,8 @@
       {
         "rank": 946,
         "name": "Markell Mattingly",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 947,
@@ -31912,7 +32344,8 @@
       {
         "rank": 962,
         "name": "Abigail Sprangers",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 963,
@@ -31927,7 +32360,8 @@
       {
         "rank": 965,
         "name": "Sarah Torres",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 966,
@@ -31942,7 +32376,8 @@
       {
         "rank": 968,
         "name": "Breanne Haines",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 969,
@@ -31957,7 +32392,8 @@
       {
         "rank": 971,
         "name": "Abby Schmitz",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 972,
@@ -31978,7 +32414,8 @@
       {
         "rank": 975,
         "name": "Kate Roberts",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 976,
@@ -31998,7 +32435,8 @@
       {
         "rank": 979,
         "name": "Ella Yuro",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 980,
@@ -32023,7 +32461,8 @@
       {
         "rank": 984,
         "name": "Drew Eddy",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 985,
@@ -32128,7 +32567,8 @@
       {
         "rank": 1005,
         "name": "Elizabeth Wilson",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1006,
@@ -32204,7 +32644,8 @@
       {
         "rank": 1020,
         "name": "Jamie McDonough",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1021,
@@ -32219,7 +32660,8 @@
       {
         "rank": 1023,
         "name": "Jaimeson Hubert",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1024,
@@ -32329,7 +32771,8 @@
       {
         "rank": 1045,
         "name": "Melissa Fernandez Rodriguez",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1046,
@@ -32360,7 +32803,8 @@
       {
         "rank": 1051,
         "name": "Meredith McConnell",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1052,
@@ -32390,7 +32834,8 @@
       {
         "rank": 1057,
         "name": "Mia Skinner",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1058,
@@ -32470,7 +32915,8 @@
       {
         "rank": 1073,
         "name": "Anna Shepherd",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1074,
@@ -32480,7 +32926,8 @@
       {
         "rank": 1075,
         "name": "Kelsey Thomas",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1076,
@@ -32530,7 +32977,8 @@
       {
         "rank": 1085,
         "name": "Josie Murphy",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1086,
@@ -32602,7 +33050,8 @@
       {
         "rank": 1096,
         "name": "Madison Smith",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1100,
@@ -32652,7 +33101,8 @@
       {
         "rank": 1109,
         "name": "Elle Wegmann",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1110,
@@ -32662,12 +33112,14 @@
       {
         "rank": 1111,
         "name": "Ashdyn Ensel",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1112,
         "name": "Delaney Biles",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1113,
@@ -32808,7 +33260,8 @@
       {
         "rank": 1140,
         "name": "Isabella Pede",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1141,
@@ -32964,7 +33417,8 @@
       {
         "rank": 1171,
         "name": "Logan Gingrich",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1172,
@@ -32979,7 +33433,8 @@
       {
         "rank": 1174,
         "name": "Eva Iannarelli",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1175,
@@ -33069,7 +33524,8 @@
       {
         "rank": 1192,
         "name": "Laila Isaac",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1193,
@@ -33244,7 +33700,8 @@
       {
         "rank": 1227,
         "name": "Reese Koser",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1228,
@@ -33314,7 +33771,8 @@
       {
         "rank": 1240,
         "name": "Maia Ven",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1242,
@@ -33354,7 +33812,8 @@
       {
         "rank": 1249,
         "name": "Kate Desimone",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1250,
@@ -33439,7 +33898,8 @@
       {
         "rank": 1266,
         "name": "Raleigh Easter",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1267,
@@ -33449,7 +33909,8 @@
       {
         "rank": 1268,
         "name": "Isabella Trejo",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1269,
@@ -33584,7 +34045,8 @@
       {
         "rank": 1295,
         "name": "Ava Knight",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1296,
@@ -33689,7 +34151,8 @@
       {
         "rank": 1316,
         "name": "Cecilia Hayes",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1317,
@@ -33699,7 +34162,8 @@
       {
         "rank": 1318,
         "name": "Jenna Kidd",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1319,
@@ -33724,7 +34188,8 @@
       {
         "rank": 1323,
         "name": "Rylie Jo Baker",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1324,
@@ -33947,7 +34412,8 @@
       {
         "rank": 1367,
         "name": "Kylie Hensley",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1368,
@@ -34047,7 +34513,8 @@
       {
         "rank": 1387,
         "name": "Olivia Simpson",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1388,
@@ -34344,7 +34811,8 @@
       {
         "rank": 1446,
         "name": "Emily Wilson",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1447,
@@ -34384,7 +34852,8 @@
       {
         "rank": 1454,
         "name": "Logann Shoemaker",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1455,
@@ -34464,7 +34933,8 @@
       {
         "rank": 1470,
         "name": "Ansley Ferguson",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1471,
@@ -34479,7 +34949,8 @@
       {
         "rank": 1473,
         "name": "Hannah Paterson",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1474,
@@ -35040,7 +35511,8 @@
       {
         "rank": 1585,
         "name": "Whitley Eppes",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1586,
@@ -35145,7 +35617,8 @@
       {
         "rank": 1606,
         "name": "Camilla Ruiz",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1607,
@@ -35265,7 +35738,8 @@
       {
         "rank": 1630,
         "name": "Layla Baker",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1631,
@@ -35385,7 +35859,8 @@
       {
         "rank": 1654,
         "name": "Sophia Brown",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1655,
@@ -36660,7 +37135,8 @@
       {
         "rank": 123,
         "name": "Paige Pretorius",
-        "stars": 4
+        "stars": 4,
+        "cs": "C"
       },
       {
         "rank": 124,
@@ -36699,7 +37175,8 @@
       {
         "rank": 130,
         "name": "Taylor Maul",
-        "stars": 4
+        "stars": 4,
+        "cs": "S"
       },
       {
         "rank": 131,
@@ -36709,7 +37186,8 @@
       {
         "rank": 132,
         "name": "Brylee Haws",
-        "stars": 4
+        "stars": 4,
+        "cs": "S"
       },
       {
         "rank": 133,
@@ -36737,7 +37215,8 @@
       {
         "rank": 137,
         "name": "Madison Denlinger",
-        "stars": 4
+        "stars": 4,
+        "cs": "C"
       },
       {
         "rank": 138,
@@ -37048,7 +37527,8 @@
       {
         "rank": 194,
         "name": "Claire Downing",
-        "stars": 4
+        "stars": 4,
+        "cs": "S"
       },
       {
         "rank": 195,
@@ -37088,7 +37568,8 @@
       {
         "rank": 201,
         "name": "Erin Halle",
-        "stars": 4
+        "stars": 4,
+        "cs": "C"
       },
       {
         "rank": 202,
@@ -37321,7 +37802,8 @@
       {
         "rank": 244,
         "name": "Ellie Ma",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 245,
@@ -37518,7 +38000,8 @@
       {
         "rank": 281,
         "name": "Teagan Bloomstrom",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 282,
@@ -37676,7 +38159,8 @@
       {
         "rank": 311,
         "name": "Whitley Eppes",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 312,
@@ -37691,7 +38175,8 @@
       {
         "rank": 314,
         "name": "Blakley Kutz",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 315,
@@ -37728,7 +38213,8 @@
       {
         "rank": 321,
         "name": "Raleigh Easter",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 322,
@@ -37759,7 +38245,8 @@
       {
         "rank": 327,
         "name": "Tabitha Kelly",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 328,
@@ -37832,12 +38319,14 @@
       {
         "rank": 341,
         "name": "Giada Gines",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 342,
         "name": "Olivia Clark",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 343,
@@ -37934,17 +38423,20 @@
       {
         "rank": 360,
         "name": "Wylie Pappas",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 361,
         "name": "Drew Eddy",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 362,
         "name": "Grace Wede",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 363,
@@ -37991,7 +38483,8 @@
       {
         "rank": 371,
         "name": "Kate Roberts",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 372,
@@ -38114,7 +38607,8 @@
       {
         "rank": 395,
         "name": "Elizabeth Wilson",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 396,
@@ -38160,7 +38654,8 @@
       {
         "rank": 404,
         "name": "Reagan Geiger",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 405,
@@ -38170,7 +38665,8 @@
       {
         "rank": 406,
         "name": "Lailah Danzy",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 407,
@@ -38243,7 +38739,8 @@
       {
         "rank": 420,
         "name": "Abrielle Bianchi",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 421,
@@ -38264,7 +38761,8 @@
       {
         "rank": 424,
         "name": "Eliana Wong",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 425,
@@ -38332,7 +38830,8 @@
       {
         "rank": 437,
         "name": "Natalia Nazzal",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 438,
@@ -38451,7 +38950,8 @@
       {
         "rank": 460,
         "name": "Abigail Bernard",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 461,
@@ -38481,12 +38981,14 @@
       {
         "rank": 466,
         "name": "Kelsey Thomas",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 467,
         "name": "Jaimeson Hubert",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 468,
@@ -38496,7 +38998,8 @@
       {
         "rank": 469,
         "name": "Nia Peterson",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 470,
@@ -38507,12 +39010,14 @@
       {
         "rank": 471,
         "name": "Danica Stoner",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 472,
         "name": "Melissa Fernandez Rodriguez",
-        "stars": 3
+        "stars": 3,
+        "cs": "S"
       },
       {
         "rank": 473,
@@ -38564,7 +39069,8 @@
       {
         "rank": 482,
         "name": "Reese Koser",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 483,
@@ -38589,7 +39095,8 @@
       {
         "rank": 487,
         "name": "Jasmine Robles",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 488,
@@ -38716,7 +39223,8 @@
       {
         "rank": 512,
         "name": "Kaitlyn Conway",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 513,
@@ -38914,7 +39422,8 @@
       {
         "rank": 550,
         "name": "Lauren Malerich",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 551,
@@ -38934,7 +39443,8 @@
       {
         "rank": 554,
         "name": "Jocelyn Dahl",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 555,
@@ -38994,7 +39504,8 @@
       {
         "rank": 566,
         "name": "Nadia Yacoub",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 567,
@@ -39004,7 +39515,8 @@
       {
         "rank": 568,
         "name": "Abigail Williams",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 569,
@@ -39025,7 +39537,8 @@
       {
         "rank": 572,
         "name": "Landry Bobek",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 573,
@@ -39148,7 +39661,8 @@
       {
         "rank": 596,
         "name": "Laila Isaac",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 597,
@@ -39208,12 +39722,14 @@
       {
         "rank": 608,
         "name": "Londyn Baker",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 609,
         "name": "Hannah Paterson",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 610,
@@ -39269,7 +39785,8 @@
       {
         "rank": 620,
         "name": "Teegan Smith",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 621,
@@ -39279,7 +39796,8 @@
       {
         "rank": 622,
         "name": "Mia Lauritzen",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 623,
@@ -39344,12 +39862,14 @@
       {
         "rank": 635,
         "name": "Ashlyn Jensen",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 636,
         "name": "Leah Pritt",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 637,
@@ -39385,7 +39905,8 @@
       {
         "rank": 643,
         "name": "Hannah Riccio",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 644,
@@ -39416,7 +39937,8 @@
       {
         "rank": 649,
         "name": "Mary Vetter",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 650,
@@ -39472,12 +39994,14 @@
       {
         "rank": 660,
         "name": "Bailey Reese",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 661,
         "name": "Tessa Trail",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 662,
@@ -39507,7 +40031,8 @@
       {
         "rank": 667,
         "name": "Lyla Movahed",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 668,
@@ -39652,7 +40177,8 @@
       {
         "rank": 695,
         "name": "Sarah Torres",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 696,
@@ -39667,12 +40193,14 @@
       {
         "rank": 698,
         "name": "Payton Green",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 699,
         "name": "Samarah Lorgeat",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 700,
@@ -39793,7 +40321,8 @@
       {
         "rank": 723,
         "name": "Markell Mattingly",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 724,
@@ -39869,7 +40398,8 @@
       {
         "rank": 738,
         "name": "Josie Murphy",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 739,
@@ -39899,7 +40429,8 @@
       {
         "rank": 744,
         "name": "Kiera Bhatia",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 745,
@@ -39956,12 +40487,14 @@
       {
         "rank": 755,
         "name": "Victoria Barton",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 756,
         "name": "Jordyn Mock",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 757,
@@ -40042,7 +40575,8 @@
       {
         "rank": 772,
         "name": "Emily Wilson",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 773,
@@ -40062,7 +40596,8 @@
       {
         "rank": 776,
         "name": "Hadleigh Faulkner",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 777,
@@ -40097,7 +40632,8 @@
       {
         "rank": 783,
         "name": "Kelsey Andrews",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 784,
@@ -40173,7 +40709,8 @@
       {
         "rank": 798,
         "name": "Adriana Seese",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 799,
@@ -40295,12 +40832,14 @@
       {
         "rank": 822,
         "name": "Isabella Harbourt",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 823,
         "name": "Isabella Cox",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 824,
@@ -40320,7 +40859,8 @@
       {
         "rank": 827,
         "name": "Ella Yuro",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 828,
@@ -40330,7 +40870,8 @@
       {
         "rank": 829,
         "name": "Haley Irving",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 830,
@@ -40345,7 +40886,8 @@
       {
         "rank": 832,
         "name": "Abby Schmitz",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 833,
@@ -40511,7 +41053,8 @@
       {
         "rank": 865,
         "name": "Ella Lyle",
-        "stars": 2
+        "stars": 2,
+        "cs": "C"
       },
       {
         "rank": 866,
@@ -40546,7 +41089,8 @@
       {
         "rank": 872,
         "name": "Meredith McConnell",
-        "stars": 2
+        "stars": 2,
+        "cs": "S"
       },
       {
         "rank": 873,
@@ -40671,7 +41215,8 @@
       {
         "rank": 897,
         "name": "Breanne Haines",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 898,
@@ -40701,7 +41246,8 @@
       {
         "rank": 903,
         "name": "Paislee Bell",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 904,
@@ -40937,7 +41483,8 @@
       {
         "rank": 950,
         "name": "Isabella Trejo",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 951,
@@ -40957,7 +41504,8 @@
       {
         "rank": 954,
         "name": "Lily Mayer",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 955,
@@ -41014,7 +41562,8 @@
       {
         "rank": 965,
         "name": "Sari Franklin",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 966,
@@ -41040,7 +41589,8 @@
       {
         "rank": 970,
         "name": "Braelyn Brandt",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 971,
@@ -41131,7 +41681,8 @@
       {
         "rank": 988,
         "name": "Addison Reiser",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 989,
@@ -41211,17 +41762,20 @@
       {
         "rank": 1003,
         "name": "Maia Ven",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1003,
         "name": "Venus Thor",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1006,
         "name": "Jenna Kidd",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1007,
@@ -41246,7 +41800,8 @@
       {
         "rank": 1011,
         "name": "Anna Shepherd",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1012,
@@ -41276,7 +41831,8 @@
       {
         "rank": 1017,
         "name": "Keira Steinmetz",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1018,
@@ -41327,7 +41883,8 @@
       {
         "rank": 1027,
         "name": "Ariana Franco",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1028,
@@ -41373,7 +41930,8 @@
       {
         "rank": 1036,
         "name": "Logan Gingrich",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1037,
@@ -41433,7 +41991,8 @@
       {
         "rank": 1048,
         "name": "Mia Skinner",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1049,
@@ -41599,7 +42158,8 @@
       {
         "rank": 1081,
         "name": "Amanda Deslaurier",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1082,
@@ -41629,7 +42189,8 @@
       {
         "rank": 1087,
         "name": "Delaney Biles",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1088,
@@ -41684,7 +42245,8 @@
       {
         "rank": 1098,
         "name": "Alexandria Ocasio",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1099,
@@ -41814,7 +42376,8 @@
       {
         "rank": 1124,
         "name": "Eva Iannarelli",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1125,
@@ -41824,7 +42387,8 @@
       {
         "rank": 1126,
         "name": "Delaney Fletcher",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1127,
@@ -41909,7 +42473,8 @@
       {
         "rank": 1143,
         "name": "Rylie Jo Baker",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1144,
@@ -41924,7 +42489,8 @@
       {
         "rank": 1146,
         "name": "Ansley Ferguson",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1147,
@@ -42024,7 +42590,8 @@
       {
         "rank": 1166,
         "name": "Gabriella Kostick",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1167,
@@ -42299,7 +42866,8 @@
       {
         "rank": 1221,
         "name": "Ashdyn Ensel",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1222,
@@ -42354,7 +42922,8 @@
       {
         "rank": 1232,
         "name": "Isabella Pede",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1233,
@@ -42591,7 +43160,8 @@
       {
         "rank": 1279,
         "name": "Lila Mendicino",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1280,
@@ -42641,7 +43211,8 @@
       {
         "rank": 1289,
         "name": "Bella Tannuzzo",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1290,
@@ -42726,7 +43297,8 @@
       {
         "rank": 1306,
         "name": "Audrey Minervini",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1307,
@@ -42741,7 +43313,8 @@
       {
         "rank": 1309,
         "name": "C.J. Burkhart",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1310,
@@ -42766,7 +43339,8 @@
       {
         "rank": 1314,
         "name": "Sophia Brown",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1315,
@@ -42796,7 +43370,8 @@
       {
         "rank": 1320,
         "name": "Kate Desimone",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1321,
@@ -42846,7 +43421,8 @@
       {
         "rank": 1330,
         "name": "Mollie Spanbauer",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1331,
@@ -42906,7 +43482,8 @@
       {
         "rank": 1342,
         "name": "Elle Wegmann",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1343,
@@ -42946,7 +43523,8 @@
       {
         "rank": 1350,
         "name": "Jamie McDonough",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1351,
@@ -42996,7 +43574,8 @@
       {
         "rank": 1360,
         "name": "Sunny Leibowitz",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1361,
@@ -43081,7 +43660,8 @@
       {
         "rank": 1377,
         "name": "Anna Bowsher",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1378,
@@ -43387,7 +43967,8 @@
       {
         "rank": 1438,
         "name": "Ava Knight",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1439,
@@ -43563,7 +44144,8 @@
       {
         "rank": 1473,
         "name": "Logann Shoemaker",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1474,
@@ -43673,7 +44255,8 @@
       {
         "rank": 1495,
         "name": "Abigail Sprangers",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1496,
@@ -43708,7 +44291,8 @@
       {
         "rank": 1502,
         "name": "Camilla Ruiz",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1503,
@@ -43723,7 +44307,8 @@
       {
         "rank": 1505,
         "name": "Chloe Tart",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1506,
@@ -43773,7 +44358,8 @@
       {
         "rank": 1515,
         "name": "Layla Baker",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1516,
@@ -43879,7 +44465,8 @@
       {
         "rank": 1536,
         "name": "Olivia Simpson",
-        "stars": 1
+        "stars": 1,
+        "cs": "S"
       },
       {
         "rank": 1537,
@@ -44069,7 +44656,8 @@
       {
         "rank": 1574,
         "name": "Greta McMurphy",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1575,
@@ -44144,7 +44732,8 @@
       {
         "rank": 1589,
         "name": "Cecilia Hayes",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1590,
@@ -44179,7 +44768,8 @@
       {
         "rank": 1595,
         "name": "Aila McKinley",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1597,
@@ -44529,7 +45119,8 @@
       {
         "rank": 1665,
         "name": "Madison Smith",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1667,
@@ -44725,7 +45316,8 @@
       {
         "rank": 1705,
         "name": "Gracie Beckman",
-        "stars": 1
+        "stars": 1,
+        "cs": "C"
       },
       {
         "rank": 1706,
@@ -45870,7 +46462,8 @@
       {
         "rank": 202,
         "name": "Tatum Fowler",
-        "stars": 3
+        "stars": 3,
+        "cs": "C"
       },
       {
         "rank": 203,
@@ -52500,7 +53093,8 @@
         {
           "rank": 634,
           "name": "Tatum Fowler",
-          "stars": 1
+          "stars": 1,
+          "cs": "C"
         },
         {
           "rank": 635,
@@ -53827,7 +54421,8 @@
         {
           "rank": 10,
           "name": "Tatum Fowler",
-          "stars": 4
+          "stars": 4,
+          "cs": "C"
         },
         {
           "rank": 11,
@@ -59583,7 +60178,8 @@
         {
           "rank": 276,
           "name": "Tatum Fowler",
-          "stars": 3
+          "stars": 3,
+          "cs": "C"
         },
         {
           "rank": 277,
@@ -65322,7 +65918,8 @@
         {
           "rank": 533,
           "name": "Tatum Fowler",
-          "stars": 2
+          "stars": 2,
+          "cs": "C"
         },
         {
           "rank": 534,
