@@ -235,9 +235,11 @@
       body.appendChild(tr);
     });
     document.getElementById("rk-empty").hidden = rows.length !== 0;
-    var noun = rows.length === 1 ? "gymnast" : "gymnasts";
-    document.getElementById("rk-count").textContent = LEVEL_LABELS[level] + " · " +
-      BOARDS[board].label + ": " + rows.length + " " + noun;
+    var countEl = document.getElementById("rk-count");
+    if (countEl) {
+      countEl.textContent = "";
+      countEl.hidden = true;
+    }
     document.querySelectorAll(".rk-table th").forEach(function (th) {
       var key = th.querySelector("button").getAttribute("data-sort");
       th.setAttribute("aria-sort", key === sortKey ? (sortDir === "asc" ? "ascending" : "descending") : "none");
@@ -407,6 +409,6 @@
       renderMethod();
     })
     .catch(function () {
-      document.getElementById("rk-count").textContent = "The rankings could not be loaded.";
+      var countEl = document.getElementById("rk-count"); if (countEl) { countEl.hidden = false; countEl.textContent = "The rankings could not be loaded."; }
     });
 })();
