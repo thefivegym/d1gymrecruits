@@ -151,6 +151,9 @@ a { color: var(--deep); }
 .rk-star { width: 1.05em; height: 1.05em; display: block; flex: none; }
 .rk-star-bg { fill: var(--line); }
 .rk-star-fg { fill: var(--pink); }
+.rk-nr-note { margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: 10px; background: var(--tint); color: var(--ink); font-size: .92rem; line-height: 1.45; }
+.rk-nr-note[hidden] { display: none; }
+.rk-nr-note strong { color: var(--pink); font-weight: 700; }
 .rk-nr {
   display: inline-block;
   border-radius: 999px;

@@ -209,6 +209,12 @@
     var star = document.getElementById("rk-stars").value;
     var rows = boardRows().filter(function (a) { return matches(a, query, star); });
     rows.sort(compare);
+    // All-Around only: explain Not Ranked when it is filtered for, or shows up in a name search.
+    var note = document.getElementById("rk-nr-note");
+    if (note) {
+      note.hidden = !(board === "aa" && (star === "NR" ||
+        (query && rows.some(function (a) { return starNumber(a.stars) === null; }))));
+    }
     var body = document.getElementById("rk-body");
     body.innerHTML = "";
     rows.forEach(function (athlete) {
