@@ -215,6 +215,11 @@
     if (note) {
       note.hidden = (board !== "aa");
     }
+    // Level 9 only (Dec 11, 2026): Level 9 stars are rated within Level 9, on every Level 9 board.
+    var l9Note = document.getElementById("rk-l9-note");
+    if (l9Note) {
+      l9Note.hidden = (level !== "9");
+    }
     var body = document.getElementById("rk-body");
     body.innerHTML = "";
     rows.forEach(function (athlete) {
