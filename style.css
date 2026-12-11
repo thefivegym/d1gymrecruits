@@ -147,9 +147,10 @@ a { color: var(--deep); }
   width: 3.2rem;
 }
 .rk-name { font-weight: 700; }
-.rk-stars { white-space: nowrap; letter-spacing: .04em; }
-.rk-stars .on { color: var(--pink); }
-.rk-stars .off { color: var(--line); }
+.rk-stars { display: inline-flex; gap: 1px; align-items: center; white-space: nowrap; vertical-align: middle; }
+.rk-star { width: 1.05em; height: 1.05em; display: block; flex: none; }
+.rk-star-bg { fill: var(--line); }
+.rk-star-fg { fill: var(--pink); }
 .rk-nr {
   display: inline-block;
   border-radius: 999px;

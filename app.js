@@ -112,30 +112,51 @@
     if (eventBoard && select.value === "NR") select.value = "all";
   }
 
+  // Stars come in half steps (5, 4.5, 4 ... 1). "NR" or null means Not Ranked.
+  function starNumber(stars) {
+    if (stars === "NR" || stars == null || stars === "") return null;
+    var n = Math.round(Number(stars) * 2) / 2;
+    if (!isFinite(n) || n <= 0) return null;
+    return Math.min(5, n);
+  }
+
   function starLabel(stars) {
-    if (stars === "NR") return "Not Ranked";
-    return stars + "-star";
+    var n = starNumber(stars);
+    if (n === null) return "Not Ranked";
+    return n + (n === 1 ? " star" : " stars");
+  }
+
+  var STAR_PTS = "12,1.8 14.94,8.26 21.82,9.27 16.86,14.06 18.04,20.91 12,17.7 5.96,20.91 7.14,14.06 2.18,9.27 9.06,8.26";
+  var HALF_PTS = "12,1.8 9.06,8.26 2.18,9.27 7.14,14.06 5.96,20.91 12,17.7";
+
+  function starSvg(kind) {
+    var svg = '<svg class="rk-star rk-star-' + kind + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">';
+    svg += '<polygon class="rk-star-bg" points="' + STAR_PTS + '"/>';
+    if (kind === "full") svg += '<polygon class="rk-star-fg" points="' + STAR_PTS + '"/>';
+    if (kind === "half") svg += '<polygon class="rk-star-fg" points="' + HALF_PTS + '"/>';
+    return svg + "</svg>";
   }
 
   function starHtml(stars) {
-    if (stars === "NR") return '<span class="rk-nr">Not Ranked</span>';
-    var n = Number(stars) || 0;
-    var on = "";
-    var off = "";
-    for (var i = 0; i < n; i++) on += "★";
-    for (var j = n; j < 5; j++) off += "★";
-    return '<span class="rk-stars" aria-label="' + starLabel(n) + '"><span class="on">' + on + '</span><span class="off">' + off + '</span></span>';
+    var n = starNumber(stars);
+    if (n === null) return '<span class="rk-nr">Not Ranked</span>';
+    var icons = "";
+    for (var i = 1; i <= 5; i++) {
+      icons += starSvg(n >= i ? "full" : (n >= i - 0.5 ? "half" : "empty"));
+    }
+    return '<span class="rk-stars" role="img" aria-label="' + starLabel(n) + '" title="' + starLabel(n) + '">' + icons + "</span>";
   }
 
   function matches(athlete, query, star) {
-    if (star !== "all" && String(athlete.stars) !== star) return false;
+    if (star === "NR" && starNumber(athlete.stars) !== null) return false;
+    if (star !== "all" && star !== "NR" && starNumber(athlete.stars) !== Number(star)) return false;
     if (!query) return true;
     return athlete.name.toLowerCase().indexOf(query) !== -1;
   }
 
   function starValue(stars) {
-    if (stars === "NR") return 0;
-    return Number(stars) || 0;
+    var n = starNumber(stars);
+    return n === null ? 0 : n;
   }
 
   function compare(a, b) {
