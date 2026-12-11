@@ -147,10 +147,11 @@ a { color: var(--deep); }
   width: 3.2rem;
 }
 .rk-name { font-weight: 700; }
-.rk-stars { display: inline-flex; gap: 1px; align-items: center; white-space: nowrap; vertical-align: middle; }
-.rk-star { width: 1.05em; height: 1.05em; display: block; flex: none; }
-.rk-star-bg { fill: var(--line); }
+.rk-stars { display: inline-flex; gap: 2px; align-items: center; white-space: nowrap; vertical-align: middle; }
+.rk-star { width: 1.1em; height: 1.1em; display: block; flex: none; }
+.rk-star-bg { fill: #fff; }
 .rk-star-fg { fill: var(--pink); }
+.rk-star-outline { fill: none; stroke: var(--pink); stroke-width: 1.6; stroke-linejoin: round; }
 .rk-nr-note { margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: 10px; background: var(--tint); color: var(--ink); font-size: .92rem; line-height: 1.45; }
 .rk-nr-note[hidden] { display: none; }
 .rk-nr-note strong { color: var(--pink); font-weight: 700; }

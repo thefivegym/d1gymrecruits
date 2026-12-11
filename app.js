@@ -134,6 +134,7 @@
     svg += '<polygon class="rk-star-bg" points="' + STAR_PTS + '"/>';
     if (kind === "full") svg += '<polygon class="rk-star-fg" points="' + STAR_PTS + '"/>';
     if (kind === "half") svg += '<polygon class="rk-star-fg" points="' + HALF_PTS + '"/>';
+    svg += '<polygon class="rk-star-outline" points="' + STAR_PTS + '"/>';
     return svg + "</svg>";
   }
 
