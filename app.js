@@ -204,6 +204,53 @@
     return month + " " + Number(m[3]) + ", " + m[1];
   }
 
+  // Instagram Story card (Dec 12, 2026): clicking a name builds her national rankings card from the
+  // published file only: All-Around plus the four event boards of her own level tab.
+  var EVENT_ORDER = [["vault", "Vault"], ["bars", "Bars"], ["beam", "Beam"], ["floor_exercise", "Floor"]];
+
+  function pickRow(list, athlete) {
+    if (!list) return { row: null, unknown: false };
+    if (list.indexOf(athlete) !== -1) return { row: athlete, unknown: false };
+    var same = list.filter(function (a) { return a.name === athlete.name; });
+    if (same.length > 1) same = same.filter(function (a) { return (a.cs || "") === (athlete.cs || ""); });
+    if (same.length === 1) return { row: same[0], unknown: false };
+    return { row: null, unknown: same.length > 1 };
+  }
+
+  function profileFor(athlete) {
+    var src = section();
+    var aaList = src.athletes || [];
+    var aaPick = pickRow(aaList, athlete);
+    var aaRow = aaPick.row;
+    var total = aaList.filter(function (a) { return a.rank != null; }).length;
+    var events = EVENT_ORDER.map(function (pair) {
+      var list = (src.event_boards && src.event_boards[pair[0]]) || [];
+      var pick = pickRow(list, athlete);
+      return {
+        label: pair[1],
+        rank: pick.row && pick.row.rank != null ? pick.row.rank : null,
+        stars: pick.row ? pick.row.stars : "NR",
+        total: list.filter(function (a) { return a.rank != null; }).length,
+        unknown: pick.unknown
+      };
+    });
+    return {
+      name: athlete.name,
+      cs: athlete.cs === "C" || athlete.cs === "S" ? athlete.cs : "",
+      level: level,
+      updated: data && data.updated,
+      aa: { rank: aaRow ? aaRow.rank : null, stars: aaRow ? aaRow.stars : athlete.stars, total: total },
+      events: events,
+      // Clicked from an event tab: open that event's single-board card; from All-Around: open the full card.
+      defaultMode: board === "aa" ? "full" : ({ vt: "vault", ub: "bars", bb: "beam", fx: "floor" })[board] || "full"
+    };
+  }
+
+  function openStoryCard(athlete, opener) {
+    if (!data || !window.D1StoryCard) return;
+    window.D1StoryCard.open(profileFor(athlete), opener);
+  }
+
   function renderTable() {
     if (!data) return;
     var query = document.getElementById("rk-search").value.trim().toLowerCase();
@@ -224,7 +271,14 @@
       rank.textContent = athlete.rank == null ? "—" : String(athlete.rank);
       var name = document.createElement("td");
       name.className = "rk-name";
-      name.textContent = athlete.name;
+      var nameBtn = document.createElement("button");
+      nameBtn.type = "button";
+      nameBtn.className = "rk-name-btn";
+      nameBtn.textContent = athlete.name;
+      nameBtn.setAttribute("aria-label", "Open Instagram Story card for " + athlete.name);
+      nameBtn.setAttribute("aria-haspopup", "dialog");
+      nameBtn.addEventListener("click", openStoryCard.bind(null, athlete, nameBtn));
+      name.appendChild(nameBtn);
       var badge = statusBadge(athlete.cs);
       if (badge) name.appendChild(badge);
       var stars = document.createElement("td");

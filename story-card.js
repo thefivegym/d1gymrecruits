@@ -1,0 +1,579 @@
+/* D1 Gym Recruits: athlete Instagram Story card (Dec 12, 2026).
+   Click a gymnast's name in the rankings to open a 1080x1920 National Rankings story card drawn on a canvas,
+   with "Share to IG Story" (native share sheet) and "Save Image" buttons. Shows only name, level, the public
+   C / S status (never a school), and the All-Around and event ranks and stars. */
+(function () {
+  var W = 1080, H = 1920;
+  var PINK = "#ff4f7b", GREEN = "#2e9e5b", DEEP = "#1f5c3a", DEEP2 = "#236b43";
+  var PINK_TINT = "#fff0f4", MINT = "#edf8f1", PINK_LINE = "#f6c4d1", MINT_LINE = "#bfe3cd";
+  var DISPLAY = '"Bricolage Grotesque", "DM Sans", system-ui, sans-serif';
+  var BODY = '"DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+  var STAR_PTS = [[12, 1.8], [14.94, 8.26], [21.82, 9.27], [16.86, 14.06], [18.04, 20.91], [12, 17.7], [5.96, 20.91], [7.14, 14.06], [2.18, 9.27], [9.06, 8.26]];
+  var LEVEL_WORDS = { sr: "SENIOR ELITE", jr: "JUNIOR ELITE", "10": "LEVEL 10", "9": "LEVEL 9" };
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+  var logoPromise = null;
+  function loadLogo() {
+    if (!logoPromise) {
+      logoPromise = new Promise(function (resolve) {
+        var img = new Image();
+        img.onload = function () { resolve(img); };
+        img.onerror = function () { resolve(null); };
+        img.src = "/logo-512.png";
+      });
+    }
+    return logoPromise;
+  }
+
+  function loadFonts() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    var jobs = [
+      document.fonts.load('800 100px "Bricolage Grotesque"', "D1 #0123456789"),
+      document.fonts.load('500 30px "DM Sans"', "Top 1% of ranked"),
+      document.fonts.load('700 30px "DM Sans"', "NATIONAL RANKINGS"),
+      document.fonts.load('800 30px "DM Sans"', "NATIONAL RANKINGS")
+    ];
+    return Promise.all(jobs).then(function () { return document.fonts.ready; }).catch(function () {});
+  }
+
+  function starNumber(stars) {
+    if (stars === "NR" || stars == null || stars === "") return null;
+    var n = Math.round(Number(stars) * 2) / 2;
+    if (!isFinite(n) || n <= 0) return null;
+    return Math.min(5, n);
+  }
+
+  function starWord(stars) {
+    var n = starNumber(stars);
+    if (n === null) return "not ranked";
+    return n + (n === 1 ? " star" : " stars");
+  }
+
+  function formatDate(value) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
+    if (!m || !MONTHS[Number(m[2]) - 1]) return String(value || "");
+    return MONTHS[Number(m[2]) - 1] + " " + Number(m[3]) + ", " + m[1];
+  }
+
+  function seasonLabel(value) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
+    var now = new Date();
+    var y = m ? Number(m[1]) : now.getFullYear();
+    var mo = m ? Number(m[2]) : now.getMonth() + 1;
+    var start = mo >= 8 ? y : y - 1;
+    return start + "\u2013" + String(start + 1).slice(2);
+  }
+
+  // Top X%: honest share of the board, rounded up. Shown only inside the Top 10% (pct <= 10).
+  function topPercent(rank, total) {
+    if (!rank || !total || rank > total) return null;
+    var pct = rank / total * 100;
+    if (pct > 10) return null;
+    if (pct <= 1) return "Top 1%";
+    if (pct < 10) return "Top " + (Math.ceil(pct * 10) / 10).toString().replace(/\.0$/, "") + "%";
+    return "Top " + Math.ceil(pct) + "%";
+  }
+
+  function fmtInt(n) { return Number(n).toLocaleString("en-US"); }
+
+  function rrect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r);
+    ctx.lineTo(x + w, y + h - r); ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+    ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r);
+    ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r);
+    ctx.closePath();
+  }
+
+  // Manual letter spacing so it renders the same in every browser.
+  function spacedWidth(ctx, text, sp) {
+    var w = 0;
+    for (var i = 0; i < text.length; i++) w += ctx.measureText(text[i]).width + (i < text.length - 1 ? sp : 0);
+    return w;
+  }
+  function spaced(ctx, text, x, y, sp, align) {
+    var w = spacedWidth(ctx, text, sp);
+    var cx = align === "center" ? x - w / 2 : align === "right" ? x - w : x;
+    ctx.textAlign = "left";
+    for (var i = 0; i < text.length; i++) {
+      ctx.fillText(text[i], cx, y);
+      cx += ctx.measureText(text[i]).width + sp;
+    }
+    return w;
+  }
+
+  function fitFont(ctx, text, weight, family, max, min, maxWidth) {
+    var size = max;
+    for (; size > min; size -= 2) {
+      ctx.font = weight + " " + size + "px " + family;
+      if (ctx.measureText(text).width <= maxWidth) return size;
+    }
+    ctx.font = weight + " " + min + "px " + family;
+    return min;
+  }
+
+  function pill(ctx, text, x, y, h, opts) {
+    ctx.font = "800 " + opts.size + "px " + BODY;
+    var tw = spacedWidth(ctx, text, opts.sp);
+    var w = Math.round(tw + opts.padX * 2);
+    rrect(ctx, x, y, w, h, h / 2);
+    ctx.fillStyle = opts.fill; ctx.fill();
+    if (opts.stroke) { ctx.lineWidth = opts.lw || 3; ctx.strokeStyle = opts.stroke; ctx.stroke(); }
+    ctx.fillStyle = opts.color;
+    ctx.textBaseline = "alphabetic";
+    spaced(ctx, text, x + opts.padX, y + h / 2 + opts.size * 0.35, opts.sp, "left");
+    return w;
+  }
+
+  function starPath(ctx, x, y, size) {
+    var k = size / 24;
+    ctx.beginPath();
+    for (var i = 0; i < STAR_PTS.length; i++) {
+      var px = x + STAR_PTS[i][0] * k, py = y + STAR_PTS[i][1] * k;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  }
+
+  // Five vector stars: full, half (left half filled) and empty (outline only).
+  function stars(ctx, x, y, size, gap, value) {
+    var n = starNumber(value);
+    for (var i = 1; i <= 5; i++) {
+      var sx = x + (i - 1) * (size + gap);
+      starPath(ctx, sx, y, size);
+      ctx.fillStyle = "#ffffff"; ctx.fill();
+      var fill = n !== null && n >= i ? "full" : (n !== null && n >= i - 0.5 ? "half" : "none");
+      if (fill !== "none") {
+        ctx.save();
+        starPath(ctx, sx, y, size); ctx.clip();
+        ctx.fillStyle = PINK;
+        ctx.fillRect(sx, y, fill === "full" ? size : size * 0.5, size);
+        ctx.restore();
+      }
+      starPath(ctx, sx, y, size);
+      ctx.lineWidth = Math.max(2, size * 0.075); ctx.lineJoin = "round"; ctx.strokeStyle = PINK; ctx.stroke();
+    }
+    return 5 * size + 4 * gap;
+  }
+
+  function background(ctx) {
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+    // pastel pink diagonal, top right
+    ctx.fillStyle = PINK_TINT;
+    ctx.beginPath(); ctx.moveTo(380, 0); ctx.lineTo(W, 0); ctx.lineTo(W, 560); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#ffe3ea";
+    ctx.beginPath(); ctx.moveTo(720, 0); ctx.lineTo(W, 0); ctx.lineTo(W, 250); ctx.closePath(); ctx.fill();
+    // pastel mint diagonal, bottom left
+    ctx.fillStyle = MINT;
+    ctx.beginPath(); ctx.moveTo(0, 1330); ctx.lineTo(0, H); ctx.lineTo(700, H); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#dff2e7";
+    ctx.beginPath(); ctx.moveTo(0, 1700); ctx.lineTo(0, H); ctx.lineTo(300, H); ctx.closePath(); ctx.fill();
+    // fine diagonal hairlines
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(255,79,123,.22)";
+    ctx.beginPath(); ctx.moveTo(300, 0); ctx.lineTo(W, 640); ctx.stroke();
+    ctx.strokeStyle = "rgba(46,158,91,.22)";
+    ctx.beginPath(); ctx.moveTo(0, 1250); ctx.lineTo(780, H); ctx.stroke();
+    // inner frame
+    rrect(ctx, 44, 44, W - 88, H - 88, 40);
+    ctx.lineWidth = 3; ctx.strokeStyle = PINK_LINE; ctx.stroke();
+    rrect(ctx, 56, 56, W - 112, H - 112, 30);
+    ctx.lineWidth = 2; ctx.strokeStyle = MINT_LINE; ctx.stroke();
+  }
+
+  function drawFooter(ctx, profile, fy, L, R, CW) {
+    // Footer (inside the story safe zone)
+    ctx.lineWidth = 2; ctx.strokeStyle = PINK_LINE;
+    ctx.beginPath(); ctx.moveTo(L, fy); ctx.lineTo(R, fy); ctx.stroke();
+    ctx.font = "800 30px " + BODY;
+    var url = "d1gymrecruits.com", uw = spacedWidth(ctx, url.toUpperCase(), 2) + 64;
+    pill(ctx, url.toUpperCase(), L, fy + 26, 60, { size: 30, sp: 2, padX: 32, fill: PINK, color: "#ffffff" });
+    ctx.fillStyle = DEEP; ctx.font = "800 32px " + BODY; ctx.textAlign = "right";
+    ctx.fillText("@d1gymrecruits", R, fy + 66);
+    ctx.fillStyle = DEEP2; ctx.font = "600 24px " + BODY; ctx.textAlign = "center";
+    ctx.fillText("Updated " + formatDate(profile.updated) + "  \u00b7  " + (LEVEL_WORDS[profile.level] ? LEVEL_WORDS[profile.level].charAt(0) + LEVEL_WORDS[profile.level].slice(1).toLowerCase() : "") + " board", L + CW / 2, fy + 124);
+  }
+
+  function spotlightData(profile, mode) {
+    var row = null;
+    if (mode === "aa") row = { label: "All-Around", rank: profile.aa && profile.aa.rank, stars: profile.aa && profile.aa.stars, total: profile.aa && profile.aa.total };
+    else (profile.events || []).forEach(function (ev) { if (String(ev.label).toLowerCase() === mode) row = ev; });
+    return row && row.rank != null ? row : null;
+  }
+
+  // Single-board spotlight: one big centered national ranking card.
+  function drawSpotlight(ctx, profile, one, nameBottom, fy, L, R, CW) {
+    var y0 = Math.round(nameBottom + 52), y1 = fy - 44, h = y1 - y0;
+    ctx.save();
+    ctx.shadowColor = "rgba(255,79,123,.18)"; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12;
+    rrect(ctx, L, y0, CW, h, 48); ctx.fillStyle = PINK_TINT; ctx.fill();
+    ctx.restore();
+    rrect(ctx, L, y0, CW, h, 48); ctx.lineWidth = 5; ctx.strokeStyle = PINK; ctx.stroke();
+    rrect(ctx, L + 14, y0 + 14, CW - 28, h - 28, 36); ctx.lineWidth = 2; ctx.strokeStyle = PINK_LINE; ctx.stroke();
+    var cxm = L + CW / 2;
+    ctx.fillStyle = DEEP2; ctx.font = "800 33px " + BODY;
+    spaced(ctx, String(one.label).toUpperCase() + " \u00b7 NATIONAL RANKING", cxm, y0 + 96, 4.2, "center");
+    ctx.beginPath(); ctx.moveTo(L + 70, y0 + 132); ctx.lineTo(R - 70, y0 + 132);
+    ctx.lineWidth = 2; ctx.strokeStyle = PINK_LINE; ctx.stroke();
+
+    var tp = topPercent(one.rank, one.total);
+    var rankTxt = "#" + one.rank;
+    ctx.font = "800 100px " + DISPLAY;
+    var rs = fitFont(ctx, rankTxt, 800, DISPLAY, 340, 150, CW - 120);
+    var cap = rs * 0.72, starSize = 112, starGap = 18, pillH = 66, ofH = 34;
+    var gap1 = 62, gap2 = 56, gap3 = 40;
+    var total = cap + gap1 + starSize + gap2 + (tp ? pillH + gap3 : 0) + ofH;
+    var top = y0 + 132 + (h - 132 - total) / 2;
+    ctx.fillStyle = PINK; ctx.textAlign = "center"; ctx.font = "800 " + rs + "px " + DISPLAY;
+    ctx.fillText(rankTxt, cxm, top + cap);
+    var sy2 = top + cap + gap1;
+    stars(ctx, cxm - (5 * starSize + 4 * starGap) / 2, sy2, starSize, starGap, one.stars);
+    var ny = sy2 + starSize + gap2;
+    if (tp) {
+      ctx.font = "800 30px " + BODY;
+      var tw = spacedWidth(ctx, tp.toUpperCase(), 3) + 80;
+      pill(ctx, tp.toUpperCase(), cxm - tw / 2, ny, pillH, { size: 30, sp: 3, padX: 40, fill: GREEN, color: "#ffffff" });
+      ny += pillH + gap3;
+    }
+    ctx.fillStyle = DEEP; ctx.font = "700 34px " + BODY; ctx.textAlign = "center";
+    ctx.fillText("of " + fmtInt(one.total) + " ranked", cxm, ny + 28);
+  }
+
+  function drawCard(profile, logo, mode) {
+    var canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext("2d");
+    ctx.textBaseline = "alphabetic";
+    background(ctx);
+    var L = 76, R = 1004, CW = R - L;
+
+    // Header: logo, wordmark, tagline
+    var cx = L + 55, cy = 270;
+    if (logo) {
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, 55, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+      ctx.drawImage(logo, cx - 55, cy - 55, 110, 110); ctx.restore();
+    } else {
+      ctx.beginPath(); ctx.arc(cx, cy, 55, 0, Math.PI * 2); ctx.fillStyle = PINK; ctx.fill();
+    }
+    ctx.fillStyle = PINK; ctx.font = "800 50px " + DISPLAY; ctx.textAlign = "left";
+    ctx.fillText("D1 GYM RECRUITS", L + 135, cy + 2);
+    ctx.fillStyle = GREEN; ctx.font = "800 22px " + BODY;
+    spaced(ctx, "WOMEN\u2019S GYMNASTICS RECRUITING", L + 137, cy + 38, 3.2, "left");
+
+    // Kicker banner: NATIONAL RANKINGS
+    var ky = 350, kh = 72;
+    rrect(ctx, L, ky, CW, kh, kh / 2);
+    ctx.fillStyle = DEEP2; ctx.fill();
+    ctx.fillStyle = "#ffffff"; ctx.font = "800 33px " + BODY;
+    spaced(ctx, seasonLabel(profile.updated) + "  NATIONAL RANKINGS", L + CW / 2, ky + kh / 2 + 12, 5.5, "center");
+
+    // Level + status pills
+    var py = 450, ph = 54, px = L;
+    var lw = pill(ctx, LEVEL_WORDS[profile.level] || "LEVEL 10", px, py, ph, { size: 25, sp: 3, padX: 26, fill: MINT, stroke: GREEN, lw: 3, color: DEEP });
+    px += lw + 14;
+    if (profile.cs === "S") {
+      pill(ctx, "SIGNED", px, py, ph, { size: 25, sp: 3, padX: 26, fill: DEEP, stroke: DEEP, color: "#ffffff" });
+    } else if (profile.cs === "C") {
+      pill(ctx, "VERBALLY COMMITTED", px, py, ph, { size: 25, sp: 3, padX: 26, fill: "#ffffff", stroke: PINK, lw: 3.5, color: DEEP });
+    }
+
+    // Name (auto-fit, falls back to two lines)
+    var name = String(profile.name || "").trim();
+    ctx.fillStyle = DEEP; ctx.textAlign = "left";
+    var size = fitFont(ctx, name, 800, DISPLAY, 108, 66, CW);
+    ctx.font = "800 " + size + "px " + DISPLAY;
+    var nameBottom;
+    if (ctx.measureText(name).width <= CW) {
+      ctx.fillText(name, L, 610); nameBottom = 610;
+    } else {
+      var parts = name.split(/\s+/), best = 1, bd = 1e9;
+      for (var i = 1; i < parts.length; i++) {
+        var a = parts.slice(0, i).join(" "), b = parts.slice(i).join(" ");
+        ctx.font = "800 64px " + DISPLAY;
+        var d = Math.abs(ctx.measureText(a).width - ctx.measureText(b).width);
+        if (d < bd) { bd = d; best = i; }
+      }
+      var l1 = parts.slice(0, best).join(" "), l2 = parts.slice(best).join(" ");
+      var s2 = Math.min(fitFont(ctx, l1, 800, DISPLAY, 62, 40, CW), fitFont(ctx, l2, 800, DISPLAY, 62, 40, CW));
+      ctx.font = "800 " + s2 + "px " + DISPLAY;
+      ctx.fillText(l1, L, 580); ctx.fillText(l2, L, 580 + s2 * 0.98); nameBottom = 580 + s2 * 0.98;
+    }
+
+    var FY = 1562; // footer line, fixed so every card keeps the same safe-zone footer
+    if (mode && mode !== "full") {
+      var one = spotlightData(profile, mode);
+      if (one) {
+        drawSpotlight(ctx, profile, one, nameBottom, FY, L, R, CW);
+        drawFooter(ctx, profile, FY, L, R, CW);
+        return canvas;
+      }
+    }
+
+    // All-Around hero card
+    var hy = Math.max(648, nameBottom + 38), hh = 318 - Math.max(0, Math.max(648, nameBottom + 38) - 648);
+    ctx.save();
+    ctx.shadowColor = "rgba(255,79,123,.18)"; ctx.shadowBlur = 28; ctx.shadowOffsetY = 10;
+    rrect(ctx, L, hy, CW, hh, 40); ctx.fillStyle = PINK_TINT; ctx.fill();
+    ctx.restore();
+    rrect(ctx, L, hy, CW, hh, 40); ctx.lineWidth = 4; ctx.strokeStyle = PINK; ctx.stroke();
+    ctx.fillStyle = DEEP2; ctx.font = "800 27px " + BODY;
+    spaced(ctx, "ALL-AROUND \u00b7 NATIONAL RANKING", L + 44, hy + 66, 3.4, "left");
+    ctx.beginPath(); ctx.moveTo(L + 44, hy + 92); ctx.lineTo(R - 44, hy + 92);
+    ctx.lineWidth = 2; ctx.strokeStyle = PINK_LINE; ctx.stroke();
+
+    var aa = profile.aa || {};
+    var aaRanked = aa.rank != null;
+    var rankText = aaRanked ? "#" + aa.rank : "Not Ranked";
+    ctx.fillStyle = PINK;
+    var rs = fitFont(ctx, rankText, 800, DISPLAY, aaRanked ? 190 : 100, 70, 410);
+    ctx.font = "800 " + rs + "px " + DISPLAY; ctx.textAlign = "left";
+    ctx.fillText(rankText, L + 44, hy + (aaRanked ? 262 : 232));
+
+    var rx = L + 486;
+    if (starNumber(aa.stars) !== null) {
+      stars(ctx, rx, hy + 124, 70, 11, aa.stars);
+    } else if (!aaRanked) {
+      ctx.fillStyle = DEEP; ctx.font = "700 27px " + BODY; ctx.textAlign = "left";
+      ctx.fillText("Complete a four-event", rx, hy + 160);
+      ctx.fillText("all-around to be ranked", rx, hy + 198);
+    }
+    if (aaRanked) {
+      var tp = topPercent(aa.rank, aa.total), ty = hy + 226;
+      var tx = rx;
+      if (tp) tx += 14 + pill(ctx, tp.toUpperCase(), rx, ty, 56, { size: 25, sp: 2.4, padX: 24, fill: GREEN, color: "#ffffff" });
+      ctx.fillStyle = DEEP; ctx.font = "700 24px " + BODY; ctx.textAlign = "left";
+      ctx.fillText("of " + fmtInt(aa.total) + " ranked", tx, ty + 36);
+    }
+
+    // Event national rankings
+    var sy = hy + hh + 52;
+    ctx.fillStyle = GREEN; ctx.font = "800 26px " + BODY;
+    var label = "EVENT NATIONAL RANKINGS";
+    var lwid = spacedWidth(ctx, label, 4);
+    spaced(ctx, label, L + CW / 2, sy, 4, "center");
+    ctx.lineWidth = 2; ctx.strokeStyle = MINT_LINE;
+    ctx.beginPath(); ctx.moveTo(L, sy - 9); ctx.lineTo(L + CW / 2 - lwid / 2 - 22, sy - 9); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(L + CW / 2 + lwid / 2 + 22, sy - 9); ctx.lineTo(R, sy - 9); ctx.stroke();
+
+    var gx = 24, gy = 24, cw = (CW - gx) / 2, ch = 228, top = sy + 30;
+    var events = profile.events || [];
+    for (var e = 0; e < 4; e++) {
+      var ev = events[e] || {};
+      var x0 = L + (e % 2) * (cw + gx), y0 = top + Math.floor(e / 2) * (ch + gy);
+      ctx.save();
+      ctx.shadowColor = "rgba(46,158,91,.14)"; ctx.shadowBlur = 20; ctx.shadowOffsetY = 8;
+      rrect(ctx, x0, y0, cw, ch, 32); ctx.fillStyle = "#ffffff"; ctx.fill();
+      ctx.restore();
+      rrect(ctx, x0, y0, cw, ch, 32); ctx.fillStyle = "#fbfefc"; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = GREEN; ctx.stroke();
+      // label pill
+      // label pill (left) and Top % pill (right, only inside the Top 10%)
+      pill(ctx, String(ev.label || "").toUpperCase(), x0 + 26, y0 + 24, 42, { size: 21, sp: 3, padX: 20, fill: MINT, stroke: MINT_LINE, lw: 2, color: DEEP });
+      var has = ev.rank != null;
+      var tp2 = has ? topPercent(ev.rank, ev.total) : null;
+      if (tp2) {
+        ctx.font = "800 21px " + BODY;
+        var pw = spacedWidth(ctx, tp2.toUpperCase(), 1.8) + 36;
+        pill(ctx, tp2.toUpperCase(), x0 + cw - 26 - pw, y0 + 24, 42, { size: 21, sp: 1.8, padX: 18, fill: GREEN, color: "#ffffff" });
+      }
+      ctx.textAlign = "left";
+      var text = has ? "#" + ev.rank : (ev.unknown ? "\u2014" : "NR");
+      ctx.fillStyle = has ? DEEP : PINK;
+      var fs = fitFont(ctx, text, 800, DISPLAY, 88, 48, cw - 52);
+      ctx.font = "800 " + fs + "px " + DISPLAY;
+      ctx.fillText(text, x0 + 26, y0 + 134);
+      if (has) {
+        stars(ctx, x0 + 26, y0 + 160, 38, 7, ev.stars);
+        ctx.fillStyle = DEEP; ctx.font = "700 22px " + BODY; ctx.textAlign = "right";
+        ctx.fillText("of " + fmtInt(ev.total) + " ranked", x0 + cw - 26, y0 + 160 + 27);
+      } else {
+        ctx.fillStyle = DEEP; ctx.font = "700 24px " + BODY; ctx.textAlign = "left";
+        ctx.fillText(ev.unknown ? "Not available" : "No score", x0 + 26, y0 + 192);
+      }
+    }
+
+    drawFooter(ctx, profile, top + 2 * ch + gy + 34, L, R, CW);
+    return canvas;
+  }
+
+  function render(profile, mode) {
+    return Promise.all([loadFonts(), loadLogo()]).then(function (res) {
+      var canvas = drawCard(profile, res[1], mode || "full");
+      return new Promise(function (resolve, reject) {
+        canvas.toBlob(function (blob) { blob ? resolve({ blob: blob, canvas: canvas }) : reject(new Error("toBlob failed")); }, "image/png");
+      });
+    });
+  }
+
+  function slug(name) {
+    return String(name || "athlete").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "athlete";
+  }
+
+  function altText(p, mode) {
+    var one = mode && mode !== "full" ? spotlightData(p, mode) : null;
+    if (one) {
+      return p.name + ", " + (LEVEL_WORDS[p.level] || "").toLowerCase() + " national rankings card. " + one.label + " national rank " + one.rank + " of " + fmtInt(one.total) + " ranked, " + starWord(one.stars) + ".";
+    }
+    var bits = [p.name + ", " + (LEVEL_WORDS[p.level] || "").toLowerCase() + " national rankings card."];
+    if (p.aa && p.aa.rank != null) bits.push("All-Around national rank " + p.aa.rank + ", " + starWord(p.aa.stars) + ".");
+    else bits.push("All-Around not ranked.");
+    (p.events || []).forEach(function (ev) {
+      bits.push(ev.label + (ev.rank != null ? " rank " + ev.rank + " of " + fmtInt(ev.total) + ", " + starWord(ev.stars) : " no score") + ".");
+    });
+    return bits.join(" ");
+  }
+
+  // ---- Modal ----
+  var MODES = [
+    { key: "full", label: "Full" }, { key: "aa", label: "All-Around" }, { key: "vault", label: "Vault" },
+    { key: "bars", label: "Bars" }, { key: "beam", label: "Beam" }, { key: "floor", label: "Floor" }
+  ];
+  var MODE_FILE = { full: "", aa: "all-around-", vault: "vault-", bars: "bars-", beam: "beam-", floor: "floor-" };
+  var dialog = null, session = null, els = {}, opener = null, current = null, objectUrl = null, token = 0;
+
+  function build() {
+    if (dialog) return;
+    dialog = document.createElement("dialog");
+    dialog.className = "sc-dialog";
+    dialog.setAttribute("aria-labelledby", "sc-title");
+    dialog.innerHTML =
+      '<div class="sc-card">' +
+        '<div class="sc-head"><h2 class="sc-title" id="sc-title">Instagram Story card</h2>' +
+        '<button type="button" class="sc-close" aria-label="Close"><span aria-hidden="true">&times;</span></button></div>' +
+        '<div class="sc-switch" role="group" aria-label="Choose a story card"></div>' +
+        '<div class="sc-stage"><div class="sc-loading" role="status">Building her card…</div>' +
+        '<img class="sc-img" alt="" width="1080" height="1920" hidden></div>' +
+        '<div class="sc-actions">' +
+          '<button type="button" class="sc-btn sc-btn-share">Share to IG Story</button>' +
+          '<button type="button" class="sc-btn sc-btn-save">Save Image</button>' +
+        '</div>' +
+        '<p class="sc-note" role="status" aria-live="polite"></p>' +
+      '</div>';
+    document.body.appendChild(dialog);
+    els.title = dialog.querySelector(".sc-title");
+    els.img = dialog.querySelector(".sc-img");
+    els.loading = dialog.querySelector(".sc-loading");
+    els.share = dialog.querySelector(".sc-btn-share");
+    els.save = dialog.querySelector(".sc-btn-save");
+    els.sw = dialog.querySelector(".sc-switch");
+    MODES.forEach(function (m) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "sc-pill"; b.setAttribute("data-mode", m.key); b.textContent = m.label;
+      b.addEventListener("click", function () { if (!b.disabled) showMode(m.key); });
+      els.sw.appendChild(b);
+    });
+    els.note = dialog.querySelector(".sc-note");
+    dialog.querySelector(".sc-close").addEventListener("click", close);
+    dialog.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
+    dialog.addEventListener("click", function (e) {
+      if (e.target !== dialog) return;
+      var r = dialog.getBoundingClientRect();
+      var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!inside) close();
+    });
+    dialog.addEventListener("close", function () {
+      document.documentElement.classList.remove("sc-modal-open");
+      if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+      if (opener && typeof opener.focus === "function") opener.focus({ preventScroll: true });
+      opener = null; current = null; session = null; token++;
+    });
+    els.save.addEventListener("click", function () {
+      if (!current) return;
+      download(current.blob, current.filename);
+      note("Saved! Open Instagram Stories, add it from your camera roll and tag @d1gymrecruits.");
+    });
+    els.share.addEventListener("click", share);
+  }
+
+  function note(msg) { if (els.note) els.note.textContent = msg || ""; }
+
+  function download(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+
+  function share() {
+    if (!current) return;
+    var p = current.profile;
+    var file;
+    try { file = new File([current.blob], current.filename, { type: "image/png" }); } catch (e) { file = null; }
+    var one = current.mode !== "full" ? spotlightData(p, current.mode) : null;
+    var text = p.name + (one ? " " + one.label + " national ranking" : " national rankings") + " on D1 Gym Recruits. d1gymrecruits.com";
+    var data = file ? { files: [file], title: p.name + " | D1 Gym Recruits National Rankings", text: text } : null;
+    if (data && navigator.share && navigator.canShare && navigator.canShare({ files: data.files })) {
+      navigator.share(data).then(function () {
+        note("Shared! Tag @d1gymrecruits on your story.");
+      }).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        download(current.blob, current.filename);
+        note("Saved! Open Instagram Stories to share and tag @d1gymrecruits");
+      });
+    } else {
+      download(current.blob, current.filename);
+      note("Saved! Open Instagram Stories to share and tag @d1gymrecruits");
+    }
+  }
+
+  function close() {
+    if (!dialog || !dialog.open) return;
+    if (typeof dialog.close === "function") dialog.close(); else dialog.removeAttribute("open");
+  }
+
+  function modeAvailable(profile, key) {
+    return key === "full" || !!spotlightData(profile, key);
+  }
+
+  function showMode(key) {
+    if (!session || !modeAvailable(session.profile, key)) return;
+    var mine = ++token;
+    session.mode = key;
+    var profile = session.profile;
+    els.sw.querySelectorAll(".sc-pill").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-mode") === key ? "true" : "false");
+    });
+    note("");
+    current = null;
+    els.share.disabled = true; els.save.disabled = true;
+    var cached = session.cache[key];
+    var ready = cached ? Promise.resolve(cached) : render(profile, key).then(function (res) { session.cache[key] = res; return res; });
+    if (!cached) { els.loading.hidden = false; els.loading.textContent = "Building her card…"; els.img.hidden = true; }
+    ready.then(function (res) {
+      if (mine !== token || !dialog.open) return;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = URL.createObjectURL(res.blob);
+      current = { blob: res.blob, profile: profile, mode: key, filename: "d1gymrecruits-" + slug(profile.name) + "-" + MODE_FILE[key] + "story.png" };
+      els.img.src = objectUrl; els.img.alt = altText(profile, key);
+      els.img.hidden = false; els.loading.hidden = true;
+      els.share.disabled = false; els.save.disabled = false;
+    }).catch(function () {
+      if (mine !== token) return;
+      els.loading.hidden = false; els.img.hidden = true;
+      els.loading.textContent = "Sorry, the card could not be built. Please try again.";
+    });
+  }
+
+  function open(profile, from) {
+    build();
+    opener = from || document.activeElement;
+    var start = profile.defaultMode && modeAvailable(profile, profile.defaultMode) ? profile.defaultMode : "full";
+    session = { profile: profile, mode: start, cache: {} };
+    els.title.textContent = profile.name;
+    els.sw.querySelectorAll(".sc-pill").forEach(function (b) {
+      var ok = modeAvailable(profile, b.getAttribute("data-mode"));
+      b.disabled = !ok;
+      b.title = ok ? "" : "No score on this board yet";
+    });
+    if (!dialog.open) {
+      if (typeof dialog.showModal === "function") dialog.showModal(); else dialog.setAttribute("open", "");
+      document.documentElement.classList.add("sc-modal-open");
+    }
+    els.share.focus({ preventScroll: true });
+    showMode(start);
+  }
+
+  window.D1StoryCard = { open: open, render: render, close: close };
+})();
