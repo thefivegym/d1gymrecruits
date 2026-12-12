@@ -312,3 +312,4 @@ button, input, select, textarea { font: inherit; color: var(--ink); }
 .pp-confirm p { margin: 0 0 10px; color: var(--deep); font-weight: 700; font-size: .88rem; line-height: 1.45; }
 .pp-confirm-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 #bill-keep-box { margin-bottom: 14px; }
+.pp-toast { pointer-events: none; }

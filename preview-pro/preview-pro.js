@@ -1150,6 +1150,7 @@
         document.querySelectorAll("#bill-pause button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
         $("bill-confirm-text").textContent = "Pause for " + m + (m === 1 ? " month" : " months") + " at the end of your current billing cycle (" + fmtUnix(s.current_period_end) + ")? You keep Pro until then, nothing is charged while paused, and Pro turns back on automatically.";
         $("bill-confirm").hidden = false;
+        try { $("bill-confirm").scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { /* ignore */ }
       });
     });
     $("bill-confirm-no").addEventListener("click", closeConfirm);
