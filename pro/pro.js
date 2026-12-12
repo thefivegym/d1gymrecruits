@@ -1017,6 +1017,7 @@
     var s = me.subscription || {};
     if (s.pro_active) { showPanel("studio"); lockStudio(s); renderBilling(s); return; }
     showPanel("subscribe");
+    applyPendingAthlete();
     var note = "Unlock Pro Story Studio for your gymnast in three quick steps.";
     if (s.status === "canceled") note = "Your Pro subscription for " + (s.athlete_name || "your gymnast") + " has ended. Subscribe again to unlock Pro Story Studio.";
     else if (s.status === "past_due" || s.status === "unpaid") note = "Your last payment didn't go through. Update your card in Stripe to keep Pro.";
@@ -1198,6 +1199,26 @@
     return poll();
   }
 
+  // ---------- Preselect from ?athlete= (Story card modal links here) ----------
+  var pendingAthlete = null;
+  function findPendingAthlete() {
+    var q = new URLSearchParams(location.search);
+    var name = (q.get("athlete") || "").trim().slice(0, 80);
+    if (!name) return null;
+    var level = (q.get("level") || "").trim();
+    if (!LEVEL_BY_KEY[level]) level = "";
+    var nn = norm(name);
+    var hits = ALL.filter(function (p) { return p.name === name || p.n === nn; });
+    if (level) { var lv = hits.filter(function (p) { return p.level === level; }); if (lv.length) hits = lv; }
+    return hits[0] || null;
+  }
+  function applyPendingAthlete() {
+    if (!pendingAthlete || acct.pick) return;
+    var p = pendingAthlete; pendingAthlete = null;
+    setSubAthlete(p);
+    if (pickers.subscribe) pickers.subscribe.set(p);
+  }
+
   // ---------- Boot ----------
   function loadFonts() {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
@@ -1215,6 +1236,7 @@
     ]).then(function (res) {
       DATA = res[0]; assets.logo = res[2]; assets.sample = res[3];
       ALL = buildIndex(DATA); ALL.forEach(function (p) { BY_ID[p.id] = p; });
+      pendingAthlete = findPendingAthlete();
       initStudio(); initSignin(); initSubscribe(); initBilling();
       return handleCheckoutReturn();
     }).catch(function (err) {

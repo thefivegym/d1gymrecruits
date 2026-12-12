@@ -566,12 +566,12 @@ html.sc-modal-open { overflow: hidden; }
   box-sizing: border-box; width: min(440px, calc(100% - 16px)); max-width: none;
   max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   margin: auto; padding: 0; border: 2px solid var(--pink); border-radius: 18px; background: #fff; color: var(--ink);
-  box-shadow: 0 10px 40px rgba(255, 79, 123, .25); overflow: hidden;
+  box-shadow: 0 10px 40px rgba(255, 79, 123, .25); overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch;
 }
 .sc-dialog::backdrop { background: rgba(46, 158, 91, .38); }
 .sc-dialog[open] { display: flex; flex-direction: column; }
 .sc-card { display: flex; flex-direction: column; min-height: 0; max-height: inherit; padding: 10px 14px 14px; }
-.sc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 0 8px; }
+.sc-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 0 8px; }
 .sc-title { margin: 0; font-family: var(--display); font-weight: 800; font-size: 1.15rem; color: var(--pink); line-height: 1.15; min-width: 0; overflow-wrap: anywhere; }
 .sc-close {
   flex: none; width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--green); background: #fff; color: var(--deep);
@@ -580,6 +580,7 @@ html.sc-modal-open { overflow: hidden; }
 .sc-close:hover { border-color: var(--pink); }
 .sc-close:focus-visible, .sc-btn:focus-visible { outline: 3px solid var(--deep); outline-offset: 2px; }
 .sc-stage {
+  flex: none;
   display: flex; align-items: center; justify-content: center; min-height: 120px;
   background: var(--tint); border: 1px solid var(--line); border-radius: 12px; padding: 8px; overflow: hidden;
 }
@@ -589,7 +590,7 @@ html.sc-modal-open { overflow: hidden; }
 }
 .sc-img[hidden], .sc-loading[hidden] { display: none; }
 .sc-loading { color: var(--muted); font-weight: 700; padding: 40px 0; }
-.sc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.sc-actions { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 .sc-btn {
   font: inherit; font-weight: 800; font-size: .95rem; border-radius: 999px; padding: 12px 10px; cursor: pointer; min-height: 46px;
   border: 2px solid var(--green); background: #fff; color: var(--deep);
@@ -605,7 +606,7 @@ html.sc-modal-open { overflow: hidden; }
 }
 
 /* Story card switcher (Dec 12, 2026) */
-.sc-switch { display: flex; gap: 4px; margin: 0 0 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 1px 4px; }
+.sc-switch { flex: none; display: flex; gap: 4px; margin: 0 0 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 1px 4px; }
 .sc-switch::-webkit-scrollbar { display: none; }
 .sc-pill {
   flex: 1 1 auto; font: inherit; font-weight: 800; font-size: .74rem; line-height: 1; white-space: nowrap; cursor: pointer;
@@ -623,6 +624,46 @@ html.sc-modal-open { overflow: hidden; }
   .site-header .main-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .site-header .main-nav a.nav-pro { grid-column: 1 / -1; padding: 7px 6px; }
 }
-.sc-pro { display: block; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: #fff0f4; border: 1.5px solid #f6c4d1; color: var(--deep); font-size: .82rem; line-height: 1.4; text-align: center; text-decoration: none; font-weight: 600; }
-.sc-pro b { color: var(--pink); font-weight: 800; white-space: nowrap; }
-.sc-pro:hover, .sc-pro:focus-visible { border-color: var(--pink); outline: none; }
+/* Pro Story Studio upgrade card + header pill in the Story card modal (Dec 12, 2026) */
+.sc-pro-jump {
+  flex: none; margin-left: auto; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; text-decoration: none;
+  font-weight: 800; font-size: .74rem; line-height: 1; padding: 8px 10px; min-height: 34px; border-radius: 999px;
+  background: #fff0f4; border: 2px solid var(--pink); color: var(--deep);
+  box-shadow: 0 2px 10px rgba(255, 79, 123, .28);
+}
+.sc-pro-jump b { background: var(--pink); color: #fff; font-weight: 800; font-size: .64rem; letter-spacing: .04em; padding: 3px 6px; border-radius: 999px; }
+.sc-pro-jump:hover, .sc-pro-jump:focus-visible { background: var(--pink); color: #fff; outline: none; }
+.sc-pro-jump:hover b, .sc-pro-jump:focus-visible b { background: #fff; color: var(--pink); }
+.sc-title { flex: 1 1 auto; }
+.sc-pro {
+  flex: none; display: block; margin: 10px 0 0; padding: 10px 10px 10px; border-radius: 14px; text-decoration: none; text-align: center;
+  background: linear-gradient(135deg, #1f5c3a, #277a4a); color: #fff; border: 2px solid #ff4f7b;
+  box-shadow: 0 6px 18px rgba(31, 92, 58, .32), 0 0 0 3px rgba(255, 79, 123, .18);
+}
+.sc-pro-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 6px; }
+.sc-pro-badge { background: #ff4f7b; color: #fff; font-weight: 800; font-size: .68rem; letter-spacing: .06em; padding: 4px 9px; border-radius: 999px; line-height: 1; }
+.sc-pro-price { color: #fff; font-weight: 800; font-size: .74rem; background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .45); padding: 3px 9px; border-radius: 999px; line-height: 1.2; }
+.sc-pro-title { display: block; font-family: var(--display); font-weight: 800; font-size: .98rem; line-height: 1.2; color: #fff; margin: 0 2px 7px; text-wrap: balance; }
+.sc-pro-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin: 0 0 8px; }
+.sc-pro-chips span { font-size: .7rem; font-weight: 700; line-height: 1; color: #fff; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .4); border-radius: 999px; padding: 5px 8px; white-space: nowrap; }
+.sc-pro-cta {
+  display: block; background: #ff4f7b; color: #fff; font-weight: 800; font-size: .98rem; line-height: 1.2; padding: 12px 10px; border-radius: 999px;
+  box-shadow: 0 3px 0 rgba(255, 255, 255, .25) inset, 0 4px 12px rgba(255, 79, 123, .45);
+}
+.sc-pro:hover .sc-pro-cta, .sc-pro:focus-visible .sc-pro-cta { background: #ff3a6b; }
+.sc-pro:focus-visible { outline: 3px solid var(--deep); outline-offset: 3px; }
+.sc-note:empty { display: none; }
+@media (max-width: 699px) {
+  .sc-card { padding: 8px 12px 12px; }
+  .sc-head { padding: 0 0 6px; }
+  .sc-img { max-height: min(46dvh, 520px); }
+  .sc-actions { margin-top: 10px; }
+  .sc-note { margin-top: 6px; }
+}
+@media (max-width: 360px) {
+  .sc-pro-cta { font-size: .88rem; white-space: nowrap; }
+  .sc-pro-jump { font-size: .68rem; padding: 7px 8px; }
+}
+/* Short screens: keep the Pro upgrade card fully in view (Dec 12, 2026) */
+@media (max-height: 720px) { .sc-img { max-height: min(36dvh, 400px); } }
+@media (min-width: 700px) and (max-height: 860px) { .sc-img { max-height: min(44dvh, 480px); } }

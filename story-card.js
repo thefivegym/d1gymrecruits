@@ -440,6 +440,7 @@
     dialog.innerHTML =
       '<div class="sc-card">' +
         '<div class="sc-head"><h2 class="sc-title" id="sc-title">Instagram Story card</h2>' +
+        '<a class="sc-pro-jump" href="/pro/"><span aria-hidden="true">✨</span> Photo + Colors <b>PRO</b></a>' +
         '<button type="button" class="sc-close" aria-label="Close"><span aria-hidden="true">&times;</span></button></div>' +
         '<div class="sc-switch" role="group" aria-label="Choose a story card"></div>' +
         '<div class="sc-stage"><div class="sc-loading" role="status">Building her card…</div>' +
@@ -449,7 +450,12 @@
           '<button type="button" class="sc-btn sc-btn-save">Save Image</button>' +
         '</div>' +
         '<p class="sc-note" role="status" aria-live="polite"></p>' +
-        '<a class="sc-pro" href="/pro/">Want your own photo, college colors &amp; Commit/Signing cards? <b>Unlock Pro Story Studio →</b></a>' +
+        '<a class="sc-pro" href="/pro/">' +
+          '<span class="sc-pro-top"><span class="sc-pro-badge">NEW · PRO</span><span class="sc-pro-price">$4.99/mo · $39/yr</span></span>' +
+          '<span class="sc-pro-title">Put Her Own Photo &amp; D1 Colors on This Card</span>' +
+          '<span class="sc-pro-chips"><span>📸 Your Own Photo</span><span>🎨 61 D1 Colors</span><span>🏆 Commit &amp; Signing Cards</span></span>' +
+          '<span class="sc-pro-cta">Unlock Pro Story Studio →</span>' +
+        '</a>' +
       '</div>';
     document.body.appendChild(dialog);
     els.title = dialog.querySelector(".sc-title");
@@ -465,6 +471,9 @@
       els.sw.appendChild(b);
     });
     els.note = dialog.querySelector(".sc-note");
+    els.pro = dialog.querySelector(".sc-pro");
+    els.proJump = dialog.querySelector(".sc-pro-jump");
+    els.proCta = dialog.querySelector(".sc-pro-cta");
     dialog.querySelector(".sc-close").addEventListener("click", close);
     dialog.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
     dialog.addEventListener("click", function (e) {
@@ -557,12 +566,28 @@
     });
   }
 
+  // Pro Story Studio links: carry her name (and level) so /pro/ can preselect her.
+  function setProLinks(profile) {
+    var name = String(profile && profile.name || "").trim();
+    var href = "/pro/";
+    if (name) {
+      href += "?athlete=" + encodeURIComponent(name);
+      if (profile.level) href += "&level=" + encodeURIComponent(profile.level);
+    }
+    els.pro.href = href; els.proJump.href = href;
+    var first = name.split(/\s+/)[0] || "";
+    var poss = first ? first + (/s$/i.test(first) ? "'" : "'s") : "";
+    els.proCta.textContent = first ? "Customize " + poss + " Card in Pro →" : "Unlock Pro Story Studio →";
+    els.pro.setAttribute("aria-label", (first ? "Customize " + poss + " card in Pro Story Studio" : "Unlock Pro Story Studio") + ": her own photo, 61 D1 college colors, Commit and Signing Day cards. $4.99 a month or $39 a year.");
+  }
+
   function open(profile, from) {
     build();
     opener = from || document.activeElement;
     var start = profile.defaultMode && modeAvailable(profile, profile.defaultMode) ? profile.defaultMode : "full";
     session = { profile: profile, mode: start, cache: {} };
     els.title.textContent = profile.name;
+    setProLinks(profile);
     els.sw.querySelectorAll(".sc-pill").forEach(function (b) {
       var ok = modeAvailable(profile, b.getAttribute("data-mode"));
       b.disabled = !ok;
@@ -572,7 +597,7 @@
       if (typeof dialog.showModal === "function") dialog.showModal(); else dialog.setAttribute("open", "");
       document.documentElement.classList.add("sc-modal-open");
     }
-    els.share.focus({ preventScroll: true });
+    dialog.focus({ preventScroll: true });
     showMode(start);
   }
 
