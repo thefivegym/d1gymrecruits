@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/fonts/body-var.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="./preview-pro.css?v=20261212protest1">
+<link rel="stylesheet" href="./preview-pro.css?v=20261212protest2">
 </head>
 <body>
 <div class="pp-testbar" role="note"><b>TEST MODE (Stripe Sandbox)</b> — No real cards charged. Use test card <code>4242 4242 4242 4242</code>, any future date, any 3-digit CVC.</div>
@@ -183,7 +183,18 @@
           <button type="button" data-months="2">2 months</button>
           <button type="button" data-months="3">3 months</button>
         </div>
+        <div class="pp-confirm" id="bill-confirm" hidden>
+          <p id="bill-confirm-text"></p>
+          <div class="pp-confirm-actions">
+            <button type="button" class="pp-btn pp-btn-deep pp-btn-sm" id="bill-confirm-yes">Confirm Pause</button>
+            <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="bill-confirm-no">Cancel</button>
+          </div>
+        </div>
         <p class="pp-hint">The pause starts at the end of your current billing cycle, so you keep Pro for the time you already paid for. Nothing is charged while paused.</p>
+      </div>
+      <div id="bill-keep-box" hidden>
+        <p class="pp-hint" id="bill-keep-text"></p>
+        <button type="button" class="pp-btn pp-btn-deep" id="bill-keep">Keep My Subscription</button>
       </div>
       <div id="bill-resume-box" hidden>
         <button type="button" class="pp-btn pp-btn-deep" id="bill-resume">Resume Subscription</button>
@@ -201,6 +212,6 @@
 </footer>
 
 <div class="pp-toast" id="pp-toast" role="status" aria-live="polite" hidden></div>
-<script src="./preview-pro.js?v=20261212protest1" defer></script>
+<script src="./preview-pro.js?v=20261212protest2" defer></script>
 </body>
 </html>

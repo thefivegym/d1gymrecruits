@@ -307,3 +307,8 @@ button, input, select, textarea { font: inherit; color: var(--ink); }
 .pp-bill-grid dd.is-warn { color: var(--pink); }
 #bill-pause-box, #bill-resume-box { margin-bottom: 14px; }
 @media (max-width: 420px) { .pp-bill-grid { grid-template-columns: 1fr 1fr; } .pp-bill-grid div:last-child { grid-column: span 2; } .pp-plan-price { font-size: 1.45rem; } }
+
+.pp-confirm { background: var(--mint); border: 1.5px solid var(--green); border-radius: 14px; padding: 12px 14px; margin: 10px 0 4px; }
+.pp-confirm p { margin: 0 0 10px; color: var(--deep); font-weight: 700; font-size: .88rem; line-height: 1.45; }
+.pp-confirm-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+#bill-keep-box { margin-bottom: 14px; }

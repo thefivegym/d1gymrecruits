@@ -970,7 +970,7 @@
     email_unavailable: "Email login isn't available yet. Try again soon.", unauthorized: "Your sign-in expired. Please sign in again.",
     invalid_plan: "Choose Monthly or Annual.", athlete_required: "Choose your gymnast first.", invalid_return_url: "Something went wrong with the return link.",
     subscription_exists: "You already have a Pro subscription on this account.", no_billing_account: "No billing account yet.",
-    no_active_subscription: "No active subscription found.", invalid_months: "Choose 1, 2 or 3 months.", billing_error: "Stripe had a problem. Try again in a moment.",
+    no_active_subscription: "No active subscription found.", invalid_months: "Choose 1, 2 or 3 months.", cancel_scheduled: "Your cancellation is scheduled, so a pause isn't available. Tap Keep My Subscription first.", billing_error: "Stripe had a problem. Try again in a moment.",
     server_error: "Something went wrong. Try again.", network: "Couldn't reach D1 Gym Recruits. Check your connection and try again."
   };
   function token() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } }
@@ -1131,22 +1131,45 @@
     $("bill-status").textContent = canceling ? "Canceling at period end" : paused ? "Paused at period end" : s.status === "trialing" ? "Trial" : "Active";
     $("bill-status").className = canceling || paused ? "is-warn" : "is-ok";
     $("bill-date-label").textContent = canceling ? "Pro access through" : paused ? "Pause starts" : "Renews";
-    $("bill-date").textContent = fmtUnix(s.current_period_end) + (paused && !canceling ? " · resumes " + fmtUnix(s.pause_resumes_at) : "");
+    $("bill-date").textContent = canceling ? fmtUnix(s.current_period_end) : paused ? fmtUnix(s.pause_starts_at || s.current_period_end) + " · resumes " + fmtUnix(s.pause_resumes_at) : fmtUnix(s.current_period_end);
     $("bill-pause-box").hidden = paused || canceling;
-    $("bill-resume-box").hidden = !paused;
+    if (!(paused || canceling)) { $("bill-confirm").hidden = true; }
+    $("bill-resume-box").hidden = !paused || canceling;
+    $("bill-keep-box").hidden = !canceling;
+    $("bill-keep-text").textContent = "Your cancellation is scheduled, so you can't pause. Pro stays on through " + fmtUnix(s.current_period_end) + ". Changed your mind?";
     showErr("bill-error", "");
   }
   function initBilling() {
+    var pendingMonths = 0;
+    function closeConfirm() { pendingMonths = 0; $("bill-confirm").hidden = true; document.querySelectorAll("#bill-pause button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); }); }
     document.querySelectorAll("#bill-pause button").forEach(function (b) {
       b.addEventListener("click", function () {
         var m = Number(b.getAttribute("data-months")), s = (acct.me && acct.me.subscription) || {};
-        if (!confirm("Pause Pro for " + m + (m === 1 ? " month" : " months") + "?\n\nYou keep Pro until " + fmtUnix(s.current_period_end) + " (the end of the period you already paid for). Then billing pauses with no charge and Pro turns back on automatically.")) return;
-        busy(b, true, "Pausing…");
-        api("POST", "/billing/pause", { months: m }).then(function (res) {
-          busy(b, false);
-          if (!res.ok) { showErr("bill-error", errText(res)); return; }
-          refreshMe().then(function () { toast("Pause scheduled — resumes " + fmtUnix(res.data.pause_resumes_at)); });
-        });
+        showErr("bill-error", "");
+        pendingMonths = m;
+        document.querySelectorAll("#bill-pause button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+        $("bill-confirm-text").textContent = "Pause for " + m + (m === 1 ? " month" : " months") + " at the end of your current billing cycle (" + fmtUnix(s.current_period_end) + ")? You keep Pro until then, nothing is charged while paused, and Pro turns back on automatically.";
+        $("bill-confirm").hidden = false;
+      });
+    });
+    $("bill-confirm-no").addEventListener("click", closeConfirm);
+    $("bill-confirm-yes").addEventListener("click", function () {
+      var m = pendingMonths, btn = this; if (!m) return;
+      showErr("bill-error", ""); busy(btn, true, "Pausing…");
+      api("POST", "/billing/pause", { months: m }).then(function (res) {
+        busy(btn, false);
+        if (res.status === 401) { setToken(""); refreshMe(); return; }
+        if (!res.ok) { showErr("bill-error", errText(res)); return; }
+        closeConfirm();
+        refreshMe().then(function () { toast("Pause scheduled — resumes " + fmtUnix(res.data.pause_resumes_at)); });
+      });
+    });
+    $("bill-keep").addEventListener("click", function () {
+      var btn = this; showErr("bill-error", ""); busy(btn, true, "Updating…");
+      api("POST", "/billing/reactivate", {}).then(function (res) {
+        busy(btn, false);
+        if (!res.ok) { showErr("bill-error", errText(res)); return; }
+        refreshMe().then(function () { toast("Subscription kept — cancellation removed"); });
       });
     });
     $("bill-resume").addEventListener("click", function () {
