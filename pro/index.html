@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pro Story Studio — D1 Gym Recruits</title>
+<meta name="description" content="Make custom Instagram Story cards for your gymnast: photo overlays, 61 D1 college color themes and Commit / Signing cards, all with her live national rankings. $4.99/month or $39/year.">
+<link rel="canonical" href="https://d1gymrecruits.com/pro/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:site_name" content="D1 Gym Recruits">
+<meta property="og:title" content="Pro Story Studio — D1 Gym Recruits">
+<meta property="og:description" content="Make custom Instagram Story cards for your gymnast: photo overlays, 61 D1 college color themes and Commit / Signing cards, all with her live national rankings. $4.99/month or $39/year.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://d1gymrecruits.com/pro/">
+<meta property="og:image" content="https://d1gymrecruits.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pro Story Studio — D1 Gym Recruits">
+<meta name="twitter:description" content="Make custom Instagram Story cards for your gymnast: photo overlays, 61 D1 college color themes and Commit / Signing cards, all with her live national rankings. $4.99/month or $39/year.">
+<meta name="twitter:image" content="https://d1gymrecruits.com/og-image.png">
+<meta name="theme-color" content="#ffe3ea">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/fonts/body-var.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/pro/pro.css?v=20261212pro1">
+</head>
+<body>
+<header class="pp-header">
+  <div class="pp-wrap pp-header-row">
+    <a class="pp-brand" href="/" aria-label="D1 Gym Recruits home">
+      <img src="/logo-96.png" width="44" height="44" alt="D1 Gym Recruits logo">
+      <span class="pp-brand-name">D1 Gym Recruits<small>Pro Story Studio</small></span>
+    </a>
+    <span class="pp-pro-tag">PRO</span>
+  </div>
+  <div class="pp-wrap pp-acct" id="acct-bar" hidden>
+    <span class="pp-acct-email">Signed in as <b id="acct-email"></b></span>
+    <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="acct-signout">Sign Out</button>
+  </div>
+</header>
+
+<main class="pp-wrap pp-main">
+  <p class="pp-loading" id="pp-loading" role="status">Loading…</p>
+  <div class="pp-flash" id="pp-flash" role="status" aria-live="polite" hidden></div>
+
+  <!-- SIGN IN -->
+  <section class="pp-panel" id="panel-signin" hidden>
+    <div class="pp-intro">
+      <h1 class="pp-h1">Pro Story Studio</h1>
+      <p class="pp-lede">Photo Story cards, 61 D1 college color themes and Commit / Signing cards for your gymnast, built from her live national rankings. <b>$4.99/month or $39/year.</b> Sign in with your email to subscribe or open your studio.</p>
+    </div>
+    <form class="pp-card-box" id="signin-form" novalidate>
+      <h2 class="pp-h2">Sign In with Email</h2>
+      <label class="pp-field"><span>Parent / athlete email</span>
+        <input type="email" id="signin-email" autocomplete="email" inputmode="email" placeholder="you@email.com" required></label>
+      <button type="submit" class="pp-btn pp-btn-pink pp-btn-block" id="signin-send">Send 6-Digit Code</button>
+      <div id="signin-step2" hidden>
+        <p class="pp-hint" id="signin-sent"></p>
+        <label class="pp-field"><span>6-digit code</span>
+          <input type="text" id="signin-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="123456"></label>
+        <button type="button" class="pp-btn pp-btn-deep pp-btn-block" id="signin-verify">Verify &amp; Sign In</button>
+        <button type="button" class="pp-btn pp-btn-text" id="signin-resend">Send a new code</button>
+      </div>
+      <p class="pp-error" id="signin-error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <!-- SUBSCRIBE -->
+  <section class="pp-panel" id="panel-subscribe" hidden>
+    <div class="pp-intro">
+      <h1 class="pp-h1">Go Pro</h1>
+      <p class="pp-lede" id="sub-status-note">Unlock Pro Story Studio for your gymnast in three quick steps.</p>
+    </div>
+    <div class="pp-step">
+      <div class="pp-step-head"><span class="pp-step-num">1</span><h2>Choose Your 1 Gymnast</h2></div>
+      <div class="pp-picker" data-picker="subscribe"></div>
+      <div id="sub-selected" class="pp-selected" hidden></div>
+      <p class="pp-lock-note">Your Pro subscription locks to this one gymnast so you can make unlimited Pro Story cards for her all season.</p>
+    </div>
+    <div class="pp-step">
+      <div class="pp-step-head"><span class="pp-step-num">2</span><h2>Choose Plan</h2></div>
+      <div class="pp-plans" role="radiogroup" aria-label="Plan">
+        <button type="button" class="pp-plan" role="radio" data-plan="monthly" aria-checked="false">
+          <span class="pp-plan-name">Monthly</span><span class="pp-plan-price">$4.99<small>/month</small></span><span class="pp-plan-sub">Cancel or pause anytime</span></button>
+        <button type="button" class="pp-plan" role="radio" data-plan="annual" aria-checked="true">
+          <span class="pp-plan-badge">Best Value · Save 35%</span>
+          <span class="pp-plan-name">Annual</span><span class="pp-plan-price">$39<small>/year</small></span><span class="pp-plan-sub">The whole season, plus summer</span></button>
+      </div>
+    </div>
+    <div class="pp-step">
+      <div class="pp-step-head"><span class="pp-step-num">3</span><h2>Checkout</h2></div>
+      <button type="button" class="pp-btn pp-btn-pink pp-btn-block" id="sub-checkout" disabled>Continue to Stripe Checkout</button>
+      <p class="pp-hint">Secure checkout by Stripe. Renews automatically until you cancel or pause. Cancel anytime; Pro stays on through the end of the period you paid for. By subscribing you agree to the <a href="/terms/">Terms, Privacy &amp; Refund Policy</a>.</p>
+      <p class="pp-error" id="sub-error" role="alert" hidden></p>
+    </div>
+    <p class="pp-free-note">Every other gymnast on the rankings still gets the free standard Story card from her rankings page.</p>
+  </section>
+
+  <!-- PRO STORY STUDIO (unlocked) -->
+  <section class="pp-panel" id="panel-studio" hidden>
+    <div class="pp-intro">
+      <h1 class="pp-h1">Pro Story Studio</h1>
+      <p class="pp-lockbadge" id="studio-lockbadge"></p>
+      <p class="pp-error" id="studio-missing" hidden></p>
+    </div>
+
+    <div class="pp-studio">
+      <div class="pp-controls">
+        <div class="pp-ctl">
+          <p class="pp-ctl-label">Card type</p>
+          <div class="pp-pills" id="studio-type">
+            <button type="button" data-type="photo" aria-pressed="true">Photo Overlay <b>PRO</b></button>
+            <button type="button" data-type="full" aria-pressed="false">Full Card</button>
+            <button type="button" data-type="single" aria-pressed="false">Single Event</button>
+            <button type="button" data-type="commit" aria-pressed="false">Commit / Signing <b>PRO</b></button>
+          </div>
+        </div>
+
+        <div class="pp-ctl" id="ctl-board">
+          <p class="pp-ctl-label" id="ctl-board-label">Ranking shown</p>
+          <div class="pp-pills pp-pills-sm" id="studio-board"></div>
+        </div>
+
+        <div class="pp-ctl" id="ctl-commit" hidden>
+          <p class="pp-ctl-label">Commitment</p>
+          <div class="pp-seg pp-seg-2" id="commit-status">
+            <button type="button" data-status="C" aria-selected="true">Verbally Committed</button>
+            <button type="button" data-status="S" aria-selected="false">Signed</button>
+          </div>
+          <div class="pp-grid2">
+            <label class="pp-field pp-span2"><span>College name</span><input type="text" id="commit-college" maxlength="40" placeholder="Type her college"></label>
+            <label class="pp-field"><span>Class of</span>
+              <select id="commit-class"><option>2027</option><option selected>2028</option><option>2029</option><option>2030</option><option>2031</option><option>2032</option></select></label>
+            <label class="pp-check pp-check-inline"><input type="checkbox" id="commit-photo"><span>Photo background</span></label>
+          </div>
+        </div>
+
+        <div class="pp-ctl" id="ctl-photo">
+          <p class="pp-ctl-label">Her photo</p>
+          <div class="pp-photo-btns">
+            <label class="pp-check pp-check-inline"><input type="checkbox" id="photo-sample" checked><span>Use sample photo</span></label>
+            <label class="pp-btn pp-btn-pink pp-btn-sm pp-file-btn">Upload Your Photo<input type="file" id="photo-upload" accept="image/*"></label>
+            <button type="button" class="pp-btn pp-btn-text pp-btn-sm" id="photo-clear" hidden>Remove photo</button>
+          </div>
+          <p class="pp-hint" id="photo-hint" hidden>No photo yet — upload her action shot to see it behind her ranking.</p>
+          <label class="pp-range"><span>Photo zoom <output id="zoom-out">100%</output></span>
+            <input type="range" id="photo-zoom" min="50" max="300" step="1" value="100"></label>
+          <div class="pp-fine"><button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="photo-reset">Reset Photo</button><span class="pp-hint">Or drag and pinch right on the card preview.</span></div>
+        </div>
+
+        <div class="pp-ctl">
+          <p class="pp-ctl-label">Color theme</p>
+          <div class="pp-school">
+            <label class="pp-field"><span>Match a D1 School</span>
+              <input type="search" id="studio-school-search" placeholder="Type to filter 61 schools" autocomplete="off" spellcheck="false"></label>
+            <label class="pp-field"><span class="pp-sr-only">Pick a D1 school</span>
+              <select id="studio-school"><option value="">Choose a school (A–Z)</option></select></label>
+            <p class="pp-school-meta"><span id="school-count">61 D1 schools</span><b id="school-note">D1 Signature</b></p>
+          </div>
+          <div class="pp-swatches" id="studio-themes" role="group" aria-label="Color combos"></div>
+        </div>
+      </div>
+
+      <div class="pp-preview">
+        <div class="pp-canvas-wrap" id="studio-stage"><canvas id="studio-canvas" width="1080" height="1920" aria-label="Story card preview"></canvas><span class="pp-drag-hint" id="drag-hint" hidden aria-hidden="true">Drag to move · Pinch to zoom</span></div>
+        <div class="pp-frame-bar" id="frame-bar" hidden>
+          <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="frame-reset">Reset Photo</button>
+          <span class="pp-frame-vals" id="frame-vals">Zoom 100%</span>
+        </div>
+        <p class="pp-frame-tip" id="frame-tip" hidden>Drag the photo on the card to move it · pinch or scroll to zoom</p>
+        <div class="pp-actions">
+          <button type="button" class="pp-btn pp-btn-pink" id="studio-share">Share to IG Story</button>
+          <button type="button" class="pp-btn pp-btn-ghost" id="studio-save">Save Image</button>
+        </div>
+        <p class="pp-note" id="studio-note" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="pp-billing" id="billing">
+      <h2 class="pp-h2">Manage Billing</h2>
+      <dl class="pp-bill-grid">
+        <div><dt>Plan</dt><dd id="bill-plan">—</dd></div>
+        <div><dt>Status</dt><dd id="bill-status">—</dd></div>
+        <div><dt id="bill-date-label">Renews</dt><dd id="bill-date">—</dd></div>
+      </dl>
+      <div id="bill-pause-box">
+        <p class="pp-ctl-label">Pause Subscription</p>
+        <div class="pp-pills pp-pills-sm" id="bill-pause">
+          <button type="button" data-months="1">1 month</button>
+          <button type="button" data-months="2">2 months</button>
+          <button type="button" data-months="3">3 months</button>
+        </div>
+        <div class="pp-confirm" id="bill-confirm" hidden>
+          <p id="bill-confirm-text"></p>
+          <div class="pp-confirm-actions">
+            <button type="button" class="pp-btn pp-btn-deep pp-btn-sm" id="bill-confirm-yes">Confirm Pause</button>
+            <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="bill-confirm-no">Cancel</button>
+          </div>
+        </div>
+        <p class="pp-hint">The pause starts at the end of your current billing cycle, so you keep Pro for the time you already paid for. Nothing is charged while paused.</p>
+      </div>
+      <div id="bill-keep-box" hidden>
+        <p class="pp-hint" id="bill-keep-text"></p>
+        <button type="button" class="pp-btn pp-btn-deep" id="bill-keep">Keep My Subscription</button>
+      </div>
+      <div id="bill-resume-box" hidden>
+        <button type="button" class="pp-btn pp-btn-deep" id="bill-resume">Resume Subscription</button>
+        <p class="pp-hint">Resuming cancels the scheduled pause; billing continues on your normal renewal date.</p>
+      </div>
+      <button type="button" class="pp-btn pp-btn-ghost pp-btn-block" id="bill-portal">Manage / Cancel in Stripe</button>
+      <p class="pp-error" id="bill-error" role="alert" hidden></p>
+    </div>
+    <p class="pp-free-note">Pro is locked to one gymnast. Any other gymnast on the rankings still gets the free standard Story card from her rankings page.</p>
+  </section>
+</main>
+
+<footer class="pp-footer">
+  <div class="pp-wrap">D1 Gym Recruits · <a href="https://d1gymrecruits.com/">Recruit Rankings</a> · <a href="/terms/">Terms, Privacy &amp; Refund Policy</a></div>
+</footer>
+
+<div class="pp-toast" id="pp-toast" role="status" aria-live="polite" hidden></div>
+<script src="/pro/pro.js?v=20261212pro1" defer><\/script>
+</body>
+</html>
