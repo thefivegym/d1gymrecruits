@@ -615,3 +615,14 @@ html.sc-modal-open { overflow: hidden; }
 .sc-pill:hover:not(:disabled):not([aria-pressed="true"]) { border-color: var(--pink); }
 .sc-pill:disabled { opacity: .38; cursor: not-allowed; border-style: dashed; }
 .sc-pill:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+
+/* Pro Story Studio links (Dec 12, 2026) */
+.main-nav a.nav-pro { background: var(--pink); border-color: var(--pink); color: #fff; }
+.main-nav a.nav-pro:hover { background: #ff3a6b; border-color: #ff3a6b; }
+@media (max-width: 760px) {
+  .site-header .main-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .site-header .main-nav a.nav-pro { grid-column: 1 / -1; padding: 7px 6px; }
+}
+.sc-pro { display: block; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: #fff0f4; border: 1.5px solid #f6c4d1; color: var(--deep); font-size: .82rem; line-height: 1.4; text-align: center; text-decoration: none; font-weight: 600; }
+.sc-pro b { color: var(--pink); font-weight: 800; white-space: nowrap; }
+.sc-pro:hover, .sc-pro:focus-visible { border-color: var(--pink); outline: none; }

@@ -449,6 +449,7 @@
           '<button type="button" class="sc-btn sc-btn-save">Save Image</button>' +
         '</div>' +
         '<p class="sc-note" role="status" aria-live="polite"></p>' +
+        '<a class="sc-pro" href="/pro/">Want your own photo, college colors &amp; Commit/Signing cards? <b>Unlock Pro Story Studio →</b></a>' +
       '</div>';
     document.body.appendChild(dialog);
     els.title = dialog.querySelector(".sc-title");
