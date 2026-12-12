@@ -26,30 +26,110 @@
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var STAR_PTS = [[12, 1.8], [14.94, 8.26], [21.82, 9.27], [16.86, 14.06], [18.04, 20.91], [12, 17.7], [5.96, 20.91], [7.14, 14.06], [2.18, 9.27], [9.06, 8.26]];
 
-  function darkTheme(o) {
-    var t = {
-      light: false, ink: "#ffffff", ink2: "rgba(255,255,255,.84)", panel: "rgba(255,255,255,.09)", cell: "rgba(255,255,255,.06)",
-      cellLine: "rgba(255,255,255,.34)", chip: "rgba(255,255,255,.13)", chipLine: "rgba(255,255,255,.30)", chipInk: "#ffffff",
-      starEmpty: "rgba(255,255,255,.10)", wordmark: "#ffffff", hair: "rgba(255,255,255,.22)"
+  // ---------- Color themes: D1 Signature + college color combos ----------
+  function hx(h) { h = h.replace("#", ""); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+  function toHex(c) { return "#" + c.map(function (v) { v = Math.round(Math.min(255, Math.max(0, v))); return (v < 16 ? "0" : "") + v.toString(16); }).join(""); }
+  function mix(a, b, t) { var A = hx(a), B = hx(b); return toHex([0, 1, 2].map(function (i) { return A[i] + (B[i] - A[i]) * t; })); }
+  function lumOf(c) { var v = hx(c).map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }
+  function contrast(a, b) { var x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function rgba(c, a) { return "rgba(" + hx(c).join(",") + "," + a + ")"; }
+
+  // Dark card: deep primary background, white text, secondary color for ranks, stars and pills.
+  function collegeDark(key, name, primary, secondary, o) {
+    o = o || {};
+    var bgB = mix(primary, "#ffffff", 0) , deep = mix(primary, "#000000", 0.22);
+    // keep the background dark enough for white text
+    var bgA = primary; while (contrast(bgA, "#ffffff") < 7) bgA = mix(bgA, "#000000", 0.08);
+    deep = mix(bgA, "#000000", 0.3);
+    var acc = o.accent || secondary;
+    while (contrast(acc, bgA) < 2.6) acc = mix(acc, "#ffffff", 0.12);
+    var accText = acc;
+    while (contrast(accText, bgA) < 3.6) accText = mix(accText, "#ffffff", 0.1);
+    var onAcc = contrast(acc, primary) >= contrast(acc, "#ffffff") ? primary : "#ffffff";
+    if (contrast(acc, onAcc) < 3.5) onAcc = contrast(acc, "#0f1a14") > contrast(acc, "#ffffff") ? "#0f1a14" : "#ffffff";
+    return {
+      key: key, name: name, sw: [primary, secondary], light: false,
+      accent: acc, accentText: accText, onAccent: onAcc, second: acc, onSecond: onAcc,
+      kicker: acc, onKicker: onAcc, ink: "#ffffff", ink2: "rgba(255,255,255,.86)",
+      panel: "rgba(255,255,255,.09)", panelLine: acc, cell: "rgba(255,255,255,.06)", cellLine: rgba(acc, .55),
+      chip: "rgba(255,255,255,.13)", chipLine: "rgba(255,255,255,.30)", chipInk: "#ffffff", starEmpty: "rgba(255,255,255,.10)",
+      wordmark: "#ffffff", sub: accText, hair: "rgba(255,255,255,.24)", overlay: hx(deep), bgA: bgA, bgB: deep
     };
-    for (var k in o) t[k] = o[k];
-    t.panelLine = t.panelLine || t.accent; t.kicker = t.kicker || t.accent; t.onKicker = t.onKicker || t.onAccent;
-    t.second = t.second || t.accent; t.onSecond = t.onSecond || t.onAccent; t.sub = t.sub || t.accentText;
-    return t;
   }
-  var THEMES = [
-    { key: "d1", name: "D1 Signature", sw: ["#ff4f7b", "#2e9e5b"], light: true,
+  // Light card: white / cream background, deep primary text, primary for ranks and stars, secondary details.
+  function collegeLight(key, name, primary, secondary, o) {
+    o = o || {};
+    var bg = o.bg || "#ffffff";
+    var ink = primary; while (contrast(ink, bg) < 7) ink = mix(ink, "#000000", 0.1);
+    var acc = primary; while (contrast(acc, bg) < 3.4) acc = mix(acc, "#000000", 0.08);
+    var sec = secondary;
+    var detail = sec; while (contrast(detail, bg) < 3.2) detail = mix(detail, "#000000", 0.1);
+    var pillBg = sec, onPill = contrast(sec, ink) >= 4.5 ? ink : (contrast(sec, "#ffffff") >= 4.5 ? "#ffffff" : mix(ink, "#000000", 0.3));
+    if (contrast(pillBg, bg) < 1.25) pillBg = mix(sec, ink, 0.12);
+    var photoAcc = o.photoAccent || secondary;
+    var ov = hx(mix(primary, "#000000", 0.35));
+    while (contrast(photoAcc, toHex(ov)) < 3.2) photoAcc = mix(photoAcc, "#ffffff", 0.12);
+    return {
+      key: key, name: name, sw: [primary, secondary], light: true,
+      accent: acc, accentText: acc, onAccent: contrast(acc, "#ffffff") >= 3.2 ? "#ffffff" : ink,
+      second: pillBg, onSecond: onPill, kicker: ink, onKicker: "#ffffff",
+      ink: ink, ink2: mix(ink, bg, 0.15), panel: mix(acc, bg, 0.93), panelLine: acc,
+      cell: mix(detail, bg, 0.96), cellLine: detail, chip: mix(detail, bg, 0.88), chipLine: mix(detail, bg, 0.6), chipInk: ink,
+      starEmpty: "#ffffff", wordmark: acc, sub: detail, hair: mix(acc, bg, 0.7), overlay: ov, bgA: bg, bgB: bg,
+      photoAccent: photoAcc
+    };
+  }
+  var D1_THEME = { key: "d1", name: "D1 Signature", sw: ["#ff4f7b", "#2e9e5b"], light: true,
       accent: "#ff4f7b", accentText: "#ff4f7b", onAccent: "#ffffff", second: "#2e9e5b", onSecond: "#ffffff",
       kicker: "#236b43", onKicker: "#ffffff", ink: "#1f5c3a", ink2: "#236b43", panel: "#fff0f4", panelLine: "#ff4f7b",
       cell: "#fbfefc", cellLine: "#2e9e5b", chip: "#edf8f1", chipLine: "#bfe3cd", chipInk: "#1f5c3a", starEmpty: "#ffffff",
-      wordmark: "#ff4f7b", sub: "#2e9e5b", hair: "#f6c4d1", overlay: [31, 92, 58], bgA: "#ffffff", bgB: "#ffffff" },
-    darkTheme({ key: "navy", name: "Navy & Gold", sw: ["#142952", "#d4a017"], accent: "#d4a017", accentText: "#e8b92e", onAccent: "#142952", overlay: [12, 26, 54], bgA: "#1c3a70", bgB: "#0f1f40" }),
-    darkTheme({ key: "crimson", name: "Crimson & White", sw: ["#a6192e", "#ffffff"], accent: "#ffffff", accentText: "#ffffff", onAccent: "#a6192e", panelLine: "rgba(255,255,255,.85)", overlay: [92, 10, 26], bgA: "#c8102e", bgB: "#7f1222" }),
-    darkTheme({ key: "royal", name: "Royal & Silver", sw: ["#1d4ed8", "#cbd5e1"], accent: "#cbd5e1", accentText: "#e6ebf2", onAccent: "#0f3a9e", overlay: [10, 36, 104], bgA: "#1d4ed8", bgB: "#0f3a9e" }),
-    darkTheme({ key: "purple", name: "Purple & Gold", sw: ["#5b21b6", "#d97706"], accent: "#d97706", accentText: "#fbbf24", onAccent: "#ffffff", overlay: [44, 14, 96], bgA: "#5b21b6", bgB: "#36126f" }),
-    darkTheme({ key: "forest", name: "Forest & Gold", sw: ["#14532d", "#ca8a04"], accent: "#ca8a04", accentText: "#eab308", onAccent: "#ffffff", overlay: [10, 46, 24], bgA: "#1a6a3a", bgB: "#0d3b20" })
+      wordmark: "#ff4f7b", sub: "#2e9e5b", hair: "#f6c4d1", overlay: [31, 92, 58], bgA: "#ffffff", bgB: "#ffffff" };
+  var THEMES = [
+    D1_THEME,
+    collegeDark("crimson-cream", "Crimson & Cream", "#841617", "#fdf9d8"),
+    collegeDark("crimson-white", "Crimson & White", "#9e1b32", "#ffffff"),
+    collegeDark("purple-gold", "Purple & Gold", "#4f2683", "#fdd023"),
+    collegeDark("blue-orange", "Blue & Orange", "#0021a5", "#fa4616", { accent: "#ff7a33" }),
+    collegeDark("maize-blue", "Maize & Blue", "#00274c", "#ffcb05"),
+    collegeDark("ucla", "UCLA Blue & Gold", "#2774ae", "#ffd100"),
+    collegeDark("navy-gold", "Navy & Gold", "#13294b", "#e8b923"),
+    collegeDark("navy-orange", "Navy & Orange", "#0c2340", "#f26522", { accent: "#ff8a3d" }),
+    collegeDark("orange-purple", "Orange & Purple", "#522d80", "#f66733", { accent: "#ff8a4c" }),
+    collegeDark("cardinal-gold", "Cardinal & Gold", "#8c1515", "#d2c295"),
+    collegeDark("maroon-gold", "Maroon & Gold", "#7a0019", "#ffcc33"),
+    collegeDark("scarlet-gray", "Scarlet & Gray", "#ba0c2f", "#d0d3d4"),
+    collegeDark("garnet-gold", "Garnet & Gold", "#73000a", "#ceb888"),
+    collegeLight("carolina", "Carolina Blue & White", "#13294b", "#7bafd4", { photoAccent: "#9cc6e6" }),
+    collegeDark("royal-white", "Royal & White", "#0033a0", "#ffffff"),
+    collegeDark("green-white", "Green & White", "#18453b", "#ffffff"),
+    collegeDark("red-white", "Red & White", "#c8102e", "#ffffff"),
+    collegeDark("red-charcoal", "Red & Charcoal", "#ba0c2f", "#c8cacc", { accent: "#ffffff" }),
+    collegeDark("orange-charcoal", "Orange & Charcoal", "#3d3d3d", "#dc4405", { accent: "#ff7a33" }),
+    collegeDark("gold-charcoal", "Gold & Charcoal", "#2f2f2f", "#f1b82d"),
+    collegeLight("burnt-orange", "Burnt Orange & White", "#bf5700", "#ffffff", { photoAccent: "#ffb36b" }),
+    collegeDark("green-gold", "Green & Gold", "#115740", "#c9973f", { accent: "#e0b75a" })
   ];
   var THEME_BY_KEY = {}; THEMES.forEach(function (t) { THEME_BY_KEY[t.key] = t; });
+
+  // All 61 NCAA D1 women's gymnastics programs (same list as the College Camps / College Tickets pages) -> color combo.
+  var SCHOOLS = [
+    ["Air Force", "royal-white"], ["Alabama", "crimson-white"], ["Alaska Anchorage", "green-gold"], ["Arizona", "navy-orange"],
+    ["Arizona State", "maroon-gold"], ["Arkansas", "red-white"], ["Auburn", "navy-orange"], ["Ball State", "red-white"],
+    ["Boise State", "blue-orange"], ["Bowling Green", "orange-charcoal"], ["Brown", "red-charcoal"], ["BYU", "royal-white"],
+    ["California", "navy-gold"], ["Central Michigan", "maroon-gold"], ["Clemson", "orange-purple"], ["Cornell", "red-white"],
+    ["Denver", "crimson-cream"], ["Eastern Michigan", "green-white"], ["Florida", "blue-orange"], ["George Washington", "navy-gold"],
+    ["Georgia", "red-charcoal"], ["Illinois", "navy-orange"], ["Illinois State", "red-white"], ["Iowa", "gold-charcoal"],
+    ["Kent State", "navy-gold"], ["Kentucky", "royal-white"], ["LIU", "royal-white"], ["LSU", "purple-gold"],
+    ["Maryland", "red-white"], ["Michigan", "maize-blue"], ["Michigan State", "green-white"], ["Minnesota", "maroon-gold"],
+    ["Missouri", "gold-charcoal"], ["NC State", "red-white"], ["Nebraska", "scarlet-gray"], ["New Hampshire", "royal-white"],
+    ["North Carolina", "carolina"], ["Northern Illinois", "red-charcoal"], ["Ohio State", "scarlet-gray"], ["Oklahoma", "crimson-cream"],
+    ["Oregon State", "orange-charcoal"], ["Penn", "red-charcoal"], ["Penn State", "navy-gold"], ["Pitt", "navy-gold"],
+    ["Rutgers", "scarlet-gray"], ["Sacramento State", "green-gold"], ["San Jose State", "royal-white"], ["SEMO", "red-charcoal"],
+    ["Southern Utah", "red-white"], ["Stanford", "cardinal-gold"], ["Temple", "red-white"], ["Towson", "gold-charcoal"],
+    ["UC Davis", "navy-gold"], ["UCLA", "ucla"], ["Utah", "red-white"], ["Utah State", "navy-gold"],
+    ["Washington", "purple-gold"], ["West Virginia", "navy-gold"], ["Western Michigan", "gold-charcoal"], ["William & Mary", "green-gold"],
+    ["Yale", "royal-white"]
+  ];
 
   // ---------- Small helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -320,7 +400,7 @@
 
   // ---------- State ----------
   var state = { tab: "profile", profileId: null, claimAthlete: null, method: "ig", code: "", claimPhoto: "", claimShot: "",
-    studio: { id: null, type: "photo", board: "full", theme: "d1", sample: true, zoom: 100, posy: 50, posx: 50, status: "C", college: "", classYear: "2028", commitPhoto: false } };
+    studio: { id: null, type: "photo", board: "full", theme: "d1", school: "", sample: true, zoom: 100, posy: 50, posx: 50, status: "C", college: "", classYear: "2028", commitPhoto: false } };
   var pickers = {};
 
   // ---------- Tabs ----------
@@ -649,12 +729,33 @@
     P.ink = "#ffffff"; P.ink2 = "rgba(255,255,255,.88)"; P.panel = "rgba(255,255,255,.12)"; P.cell = "rgba(255,255,255,.10)";
     P.cellLine = "rgba(255,255,255,.40)"; P.chip = "rgba(255,255,255,.16)"; P.chipLine = "rgba(255,255,255,.36)"; P.chipInk = "#ffffff";
     P.starEmpty = "rgba(255,255,255,.14)"; P.hair = "rgba(255,255,255,.32)"; P.light = false;
-    if (t.light) { P.sub = "#ffffff"; P.wordmark = "#ff4f7b"; P.kicker = "#ff4f7b"; P.onKicker = "#ffffff"; }
+    if (t.light) {
+      P.sub = "#ffffff"; P.wordmark = "#ff4f7b"; P.kicker = "#ff4f7b"; P.onKicker = "#ffffff";
+      if (t.photoAccent) {
+        P.accentText = t.photoAccent; P.accent = t.photoAccent;
+        P.onAccent = contrast(t.photoAccent, t.ink) >= 4.5 ? t.ink : "#ffffff";
+        P.kicker = t.photoAccent; P.onKicker = P.onAccent;
+      }
+    }
     return P;
   }
   function seeded(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return function () { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
 
   function drawBackground(ctx, t) {
+    if (t.light && t.key !== "d1") {
+      // Light college combo: white card with soft primary / secondary corner tints.
+      var p1 = t.sw[0], p2 = t.sw[1];
+      ctx.fillStyle = t.bgA; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = mix(p2, "#ffffff", 0.72); ctx.beginPath(); ctx.moveTo(380, 0); ctx.lineTo(W, 0); ctx.lineTo(W, 560); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = mix(p2, "#ffffff", 0.5); ctx.beginPath(); ctx.moveTo(720, 0); ctx.lineTo(W, 0); ctx.lineTo(W, 250); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = mix(p1, "#ffffff", 0.9); ctx.beginPath(); ctx.moveTo(0, 1330); ctx.lineTo(0, H); ctx.lineTo(700, H); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = mix(p1, "#ffffff", 0.82); ctx.beginPath(); ctx.moveTo(0, 1700); ctx.lineTo(0, H); ctx.lineTo(300, H); ctx.closePath(); ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = rgba(p2, .45); ctx.beginPath(); ctx.moveTo(300, 0); ctx.lineTo(W, 640); ctx.stroke();
+      ctx.strokeStyle = rgba(p1, .22); ctx.beginPath(); ctx.moveTo(0, 1250); ctx.lineTo(780, H); ctx.stroke();
+      rrect(ctx, 44, 44, W - 88, H - 88, 40); ctx.lineWidth = 3; ctx.strokeStyle = mix(p2, "#ffffff", 0.35); ctx.stroke();
+      rrect(ctx, 56, 56, W - 112, H - 112, 30); ctx.lineWidth = 2; ctx.strokeStyle = mix(p1, "#ffffff", 0.7); ctx.stroke();
+      return;
+    }
     if (t.light) {
       ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = "#fff0f4"; ctx.beginPath(); ctx.moveTo(380, 0); ctx.lineTo(W, 0); ctx.lineTo(W, 560); ctx.closePath(); ctx.fill();
@@ -683,6 +784,8 @@
   function drawPhoto(ctx, img, s, t, mode) {
     var sc = Math.max(W / img.naturalWidth, H / img.naturalHeight) * (s.zoom / 100);
     var dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
+    var px = (W - dw) * (s.posx / 100), py = (H - dh) * (s.posy / 100);
+    if (px > 0.5 || py > 0.5 || px + dw < W - 0.5 || py + dh < H - 0.5) drawPhotoBackdrop(ctx, t);
     ctx.drawImage(img, (W - dw) * (s.posx / 100), (H - dh) * (s.posy / 100), dw, dh);
     var o = t.overlay.join(",");
     if (mode === "commit") {
@@ -696,6 +799,17 @@
       ctx.fillStyle = gb; ctx.fillRect(0, 720, W, H - 720);
     }
     frame(ctx, { light: false, accent: t.light ? "#ff4f7b" : t.accent });
+  }
+  // Themed gradient behind a photo that doesn't cover the whole card (zoom < 100% or dragged small).
+  function drawPhotoBackdrop(ctx, t) {
+    if (!t.light) { drawBackground(ctx, t); return; }
+    var o = t.overlay, g = ctx.createLinearGradient(0, 0, W * 0.35, H);
+    g.addColorStop(0, toHex([Math.min(255, o[0] + 34), Math.min(255, o[1] + 34), Math.min(255, o[2] + 34)]));
+    g.addColorStop(1, toHex(o));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.globalAlpha = 0.07; ctx.fillStyle = "#ffffff";
+    for (var i = -6; i < 14; i++) { ctx.beginPath(); ctx.moveTo(i * 160, 0); ctx.lineTo(i * 160 + 70, 0); ctx.lineTo(i * 160 + 70 + 900, H); ctx.lineTo(i * 160 + 900, H); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
   }
   function drawPlaceholder(ctx, t, logo) {
     var o = t.overlay, g = ctx.createLinearGradient(0, 0, W, H);
@@ -929,19 +1043,20 @@
   }
   function clampFrame() {
     var s = state.studio, img = currentPhoto();
-    s.zoom = Math.min(300, Math.max(100, s.zoom));
+    s.zoom = Math.min(300, Math.max(50, s.zoom));
     if (!img) { s.posx = 50; s.posy = 50; return; }
     var d = photoDims(img);
-    // Keep the photo covering the card: offsets stay between 0 and 100% of the overflow.
-    if (d.dw - W > 0.5) s.posx = Math.min(100, Math.max(0, s.posx)); else s.posx = 50;
-    if (d.dh - H > 0.5) s.posy = Math.min(100, Math.max(0, s.posy)); else s.posy = 50;
+    // Photo larger than the card: keep it covering (no blank edges). Photo smaller than the card
+    // (zoom below 100%): keep it fully on the card, free to move anywhere inside it.
+    if (Math.abs(d.dw - W) > 0.5) s.posx = Math.min(100, Math.max(0, s.posx)); else s.posx = 50;
+    if (Math.abs(d.dh - H) > 0.5) s.posy = Math.min(100, Math.max(0, s.posy)); else s.posy = 50;
   }
   function panBy(dxCss, dyCss) {
     var img = currentPhoto(), s = state.studio; if (!img) return;
     var k = W / $("studio-stage").getBoundingClientRect().width, d = photoDims(img);
     var x = (W - d.dw) * s.posx / 100 + dxCss * k, y = (H - d.dh) * s.posy / 100 + dyCss * k;
-    if (d.dw - W > 0.5) s.posx = x / (W - d.dw) * 100;
-    if (d.dh - H > 0.5) s.posy = y / (H - d.dh) * 100;
+    if (Math.abs(W - d.dw) > 0.5) s.posx = x / (W - d.dw) * 100;
+    if (Math.abs(H - d.dh) > 0.5) s.posy = y / (H - d.dh) * 100;
     clampFrame(); syncZoomUi();
   }
   // Zoom to a new percentage while keeping the photo point under (fx, fy) (canvas px) fixed.
@@ -949,11 +1064,11 @@
     var img = currentPhoto(), s = state.studio; if (!img) return;
     var d0 = photoDims(img), x0 = (W - d0.dw) * s.posx / 100, y0 = (H - d0.dh) * s.posy / 100;
     var u = (fx - x0) / d0.dw, v = (fy - y0) / d0.dh;
-    s.zoom = Math.min(300, Math.max(100, newZoom));
+    s.zoom = Math.min(300, Math.max(50, newZoom));
     var d1 = photoDims(img), tx = fx2 == null ? fx : fx2, ty = fy2 == null ? fy : fy2;
     var x1 = tx - u * d1.dw, y1 = ty - v * d1.dh;
-    if (d1.dw - W > 0.5) s.posx = x1 / (W - d1.dw) * 100;
-    if (d1.dh - H > 0.5) s.posy = y1 / (H - d1.dh) * 100;
+    if (Math.abs(W - d1.dw) > 0.5) s.posx = x1 / (W - d1.dw) * 100;
+    if (Math.abs(H - d1.dh) > 0.5) s.posy = y1 / (H - d1.dh) * 100;
     clampFrame(); syncZoomUi();
   }
   function syncZoomUi() {
@@ -1031,6 +1146,11 @@
     stage.addEventListener("dblclick", function (e) { if (gestureActive) { e.preventDefault(); resetAndRender(); } });
   }
 
+  function revealSwatch(b) {
+    var sw = $("studio-themes"), l = b.offsetLeft - sw.offsetLeft;
+    if (l < sw.scrollLeft || l + b.offsetWidth > sw.scrollLeft + sw.clientWidth) sw.scrollTo({ left: Math.max(0, l - 12), behavior: "smooth" });
+  }
+
   // ---------- Studio controls ----------
   var TYPE_BOARDS = { photo: ["full", "aa", "vault", "bars", "beam", "floor"], full: [], single: ["aa", "vault", "bars", "beam", "floor"], commit: ["aa", "vault", "bars", "beam", "floor"] };
   function boardEnabled(p, key) { if (key === "full") return true; var r = boardRow(p, key); return !!(r && r.rank != null); }
@@ -1068,6 +1188,9 @@
     $("photo-zoom").value = Math.round(s.zoom); $("zoom-out").textContent = Math.round(s.zoom) + "%";
     setGestureActive(active);
     document.querySelectorAll("#studio-themes .pp-swatch").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-theme") === s.theme ? "true" : "false"); });
+    var sel2 = $("studio-school"); if (sel2 && sel2.value !== (s.school || "")) sel2.value = s.school || "";
+    var t2 = THEME_BY_KEY[s.theme];
+    $("school-note").textContent = s.school && t2 ? s.school + " · " + t2.name : t2 ? t2.name : "";
   }
   function setStudioAthlete(p) {
     state.studio.id = p.id; state.studio.status = p.cs === "S" ? "S" : "C";
@@ -1119,10 +1242,27 @@
     initGestures();
     var sw = $("studio-themes");
     THEMES.forEach(function (t) {
-      var b = el("button", "pp-swatch"); b.type = "button"; b.setAttribute("data-theme", t.key);
-      b.innerHTML = '<i style="background:linear-gradient(135deg,' + t.sw[0] + " 0 50%," + t.sw[1] + ' 50% 100%)"></i>' + esc(t.name);
-      b.addEventListener("click", function () { state.studio.theme = t.key; renderStudioControls(); scheduleRender(); });
+      var b = el("button", "pp-swatch"); b.type = "button"; b.setAttribute("data-theme", t.key); b.title = t.name;
+      b.innerHTML = '<i><b style="background:' + t.sw[0] + '"></b><b style="background:' + t.sw[1] + '"></b></i>' + esc(t.name);
+      b.addEventListener("click", function () { state.studio.theme = t.key; state.studio.school = ""; renderStudioControls(); scheduleRender(); revealSwatch(b); });
       sw.appendChild(b);
+    });
+    var sel = $("studio-school");
+    SCHOOLS.slice().sort(function (a, b) { return a[0].localeCompare(b[0]); }).forEach(function (s) {
+      var o = el("option", null, s[0]); o.value = s[0]; sel.appendChild(o);
+    });
+    sel.addEventListener("change", function () {
+      var s = SCHOOLS.filter(function (x) { return x[0] === sel.value; })[0];
+      state.studio.school = s ? s[0] : "";
+      if (s) state.studio.theme = s[1];
+      renderStudioControls(); scheduleRender();
+      var on = sw.querySelector('[aria-pressed="true"]'); if (on) revealSwatch(on);
+    });
+    $("studio-school-search").addEventListener("input", function () {
+      var q = norm(this.value), keep = sel.value;
+      [].forEach.call(sel.options, function (o, i) { if (i > 0) o.hidden = !!q && norm(o.textContent).indexOf(q) === -1; });
+      var first = [].filter.call(sel.options, function (o, i) { return i > 0 && !o.hidden; });
+      $("school-count").textContent = q ? first.length + (first.length === 1 ? " match" : " matches") : "61 D1 schools";
     });
     $("studio-save").addEventListener("click", function () {
       studioBlob().then(function (b) { download(b, studioFile()); note("Saved! Add it to your Instagram Story and tag @d1gymrecruits."); });
@@ -1167,7 +1307,7 @@
       $("pp-loading").hidden = true;
       showTab((location.hash || "#profile").slice(1), false);
       window.__pp = { state: state, store: function () { return store; }, render: function () { drawStudio($("studio-canvas")); }, count: ALL.length,
-        levels: LEVELS.map(function (l) { return [l.key, ALL.filter(function (p) { return p.level === l.key; }).length]; }) };
+        themes: THEMES.map(function (t) { return [t.key, t.name, t.bgA, t.bgB, t.accentText, t.ink, t.light, t.photoAccent || ""]; }), schools: SCHOOLS, levels: LEVELS.map(function (l) { return [l.key, ALL.filter(function (p) { return p.level === l.key; }).length]; }) };
     }).catch(function (err) {
       $("pp-loading").textContent = "Couldn't load the live rankings (" + (err && err.message || err) + "). Refresh to try again.";
     });

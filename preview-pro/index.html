@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/fonts/body-var.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="./preview-pro.css?v=20261212drag">
+<link rel="stylesheet" href="./preview-pro.css?v=20261212colors">
 </head>
 <body>
 <div class="pp-banner" role="note">PRIVATE PREVIEW · NOT LINKED ON LIVE SITE</div>
@@ -186,13 +186,20 @@
           </div>
           <p class="pp-hint" id="photo-hint" hidden>No photo yet — upload her action shot to see it behind her ranking.</p>
           <label class="pp-range"><span>Photo zoom <output id="zoom-out">100%</output></span>
-            <input type="range" id="photo-zoom" min="100" max="300" step="1" value="100"></label>
+            <input type="range" id="photo-zoom" min="50" max="300" step="1" value="100"></label>
           <div class="pp-fine"><button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="photo-reset">Reset Photo</button><span class="pp-hint">Or drag and pinch right on the card preview.</span></div>
         </div>
 
         <div class="pp-ctl">
           <p class="pp-ctl-label">Color theme</p>
-          <div class="pp-swatches" id="studio-themes"></div>
+          <div class="pp-school">
+            <label class="pp-field"><span>Match a D1 School</span>
+              <input type="search" id="studio-school-search" placeholder="Type to filter 61 schools" autocomplete="off" spellcheck="false"></label>
+            <label class="pp-field"><span class="pp-sr-only">Pick a D1 school</span>
+              <select id="studio-school"><option value="">Choose a school (A–Z)</option></select></label>
+            <p class="pp-school-meta"><span id="school-count">61 D1 schools</span><b id="school-note">D1 Signature</b></p>
+          </div>
+          <div class="pp-swatches" id="studio-themes" role="group" aria-label="Color combos"></div>
         </div>
       </div>
 
@@ -257,6 +264,6 @@
 </dialog>
 
 <div class="pp-toast" id="pp-toast" role="status" aria-live="polite" hidden></div>
-<script src="./preview-pro.js?v=20261212drag" defer></script>
+<script src="./preview-pro.js?v=20261212colors" defer></script>
 </body>
 </html>
