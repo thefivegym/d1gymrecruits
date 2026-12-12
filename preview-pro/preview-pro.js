@@ -921,6 +921,116 @@
     rafId = requestAnimationFrame(function () { rafId = 0; if (state.tab === "studio" || window.__ppForceRender) drawStudio($("studio-canvas")); });
   }
 
+  // ---------- Drag to move + pinch to zoom (Instagram Stories style) ----------
+  var gestureActive = false, hintTimer = 0, hintSeen = false;
+  function photoDims(img) {
+    var z = state.studio.zoom / 100, cover = Math.max(W / img.naturalWidth, H / img.naturalHeight) * z;
+    return { dw: img.naturalWidth * cover, dh: img.naturalHeight * cover };
+  }
+  function clampFrame() {
+    var s = state.studio, img = currentPhoto();
+    s.zoom = Math.min(300, Math.max(100, s.zoom));
+    if (!img) { s.posx = 50; s.posy = 50; return; }
+    var d = photoDims(img);
+    // Keep the photo covering the card: offsets stay between 0 and 100% of the overflow.
+    if (d.dw - W > 0.5) s.posx = Math.min(100, Math.max(0, s.posx)); else s.posx = 50;
+    if (d.dh - H > 0.5) s.posy = Math.min(100, Math.max(0, s.posy)); else s.posy = 50;
+  }
+  function panBy(dxCss, dyCss) {
+    var img = currentPhoto(), s = state.studio; if (!img) return;
+    var k = W / $("studio-stage").getBoundingClientRect().width, d = photoDims(img);
+    var x = (W - d.dw) * s.posx / 100 + dxCss * k, y = (H - d.dh) * s.posy / 100 + dyCss * k;
+    if (d.dw - W > 0.5) s.posx = x / (W - d.dw) * 100;
+    if (d.dh - H > 0.5) s.posy = y / (H - d.dh) * 100;
+    clampFrame(); syncZoomUi();
+  }
+  // Zoom to a new percentage while keeping the photo point under (fx, fy) (canvas px) fixed.
+  function zoomAround(fx, fy, newZoom, fx2, fy2) {
+    var img = currentPhoto(), s = state.studio; if (!img) return;
+    var d0 = photoDims(img), x0 = (W - d0.dw) * s.posx / 100, y0 = (H - d0.dh) * s.posy / 100;
+    var u = (fx - x0) / d0.dw, v = (fy - y0) / d0.dh;
+    s.zoom = Math.min(300, Math.max(100, newZoom));
+    var d1 = photoDims(img), tx = fx2 == null ? fx : fx2, ty = fy2 == null ? fy : fy2;
+    var x1 = tx - u * d1.dw, y1 = ty - v * d1.dh;
+    if (d1.dw - W > 0.5) s.posx = x1 / (W - d1.dw) * 100;
+    if (d1.dh - H > 0.5) s.posy = y1 / (H - d1.dh) * 100;
+    clampFrame(); syncZoomUi();
+  }
+  function syncZoomUi() {
+    var z = Math.round(state.studio.zoom);
+    $("photo-zoom").value = z; $("zoom-out").textContent = z + "%"; $("frame-vals").textContent = "Zoom " + z + "%";
+  }
+  function resetPhotoFrame() { state.studio.zoom = 100; state.studio.posx = 50; state.studio.posy = 50; }
+  function resetAndRender() { resetPhotoFrame(); renderStudioControls(); scheduleRender(); toast("Photo reset"); }
+  function fadeHint() { var h = $("drag-hint"); clearTimeout(hintTimer); hintTimer = setTimeout(function () { h.classList.add("is-faded"); }, 2600); }
+  function setGestureActive(on) {
+    var stage = $("studio-stage"), hint = $("drag-hint");
+    stage.classList.toggle("is-photo", on);
+    $("frame-bar").hidden = !on; $("frame-tip").hidden = !on;
+    if (on && !gestureActive) { hint.hidden = false; hint.classList.remove("is-faded"); if (!hintSeen) fadeHint(); }
+    if (!on) hint.hidden = true;
+    if (on) syncZoomUi();
+    gestureActive = on;
+  }
+  function initGestures() {
+    var stage = $("studio-stage"), pts = {}, order = [], drag = null, pinch = null;
+    function list() { return order.map(function (id) { return pts[id]; }); }
+    function cssPoint(p) { var r = stage.getBoundingClientRect(); return { x: p.x - r.left, y: p.y - r.top, k: W / r.width }; }
+    function startPinch() {
+      var l = list(); if (l.length < 2) return;
+      pinch = { dist: Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y) || 1, zoom: state.studio.zoom }; drag = null;
+    }
+    function startDrag(p) { drag = { x: p.x, y: p.y }; pinch = null; }
+    stage.addEventListener("pointerdown", function (e) {
+      if (!gestureActive) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      e.preventDefault();
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY }; order.push(e.pointerId);
+      stage.classList.add("is-grabbing");
+      hintSeen = true; $("drag-hint").classList.add("is-faded");
+      if (order.length === 1) startDrag(pts[e.pointerId]); else if (order.length === 2) startPinch();
+    });
+    stage.addEventListener("pointermove", function (e) {
+      if (!gestureActive || !pts[e.pointerId]) return;
+      e.preventDefault();
+      var p = pts[e.pointerId];
+      if (order.length >= 2 && pinch) {
+        var ox = p.x, oy = p.y; p.x = e.clientX; p.y = e.clientY;
+        var l = list(), a = cssPoint(l[0]), b = cssPoint(l[1]);
+        var dist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+        // Focal point before this move, so the pinch also pans as the midpoint moves.
+        var la = l[0] === p ? { x: ox, y: oy } : l[0], lb = l[1] === p ? { x: ox, y: oy } : l[1];
+        var pa = cssPoint(la), pb = cssPoint(lb);
+        var prevMid = { x: (pa.x + pb.x) / 2 * a.k, y: (pa.y + pb.y) / 2 * a.k };
+        var mid = { x: (a.x + b.x) / 2 * a.k, y: (a.y + b.y) / 2 * a.k };
+        zoomAround(prevMid.x, prevMid.y, pinch.zoom * dist / pinch.dist, mid.x, mid.y);
+      } else if (drag) {
+        var dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+        panBy(dx, dy);
+      }
+      scheduleRender();
+    });
+    function end(e) {
+      if (!pts[e.pointerId]) return;
+      delete pts[e.pointerId]; order = order.filter(function (id) { return id !== e.pointerId; });
+      var l = list();
+      if (l.length === 1) startDrag(l[0]); else if (l.length >= 2) startPinch(); else { drag = null; pinch = null; stage.classList.remove("is-grabbing"); }
+    }
+    stage.addEventListener("pointerup", end);
+    stage.addEventListener("pointercancel", end);
+    stage.addEventListener("lostpointercapture", end);
+    stage.addEventListener("wheel", function (e) {
+      if (!gestureActive) return;
+      e.preventDefault();
+      var c = cssPoint({ x: e.clientX, y: e.clientY });
+      var dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      zoomAround(c.x * c.k, c.y * c.k, state.studio.zoom * Math.exp(-dy * 0.0018));
+      scheduleRender();
+    }, { passive: false });
+    stage.addEventListener("dblclick", function (e) { if (gestureActive) { e.preventDefault(); resetAndRender(); } });
+  }
+
   // ---------- Studio controls ----------
   var TYPE_BOARDS = { photo: ["full", "aa", "vault", "bars", "beam", "floor"], full: [], single: ["aa", "vault", "bars", "beam", "floor"], commit: ["aa", "vault", "bars", "beam", "floor"] };
   function boardEnabled(p, key) { if (key === "full") return true; var r = boardRow(p, key); return !!(r && r.rank != null); }
@@ -952,8 +1062,11 @@
     $("photo-sample").checked = s.sample;
     $("photo-clear").hidden = !assets.upload;
     $("photo-hint").hidden = !!photo;
-    ["photo-zoom", "photo-posy", "photo-posx"].forEach(function (id) { var r = $(id); r.disabled = !photo; r.parentNode.classList.toggle("is-off", !photo); });
-    $("zoom-out").textContent = s.zoom + "%"; $("posy-out").textContent = s.posy + "%"; $("posx-out").textContent = s.posx + "%";
+    var active = !!(usesPhoto && photo);
+    $("photo-zoom").disabled = !active; $("photo-zoom").parentNode.classList.toggle("is-off", !active);
+    $("photo-reset").disabled = !active;
+    $("photo-zoom").value = Math.round(s.zoom); $("zoom-out").textContent = Math.round(s.zoom) + "%";
+    setGestureActive(active);
     document.querySelectorAll("#studio-themes .pp-swatch").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-theme") === s.theme ? "true" : "false"); });
   }
   function setStudioAthlete(p) {
@@ -990,10 +1103,9 @@
       assets.uploadUrl = URL.createObjectURL(f);
       loadImage(assets.uploadUrl).then(function (img) {
         if (!img) { toast("Couldn't open that photo"); return; }
-        assets.upload = img; state.studio.zoom = 100; state.studio.posy = 50; state.studio.posx = 50;
-        $("photo-zoom").value = 100; $("photo-posy").value = 50; $("photo-posx").value = 50;
+        assets.upload = img; resetPhotoFrame();
         if (state.studio.type === "commit") { state.studio.commitPhoto = true; $("commit-photo").checked = true; }
-        renderStudioControls(); scheduleRender(); toast("Photo added — use zoom and position to frame her");
+        renderStudioControls(); scheduleRender(); toast("Photo added — drag and pinch on the card to frame her");
       });
       this.value = "";
     });
@@ -1001,9 +1113,10 @@
       if (assets.uploadUrl) URL.revokeObjectURL(assets.uploadUrl);
       assets.upload = null; assets.uploadUrl = ""; renderStudioControls(); scheduleRender();
     });
-    [["photo-zoom", "zoom"], ["photo-posy", "posy"], ["photo-posx", "posx"]].forEach(function (pr) {
-      $(pr[0]).addEventListener("input", function () { state.studio[pr[1]] = Number(this.value); $(pr[1] === "zoom" ? "zoom-out" : pr[1] + "-out").textContent = this.value + "%"; scheduleRender(); });
-    });
+    $("photo-zoom").addEventListener("input", function () { zoomAround(W / 2, H / 2, Number(this.value)); scheduleRender(); });
+    $("photo-reset").addEventListener("click", resetAndRender);
+    $("frame-reset").addEventListener("click", resetAndRender);
+    initGestures();
     var sw = $("studio-themes");
     THEMES.forEach(function (t) {
       var b = el("button", "pp-swatch"); b.type = "button"; b.setAttribute("data-theme", t.key);

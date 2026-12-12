@@ -238,3 +238,22 @@ button, input, select, textarea { font: inherit; color: var(--ink); }
   .pp-preview { position: sticky; top: 150px; }
   .pp-admin-list { display: grid; grid-template-columns: 1fr 1fr; }
 }
+
+/* Drag-to-move + pinch-to-zoom photo framing (Dec 12, 2026) */
+.pp-canvas-wrap { position: relative; }
+.pp-canvas-wrap.is-photo { touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.pp-canvas-wrap.is-photo canvas { pointer-events: none; }
+.pp-canvas-wrap.is-grabbing { cursor: grabbing; }
+.pp-drag-hint { position: absolute; left: 50%; top: 23.5%; transform: translateX(-50%); background: rgba(31,92,58,.82); color: #fff; border: 1.5px solid #ff4f7b; border-radius: 999px; padding: 6px 12px; font-size: .72rem; font-weight: 800; letter-spacing: .02em; white-space: nowrap; pointer-events: none; transition: opacity .5s; opacity: 1; }
+.pp-drag-hint.is-faded { opacity: 0; }
+.pp-frame-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 380px; margin: 10px auto 0; }
+.pp-frame-vals { font-size: .78rem; font-weight: 800; color: var(--deep2); }
+.pp-frame-tip { text-align: center; color: var(--muted); font-size: .78rem; font-weight: 700; margin: 6px auto 0; max-width: 380px; }
+.pp-fine { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.pp-fine .pp-hint { margin: 0; }
+.pp-fine .pp-btn, .pp-frame-bar .pp-btn { white-space: nowrap; flex: none; }
+.pp-range input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; }
+.pp-range input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: #f6c4d1; }
+.pp-range input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; background: #ff4f7b; border: 3px solid #fff; box-shadow: 0 0 0 1.5px #ff4f7b; }
+.pp-range input[type="range"]::-moz-range-track { height: 6px; border-radius: 999px; background: #f6c4d1; }
+.pp-range input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #ff4f7b; border: 3px solid #fff; }

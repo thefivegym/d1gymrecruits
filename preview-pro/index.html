@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/fonts/body-var.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="./preview-pro.css?v=20261212a">
+<link rel="stylesheet" href="./preview-pro.css?v=20261212drag">
 </head>
 <body>
 <div class="pp-banner" role="note">PRIVATE PREVIEW · NOT LINKED ON LIVE SITE</div>
@@ -187,10 +187,7 @@
           <p class="pp-hint" id="photo-hint" hidden>No photo yet — upload her action shot to see it behind her ranking.</p>
           <label class="pp-range"><span>Photo zoom <output id="zoom-out">100%</output></span>
             <input type="range" id="photo-zoom" min="100" max="300" step="1" value="100"></label>
-          <label class="pp-range"><span>Vertical position <output id="posy-out">50%</output></span>
-            <input type="range" id="photo-posy" min="0" max="100" step="1" value="50"></label>
-          <label class="pp-range"><span>Horizontal position <output id="posx-out">50%</output></span>
-            <input type="range" id="photo-posx" min="0" max="100" step="1" value="50"></label>
+          <div class="pp-fine"><button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="photo-reset">Reset Photo</button><span class="pp-hint">Or drag and pinch right on the card preview.</span></div>
         </div>
 
         <div class="pp-ctl">
@@ -200,7 +197,12 @@
       </div>
 
       <div class="pp-preview">
-        <div class="pp-canvas-wrap"><canvas id="studio-canvas" width="1080" height="1920" aria-label="Story card preview"></canvas></div>
+        <div class="pp-canvas-wrap" id="studio-stage"><canvas id="studio-canvas" width="1080" height="1920" aria-label="Story card preview"></canvas><span class="pp-drag-hint" id="drag-hint" hidden aria-hidden="true">Drag to move · Pinch to zoom</span></div>
+        <div class="pp-frame-bar" id="frame-bar" hidden>
+          <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="frame-reset">Reset Photo</button>
+          <span class="pp-frame-vals" id="frame-vals">Zoom 100%</span>
+        </div>
+        <p class="pp-frame-tip" id="frame-tip" hidden>Drag the photo on the card to move it · pinch or scroll to zoom</p>
         <div class="pp-actions">
           <button type="button" class="pp-btn pp-btn-pink" id="studio-share">Share to IG Story</button>
           <button type="button" class="pp-btn pp-btn-ghost" id="studio-save">Save Image</button>
@@ -255,6 +257,6 @@
 </dialog>
 
 <div class="pp-toast" id="pp-toast" role="status" aria-live="polite" hidden></div>
-<script src="./preview-pro.js?v=20261212a" defer></script>
+<script src="./preview-pro.js?v=20261212drag" defer></script>
 </body>
 </html>
