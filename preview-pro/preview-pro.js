@@ -1,6 +1,7 @@
-/* D1 Gym Recruits — Pro features private preview (Dec 12, 2026).
-   Hidden sandbox (noindex, not linked on the live site). 100% client-side: reads the public /rankings.json only
-   (names, ranks, stars and the public C / S status). Claims, approvals and photos live in this browser's localStorage. */
+/* D1 Gym Recruits — Pro Story Studio, V1 test page (Dec 12, 2026).
+   Hidden (noindex, not linked on the live site). Connected to https://api.d1gymrecruits.com in Stripe Sandbox mode.
+   Reads the public /rankings.json. The Pro Story Studio is locked to the ONE gymnast on the signed-in subscription;
+   photos never leave this phone. */
 (function () {
   "use strict";
 
@@ -288,57 +289,6 @@
     return null;
   }
 
-  // ---------- Storage ----------
-  var store = { claims: [] };
-  function loadStore() {
-    try { var s = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); if (s && Array.isArray(s.claims)) store = s; } catch (e) { /* ignore */ }
-  }
-  function saveStore() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); return true; }
-    catch (e) {
-      // Out of space (big photos): drop the oldest photos and try again.
-      for (var i = 0; i < store.claims.length; i++) {
-        var c = store.claims[i];
-        if (c.profile && c.profile.photo) { c.profile.photo = ""; try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); toast("Saved (older photos removed to make room)"); return true; } catch (e2) { /* keep going */ } }
-        if (c.shot) { c.shot = ""; }
-      }
-      toast("Couldn't save — browser storage is full");
-      return false;
-    }
-  }
-  function seedSamples() {
-    if (store.seeded) return;
-    var l10 = ALL.filter(function (p) { return p.level === "10" && p.aa.rank === 37; })[0] || ALL.filter(function (p) { return p.level === "10" && p.aa.rank != null; })[30];
-    var l9 = ALL.filter(function (p) { return p.level === "9" && p.aa.rank === 12; })[0] || ALL.filter(function (p) { return p.level === "9" && p.aa.rank != null; })[10];
-    var now = Date.now();
-    function first(p) { return norm(p.name).split(" ")[0]; }
-    function last(p) { var s = norm(p.name).split(" "); return s[s.length - 1]; }
-    if (l10) store.claims.push({
-      id: "sample-1", sample: true, athleteId: l10.id, name: l10.name, level: l10.level, status: "pending",
-      method: "ig", handle: first(l10) + "." + last(l10) + "2028", code: "D1-4829", email: "mom.sample@example.com",
-      submittedAt: new Date(now - 2 * 3600e3 - 14 * 60e3).toISOString(),
-      profile: { grad: "2028", club: "Sample Gymnastics Club", state: "OH", gpa: "3.92", height: "5'1\"", ig: first(l10) + "." + last(l10) + "2028", video: "", bio: "Powerful vaulter and all-arounder. Loves beam and big skills. (sample)", photo: "", college: "" }
-    });
-    if (l9) store.claims.push({
-      id: "sample-2", sample: true, athleteId: l9.id, name: l9.name, level: l9.level, status: "pending",
-      method: "usag", usag: "2318840", coach: "headcoach.sample@example.com", email: "parent.sample@example.com",
-      submittedAt: new Date(now - 26 * 3600e3 - 41 * 60e3).toISOString(),
-      profile: { grad: "2030", club: "Sample Academy of Gymnastics", state: "UT", gpa: "4.0", height: "4'11\"", ig: "", video: "", bio: "Level 9 standout chasing Level 10 next season. (sample)", photo: "", college: "" }
-    });
-    store.seeded = true; saveStore();
-  }
-  function claimFor(athleteId) {
-    var list = store.claims.filter(function (c) { return c.athleteId === athleteId && c.status !== "rejected"; });
-    if (!list.length) return null;
-    list.sort(function (a, b) {
-      var sa = a.status === "approved" ? 1 : 0, sb = b.status === "approved" ? 1 : 0;
-      return sb - sa || String(b.submittedAt).localeCompare(String(a.submittedAt));
-    });
-    return list[0];
-  }
-  function pendingCount() { return store.claims.filter(function (c) { return c.status === "pending"; }).length; }
-  function updateAdminCount() { var n = pendingCount(), b = $("admin-count"); b.textContent = String(n); b.hidden = n === 0; }
-
   // ---------- Stars (HTML, vector half-stars) ----------
   var starUid = 0;
   function starsHtml(value, label) {
@@ -399,281 +349,9 @@
   }
 
   // ---------- State ----------
-  var state = { tab: "profile", profileId: null, claimAthlete: null, method: "ig", code: "", claimPhoto: "", claimShot: "",
+  var state = { tab: "studio", profileId: null, claimAthlete: null, method: "ig", code: "", claimPhoto: "", claimShot: "",
     studio: { id: null, type: "photo", board: "full", theme: "d1", school: "", sample: true, zoom: 100, posy: 50, posx: 50, status: "C", college: "", classYear: "2028", commitPhoto: false } };
   var pickers = {};
-
-  // ---------- Tabs ----------
-  var TABS = ["profile", "claim", "studio", "admin"];
-  function showTab(name, push) {
-    if (TABS.indexOf(name) === -1) name = "profile";
-    state.tab = name;
-    TABS.forEach(function (t) {
-      var b = $("tab-" + t), p = $("panel-" + t), on = t === name;
-      b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; p.hidden = !on;
-    });
-    if (name === "profile") renderProfile();
-    if (name === "admin") renderAdmin();
-    if (name === "studio") { renderStudioControls(); scheduleRender(); }
-    if (push !== false && history.replaceState) history.replaceState(null, "", "#" + name);
-    window.scrollTo(0, 0);
-  }
-  function initTabs() {
-    TABS.forEach(function (t, i) {
-      var b = $("tab-" + t);
-      b.addEventListener("click", function () { showTab(t); });
-      b.addEventListener("keydown", function (e) {
-        var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-        if (!d) return;
-        var n = TABS[(i + d + TABS.length) % TABS.length]; showTab(n); $("tab-" + n).focus(); e.preventDefault();
-      });
-    });
-  }
-
-  // ---------- Tab 1: Recruit Profile ----------
-  var SAMPLE_PROFILE = { grad: "2028", club: "Sample Gymnastics Club", state: "TX", gpa: "3.9", height: "5'2\"", ig: "", video: "", bio: "", photo: "", college: "" };
-  function setProfileAthlete(p) {
-    if (!p) return;
-    state.profileId = p.id;
-    if (pickers.profile) pickers.profile.set(p);
-    state.studio.id = p.id;
-    if (pickers.studio) pickers.studio.set(p);
-    if (state.tab === "profile") renderProfile();
-  }
-  function rankCellHtml(r) {
-    var has = r.rank != null, tp = has ? topPercent(r.rank, r.total) : null;
-    return '<div class="pp-rk-cell"><div class="pp-rk-top"><span class="pp-rk-ev">' + esc(r.label.toUpperCase()) + "</span>" + (tp ? '<span class="pp-top">' + esc(tp.toUpperCase()) + "</span>" : "") + "</div>" +
-      '<div class="pp-rk-num' + (has ? "" : " is-nr") + '">' + (has ? "#" + r.rank : r.unknown ? "\u2014" : "NR") + "</div>" +
-      (has ? starsHtml(r.stars) + '<div class="pp-of">of ' + fmtInt(r.total) + " ranked</div>" : '<div class="pp-of">' + (r.unknown ? "Not available" : "No score") + "</div>") + "</div>";
-  }
-  function rankingsHtml(p) {
-    var aa = p.aa, has = aa.rank != null, tp = has ? topPercent(aa.rank, aa.total) : null;
-    var hero = '<div class="pp-rk-hero"><span class="pp-rk-label">ALL-AROUND · NATIONAL RANKING</span>' +
-      '<span class="pp-rk-num' + (has ? "" : " is-nr") + '">' + (has ? "#" + aa.rank : "Not Ranked") + "</span>" +
-      '<span class="pp-rk-side">' + (has ? starsHtml(aa.stars) + '<span>' + (tp ? '<span class="pp-top">' + esc(tp.toUpperCase()) + "</span> " : "") + '<span class="pp-of">of ' + fmtInt(aa.total) + " ranked</span></span>" : '<span class="pp-of">Complete a four-event all-around to be ranked</span>') + "</span></div>";
-    return hero + '<div class="pp-rk-grid">' + p.events.map(rankCellHtml).join("") + "</div>";
-  }
-  function ytLabel(url) {
-    if (/youtu\.?be/i.test(url)) return ["YT", "YouTube highlight", "#ff4f7b"];
-    if (/hudl/i.test(url)) return ["HU", "Hudl highlight", "#2e9e5b"];
-    return ["\u25B6", "Meet highlight video", "#236b43"];
-  }
-  function safeUrl(u) { u = String(u || "").trim(); if (!u) return ""; if (!/^https?:\/\//i.test(u)) u = "https://" + u; try { var x = new URL(u); return x.protocol === "https:" || x.protocol === "http:" ? x.href : ""; } catch (e) { return ""; } }
-  function renderProfile() {
-    var host = $("profile-view"), p = BY_ID[state.profileId];
-    if (!p) { host.innerHTML = ""; return; }
-    var claim = claimFor(p.id), d = claim ? claim.profile : SAMPLE_PROFILE, isSample = !claim;
-    var badge = !claim || claim.status === "approved"
-      ? '<span class="pp-verified"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Verified Profile</span>'
-      : '<span class="pp-verified pp-pending">Verification pending</span>';
-    var lv = levelOf(p), slugTxt = slug(p.name);
-    var facts = [["Class", d.grad || "\u2014"], ["Club", d.club || "\u2014"], ["State", d.state || "\u2014"], ["GPA", d.gpa || "\u2014"], ["Height", d.height || "\u2014"], ["Level", lv.short]];
-    if (d.college) facts.push(["College", d.college]);
-    var ig = cleanHandle(d.ig), vid = safeUrl(d.video), links = "";
-    if (ig && validHandle(ig)) links += '<a class="pp-link" href="https://www.instagram.com/' + esc(ig) + '/" target="_blank" rel="noopener"><span class="pp-link-ic" style="background:linear-gradient(135deg,#ff4f7b,#2e9e5b)">IG</span><span class="pp-link-txt">@' + esc(ig) + "<small>Instagram</small></span></a>";
-    else links += '<span class="pp-link is-sample"><span class="pp-link-ic" style="background:linear-gradient(135deg,#ff4f7b,#2e9e5b)">IG</span><span class="pp-link-txt">@herhandle_' + esc(d.grad || "2028") + "<small>Instagram · sample until claimed</small></span></span>";
-    if (vid) { var y = ytLabel(vid); links += '<a class="pp-link" href="' + esc(vid) + '" target="_blank" rel="noopener"><span class="pp-link-ic" style="background:' + y[2] + '">' + y[0] + '</span><span class="pp-link-txt">' + y[1] + "<small>" + esc(vid.replace(/^https?:\/\//, "")) + "</small></span></a>"; }
-    else {
-      links += '<span class="pp-link is-sample"><span class="pp-link-ic" style="background:#ff4f7b">YT</span><span class="pp-link-txt">YouTube highlight reel<small>Sample link until claimed</small></span></span>' +
-        '<span class="pp-link is-sample"><span class="pp-link-ic" style="background:#2e9e5b">HU</span><span class="pp-link-txt">Hudl / meet highlights<small>Sample link until claimed</small></span></span>';
-    }
-    var bio = d.bio || (isSample ? "Sample bio: a hard-working all-arounder who loves competing beam and floor. Families write her own recruiting bio when they claim this page." : "");
-    host.innerHTML =
-      '<article class="pp-profile">' +
-        '<div class="pp-cover" aria-hidden="true"></div>' +
-        '<div class="pp-p-head">' +
-          '<div class="pp-avatar">' + avatarHtml(p.name, d.photo) + "</div>" +
-          '<div class="pp-p-badges">' + badge + (isSample ? '<span class="pp-sample-tag">SAMPLE</span>' : "") + "</div>" +
-          '<h2 class="pp-p-name">' + esc(p.name) + "</h2>" +
-          '<div class="pp-p-sub">' + levelPill(p) + csPill(p.cs) + '<span class="pp-cs pp-cs-C" style="border-color:#2e9e5b">Class of ' + esc(d.grad || "\u2014") + "</span></div>" +
-          (isSample ? '<p class="pp-sample-note">Profile details below are sample data until her family claims this page. Rankings are live.</p>' :
-            claim.status === "pending" ? '<p class="pp-sample-note">Claimed by her family · waiting for your approval in the Admin Queue. Rankings are live.</p>' : "") +
-        "</div>" +
-        '<dl class="pp-facts">' + facts.map(function (f) { return '<div class="pp-fact"><dt>' + esc(f[0]) + "</dt><dd>" + esc(f[1]) + "</dd></div>"; }).join("") + "</dl>" +
-        '<div class="pp-sec"><h3 class="pp-sec-title">Live National Rankings</h3>' + rankingsHtml(p) + "</div>" +
-        '<div class="pp-sec"><div class="pp-p-actions">' +
-          '<button type="button" class="pp-btn pp-btn-pink" id="pf-studio">Open in Pro Story Studio</button>' +
-          '<button type="button" class="pp-btn pp-btn-ghost" id="pf-copy">Copy Recruiting Link</button>' +
-        "</div></div>" +
-        '<div class="pp-sec"><h3 class="pp-sec-title">Highlight Videos &amp; Socials</h3><div class="pp-links">' + links + "</div>" +
-          (bio ? '<p class="pp-bio">' + esc(bio) + "</p>" : "") + "</div>" +
-        '<div class="pp-report">Is this your athlete? <button type="button" id="pf-report">Report an unauthorized claim</button></div>' +
-      "</article>";
-    $("pf-studio").addEventListener("click", function () { state.studio.id = p.id; pickers.studio.set(p); showTab("studio"); });
-    $("pf-copy").addEventListener("click", function () {
-      copyText("https://d1gymrecruits.com/athlete/" + slugTxt).then(function () { toast("Copied d1gymrecruits.com/athlete/" + slugTxt + " (sample link)"); });
-    });
-    $("pf-report").addEventListener("click", openReport);
-  }
-  function initQuickPicks() {
-    var host = $("profile-quick");
-    var picks = [["Level 10", findByName("Saylor Starkey", "10") || ALL.filter(function (p) { return p.level === "10"; })[0]],
-      ["Level 9", findByName("Ellie Shows", "9") || ALL.filter(function (p) { return p.level === "9"; })[0]],
-      ["Sr Elite", findByName("Hezly Rivera", "sr") || ALL.filter(function (p) { return p.level === "sr"; })[0]],
-      ["#1 L10", ALL.filter(function (p) { return p.level === "10" && p.aa.rank === 1; })[0]]];
-    picks.forEach(function (pk) {
-      if (!pk[1]) return;
-      var b = el("button", "pp-chip"); b.type = "button"; b.innerHTML = "<b>" + esc(pk[0]) + "</b>" + esc(pk[1].name);
-      b.addEventListener("click", function () { setProfileAthlete(pk[1]); });
-      host.appendChild(b);
-    });
-  }
-  function openReport() {
-    var d = $("report-dialog");
-    $("report-step1").hidden = false; $("report-step2").hidden = true;
-    $("report-name").value = ""; $("report-email").value = "";
-    if (d.showModal) d.showModal(); else d.setAttribute("open", "");
-  }
-  function initReport() {
-    var d = $("report-dialog");
-    $("report-cancel").addEventListener("click", function () { d.close(); });
-    $("report-send").addEventListener("click", function () { $("report-step1").hidden = true; $("report-step2").hidden = false; });
-    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
-  }
-
-  // ---------- Tab 2: Claim & Verify ----------
-  function setClaimAthlete(p) {
-    state.claimAthlete = p;
-    var box = $("claim-selected");
-    box.hidden = false;
-    box.innerHTML = '<span class="pp-avatar" style="width:44px;height:44px;font-size:1rem;border-width:2px">' + avatarHtml(p.name, state.claimPhoto) + '</span><span class="pp-s-name">' + esc(p.name) +
-      '<br><small style="font-weight:700;color:#3f7a5a">' + esc(levelOf(p).label + " · " + rankSummary(p)) + "</small></span>" + csPill(p.cs);
-    ["step2", "step3"].forEach(function (s) { $(s).classList.remove("is-locked"); $(s).removeAttribute("aria-disabled"); });
-    $("claim-submit").disabled = false;
-    paintClaimAvatar();
-  }
-  function paintClaimAvatar() {
-    var name = state.claimAthlete ? state.claimAthlete.name : "D1";
-    $("claim-avatar").innerHTML = avatarHtml(name, state.claimPhoto);
-  }
-  function setMethod(m) {
-    state.method = m;
-    document.querySelectorAll("#step2 .pp-seg button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-method") === m ? "true" : "false"); });
-    document.querySelectorAll("[data-method-panel]").forEach(function (pn) { pn.hidden = pn.getAttribute("data-method-panel") !== m; });
-  }
-  function claimError(msg) { var e = $("claim-error"); e.textContent = msg || ""; e.hidden = !msg; if (msg) e.scrollIntoView({ block: "center", behavior: "smooth" }); }
-  function resetClaimForm() {
-    $("claim-form").reset();
-    state.claimAthlete = null; state.code = ""; state.claimPhoto = ""; state.claimShot = "";
-    pickers.claim.set(null);
-    $("claim-selected").hidden = true; $("claim-codebox").hidden = true; $("claim-shot-preview").hidden = true;
-    ["step2", "step3"].forEach(function (s) { $(s).classList.add("is-locked"); $(s).setAttribute("aria-disabled", "true"); });
-    $("claim-submit").disabled = true; claimError(""); setMethod("ig"); paintClaimAvatar();
-    $("claim-form").hidden = false; $("claim-success").hidden = true;
-  }
-  function initClaim() {
-    pickers.claim = createPicker(document.querySelector('[data-picker="claim"]'), { placeholder: "Search her name", onSelect: setClaimAthlete, current: function () { return state.claimAthlete; } });
-    document.querySelectorAll("#step2 .pp-seg button").forEach(function (b) { b.addEventListener("click", function () { setMethod(b.getAttribute("data-method")); }); });
-    $("claim-getcode").addEventListener("click", function () {
-      var h = cleanHandle($("claim-ig").value);
-      if (!validHandle(h)) { claimError("Enter her Instagram handle first (letters, numbers, periods and underscores)."); return; }
-      claimError(""); $("claim-ig").value = h;
-      state.code = randCode();
-      $("claim-code").textContent = state.code; $("claim-ig-echo").textContent = "@" + h; $("claim-codebox").hidden = false;
-      $("claim-getcode").textContent = "Get a new code";
-    });
-    $("claim-ig").addEventListener("input", function () { var h = cleanHandle($("claim-ig").value); $("claim-ig-echo").textContent = h ? "@" + h : "her"; });
-    $("claim-copycode").addEventListener("click", function () { copyText(state.code).then(function () { toast("Code " + state.code + " copied"); }); });
-    $("claim-shot").addEventListener("change", function () {
-      var f = this.files && this.files[0]; if (!f) return;
-      fileToDataUrl(f, 520, 0.8).then(function (url) { state.claimShot = url; var i = $("claim-shot-preview"); i.src = url; i.hidden = false; }).catch(function () { toast("That file isn't an image"); });
-    });
-    $("claim-photo").addEventListener("change", function () {
-      var f = this.files && this.files[0]; if (!f) return;
-      fileToDataUrl(f, 480, 0.85).then(function (url) { state.claimPhoto = url; paintClaimAvatar(); if (state.claimAthlete) setClaimAthlete(state.claimAthlete); toast("Profile photo added"); }).catch(function () { toast("That file isn't an image"); });
-    });
-    $("claim-form").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var p = state.claimAthlete;
-      if (!p) return claimError("Step 1: pick her name first.");
-      if (!$("claim-guardian").checked) return claimError("Confirm you're the athlete (18+) or her parent / legal guardian.");
-      var email = $("claim-email").value.trim();
-      if (!validEmail(email)) return claimError("Enter a valid parent / athlete email.");
-      var claim = { id: "c" + Date.now().toString(36), athleteId: p.id, name: p.name, level: p.level, status: "pending", method: state.method, email: email, submittedAt: new Date().toISOString() };
-      if (state.method === "ig") {
-        var h = cleanHandle($("claim-ig").value);
-        if (!validHandle(h)) return claimError("Enter her gymnastics Instagram handle.");
-        if (!state.code) return claimError("Tap \u201cGet my one-time code\u201d and DM it to @d1gymrecruits.");
-        claim.handle = h; claim.code = state.code;
-      } else {
-        var usag = $("claim-usag").value.replace(/\D/g, ""), coach = $("claim-coach").value.trim();
-        if (!(usag.length >= 5 && usag.length <= 10) && !validEmail(coach)) return claimError("Enter her USAG member number or her club coach's email.");
-        if (usag) claim.usag = usag; if (validEmail(coach)) claim.coach = coach;
-        if (state.claimShot) claim.shot = state.claimShot;
-      }
-      claim.profile = {
-        grad: $("claim-grad").value, club: $("claim-club").value.trim(), state: $("claim-state").value.trim(), gpa: $("claim-gpa").value.trim(),
-        height: $("claim-height").value.trim(), ig: cleanHandle($("claim-ig").value) || "", video: $("claim-video").value.trim(), bio: $("claim-bio").value.trim(),
-        photo: state.claimPhoto || "", college: $("claim-college").value.trim()
-      };
-      claimError("");
-      store.claims.push(claim); saveStore(); updateAdminCount();
-      state.profileId = p.id; pickers.profile.set(p); state.studio.id = p.id; pickers.studio.set(p);
-      $("claim-success-text").textContent = p.name + "'s claim is pending in your Admin Queue" + (claim.method === "ig" ? " (code " + claim.code + ")" : "") + ". Her customized profile is ready to preview now.";
-      $("claim-form").hidden = true; $("claim-success").hidden = false; window.scrollTo(0, 0);
-    });
-    $("claim-view").addEventListener("click", function () { showTab("profile"); });
-    $("claim-admin").addEventListener("click", function () { showTab("admin"); });
-    $("claim-again").addEventListener("click", function () { resetClaimForm(); window.scrollTo(0, 0); });
-  }
-
-  // ---------- Tab 4: Admin Queue ----------
-  var adminFilter = "pending";
-  function renderAdmin() {
-    var host = $("admin-list");
-    var counts = { pending: 0, approved: 0, rejected: 0, all: store.claims.length };
-    store.claims.forEach(function (c) { counts[c.status] = (counts[c.status] || 0) + 1; });
-    document.querySelectorAll("#admin-filter button").forEach(function (b) {
-      var f = b.getAttribute("data-filter");
-      b.setAttribute("aria-pressed", f === adminFilter ? "true" : "false");
-      b.textContent = f.charAt(0).toUpperCase() + f.slice(1) + " (" + (counts[f] || 0) + ")";
-    });
-    var list = store.claims.filter(function (c) { return adminFilter === "all" || c.status === adminFilter; })
-      .sort(function (a, b) { return String(b.submittedAt).localeCompare(String(a.submittedAt)); });
-    if (!list.length) { host.innerHTML = '<div class="pp-empty-box">No ' + (adminFilter === "all" ? "" : adminFilter + " ") + "claims right now.</div>"; return; }
-    host.innerHTML = "";
-    list.forEach(function (c) {
-      var p = BY_ID[c.athleteId], lv = LEVEL_BY_KEY[c.level] || LEVEL_BY_KEY["10"];
-      var method = c.method === "ig" ? "IG DM · @" + c.handle + " · Code " + c.code
-        : "USAG / Coach" + (c.usag ? " · USAG #" + c.usag : "") + (c.coach ? " · Coach " + c.coach : "");
-      var card = el("article", "pp-claim");
-      card.innerHTML =
-        '<div class="pp-claim-head"><span class="pp-avatar">' + avatarHtml(c.name, c.profile && c.profile.photo) + "</span>" +
-          '<div style="min-width:0"><p class="pp-claim-name">' + esc(c.name) + "</p>" +
-          '<div class="pp-claim-meta"><span class="pp-lvl">' + esc(lv.label) + "</span>" + (p ? '<span class="pp-lvl" style="background:#fff">' + esc(rankSummary(p)) + "</span>" : "") + (c.sample ? '<span class="pp-sample-tag">SAMPLE</span>' : "") + "</div></div>" +
-          '<span class="pp-claim-status pp-st-' + c.status + '">' + esc(c.status) + "</span></div>" +
-        "<dl><dt>Verify</dt><dd>" + esc(method) + "</dd><dt>Parent</dt><dd>" + esc(c.email) + "</dd>" +
-          (c.profile && (c.profile.club || c.profile.state) ? "<dt>Club</dt><dd>" + esc([c.profile.club, c.profile.state].filter(Boolean).join(" · ")) + "</dd>" : "") +
-          "<dt>Submitted</dt><dd>" + esc(fmtCT(c.submittedAt)) + "</dd>" +
-          (c.decidedAt ? "<dt>" + (c.status === "approved" ? "Approved" : "Rejected") + "</dt><dd>" + esc(fmtCT(c.decidedAt)) + "</dd>" : "") + "</dl>" +
-          (c.shot ? '<img class="pp-shot" style="margin:0 0 12px" src="' + esc(c.shot) + '" alt="Meet registration screenshot">' : "") +
-        '<div class="pp-claim-actions"></div>';
-      var act = card.querySelector(".pp-claim-actions");
-      function btn(label, cls, fn) { var b = el("button", "pp-btn pp-btn-sm " + cls, label); b.type = "button"; b.addEventListener("click", fn); act.appendChild(b); }
-      if (c.status === "pending") {
-        btn("Approve", "pp-btn-deep", function () { decide(c, "approved"); toast("Approved \u2014 " + c.name + " now shows \u2713 Verified Profile"); });
-        btn("Reject", "pp-btn-ghost", function () { decide(c, "rejected"); toast("Rejected \u2014 " + c.name + "'s claim was declined"); });
-      } else {
-        btn("View profile", "pp-btn-pink", function () { if (p) { setProfileAthlete(p); showTab("profile"); } });
-        btn("Undo", "pp-btn-ghost", function () { decide(c, "pending"); toast("Moved back to Pending"); });
-      }
-      host.appendChild(card);
-    });
-  }
-  function decide(c, status) {
-    c.status = status; c.decidedAt = status === "pending" ? null : new Date().toISOString();
-    saveStore(); updateAdminCount(); renderAdmin();
-  }
-  function initAdmin() {
-    document.querySelectorAll("#admin-filter button").forEach(function (b) {
-      b.addEventListener("click", function () { adminFilter = b.getAttribute("data-filter"); renderAdmin(); });
-    });
-    $("admin-reset").addEventListener("click", function () {
-      if (!window.confirm("Reset all preview claims and approvals on this device?")) return;
-      store = { claims: [] }; try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
-      seedSamples(); updateAdminCount(); renderAdmin(); toast("Preview data reset");
-    });
-  }
 
   // ---------- Tab 3: Pro Story Studio — canvas renderer ----------
   function rrect(ctx, x, y, w, h, r) {
@@ -1208,7 +886,6 @@
   }
   function note(msg) { $("studio-note").textContent = msg || ""; }
   function initStudio() {
-    pickers.studio = createPicker(document.querySelector('[data-picker="studio"]'), { placeholder: "Search any gymnast for her card", onSelect: setStudioAthlete, current: function () { return BY_ID[state.studio.id]; } });
     document.querySelectorAll("#studio-type button").forEach(function (b) {
       b.addEventListener("click", function () { state.studio.type = b.getAttribute("data-type"); renderStudioControls(); scheduleRender(); });
     });
@@ -1281,6 +958,231 @@
     });
   }
 
+
+  // ---------- Pro account: auth, subscribe (1-athlete lock), billing ----------
+  var API = "https://api.d1gymrecruits.com", TOKEN_KEY = "d1gr_pro_token";
+  var SITE = "https://d1gymrecruits.com/preview-pro/";
+  var acct = { me: null, pick: null, plan: "annual", email: "", studioReady: false, busy: false };
+  var ERRORS = {
+    invalid_email: "Enter a valid email address.", too_many_requests: "Too many codes requested. Wait a few minutes and try again.",
+    invalid_input: "Enter the 6-digit code from your email.", code_expired: "That code expired. Tap Send a new code.",
+    invalid_code: "That code doesn't match. Check it and try again.", too_many_attempts: "Too many tries. Tap Send a new code.",
+    email_unavailable: "Email login isn't available yet. Try again soon.", unauthorized: "Your sign-in expired. Please sign in again.",
+    invalid_plan: "Choose Monthly or Annual.", athlete_required: "Choose your gymnast first.", invalid_return_url: "Something went wrong with the return link.",
+    subscription_exists: "You already have a Pro subscription on this account.", no_billing_account: "No billing account yet.",
+    no_active_subscription: "No active subscription found.", invalid_months: "Choose 1, 2 or 3 months.", billing_error: "Stripe had a problem. Try again in a moment.",
+    server_error: "Something went wrong. Try again.", network: "Couldn't reach D1 Gym Recruits. Check your connection and try again."
+  };
+  function token() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } }
+  function setToken(t) { try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch (e) { /* private mode */ } }
+  function api(method, path, body) {
+    var h = { "Accept": "application/json" }, t = token();
+    if (t) h.Authorization = "Bearer " + t;
+    if (body !== undefined) h["Content-Type"] = "application/json";
+    return fetch(API + path, { method: method, headers: h, credentials: "include", cache: "no-store", body: body !== undefined ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, ok: r.ok, data: d || {} }; }); },
+        function () { return { status: 0, ok: false, data: { error: "network" } }; });
+  }
+  function errText(res) { var e = res && res.data && res.data.error; return ERRORS[e] || (e ? "Error: " + e : ERRORS.server_error); }
+  function showErr(id, msg) { var e = $(id); e.textContent = msg || ""; e.hidden = !msg; }
+  function flash(msg, kind) { var f = $("pp-flash"); f.textContent = msg || ""; f.className = "pp-flash" + (kind ? " is-" + kind : ""); f.hidden = !msg; }
+  function busy(btn, on, label) {
+    if (!btn) return;
+    if (on) { btn.dataset.label = btn.textContent; btn.textContent = label || "Working…"; btn.disabled = true; }
+    else { btn.textContent = btn.dataset.label || btn.textContent; btn.disabled = false; }
+  }
+  function fmtUnix(s) { if (!s) return "—"; var d = new Date(s * 1000); return MONTHS[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear(); }
+  function levelKeyFromLabel(label) {
+    var n = norm(label);
+    for (var i = 0; i < LEVELS.length; i++) if (norm(LEVELS[i].label) === n || LEVELS[i].key === String(label)) return LEVELS[i].key;
+    return null;
+  }
+  function showPanel(name) {
+    ["signin", "subscribe", "studio"].forEach(function (k) { $("panel-" + k).hidden = k !== name; });
+  }
+
+  function refreshMe() {
+    return api("GET", "/me").then(function (res) {
+      if (!res.ok) { if (res.status === 0) flash(ERRORS.network, "warn"); return null; }
+      acct.me = res.data;
+      if (!res.data.authenticated && token()) setToken("");
+      renderAccount();
+      return res.data;
+    });
+  }
+  function renderAccount() {
+    var me = acct.me;
+    $("pp-loading").hidden = true;
+    if (!me || !me.authenticated) { $("acct-bar").hidden = true; showPanel("signin"); return; }
+    $("acct-bar").hidden = false; $("acct-email").textContent = me.user.email;
+    var s = me.subscription || {};
+    if (s.pro_active) { showPanel("studio"); lockStudio(s); renderBilling(s); return; }
+    showPanel("subscribe");
+    var note = "Unlock Pro Story Studio for your gymnast in three quick steps.";
+    if (s.status === "canceled") note = "Your Pro subscription for " + (s.athlete_name || "your gymnast") + " has ended. Subscribe again to unlock Pro Story Studio.";
+    else if (s.status === "past_due" || s.status === "unpaid") note = "Your last payment didn't go through. Update your card in Stripe to keep Pro.";
+    else if (s.status && s.pause_resumes_at) note = "Your subscription is paused until " + fmtUnix(s.pause_resumes_at) + ".";
+    $("sub-status-note").textContent = note;
+    renderPlans();
+  }
+
+  // Sign in
+  function initSignin() {
+    var form = $("signin-form");
+    function send() {
+      var email = $("signin-email").value.trim();
+      showErr("signin-error", "");
+      if (!validEmail(email)) { showErr("signin-error", ERRORS.invalid_email); return; }
+      var btn = $("signin-send"); busy(btn, true, "Sending…");
+      api("POST", "/auth/request-code", { email: email }).then(function (res) {
+        busy(btn, false);
+        if (!res.ok) { showErr("signin-error", errText(res)); return; }
+        acct.email = email;
+        $("signin-step2").hidden = false;
+        var tc = $("signin-testcode");
+        if (res.data.delivery === "test_mode" && res.data.test_code) {
+          tc.hidden = false; tc.dataset.code = res.data.test_code;
+          tc.innerHTML = "Test Mode code: <b>" + esc(res.data.test_code) + "</b> — click to fill";
+          $("signin-sent").textContent = "Email sending isn't switched on yet, so in Test Mode your code shows right here.";
+        } else {
+          tc.hidden = true; $("signin-sent").textContent = "We emailed a 6-digit code to " + email + ". It expires in 15 minutes.";
+        }
+        btn.textContent = "Code sent"; btn.disabled = true;
+        $("signin-code").value = ""; $("signin-code").focus();
+      });
+    }
+    form.addEventListener("submit", function (e) { e.preventDefault(); send(); });
+    $("signin-resend").addEventListener("click", function () { $("signin-send").disabled = false; send(); });
+    $("signin-email").addEventListener("input", function () { $("signin-send").disabled = false; $("signin-send").textContent = "Send 6-Digit Code"; });
+    $("signin-testcode").addEventListener("click", function () { $("signin-code").value = this.dataset.code || ""; $("signin-verify").focus(); });
+    $("signin-code").addEventListener("input", function () { this.value = this.value.replace(/\D/g, "").slice(0, 6); });
+    $("signin-code").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("signin-verify").click(); } });
+    $("signin-verify").addEventListener("click", function () {
+      var code = $("signin-code").value.trim();
+      showErr("signin-error", "");
+      if (!/^\d{6}$/.test(code)) { showErr("signin-error", ERRORS.invalid_input); return; }
+      var btn = this; busy(btn, true, "Verifying…");
+      api("POST", "/auth/verify-code", { email: acct.email || $("signin-email").value.trim(), code: code }).then(function (res) {
+        busy(btn, false);
+        if (!res.ok || !res.data.token) { showErr("signin-error", errText(res)); return; }
+        setToken(res.data.token);
+        $("signin-step2").hidden = true; $("signin-send").disabled = false; $("signin-send").textContent = "Send 6-Digit Code";
+        refreshMe().then(function () { toast("Signed in"); });
+      });
+    });
+    $("acct-signout").addEventListener("click", function () {
+      var btn = this; busy(btn, true, "Signing out…");
+      api("POST", "/auth/logout", {}).then(function () {
+        busy(btn, false); setToken(""); acct.me = null; acct.studioReady = false; flash("");
+        renderAccount(); toast("Signed out");
+      });
+    });
+  }
+
+  // Subscribe
+  function renderPlans() {
+    document.querySelectorAll(".pp-plan").forEach(function (b) { b.setAttribute("aria-checked", b.getAttribute("data-plan") === acct.plan ? "true" : "false"); });
+    $("sub-checkout").disabled = !acct.pick;
+  }
+  function setSubAthlete(p) {
+    acct.pick = p;
+    var box = $("sub-selected"); box.hidden = false;
+    box.innerHTML = '<span class="pp-avatar" style="width:44px;height:44px;font-size:1rem;border-width:2px">' + esc(initials(p.name)) + '</span><span class="pp-s-name">' + esc(p.name) +
+      '<br><small style="font-weight:700;color:#3f7a5a">' + esc(levelOf(p).label + " · " + (p.aa.rank != null ? "AA #" + p.aa.rank + " of " + fmtInt(p.aa.total) : rankSummary(p))) + "</small></span>" + csPill(p.cs);
+    renderPlans();
+  }
+  function initSubscribe() {
+    pickers.subscribe = createPicker(document.querySelector('[data-picker="subscribe"]'), { placeholder: "Search her name — Senior Elite, Junior Elite, Level 10 or Level 9", onSelect: setSubAthlete, current: function () { return acct.pick; } });
+    document.querySelectorAll(".pp-plan").forEach(function (b) {
+      b.addEventListener("click", function () { acct.plan = b.getAttribute("data-plan"); renderPlans(); });
+    });
+    $("sub-checkout").addEventListener("click", function () {
+      var p = acct.pick; showErr("sub-error", "");
+      if (!p) { showErr("sub-error", ERRORS.athlete_required); return; }
+      var btn = this; busy(btn, true, "Opening Stripe Checkout…");
+      api("POST", "/checkout", { plan: acct.plan, athlete_id: p.id, athlete_name: p.name, athlete_level: levelOf(p).label,
+        success_url: SITE + "?checkout=success", cancel_url: SITE + "?checkout=canceled" }).then(function (res) {
+        if (res.ok && res.data.url) { location.href = res.data.url; return; }
+        busy(btn, false);
+        if (res.status === 401) { setToken(""); refreshMe(); }
+        if (res.data.error === "subscription_exists") { showErr("sub-error", ERRORS.subscription_exists + (res.data.athlete_name ? " It's locked to " + res.data.athlete_name + "." : "")); refreshMe(); return; }
+        showErr("sub-error", errText(res));
+      });
+    });
+  }
+
+  // Locked studio + billing
+  function lockStudio(s) {
+    var p = BY_ID[s.athlete_id] || findByName(s.athlete_name, levelKeyFromLabel(s.athlete_level)) || findByName(s.athlete_name);
+    $("studio-lockbadge").innerHTML = "<b>Pro unlocked for " + esc(s.athlete_name || "your gymnast") + (s.athlete_level ? " (" + esc(s.athlete_level) + ")" : "") + "</b> · 1-athlete lock active";
+    var miss = $("studio-missing");
+    if (!p) {
+      miss.hidden = false; miss.textContent = (s.athlete_name || "Your gymnast") + " isn't on this week's rankings yet, so her stat cards can't load. Her Pro access is still active.";
+      $("panel-studio").querySelector(".pp-studio").hidden = true;
+      return;
+    }
+    miss.hidden = true; $("panel-studio").querySelector(".pp-studio").hidden = false;
+    if (state.studio.id !== p.id || !acct.studioReady) { acct.studioReady = true; setStudioAthlete(p); }
+    else { renderStudioControls(); scheduleRender(); }
+  }
+  function renderBilling(s) {
+    $("bill-plan").textContent = s.plan === "annual" ? "Annual · $39/yr" : s.plan === "monthly" ? "Monthly · $4.99/mo" : "Pro";
+    var paused = !!s.pause_resumes_at, canceling = !!s.cancel_at_period_end;
+    $("bill-status").textContent = canceling ? "Canceling at period end" : paused ? "Paused at period end" : s.status === "trialing" ? "Trial" : "Active";
+    $("bill-status").className = canceling || paused ? "is-warn" : "is-ok";
+    $("bill-date-label").textContent = canceling ? "Pro access through" : paused ? "Pause starts" : "Renews";
+    $("bill-date").textContent = fmtUnix(s.current_period_end) + (paused && !canceling ? " · resumes " + fmtUnix(s.pause_resumes_at) : "");
+    $("bill-pause-box").hidden = paused || canceling;
+    $("bill-resume-box").hidden = !paused;
+    showErr("bill-error", "");
+  }
+  function initBilling() {
+    document.querySelectorAll("#bill-pause button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var m = Number(b.getAttribute("data-months")), s = (acct.me && acct.me.subscription) || {};
+        if (!confirm("Pause Pro for " + m + (m === 1 ? " month" : " months") + "?\n\nYou keep Pro until " + fmtUnix(s.current_period_end) + " (the end of the period you already paid for). Then billing pauses with no charge and Pro turns back on automatically.")) return;
+        busy(b, true, "Pausing…");
+        api("POST", "/billing/pause", { months: m }).then(function (res) {
+          busy(b, false);
+          if (!res.ok) { showErr("bill-error", errText(res)); return; }
+          refreshMe().then(function () { toast("Pause scheduled — resumes " + fmtUnix(res.data.pause_resumes_at)); });
+        });
+      });
+    });
+    $("bill-resume").addEventListener("click", function () {
+      var btn = this; busy(btn, true, "Resuming…");
+      api("POST", "/billing/resume", {}).then(function (res) {
+        busy(btn, false);
+        if (!res.ok) { showErr("bill-error", errText(res)); return; }
+        refreshMe().then(function () { toast("Subscription resumed"); });
+      });
+    });
+    $("bill-portal").addEventListener("click", function () {
+      var btn = this; busy(btn, true, "Opening Stripe…");
+      api("POST", "/billing/portal", { return_url: SITE }).then(function (res) {
+        if (res.ok && res.data.url) { location.href = res.data.url; return; }
+        busy(btn, false); showErr("bill-error", errText(res));
+      });
+    });
+  }
+  function handleCheckoutReturn() {
+    var q = new URLSearchParams(location.search), c = q.get("checkout");
+    if (!c) return refreshMe();
+    if (history.replaceState) history.replaceState(null, "", location.pathname);
+    if (c === "canceled") { flash("Checkout canceled — you weren't charged.", "warn"); return refreshMe(); }
+    flash("Payment received! Unlocking Pro Story Studio…", "ok");
+    var tries = 0;
+    function poll() {
+      return refreshMe().then(function (me) {
+        var s = me && me.subscription;
+        if (s && s.pro_active) { flash("You're Pro! Pro Story Studio is unlocked for " + (s.athlete_name || "your gymnast") + ".", "ok"); return; }
+        if (++tries < 8) return new Promise(function (r) { setTimeout(r, 1300); }).then(poll);
+        flash("Payment received. Pro is still activating — refresh in a minute if the studio isn't unlocked yet.", "warn");
+      });
+    }
+    return poll();
+  }
+
   // ---------- Boot ----------
   function loadFonts() {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
@@ -1292,23 +1194,16 @@
     ]).then(function () { return document.fonts.ready; }).catch(function () { /* fall back to system fonts */ });
   }
   function boot() {
-    initTabs(); initReport();
     Promise.all([
       fetch("/rankings.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
       loadFonts(), loadImage("/logo-512.png"), loadImage("./sample-photo.jpg")
     ]).then(function (res) {
       DATA = res[0]; assets.logo = res[2]; assets.sample = res[3];
       ALL = buildIndex(DATA); ALL.forEach(function (p) { BY_ID[p.id] = p; });
-      loadStore(); seedSamples(); updateAdminCount();
-      pickers.profile = createPicker(document.querySelector('[data-picker="profile"]'), { onSelect: setProfileAthlete, current: function () { return BY_ID[state.profileId]; } });
-      initQuickPicks(); initClaim(); initStudio(); initAdmin(); paintClaimAvatar();
-      var def = findByName("Saylor Starkey", "10") || ALL.filter(function (p) { return p.level === "10"; })[0] || ALL[0];
-      setProfileAthlete(def); state.studio.status = def.cs === "S" ? "S" : "C";
-      $("pp-loading").hidden = true;
-      showTab((location.hash || "#profile").slice(1), false);
-      window.__pp = { state: state, store: function () { return store; }, render: function () { drawStudio($("studio-canvas")); }, count: ALL.length,
-        themes: THEMES.map(function (t) { return [t.key, t.name, t.bgA, t.bgB, t.accentText, t.ink, t.light, t.photoAccent || ""]; }), schools: SCHOOLS, levels: LEVELS.map(function (l) { return [l.key, ALL.filter(function (p) { return p.level === l.key; }).length]; }) };
+      initStudio(); initSignin(); initSubscribe(); initBilling();
+      return handleCheckoutReturn();
     }).catch(function (err) {
+      $("pp-loading").hidden = false;
       $("pp-loading").textContent = "Couldn't load the live rankings (" + (err && err.message || err) + "). Refresh to try again.";
     });
   }

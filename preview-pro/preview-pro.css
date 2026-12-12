@@ -269,3 +269,41 @@ button, input, select, textarea { font: inherit; color: var(--ink); }
 .pp-swatch { flex: none; gap: 7px; padding: 5px 11px 5px 6px; min-height: 36px; font-size: .76rem; white-space: nowrap; scroll-snap-align: start; }
 .pp-swatch i { display: flex; width: 30px; height: 22px; border-radius: 999px; overflow: hidden; background: none; border: 1.5px solid #d8e9df; box-shadow: none; }
 .pp-swatch i b { flex: 1; display: block; }
+
+/* ---------- V1 live subscription test page (Dec 12, 2026) ---------- */
+.pp-testbar { background: var(--mint); color: var(--deep); border-bottom: 1.5px solid var(--mint-line); text-align: center; font-size: .78rem; line-height: 1.4; padding: 8px 12px; }
+.pp-testbar b { color: var(--deep); letter-spacing: .04em; }
+.pp-testbar code { font-family: var(--body); font-weight: 800; background: #fff; border: 1px solid var(--mint-line); border-radius: 6px; padding: 1px 5px; white-space: nowrap; }
+.pp-acct { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 0; padding-bottom: 10px; font-size: .82rem; color: var(--muted); }
+.pp-acct-email { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-acct-email b { color: var(--deep); }
+.pp-h2 { font-family: var(--display); font-weight: 800; color: var(--deep); font-size: 1.25rem; margin: 0 0 12px; }
+.pp-card-box { border: 1.5px solid var(--line); border-radius: 18px; padding: 18px 16px; background: #fff; box-shadow: var(--shadow); max-width: 480px; }
+.pp-card-box .pp-btn-block { margin-top: 2px; }
+#signin-step2 { margin-top: 14px; }
+.pp-testcode { display: block; width: 100%; text-align: left; background: var(--mint); color: var(--deep); border: 1.5px dashed var(--green); border-radius: 12px; padding: 11px 12px; font-size: .92rem; font-weight: 600; cursor: pointer; margin-bottom: 4px; }
+.pp-testcode b { font-size: 1.15rem; letter-spacing: .14em; color: var(--green); font-weight: 800; }
+.pp-flash { border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; font-weight: 700; font-size: .92rem; background: var(--pink-tint); color: var(--deep); border: 1.5px solid var(--line); }
+.pp-flash.is-ok { background: var(--mint); border-color: var(--green); }
+.pp-flash.is-warn { background: var(--pink-tint); border-color: var(--pink); }
+.pp-lock-note { margin: 10px 0 0; font-size: .85rem; line-height: 1.45; color: var(--deep); background: var(--pink-tint); border-left: 4px solid var(--pink); border-radius: 8px; padding: 9px 11px; }
+.pp-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pp-plan { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 16px 14px 14px; cursor: pointer; color: var(--deep); }
+.pp-plan[aria-checked="true"] { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(255,79,123,.15); background: var(--pink-tint); }
+.pp-plan:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.pp-plan-name { font-weight: 800; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; color: var(--green); }
+.pp-plan-price { font-family: var(--display); font-weight: 800; font-size: 1.7rem; color: var(--deep); line-height: 1.05; }
+.pp-plan-price small { font-family: var(--body); font-size: .8rem; font-weight: 700; color: var(--muted); margin-left: 2px; }
+.pp-plan-sub { font-size: .78rem; color: var(--muted); line-height: 1.35; }
+.pp-plan-badge { position: absolute; top: -10px; right: 10px; background: var(--green); color: #fff; font-size: .62rem; font-weight: 800; letter-spacing: .06em; border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+.pp-free-note { color: var(--muted); font-size: .82rem; line-height: 1.45; margin: 16px 0 0; }
+.pp-lockbadge { display: inline-block; margin: 2px 0 0; background: var(--mint); color: var(--deep); border: 1.5px solid var(--green); border-radius: 999px; padding: 7px 13px; font-size: .84rem; line-height: 1.35; }
+.pp-lockbadge b { color: var(--deep); }
+.pp-billing { margin-top: 22px; border: 1.5px solid var(--mint-line); border-radius: 18px; padding: 18px 16px; background: #fff; box-shadow: var(--shadow); max-width: 640px; }
+.pp-bill-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
+.pp-bill-grid div { background: var(--mint); border-radius: 12px; padding: 9px 10px; min-width: 0; }
+.pp-bill-grid dt { font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--green); }
+.pp-bill-grid dd { margin: 3px 0 0; font-weight: 800; color: var(--deep); font-size: .88rem; line-height: 1.3; }
+.pp-bill-grid dd.is-warn { color: var(--pink); }
+#bill-pause-box, #bill-resume-box { margin-bottom: 14px; }
+@media (max-width: 420px) { .pp-bill-grid { grid-template-columns: 1fr 1fr; } .pp-bill-grid div:last-child { grid-column: span 2; } .pp-plan-price { font-size: 1.45rem; } }
