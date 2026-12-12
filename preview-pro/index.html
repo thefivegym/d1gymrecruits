@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Private Preview · D1 Gym Recruits Pro</title>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffe3ea">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/fonts/body-var.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="./preview-pro.css?v=20261212a">
+</head>
+<body>
+<div class="pp-banner" role="note">PRIVATE PREVIEW · NOT LINKED ON LIVE SITE</div>
+
+<header class="pp-header">
+  <div class="pp-wrap pp-header-row">
+    <a class="pp-brand" href="./" aria-label="D1 Gym Recruits Pro preview">
+      <img src="/logo-96.png" width="44" height="44" alt="D1 Gym Recruits logo">
+      <span class="pp-brand-name">D1 Gym Recruits<small>Pro features · sandbox</small></span>
+    </a>
+    <span class="pp-pro-tag">PRO</span>
+  </div>
+  <nav class="pp-wrap pp-tabs" role="tablist" aria-label="Preview features">
+    <button type="button" role="tab" id="tab-profile" aria-controls="panel-profile" aria-selected="true" data-tab="profile">Recruit Profile</button>
+    <button type="button" role="tab" id="tab-claim" aria-controls="panel-claim" aria-selected="false" data-tab="claim" tabindex="-1">Claim &amp; Verify</button>
+    <button type="button" role="tab" id="tab-studio" aria-controls="panel-studio" aria-selected="false" data-tab="studio" tabindex="-1">Pro Story Studio</button>
+    <button type="button" role="tab" id="tab-admin" aria-controls="panel-admin" aria-selected="false" data-tab="admin" tabindex="-1">Admin Queue <span class="pp-count" id="admin-count" hidden></span></button>
+  </nav>
+</header>
+
+<main class="pp-wrap pp-main">
+  <p class="pp-loading" id="pp-loading" role="status">Loading live rankings…</p>
+
+  <!-- TAB 1: RECRUIT PROFILE -->
+  <section class="pp-panel" id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" hidden>
+    <div class="pp-intro">
+      <h1 class="pp-h1">Recruit Profile</h1>
+      <p class="pp-lede">What a claimed, verified recruit page looks like. Rankings are live; profile details are sample data until a family claims her.</p>
+    </div>
+    <div class="pp-picker" data-picker="profile"></div>
+    <div class="pp-chips" id="profile-quick" aria-label="Quick picks"></div>
+    <div id="profile-view"></div>
+  </section>
+
+  <!-- TAB 2: CLAIM & VERIFY -->
+  <section class="pp-panel" id="panel-claim" role="tabpanel" aria-labelledby="tab-claim" hidden>
+    <div class="pp-intro">
+      <h1 class="pp-h1">Claim &amp; Verify</h1>
+      <p class="pp-lede">The parent / athlete flow. Everything stays on this phone (saved in this browser only) — nothing is sent anywhere.</p>
+    </div>
+
+    <form id="claim-form" novalidate>
+      <div class="pp-step" id="step1">
+        <div class="pp-step-head"><span class="pp-step-num">1</span><h2>Find her</h2></div>
+        <div class="pp-picker" data-picker="claim"></div>
+        <div id="claim-selected" class="pp-selected" hidden></div>
+      </div>
+
+      <div class="pp-step is-locked" id="step2" aria-disabled="true">
+        <div class="pp-step-head"><span class="pp-step-num">2</span><h2>Verify you're her family</h2></div>
+        <label class="pp-check">
+          <input type="checkbox" id="claim-guardian">
+          <span>I am the athlete (18+) or the parent/legal guardian of this athlete.</span>
+        </label>
+        <label class="pp-field"><span>Parent / athlete email</span>
+          <input type="email" id="claim-email" autocomplete="email" inputmode="email" placeholder="you@email.com"></label>
+
+        <div class="pp-seg" role="tablist" aria-label="Verification method">
+          <button type="button" role="tab" data-method="ig" aria-selected="true">Instagram DM Code <em>Recommended</em></button>
+          <button type="button" role="tab" data-method="usag" aria-selected="false">USAG / Coach</button>
+        </div>
+
+        <div class="pp-method" data-method-panel="ig">
+          <label class="pp-field"><span>Her gymnastics Instagram</span>
+            <span class="pp-at"><b>@</b><input type="text" id="claim-ig" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="herhandle_2028"></span></label>
+          <button type="button" class="pp-btn pp-btn-ghost" id="claim-getcode">Get my one-time code</button>
+          <div class="pp-code" id="claim-codebox" hidden>
+            <p class="pp-code-label">Your one-time code</p>
+            <p class="pp-code-value" id="claim-code">D1-0000</p>
+            <div class="pp-code-actions">
+              <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="claim-copycode">Copy Code</button>
+              <a class="pp-btn pp-btn-pink pp-btn-sm" id="claim-dm" href="https://ig.me/m/d1gymrecruits" target="_blank" rel="noopener">DM @d1gymrecruits on Instagram</a>
+            </div>
+            <p class="pp-hint">Send the code from <b id="claim-ig-echo">her</b> account. We match the handle to her name and club, then approve.</p>
+          </div>
+        </div>
+
+        <div class="pp-method" data-method-panel="usag" hidden>
+          <label class="pp-field"><span>USAG member number</span>
+            <input type="text" id="claim-usag" inputmode="numeric" autocomplete="off" placeholder="e.g. 1234567"></label>
+          <p class="pp-or">or</p>
+          <label class="pp-field"><span>Club coach email</span>
+            <input type="email" id="claim-coach" inputmode="email" placeholder="coach@club.com"></label>
+          <label class="pp-field"><span>Meet registration screenshot <i>(optional)</i></span>
+            <input type="file" id="claim-shot" accept="image/*"></label>
+          <img id="claim-shot-preview" class="pp-shot" alt="Screenshot preview" hidden>
+        </div>
+      </div>
+
+      <div class="pp-step is-locked" id="step3" aria-disabled="true">
+        <div class="pp-step-head"><span class="pp-step-num">3</span><h2>Customize her profile</h2></div>
+        <div class="pp-photo-row">
+          <div class="pp-avatar pp-avatar-lg" id="claim-avatar"></div>
+          <label class="pp-btn pp-btn-ghost pp-file-btn">Upload profile photo
+            <input type="file" id="claim-photo" accept="image/*"></label>
+        </div>
+        <div class="pp-grid2">
+          <label class="pp-field"><span>Grad year</span>
+            <select id="claim-grad"><option>2027</option><option selected>2028</option><option>2029</option><option>2030</option><option>2031</option><option>2032</option></select></label>
+          <label class="pp-field"><span>State</span><input type="text" id="claim-state" maxlength="20" placeholder="TX"></label>
+          <label class="pp-field pp-span2"><span>Club</span><input type="text" id="claim-club" maxlength="60" placeholder="Her club gym"></label>
+          <label class="pp-field"><span>GPA</span><input type="text" id="claim-gpa" inputmode="decimal" maxlength="5" placeholder="3.9"></label>
+          <label class="pp-field"><span>Height</span><input type="text" id="claim-height" maxlength="10" placeholder="5'2&quot;"></label>
+          <label class="pp-field pp-span2"><span>Highlight video URL</span><input type="url" id="claim-video" inputmode="url" placeholder="https://youtube.com/…"></label>
+          <label class="pp-field pp-span2"><span>Short recruiting bio</span><textarea id="claim-bio" rows="3" maxlength="280" placeholder="Hard-working all-arounder who loves beam…"></textarea></label>
+          <label class="pp-field pp-span2"><span>College she committed to <i>(optional — only if you want it shown)</i></span><input type="text" id="claim-college" maxlength="60" placeholder="Leave blank to keep private"></label>
+        </div>
+      </div>
+
+      <p class="pp-error" id="claim-error" role="alert" hidden></p>
+      <button type="submit" class="pp-btn pp-btn-deep pp-btn-block" id="claim-submit" disabled>Submit Claim &amp; Preview Profile</button>
+    </form>
+
+    <div class="pp-success" id="claim-success" hidden>
+      <div class="pp-success-icon" aria-hidden="true">✓</div>
+      <h2>Claim submitted</h2>
+      <p id="claim-success-text">It's pending in the Admin Queue.</p>
+      <div class="pp-success-actions">
+        <button type="button" class="pp-btn pp-btn-deep" id="claim-view">View her profile</button>
+        <button type="button" class="pp-btn pp-btn-ghost" id="claim-admin">Open Admin Queue</button>
+        <button type="button" class="pp-btn pp-btn-text" id="claim-again">Start another claim</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PRO STORY STUDIO -->
+  <section class="pp-panel" id="panel-studio" role="tabpanel" aria-labelledby="tab-studio" hidden>
+    <div class="pp-intro">
+      <h1 class="pp-h1">Pro Story Studio</h1>
+      <p class="pp-lede">Build a 1080×1920 Instagram Story card. Photo cards, color themes and commit cards are the Pro upgrades.</p>
+    </div>
+    <div class="pp-picker" data-picker="studio"></div>
+
+    <div class="pp-studio">
+      <div class="pp-controls">
+        <div class="pp-ctl">
+          <p class="pp-ctl-label">Card type</p>
+          <div class="pp-pills" id="studio-type">
+            <button type="button" data-type="photo" aria-pressed="true">Photo Overlay <b>PRO</b></button>
+            <button type="button" data-type="full" aria-pressed="false">Full Card</button>
+            <button type="button" data-type="single" aria-pressed="false">Single Event</button>
+            <button type="button" data-type="commit" aria-pressed="false">Commit / Signing <b>PRO</b></button>
+          </div>
+        </div>
+
+        <div class="pp-ctl" id="ctl-board">
+          <p class="pp-ctl-label" id="ctl-board-label">Ranking shown</p>
+          <div class="pp-pills pp-pills-sm" id="studio-board"></div>
+        </div>
+
+        <div class="pp-ctl" id="ctl-commit" hidden>
+          <p class="pp-ctl-label">Commitment</p>
+          <div class="pp-seg pp-seg-2" id="commit-status">
+            <button type="button" data-status="C" aria-selected="true">Verbally Committed</button>
+            <button type="button" data-status="S" aria-selected="false">Signed</button>
+          </div>
+          <div class="pp-grid2">
+            <label class="pp-field pp-span2"><span>College name</span><input type="text" id="commit-college" maxlength="40" placeholder="Type her college"></label>
+            <label class="pp-field"><span>Class of</span>
+              <select id="commit-class"><option>2027</option><option selected>2028</option><option>2029</option><option>2030</option><option>2031</option><option>2032</option></select></label>
+            <label class="pp-check pp-check-inline"><input type="checkbox" id="commit-photo"><span>Photo background</span></label>
+          </div>
+        </div>
+
+        <div class="pp-ctl" id="ctl-photo">
+          <p class="pp-ctl-label">Her photo</p>
+          <div class="pp-photo-btns">
+            <label class="pp-check pp-check-inline"><input type="checkbox" id="photo-sample" checked><span>Use sample photo</span></label>
+            <label class="pp-btn pp-btn-pink pp-btn-sm pp-file-btn">Upload Your Photo<input type="file" id="photo-upload" accept="image/*"></label>
+            <button type="button" class="pp-btn pp-btn-text pp-btn-sm" id="photo-clear" hidden>Remove photo</button>
+          </div>
+          <p class="pp-hint" id="photo-hint" hidden>No photo yet — upload her action shot to see it behind her ranking.</p>
+          <label class="pp-range"><span>Photo zoom <output id="zoom-out">100%</output></span>
+            <input type="range" id="photo-zoom" min="100" max="300" step="1" value="100"></label>
+          <label class="pp-range"><span>Vertical position <output id="posy-out">50%</output></span>
+            <input type="range" id="photo-posy" min="0" max="100" step="1" value="50"></label>
+          <label class="pp-range"><span>Horizontal position <output id="posx-out">50%</output></span>
+            <input type="range" id="photo-posx" min="0" max="100" step="1" value="50"></label>
+        </div>
+
+        <div class="pp-ctl">
+          <p class="pp-ctl-label">Color theme</p>
+          <div class="pp-swatches" id="studio-themes"></div>
+        </div>
+      </div>
+
+      <div class="pp-preview">
+        <div class="pp-canvas-wrap"><canvas id="studio-canvas" width="1080" height="1920" aria-label="Story card preview"></canvas></div>
+        <div class="pp-actions">
+          <button type="button" class="pp-btn pp-btn-pink" id="studio-share">Share to IG Story</button>
+          <button type="button" class="pp-btn pp-btn-ghost" id="studio-save">Save Image</button>
+        </div>
+        <p class="pp-note" id="studio-note" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: ADMIN QUEUE -->
+  <section class="pp-panel" id="panel-admin" role="tabpanel" aria-labelledby="tab-admin" hidden>
+    <div class="pp-intro">
+      <h1 class="pp-h1">Admin Queue</h1>
+      <p class="pp-lede">Your 5-second approval view. Check the handle or USAG number against her name and club, then tap Approve.</p>
+    </div>
+    <div class="pp-pills pp-pills-sm" id="admin-filter">
+      <button type="button" data-filter="pending" aria-pressed="true">Pending</button>
+      <button type="button" data-filter="approved" aria-pressed="false">Approved</button>
+      <button type="button" data-filter="rejected" aria-pressed="false">Rejected</button>
+      <button type="button" data-filter="all" aria-pressed="false">All</button>
+    </div>
+    <div id="admin-list" class="pp-admin-list"></div>
+    <button type="button" class="pp-btn pp-btn-text" id="admin-reset">Reset preview data</button>
+  </section>
+</main>
+
+<footer class="pp-footer">
+  <div class="pp-wrap">Private sandbox for D1 Gym Recruits · Sample data is saved only in this browser.</div>
+</footer>
+
+<dialog class="pp-dialog" id="report-dialog" aria-labelledby="report-title">
+  <form method="dialog" class="pp-dialog-card" id="report-form">
+    <h2 id="report-title">Report an unauthorized claim</h2>
+    <div id="report-step1">
+      <p class="pp-lede">If you're her parent/guardian (or the athlete) and didn't claim this profile, tell us. We'll lock it while we review.</p>
+      <label class="pp-field"><span>Your name</span><input type="text" id="report-name" autocomplete="name"></label>
+      <label class="pp-field"><span>Your email</span><input type="email" id="report-email" autocomplete="email"></label>
+      <label class="pp-field"><span>Relationship</span>
+        <select id="report-rel"><option>Parent / legal guardian</option><option>Athlete (18+)</option><option>Club coach</option></select></label>
+      <div class="pp-dialog-actions">
+        <button type="button" class="pp-btn pp-btn-ghost" value="cancel" id="report-cancel">Cancel</button>
+        <button type="button" class="pp-btn pp-btn-pink" id="report-send">Submit report</button>
+      </div>
+    </div>
+    <div id="report-step2" hidden>
+      <div class="pp-success-icon" aria-hidden="true">✓</div>
+      <p class="pp-lede"><b>Report received (sample).</b> In the live version her profile is locked right away, the claimant loses edit access, and you verify by IG DM code or USAG number to take it over.</p>
+      <p class="pp-hint">Preview only — nothing was sent.</p>
+      <div class="pp-dialog-actions"><button type="submit" class="pp-btn pp-btn-deep" value="close">Done</button></div>
+    </div>
+  </form>
+</dialog>
+
+<div class="pp-toast" id="pp-toast" role="status" aria-live="polite" hidden></div>
+<script src="./preview-pro.js?v=20261212a" defer></script>
+</body>
+</html>
