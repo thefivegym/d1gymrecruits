@@ -257,10 +257,10 @@
     var short = page ? (slot.event === "camps" ? "College Camps Top Banner" : "College Tickets Top Banner") : slot.name.split(" · ")[0].replace(/ Banner$/, "");
     var price = dollars(slot.monthly_cents) + "/mo";
     if (slot.id === "search_exclusive") {
-      return '<button type="button" class="ad-slim ad-slim-search" data-claim="search_exclusive" aria-label="Lock in the Search Results Exclusive sponsorship before it is gone, ' + price + '">'
+      return '<button type="button" class="ad-slim ad-slim-search" data-claim="search_exclusive" aria-label="Marquee Sponsorship Every Search — lock it in before it is gone, ' + price + '">'
         + '<span class="ad-slim-copy">'
-        + '<span class="ad-slim-title"><span class="ad-slim-long">Your banner on every athlete search — lock it in before it\u2019s gone</span><span class="ad-slim-short">Sponsor every search before it\u2019s gone</span></span>'
-        + '<span class="ad-slim-sub"><span class="ad-slim-long">Search Results Exclusive \u00b7 All 4 Levels &amp; 5 Events \u00b7 ' + price + '</span><span class="ad-slim-short">Exclusive \u00b7 ' + price + '</span></span>'
+        + '<span class="ad-slim-title"><span class="ad-slim-long">Marquee Sponsorship \u00b7 Every Search — lock it in before it\u2019s gone</span><span class="ad-slim-short">Marquee Sponsorship \u00b7 Every Search</span></span>'
+        + '<span class="ad-slim-sub"><span class="ad-slim-long">Exclusive across all 4 levels &amp; 5 events \u00b7 ' + price + '</span><span class="ad-slim-short">Lock it in before it\u2019s gone \u00b7 ' + price + '</span></span>'
         + '</span>'
         + '<span class="ad-slim-cta"><span class="ad-slim-long">Claim This Spot \u2192</span><span class="ad-slim-short">Claim \u2192</span></span></button>';
     }
