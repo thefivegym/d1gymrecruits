@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/fonts/body-var.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/pro/pro.css?v=20261212crest1">
+<link rel="stylesheet" href="/pro/pro.css?v=20261212layout1">
 </head>
 <body>
 <header class="pp-header">
@@ -31,7 +31,10 @@
       <img src="/logo-96.png" width="44" height="44" alt="D1 Gym Recruits logo">
       <span class="pp-brand-name">D1 Gym Recruits<small>Pro Story Studio</small></span>
     </a>
-    <span class="pp-pro-tag">PRO</span>
+    <div class="pp-header-right">
+      <button type="button" class="pp-howto-pill" data-howto aria-label="How to use Pro Story Studio" aria-haspopup="dialog" aria-controls="howto-modal"><span class="pp-info-i" aria-hidden="true">i</span><span class="pp-howto-txt">How to Use</span></button>
+      <span class="pp-pro-tag">PRO</span>
+    </div>
   </div>
   <div class="pp-wrap pp-acct" id="acct-bar" hidden>
     <span class="pp-acct-email">Signed in as <b id="acct-email"></b></span>
@@ -46,7 +49,7 @@
   <!-- SIGN IN -->
   <section class="pp-panel" id="panel-signin" hidden>
     <div class="pp-intro">
-      <h1 class="pp-h1">Pro Story Studio</h1>
+      <h1 class="pp-h1">Pro Story Studio <button type="button" class="pp-info pp-info-h1" data-howto aria-label="How to use Pro Story Studio" aria-haspopup="dialog" aria-controls="howto-modal"><span aria-hidden="true">i</span></button></h1>
       <p class="pp-lede">Photo Story cards, 61 D1 college color themes and Commit / Signing cards for your gymnast, built from her live national rankings. <b>$4.99/month or $39/year.</b> Sign in with your email to subscribe or open your studio.</p>
     </div>
     <form class="pp-card-box" id="signin-form" novalidate>
@@ -99,7 +102,7 @@
   <!-- PRO STORY STUDIO (unlocked) -->
   <section class="pp-panel" id="panel-studio" hidden>
     <div class="pp-intro">
-      <h1 class="pp-h1">Pro Story Studio</h1>
+      <h1 class="pp-h1">Pro Story Studio <button type="button" class="pp-info pp-info-h1" data-howto aria-label="How to use Pro Story Studio" aria-haspopup="dialog" aria-controls="howto-modal"><span aria-hidden="true">i</span></button></h1>
       <p class="pp-lockbadge" id="studio-lockbadge"></p>
       <p class="pp-error" id="studio-missing" hidden></p>
       <div class="pp-master" id="master-switch" hidden style="margin-top:12px;max-width:640px">
@@ -127,6 +130,16 @@
           <div class="pp-pills pp-pills-sm" id="studio-board"></div>
         </div>
 
+        <div class="pp-ctl" id="ctl-layout">
+          <p class="pp-ctl-label">Story Layout <b class="pp-new">NEW</b></p>
+          <div class="pp-seg pp-seg-lay" id="studio-layout" role="group" aria-label="Story layout">
+            <button type="button" data-layout="bottom" aria-selected="true"><svg class="pp-lay-ico" viewBox="0 0 24 40" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="37" rx="4" fill="#ffffff" stroke="#2e9e5b" stroke-width="2"/><rect x="5" y="25" width="14" height="10" rx="2" fill="#ff4f7b"/></svg><span>Bottom Stats</span></button>
+            <button type="button" data-layout="top" aria-selected="false"><svg class="pp-lay-ico" viewBox="0 0 24 40" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="37" rx="4" fill="#ffffff" stroke="#2e9e5b" stroke-width="2"/><rect x="5" y="9" width="14" height="10" rx="2" fill="#ff4f7b"/></svg><span>Top Stats</span></button>
+            <button type="button" data-layout="minimal" aria-selected="false"><svg class="pp-lay-ico" viewBox="0 0 24 40" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="37" rx="4" fill="#ffffff" stroke="#2e9e5b" stroke-width="2"/><rect x="5" y="29" width="14" height="6" rx="2" fill="#ff4f7b"/></svg><span>Minimal</span></button>
+          </div>
+          <p class="pp-hint" id="layout-hint">Pick where her stats sit so they never cover the action in her photo.</p>
+        </div>
+
         <div class="pp-ctl" id="ctl-commit" hidden>
           <p class="pp-ctl-label">Commitment</p>
           <div class="pp-seg pp-seg-2" id="commit-status">
@@ -151,16 +164,24 @@
           <div id="crest-options" hidden>
             <div class="pp-grid2">
               <label class="pp-field pp-span2"><span>School name</span><input type="text" id="crest-college" maxlength="40" placeholder="Type her college"></label>
-              <label class="pp-field"><span>Class of</span>
+              <label class="pp-field pp-span2"><span>Class of</span>
                 <select id="crest-class"><option>2027</option><option selected>2028</option><option>2029</option><option>2030</option><option>2031</option><option>2032</option><option value="">Hide year</option></select></label>
-              <div class="pp-field"><span id="crest-pos-label">Position</span>
-                <div class="pp-seg pp-seg-2 pp-seg-pos" id="crest-pos" role="group" aria-labelledby="crest-pos-label">
+              <div class="pp-field pp-span2"><span id="crest-pos-label">Position</span>
+                <div class="pp-seg pp-seg-eq3 pp-seg-pos" id="crest-pos" role="group" aria-labelledby="crest-pos-label">
                   <button type="button" data-pos="left" aria-selected="true">Left</button>
                   <button type="button" data-pos="right" aria-selected="false">Right</button>
+                  <button type="button" data-pos="reset" aria-selected="false">Reset</button>
+                </div>
+              </div>
+              <div class="pp-field pp-span2"><span id="crest-size-label">Size</span>
+                <div class="pp-seg pp-seg-eq3 pp-seg-pos" id="crest-size" role="group" aria-labelledby="crest-size-label">
+                  <button type="button" data-size="s" aria-selected="false">Small</button>
+                  <button type="button" data-size="m" aria-selected="true">Medium</button>
+                  <button type="button" data-size="l" aria-selected="false">Large</button>
                 </div>
               </div>
             </div>
-            <p class="pp-hint" id="crest-hint">Move the crest left or right so it never covers her face.</p>
+            <p class="pp-hint" id="crest-hint">Drag the crest right on the card to place it anywhere, or tap Left / Right.</p>
           </div>
         </div>
 
@@ -191,7 +212,7 @@
       </div>
 
       <div class="pp-preview">
-        <div class="pp-canvas-wrap" id="studio-stage"><canvas id="studio-canvas" width="1080" height="1920" aria-label="Story card preview"></canvas><span class="pp-drag-hint" id="drag-hint" hidden aria-hidden="true">Drag to move · Pinch to zoom</span></div>
+        <div class="pp-canvas-wrap" id="studio-stage"><canvas id="studio-canvas" width="1080" height="1920" aria-label="Story card preview"></canvas><div class="pp-crest-handle" id="crest-handle" role="button" tabindex="0" aria-label="Move the Commit / Signed crest. Drag, or use arrow keys." hidden><span class="pp-crest-ring" id="crest-ring"></span></div><span class="pp-drag-hint" id="drag-hint" hidden aria-hidden="true">Drag to move · Pinch to zoom</span></div>
         <div class="pp-frame-bar" id="frame-bar" hidden>
           <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="frame-reset">Reset Photo</button>
           <span class="pp-frame-vals" id="frame-vals">Zoom 100%</span>
@@ -254,6 +275,26 @@
 </footer>
 
 <div class="pp-toast" id="pp-toast" role="status" aria-live="polite" hidden></div>
-<script src="/pro/pro.js?v=20261212master1" defer></script>
+<div class="pp-modal" id="howto-modal" hidden>
+  <div class="pp-modal-backdrop" id="howto-backdrop"></div>
+  <div class="pp-modal-card" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+    <div class="pp-modal-head">
+      <h2 id="howto-title">How to Use Pro Story Studio</h2>
+      <button type="button" class="pp-modal-x" id="howto-close" aria-label="Close how to use video">&times;</button>
+    </div>
+    <div class="pp-modal-body">
+      <div class="pp-video-frame"><video id="howto-video" src="/pro/how-to-use.mp4" controls playsinline preload="metadata" poster="/pro/how-to-use-poster.jpg" aria-label="Pro Story Studio walkthrough video with voiceover"></video></div>
+      <p class="pp-video-note">Tap play and turn your sound up for the voiceover.</p>
+      <ol class="pp-tips">
+        <li><b>Add her photo.</b> Upload her photo, then drag to move it and pinch to zoom.</li>
+        <li><b>Pick a layout.</b> Choose Bottom, Top or Minimal Stats to fit her photo.</li>
+        <li><b>Add a crest.</b> Turn on Verbally Committed or Officially Signed, then drag it anywhere on the card.</li>
+        <li><b>Share it.</b> Choose from 61 D1 college colors, then tap Share to IG Story or Save Image.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<script src="/pro/pro.js?v=20261212layout1" defer></script>
 </body>
 </html>

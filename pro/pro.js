@@ -360,7 +360,7 @@
 
   // ---------- State ----------
   var state = { tab: "studio", profileId: null, claimAthlete: null, method: "ig", code: "", claimPhoto: "", claimShot: "",
-    studio: { id: null, type: "photo", board: "full", theme: "d1", school: "", sample: true, zoom: 100, posy: 50, posx: 50, status: "C", college: "", classYear: "2028", commitPhoto: false, crest: "off", crestPos: "left", collegeCustom: false } };
+    studio: { id: null, type: "photo", board: "full", theme: "d1", school: "", sample: true, zoom: 100, posy: 50, posx: 50, status: "C", college: "", classYear: "2028", commitPhoto: false, crest: "off", crestPos: "left", collegeCustom: false, layout: "bottom", crestAt: null, crestSize: "m" } };
   var pickers = {};
 
   // ---------- Tab 3: Pro Story Studio — canvas renderer ----------
@@ -480,6 +480,18 @@
       ctx.fillStyle = "rgba(" + o + ",.55)"; ctx.fillRect(0, 0, W, H);
       var gc = ctx.createLinearGradient(0, 0, 0, H); gc.addColorStop(0, "rgba(" + o + ",.55)"); gc.addColorStop(0.45, "rgba(" + o + ",.05)"); gc.addColorStop(0.62, "rgba(" + o + ",.35)"); gc.addColorStop(1, "rgba(" + o + ",.9)");
       ctx.fillStyle = gc; ctx.fillRect(0, 0, W, H);
+    } else if (s.layout === "top") {
+      // Top Stats: strong scrim behind the stats in the upper section, light footer scrim, wide-open lower photo.
+      var tt = ctx.createLinearGradient(0, 0, 0, 1240); tt.addColorStop(0, "rgba(" + o + ",.9)"); tt.addColorStop(0.5, "rgba(" + o + ",.8)"); tt.addColorStop(0.8, "rgba(" + o + ",.34)"); tt.addColorStop(1, "rgba(" + o + ",0)");
+      ctx.fillStyle = tt; ctx.fillRect(0, 0, W, 1240);
+      var tb = ctx.createLinearGradient(0, 1450, 0, H); tb.addColorStop(0, "rgba(" + o + ",0)"); tb.addColorStop(0.4, "rgba(" + o + ",.7)"); tb.addColorStop(1, "rgba(" + o + ",.95)");
+      ctx.fillStyle = tb; ctx.fillRect(0, 1450, W, H - 1450);
+    } else if (s.layout === "minimal") {
+      // Minimal: header scrim + a compact bottom scrim, so most of the card is open photo.
+      var mt = ctx.createLinearGradient(0, 0, 0, 560); mt.addColorStop(0, "rgba(" + o + ",.8)"); mt.addColorStop(1, "rgba(" + o + ",0)");
+      ctx.fillStyle = mt; ctx.fillRect(0, 0, W, 560);
+      var mb = ctx.createLinearGradient(0, 1180, 0, H); mb.addColorStop(0, "rgba(" + o + ",0)"); mb.addColorStop(0.42, "rgba(" + o + ",.78)"); mb.addColorStop(1, "rgba(" + o + ",.96)");
+      ctx.fillStyle = mb; ctx.fillRect(0, 1180, W, H - 1180);
     } else {
       var gt = ctx.createLinearGradient(0, 0, 0, 600); gt.addColorStop(0, "rgba(" + o + ",.85)"); gt.addColorStop(1, "rgba(" + o + ",0)");
       ctx.fillStyle = gt; ctx.fillRect(0, 0, W, 600);
@@ -653,11 +665,47 @@
     ctx.fillStyle = P.ink; ctx.font = "700 34px " + BODY; ctx.textAlign = "center"; ctx.fillText("of " + fmtInt(one.total) + " ranked", cx, ny + 28);
     drawFooter(ctx, P, p, FY);
   }
-  // Pro: Photo Overlay.
+  // Pro: Photo Overlay (3 Story Board layouts: Bottom Stats, Top Stats, Minimal).
+  var topStatsEnd = 1100;
+  // Compact bottom bar: rank + stars + Top % for one board row (Minimal layout).
+  function drawCompactBar(ctx, P, row, x, y, w, h) {
+    rrect(ctx, x, y, w, h, 36); ctx.fillStyle = P.panel; ctx.fill();
+    rrect(ctx, x, y, w, h, 36); ctx.lineWidth = 3.5; ctx.strokeStyle = P.panelLine; ctx.stroke();
+    var has = row.rank != null;
+    ctx.fillStyle = P.ink2; ctx.font = "800 22px " + BODY;
+    spaced(ctx, String(row.label).toUpperCase() + " \u00b7 NATIONAL RANK", x + 38, y + 44, 3, "left");
+    var txt = has ? "#" + row.rank : "Not Ranked";
+    ctx.fillStyle = P.accentText; fitFont(ctx, txt, 800, DISPLAY, has ? 96 : 60, 44, 340); ctx.textAlign = "left";
+    ctx.fillText(txt, x + 38, y + h - 26);
+    if (!has) return;
+    var ss = 52, sg = 8, sx = x + w - 38 - (5 * ss + 4 * sg), sy = y + 26;
+    drawStars(ctx, sx, sy, ss, sg, row.stars, P);
+    var tp = topPercent(row.rank, row.total), py = sy + ss + 14, ph = 40, tx = sx;
+    if (tp) tx += 12 + pill(ctx, tp.toUpperCase(), sx, py, ph, { size: 20, sp: 2, padX: 18, fill: P.second, color: P.onSecond });
+    ctx.fillStyle = P.ink; ctx.font = "700 22px " + BODY; ctx.textAlign = "left"; ctx.fillText("of " + fmtInt(row.total) + " ranked", tx, py + 28);
+  }
   function drawPhotoCard(ctx, t, p, logo, photo, s) {
-    var L = 76, CW = 928, FY = 1562, P = palette(t, true);
+    var L = 76, CW = 928, FY = 1562, P = palette(t, true), lay = s.layout === "top" || s.layout === "minimal" ? s.layout : "bottom";
     if (photo) drawPhoto(ctx, photo, s, t, "photo"); else drawPlaceholder(ctx, t, logo);
     drawHeader(ctx, P, logo, true); drawKicker(ctx, P, seasonLabel(DATA.updated) + "  NATIONAL RANKINGS");
+    if (lay === "top") {
+      drawLevelPills(ctx, P, p, L, 450);
+      var tn = drawName(ctx, P, p.name, 610, 108, 66, CW, "left", false);
+      var hy = Math.max(648, tn.bottom + 38);
+      if (s.board === "full") {
+        drawHero(ctx, P, boardRow(p, "aa"), L, hy, CW, 250); drawChips(ctx, P, p, hy + 250 + 22, 138); topStatsEnd = hy + 250 + 22 + 138;
+      } else { drawHero(ctx, P, boardRow(p, s.board), L, hy, CW, 310); topStatsEnd = hy + 310; }
+      drawFooter(ctx, P, p, FY);
+      return;
+    }
+    if (lay === "minimal") {
+      var bh = 164, by = FY - 40 - bh;
+      drawCompactBar(ctx, P, boardRow(p, s.board === "full" ? "aa" : s.board), L, by, CW, bh);
+      var mn = drawName(ctx, P, p.name, by - 38, 104, 64, CW, "left", true);
+      drawLevelPills(ctx, P, p, L, Math.round(mn.top - 30 - 54));
+      drawFooter(ctx, P, p, FY);
+      return;
+    }
     var panelTop;
     if (s.board === "full") {
       var chipY = FY - 34 - 144; drawChips(ctx, P, p, chipY, 144);
@@ -822,30 +870,49 @@
     ctx.restore();
   }
   // Where the crest goes on each card type. Returns the shield's top-left in design units + scale.
+  // Crest bounding box, relative to the shield top-left (x, y), at scale k: ribbon tails reach 44px past each side.
+  var CREST_SIZES = { s: 0.78, m: 1, l: 1.18 };
+  var crestBox = null; // last rendered crest bounding box in canvas px {l,t,r,b}; null when the crest is off
+  function crestYearOn(s) { return !!String(s.classYear == null ? "2028" : s.classYear).trim(); }
+  function crestOffB(s) { return crestYearOn(s) ? 380 : 346; }
+  function clampCrestXY(x, y, k, s) {
+    return { x: Math.min(1024 - (CREST_W + CREST_TAIL) * k, Math.max(56 + CREST_TAIL * k, x)), y: Math.min(1760 - crestOffB(s) * k, Math.max(120 + 6 * k, y)) };
+  }
   function crestPlacement(ctx, t, p, s) {
-    var side = s.crestPos === "right" ? "right" : "left";
+    var side = s.crestPos === "right" ? "right" : "left", f = CREST_SIZES[s.crestSize] || 1, k, x, y, pl;
     if (s.type === "photo") {
-      return { x: side === "left" ? 84 : W - 84 - CREST_W, y: 440, scale: 1 };
+      k = f;
+      x = side === "left" ? 64 + CREST_TAIL * k : 1016 - (CREST_W + CREST_TAIL) * k;
+      if (s.layout === "top") { y = 1534 - crestOffB(s) * k; y = Math.max(y, topStatsEnd + 26 + 6 * k); } else y = 440;
+      pl = { x: x, y: y, scale: k };
+    } else {
+      // Full Card / Single Event: no photo, so the crest sits in the open top-right area beside the header,
+      // or (Position = Left) in the open area to the right of her name. Scaled down to fit.
+      k = 0.64 * f; var outerR = W - 70; // keep ribbon tail inside the inner frame (x <= 1024)
+      var xr = outerR - (CREST_W + CREST_TAIL) * k;
+      if (side === "right") pl = { x: xr, y: 76, scale: k };
+      else {
+        var nm = String(p.name || "").trim();
+        ctx.save(); fitFont(ctx, nm, 800, DISPLAY, 108, 66, 928); var nw = ctx.measureText(nm).width; ctx.restore();
+        var twoLine = nw > 928, nameRight = 76 + Math.min(nw, 928);
+        var k2 = 0.5 * f, xl = outerR - (CREST_W + CREST_TAIL) * k2;
+        if (twoLine || xl < nameRight + 22) pl = { x: xr, y: 76, scale: k }; else pl = { x: xl, y: 428, scale: k2 };
+      }
     }
-    // Full Card / Single Event: no photo, so the crest sits in the open top-right area beside the header,
-    // or (Position = Left) in the open area to the right of her name. Scaled down to fit.
-    var k = 0.64, outerR = W - 70; // keep ribbon tail inside the inner frame (x <= 1024)
-    var xr = outerR - (CREST_W + CREST_TAIL) * k;
-    if (side === "right") return { x: xr, y: 76, scale: k };
-    // Left: right of her name, between the level pills and the ranking panel.
-    var nm = String(p.name || "").trim();
-    ctx.save(); var size = fitFont(ctx, nm, 800, DISPLAY, 108, 66, 928); var nw = ctx.measureText(nm).width; ctx.restore();
-    var twoLine = nw > 928;
-    var nameRight = 76 + Math.min(nw, 928);
-    var k2 = 0.5, xl = outerR - (CREST_W + CREST_TAIL) * k2;
-    if (twoLine || xl < nameRight + 22) return { x: xr, y: 76, scale: k }; // no clean room beside her name: use the top-right spot
-    return { x: xl, y: 428, scale: k2 };
+    if (s.crestAt) {
+      // Dragged position: stored as the crest's bounding-box center, so resizing keeps it where she put it.
+      var kk = pl.scale, c = clampCrestXY(s.crestAt.x - (CREST_W / 2) * kk, s.crestAt.y - ((crestOffB(s) - 6) / 2) * kk, kk, s);
+      pl = { x: c.x, y: c.y, scale: kk };
+    }
+    return pl;
   }
   function drawCrestAddon(ctx, t, p, s) {
+    crestBox = null;
     if (!s.crest || s.crest === "off" || s.type === "commit") return;
-    var pl = crestPlacement(ctx, t, p, s);
+    var pl = crestPlacement(ctx, t, p, s), k = pl.scale;
     var classInk = null;
     if (s.type !== "photo" && t.light && !(pl.y < 400)) classInk = t.key === "d1" ? "#1f5c3a" : t.ink;
+    crestBox = { l: pl.x - CREST_TAIL * k, t: pl.y - 6 * k, r: pl.x + (CREST_W + CREST_TAIL) * k, b: pl.y + crestOffB(s) * k };
     drawCommitCrest(ctx, t, { status: s.crest === "S" ? "S" : "C", college: crestCollege(s), classYear: s.classYear, x: pl.x, y: pl.y, scale: pl.scale, classInk: classInk });
   }
 
@@ -854,11 +921,62 @@
   function drawStudio(canvas) {
     var p = BY_ID[state.studio.id], s = state.studio, t = THEME_BY_KEY[s.theme] || THEMES[0];
     var ctx = canvas.getContext("2d"); ctx.textBaseline = "alphabetic"; ctx.clearRect(0, 0, W, H);
-    if (!p) { drawBackground(ctx, t); return; }
+    crestBox = null;
+    if (!p) { drawBackground(ctx, t); updateCrestHandle(); return; }
     if (s.type === "photo") drawPhotoCard(ctx, t, p, assets.logo, currentPhoto(), s);
     else if (s.type === "commit") drawCommit(ctx, t, p, assets.logo, currentPhoto(), s);
     else { drawBackground(ctx, t); if (s.type === "single") drawSingle(ctx, t, p, assets.logo, s.board); else drawFull(ctx, t, p, assets.logo); }
     drawCrestAddon(ctx, t, p, s);
+    updateCrestHandle();
+  }
+  // Invisible drag handle laid over the crest (hit area = crest box + 24px touch padding). The dashed ring is DOM-only, so exported PNGs stay clean.
+  function updateCrestHandle() {
+    var h = $("crest-handle"); if (!h) return;
+    var b = crestBox; if (!b) { h.hidden = true; return; }
+    var pad = 24, l = Math.max(0, b.l - pad), tp = Math.max(0, b.t - pad), r = Math.min(W, b.r + pad), bt = Math.min(H, b.b + pad);
+    h.hidden = false;
+    h.style.left = (l / W * 100) + "%"; h.style.top = (tp / H * 100) + "%"; h.style.width = ((r - l) / W * 100) + "%"; h.style.height = ((bt - tp) / H * 100) + "%";
+    var ring = $("crest-ring");
+    ring.style.left = ((b.l - l) / (r - l) * 100) + "%"; ring.style.top = ((b.t - tp) / (bt - tp) * 100) + "%";
+    ring.style.width = ((b.r - b.l) / (r - l) * 100) + "%"; ring.style.height = ((b.b - b.t) / (bt - tp) * 100) + "%";
+  }
+  function setCrestCenter(cx, cy) {
+    var s = state.studio, b = crestBox; if (!b) return;
+    var hw = (b.r - b.l) / 2, hh = (b.b - b.t) / 2;
+    cx = Math.min(1024 - hw, Math.max(56 + hw, cx)); cy = Math.min(1760 - hh, Math.max(120 + hh, cy));
+    var first = !s.crestAt; s.crestAt = { x: cx, y: cy };
+    if (first) renderStudioControls();
+  }
+  function initCrestDrag() {
+    var h = $("crest-handle"), stage = $("studio-stage"), drag = null;
+    h.addEventListener("pointerdown", function (e) {
+      if (!crestBox || drag) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      e.preventDefault(); e.stopPropagation();
+      try { h.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, cx: (crestBox.l + crestBox.r) / 2, cy: (crestBox.t + crestBox.b) / 2 };
+      h.classList.add("is-dragging"); stage.classList.add("is-crest-drag");
+      hintSeen = true; $("drag-hint").classList.add("is-faded");
+    });
+    h.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      e.preventDefault();
+      var k = W / stage.getBoundingClientRect().width;
+      setCrestCenter(drag.cx + (e.clientX - drag.x) * k, drag.cy + (e.clientY - drag.y) * k);
+      scheduleRender();
+    });
+    function end(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag = null; h.classList.remove("is-dragging"); stage.classList.remove("is-crest-drag");
+    }
+    h.addEventListener("pointerup", end); h.addEventListener("pointercancel", end); h.addEventListener("lostpointercapture", end);
+    h.addEventListener("keydown", function (e) {
+      var step = e.shiftKey ? 48 : 12, dx = 0, dy = 0;
+      if (e.key === "ArrowLeft") dx = -step; else if (e.key === "ArrowRight") dx = step; else if (e.key === "ArrowUp") dy = -step; else if (e.key === "ArrowDown") dy = step; else return;
+      e.preventDefault(); if (!crestBox) return;
+      setCrestCenter((crestBox.l + crestBox.r) / 2 + dx, (crestBox.t + crestBox.b) / 2 + dy); scheduleRender();
+    });
+    h.addEventListener("dblclick", function (e) { e.stopPropagation(); });
   }
   var rafId = 0;
   function scheduleRender() {
@@ -974,7 +1092,7 @@
       zoomAround(c.x * c.k, c.y * c.k, state.studio.zoom * Math.exp(-dy * 0.0018));
       scheduleRender();
     }, { passive: false });
-    stage.addEventListener("dblclick", function (e) { if (gestureActive) { e.preventDefault(); resetAndRender(); } });
+    stage.addEventListener("dblclick", function (e) { if (gestureActive && !(e.target.closest && e.target.closest("#crest-handle"))) { e.preventDefault(); resetAndRender(); } });
   }
 
   function revealSwatch(b) {
@@ -1006,6 +1124,8 @@
       b.addEventListener("click", function () { s.board = k; renderStudioControls(); scheduleRender(); });
       host.appendChild(b);
     });
+    $("ctl-layout").hidden = s.type !== "photo";
+    document.querySelectorAll("#studio-layout button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-layout") === (s.layout || "bottom") ? "true" : "false"); });
     $("ctl-commit").hidden = s.type !== "commit";
     $("ctl-crest").hidden = s.type === "commit";
     document.querySelectorAll("#crest-status button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-crest") === (s.crest || "off") ? "true" : "false"); });
@@ -1014,8 +1134,9 @@
     if (document.activeElement !== cc && cc.value !== shown) cc.value = shown;
     var ccl = $("commit-college"); if (document.activeElement !== ccl && ccl.value !== s.college) ccl.value = s.college;
     $("crest-class").value = s.classYear; $("commit-class").value = s.classYear;
-    document.querySelectorAll("#crest-pos button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-pos") === (s.crestPos || "left") ? "true" : "false"); });
-    $("crest-hint").textContent = s.type === "photo" ? "Move the crest left or right so it never covers her face." : "Right: top-right beside the header. Left: beside her name (moves to the top-right if her name is long).";
+    document.querySelectorAll("#crest-pos button[data-pos]").forEach(function (b) { var d = b.getAttribute("data-pos"); b.setAttribute("aria-selected", d !== "reset" && !s.crestAt && d === (s.crestPos || "left") ? "true" : "false"); });
+    document.querySelectorAll("#crest-size button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-size") === (s.crestSize || "m") ? "true" : "false"); });
+    $("crest-hint").textContent = s.type === "photo" ? "Drag the crest right on the card to place it anywhere, or tap Left / Right." : "Drag the crest on the card to place it anywhere, or tap Left / Right for a clean default spot.";
     document.querySelectorAll("#commit-status button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-status") === s.status ? "true" : "false"); });
     var usesPhoto = s.type === "photo" || (s.type === "commit" && s.commitPhoto), photo = currentPhoto();
     $("ctl-photo").hidden = !usesPhoto;
@@ -1027,6 +1148,9 @@
     $("photo-reset").disabled = !active;
     $("photo-zoom").value = Math.round(s.zoom); $("zoom-out").textContent = Math.round(s.zoom) + "%";
     setGestureActive(active);
+    var crestOn = !!(s.crest && s.crest !== "off" && s.type !== "commit"), tip = $("frame-tip");
+    tip.hidden = !(active || crestOn);
+    tip.textContent = active && crestOn ? "Drag photo to move \u00b7 Drag crest to reposition \u00b7 Pinch to zoom" : active ? "Drag the photo on the card to move it \u00b7 pinch or scroll to zoom" : "Drag the crest on the card to reposition it";
     document.querySelectorAll("#studio-themes .pp-swatch").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-theme") === s.theme ? "true" : "false"); });
     var sel2 = $("studio-school"); if (sel2 && sel2.value !== (s.school || "")) sel2.value = s.school || "";
     var t2 = THEME_BY_KEY[s.theme];
@@ -1038,7 +1162,7 @@
   }
   function studioFile() {
     var s = state.studio, p = BY_ID[s.id];
-    var part = s.type === "photo" ? "photo-" + (s.board === "full" ? "" : s.board + "-") : s.type === "commit" ? (s.status === "S" ? "signed-" : "committed-") : s.type === "single" ? s.board + "-" : "";
+    var part = s.type === "photo" ? "photo-" + (s.layout === "top" || s.layout === "minimal" ? s.layout + "-" : "") + (s.board === "full" ? "" : s.board + "-") : s.type === "commit" ? (s.status === "S" ? "signed-" : "committed-") : s.type === "single" ? s.board + "-" : "";
     return "d1gymrecruits-pro-" + part + slug(p ? p.name : "athlete") + "-" + s.theme + ".png";
   }
   function studioBlob() { return new Promise(function (res, rej) { $("studio-canvas").toBlob(function (b) { b ? res(b) : rej(new Error("toBlob failed")); }, "image/png"); }); }
@@ -1049,7 +1173,13 @@
   function note(msg) { $("studio-note").textContent = msg || ""; }
   function initStudio() {
     document.querySelectorAll("#studio-type button").forEach(function (b) {
-      b.addEventListener("click", function () { state.studio.type = b.getAttribute("data-type"); renderStudioControls(); scheduleRender(); });
+      b.addEventListener("click", function () { state.studio.type = b.getAttribute("data-type"); state.studio.crestAt = null; renderStudioControls(); scheduleRender(); });
+    });
+    document.querySelectorAll("#studio-layout button").forEach(function (b) {
+      b.addEventListener("click", function () { state.studio.layout = b.getAttribute("data-layout"); state.studio.crestAt = null; renderStudioControls(); scheduleRender(); });
+    });
+    document.querySelectorAll("#crest-size button").forEach(function (b) {
+      b.addEventListener("click", function () { state.studio.crestSize = b.getAttribute("data-size"); renderStudioControls(); scheduleRender(); });
     });
     document.querySelectorAll("#commit-status button").forEach(function (b) {
       b.addEventListener("click", function () { state.studio.status = b.getAttribute("data-status"); renderStudioControls(); scheduleRender(); });
@@ -1062,7 +1192,7 @@
     $("crest-college").addEventListener("input", function () { state.studio.college = this.value; state.studio.collegeCustom = true; renderStudioControls(); scheduleRender(); });
     $("crest-class").addEventListener("change", function () { state.studio.classYear = this.value; renderStudioControls(); scheduleRender(); });
     document.querySelectorAll("#crest-pos button").forEach(function (b) {
-      b.addEventListener("click", function () { state.studio.crestPos = b.getAttribute("data-pos"); renderStudioControls(); scheduleRender(); });
+      b.addEventListener("click", function () { var d = b.getAttribute("data-pos"); if (d !== "reset") state.studio.crestPos = d; state.studio.crestAt = null; renderStudioControls(); scheduleRender(); });
     });
     $("commit-photo").addEventListener("change", function () { state.studio.commitPhoto = this.checked; renderStudioControls(); scheduleRender(); });
     $("photo-sample").addEventListener("change", function () { state.studio.sample = this.checked; renderStudioControls(); scheduleRender(); });
@@ -1086,7 +1216,7 @@
     $("photo-zoom").addEventListener("input", function () { zoomAround(W / 2, H / 2, Number(this.value)); scheduleRender(); });
     $("photo-reset").addEventListener("click", resetAndRender);
     $("frame-reset").addEventListener("click", resetAndRender);
-    initGestures();
+    initGestures(); initCrestDrag(); initHowTo();
     var sw = $("studio-themes");
     THEMES.forEach(function (t) {
       var b = el("button", "pp-swatch"); b.type = "button"; b.setAttribute("data-theme", t.key); b.title = t.name;
@@ -1128,6 +1258,35 @@
     });
   }
 
+
+  // ---------- How to use (ⓘ) modal with the walkthrough video ----------
+  function initHowTo() {
+    var modal = $("howto-modal"), video = $("howto-video"), last = null;
+    function open(from) {
+      last = from || document.activeElement; modal.hidden = false; document.body.classList.add("pp-modal-open");
+      setTimeout(function () { $("howto-close").focus(); }, 0);
+    }
+    function close() {
+      if (modal.hidden) return;
+      try { video.pause(); } catch (e) { /* ignore */ }
+      modal.hidden = true; document.body.classList.remove("pp-modal-open");
+      if (last && last.focus) { try { last.focus(); } catch (e) { /* ignore */ } }
+    }
+    document.querySelectorAll("[data-howto]").forEach(function (b) { b.addEventListener("click", function () { open(b); }); });
+    $("howto-close").addEventListener("click", close);
+    $("howto-backdrop").addEventListener("click", close);
+    document.addEventListener("keydown", function (e) {
+      if (modal.hidden) return;
+      if (e.key === "Escape") { e.preventDefault(); close(); }
+      else if (e.key === "Tab") {
+        var f = [].filter.call(modal.querySelectorAll("button, video[controls]"), function (n) { return !n.disabled; });
+        if (!f.length) return;
+        var first = f[0], lastEl = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastEl.focus(); }
+        else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); first.focus(); }
+      }
+    });
+  }
 
   // ---------- Pro account: auth, subscribe (1-athlete lock), billing ----------
   var API = "https://api.d1gymrecruits.com", TOKEN_KEY = "d1gr_pro_token";
