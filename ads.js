@@ -51,7 +51,7 @@
     bar.setAttribute("role", "region");
     bar.setAttribute("aria-label", "Ad Browse Mode");
     bar.innerHTML = '<div class="ad-bar-in"><div class="ad-bar-copy"><p class="ad-bar-text"><strong>Ad Browse Mode</strong><span> \u2014 scroll and tap any open spot to see pricing &amp; claim it. Spots cover all 4 levels.</span></p><p class="ad-bar-size">Banner size: 1200 × 240 px (5:1)</p></div>'
-      + '<div class="ad-bar-actions"><a class="ad-bar-login" href="/ads/">Advertiser Login</a><button type="button" class="ad-bar-exit">Exit</button></div></div>';
+      + '<div class="ad-bar-actions"><button type="button" class="ad-bar-list" data-ad-list>All Open Spots</button><a class="ad-bar-login" href="/ads/">Advertiser Login</a><button type="button" class="ad-bar-exit">Exit</button></div></div>';
     body.insertBefore(bar, body.firstChild);
     bar.querySelector(".ad-bar-exit").addEventListener("click", function () { setBrowse(false); });
   }
@@ -60,12 +60,146 @@
     var a = e.target.closest && e.target.closest("[data-ad-advertise]");
     if (!a || page === "other") return;
     e.preventDefault();
-    setBrowse(!browseOn());
-    if (browseOn()) {
-      var first = document.querySelector(".ad-open");
-      if (first && page !== "rankings") first.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+    openList(a);
   });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-ad-list]");
+    if (b) { e.preventDefault(); openList(b); }
+  });
+
+  // ---------- "Available Advertising Spots" list ----------
+  var listDlg = null, listOpener = null, slotsWaiters = [];
+  var LIST_GROUPS = [["aa", "All-Around"], ["vt", "Vault"], ["ub", "Bars"], ["bb", "Beam"], ["fx", "Floor"], ["page", "Page Top Banners"]];
+  function whenSlots(cb) {
+    if (slots) { cb(); return; }
+    slotsWaiters.push(cb);
+    if (!slotsLoading) fetchSlots();
+  }
+  function fetchSlots() {
+    slotsLoading = true;
+    fetch(API + "/ads/slots", { credentials: "omit", cache: "no-store" }).then(function (r) { return r.json(); })
+      .then(function (d) { slots = {}; (d.slots || []).forEach(function (s) { slots[s.id] = s; }); slotsLoading = false; rerender(); flushWaiters(); })
+      .catch(function () { slotsLoading = false; flushWaiters(); });
+  }
+  function flushWaiters() { var w = slotsWaiters.splice(0); w.forEach(function (cb) { cb(); }); }
+  function listHtml() {
+    var avail = Object.keys(slots || {}).map(function (k) { return slots[k]; }).filter(function (s) { return s.status === "available"; }).sort(function (a, b) { return a.sort - b.sort; });
+    var h = '<div class="ad-list-head"><div><p class="ad-kicker">Advertise with D1 Gym Recruits</p><h2 class="ad-form-title" id="ad-list-title">Available Advertising Spots</h2>'
+      + '<p class="ad-list-sub">Tap any spot to jump straight to where it appears on the site \u00b7 Banner size: 1200 \u00d7 240 px (5:1)</p>'
+      + '<p class="ad-list-links"><a href="/ads/">Advertiser Login</a> \u00b7 <a href="/terms/#advertising">Slot guide &amp; terms</a></p></div>'
+      + '<button type="button" class="ad-x" aria-label="Close">&times;</button></div><div class="ad-list-body">';
+    if (!slots) return h + '<p class="ad-list-empty">Loading open spots\u2026</p></div>';
+    if (!avail.length) return h + '<p class="ad-list-empty">All spots are currently taken. Check back soon, or DM <a href="https://ig.me/m/d1gymrecruits" target="_blank" rel="noopener">@d1gymrecruits</a> on Instagram.</p></div>';
+    LIST_GROUPS.forEach(function (g) {
+      var list = avail.filter(function (s) { return g[0] === "page" ? (s.event === "camps" || s.event === "tickets") : s.event === g[0]; });
+      if (!list.length) return;
+      h += '<p class="ad-picker-group">' + g[1] + (g[0] === "page" ? "" : ' <span>(all 4 level tabs)</span>') + "</p>";
+      list.forEach(function (s) {
+        var pg = s.event === "camps" || s.event === "tickets";
+        h += '<button type="button" class="ad-pick" data-goto="' + esc(s.id) + '">'
+          + '<span class="ad-pick-main"><b>' + esc(s.name.split(" \u00b7 ")[0]) + "</b><span>" + (pg ? esc(coverage(s)) : esc(EVENT_LABEL[s.event]) + " board \u00b7 All 4 level tabs") + "</span></span>"
+          + '<span class="ad-pick-price"><b>' + dollars(s.monthly_cents) + "</b>/mo<br>" + dollars(s.yearly_cents) + "/yr</span></button>";
+      });
+    });
+    return h + "</div>";
+  }
+  function openList(from) {
+    if (page === "other") return;
+    listOpener = from || null;
+    if (!listDlg) {
+      listDlg = document.createElement("dialog");
+      listDlg.className = "ad-dialog ad-list-dialog";
+      listDlg.setAttribute("aria-labelledby", "ad-list-title");
+      document.body.appendChild(listDlg);
+      listDlg.addEventListener("close", function () { document.documentElement.classList.remove("ad-modal-open"); if (listOpener && listOpener.focus) listOpener.focus({ preventScroll: true }); });
+      listDlg.addEventListener("click", function (e) {
+        if (e.target === listDlg) { listDlg.close(); return; }
+        if (e.target.closest(".ad-x")) { listDlg.close(); return; }
+        var b = e.target.closest("[data-goto]");
+        if (b) { listDlg.close(); goToSlot(b.getAttribute("data-goto")); }
+      });
+    }
+    listDlg.innerHTML = listHtml();
+    if (!listDlg.open) { if (typeof listDlg.showModal === "function") listDlg.showModal(); else listDlg.setAttribute("open", ""); }
+    document.documentElement.classList.add("ad-modal-open");
+    if (!slots) whenSlots(function () { if (listDlg.open) listDlg.innerHTML = listHtml(); });
+    else fetchSlotsQuiet();
+  }
+  function fetchSlotsQuiet() {
+    // Refresh availability in the background so the list stays current.
+    fetch(API + "/ads/slots", { credentials: "omit", cache: "no-store" }).then(function (r) { return r.json(); })
+      .then(function (d) { slots = {}; (d.slots || []).forEach(function (s) { slots[s.id] = s; }); rerender(); if (listDlg && listDlg.open) listDlg.innerHTML = listHtml(); })
+      .catch(function () {});
+  }
+
+  // ---------- jump to a spot ----------
+  function slotEvent(id) { return id.indexOf("page_") === 0 ? id.slice(5) : id.split("_")[0]; }
+  function goToSlot(id) {
+    var ev = slotEvent(id);
+    try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
+    if (ev === "camps" || ev === "tickets") {
+      if (page !== ev) { location.href = "/college-" + ev + "/?advertise=1&focus=" + encodeURIComponent(id); return; }
+    } else {
+      if (page !== "rankings") { location.href = "/?" + (ev !== "aa" ? "event=" + ev + "&" : "") + "advertise=1&focus=" + encodeURIComponent(id); return; }
+    }
+    if (!browseOn()) setBrowse(true); else paintBar();
+    focusWhenReady(id, 0);
+  }
+  function currentBoard() {
+    var b = document.querySelector("#rk-board-tabs button[aria-selected='true']");
+    return b ? b.getAttribute("data-board") : "aa";
+  }
+  function prepareRankings(ev) {
+    var s = document.getElementById("rk-search");
+    if (s && s.value) { s.value = ""; s.dispatchEvent(new Event("input", { bubbles: true })); }
+    var st = document.getElementById("rk-stars");
+    if (st && st.value !== "all") { st.value = "all"; st.dispatchEvent(new Event("change", { bubbles: true })); }
+    // Ads only sit between rows in rank order (or stars high-to-low); reset other sorts.
+    var rankTh = document.querySelector(".rk-table th button[data-sort='rank']");
+    var starsTh = document.querySelector(".rk-table th button[data-sort='stars']");
+    var rankAsc = rankTh && rankTh.closest("th").getAttribute("aria-sort") === "ascending";
+    var starsDesc = starsTh && starsTh.closest("th").getAttribute("aria-sort") === "descending";
+    if (!rankAsc && !starsDesc && rankTh) rankTh.click();
+    if (currentBoard() !== ev) { var t = document.querySelector("#rk-board-tabs button[data-board='" + ev + "']"); if (t) t.click(); }
+  }
+  function findSpot(id) {
+    return document.querySelector('.ad-open[data-slot="' + id + '"], .ad-taken') && (document.querySelector('.ad-open[data-slot="' + id + '"]') || document.querySelector("#ad-page-slot .ad-taken"));
+  }
+  function focusWhenReady(id, tries) {
+    var ev = slotEvent(id);
+    if (page === "rankings" && tries === 0) prepareRankings(ev);
+    var el = page === "rankings" ? document.querySelector('.ad-open[data-slot="' + id + '"]') : document.querySelector("#ad-page-slot .ad-open, #ad-page-slot .ad-taken, #ad-page-slot .ad-banner");
+    if (!el) {
+      if (tries < 40) { setTimeout(function () { focusWhenReady(id, tries + 1); }, 150); return; }
+      if (page === "rankings") prepareRankings(ev);
+      return;
+    }
+    scrollToEl(el);
+    var pulse = el.closest("tr.ad-row") || el;
+    pulse.classList.remove("ad-focus"); void pulse.offsetWidth; pulse.classList.add("ad-focus");
+    setTimeout(function () { pulse.classList.remove("ad-focus"); }, 3600);
+    var btn = el.querySelector && el.querySelector(".ad-claim-btn");
+    if (btn) btn.focus({ preventScroll: true });
+  }
+  function scrollToEl(el) {
+    var sc = document.getElementById("tc-scroll");
+    if (sc && sc.contains(el) && sc.scrollHeight > sc.clientHeight + 1) {
+      var top = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 12;
+      sc.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+      return;
+    }
+    var barH = bar ? bar.getBoundingClientRect().height : 0;
+    var y = el.getBoundingClientRect().top + window.scrollY - barH - Math.max(12, (window.innerHeight - barH - el.getBoundingClientRect().height) / 3);
+    window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+  }
+  (function focusFromUrl() {
+    var id = null;
+    try { id = new URL(location.href).searchParams.get("focus"); } catch (e) {}
+    if (!id || !/^[a-z0-9_]{2,40}$/.test(id) || page === "other") return;
+    try { var u = new URL(location.href); u.searchParams.delete("focus"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch (e) {}
+    var start = function () { if (!browseOn()) setBrowse(true); focusWhenReady(id, 0); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  })();
 
   // ---------- data ----------
   function loadLive() {
@@ -76,10 +210,7 @@
   }
   function loadSlots() {
     if (page === "other" || slotsLoading) return;
-    slotsLoading = true;
-    fetch(API + "/ads/slots", { credentials: "omit", cache: "no-store" }).then(function (r) { return r.json(); })
-      .then(function (d) { slots = {}; (d.slots || []).forEach(function (s) { slots[s.id] = s; }); slotsLoading = false; rerender(); })
-      .catch(function () { slotsLoading = false; });
+    fetchSlots();
   }
 
   // ---------- rendering ----------
@@ -91,6 +222,10 @@
   function coverage(slot) {
     if (slot.event === "camps" || slot.event === "tickets") return "Top of the " + EVENT_LABEL[slot.event] + " page";
     return EVENT_LABEL[slot.event] + " board";
+  }
+  function placeText(slot) {
+    var t = String(slot.placement || "").replace(/ \(all 4 levels[^)]*\)/i, "");
+    return t === coverage(slot) ? "" : t;
   }
   function levelsBadge(slot) {
     if (slot.event === "camps" || slot.event === "tickets") return "";
@@ -292,7 +427,7 @@
     if (!dlg) { dlg = document.createElement("dialog"); dlg.className = "ad-dialog"; document.body.appendChild(dlg); dlg.addEventListener("close", function () { document.documentElement.classList.remove("ad-modal-open"); }); dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); }); }
     dlg.innerHTML = '<form class="ad-form" novalidate>'
       + '<div class="ad-form-head"><div><p class="ad-kicker">Claim this ad spot</p><h2 class="ad-form-title">' + esc(slot.name.split(" \u00b7 ")[0]) + "</h2>"
-      + '<p class="ad-form-cov">' + esc(coverage(slot)) + "</p>" + levelsBadge(slot) + "<p class=\"ad-form-place\">" + esc(String(slot.placement).replace(/ \(all 4 levels[^)]*\)/i, "")) + "</p></div>"
+      + '<p class="ad-form-cov">' + esc(coverage(slot)) + "</p>" + levelsBadge(slot) + "<p class=\"ad-form-place\">" + esc(placeText(slot)) + "</p></div>"
       + '<button type="button" class="ad-x" aria-label="Close">&times;</button></div>'
       + '<button type="button" class="ad-other-btn" aria-expanded="false" aria-controls="ad-picker">Look at other options \u25BE</button>'
       + '<div class="ad-picker" id="ad-picker" hidden></div>'
@@ -346,7 +481,7 @@
       var badge = dlg.querySelector(".ad-form-head .ad-levels");
       if (badge) { if (levelsBadge(s)) badge.outerHTML = levelsBadge(s); else badge.remove(); }
       else if (levelsBadge(s)) dlg.querySelector(".ad-form-cov").insertAdjacentHTML("afterend", levelsBadge(s));
-      dlg.querySelector(".ad-form-place").textContent = String(s.placement).replace(/ \(all 4 levels[^)]*\)/i, "");
+      dlg.querySelector(".ad-form-place").textContent = placeText(s);
       var radios = form.querySelectorAll('input[name="plan"]');
       radios[0].parentNode.querySelector("span").innerHTML = "<b>Monthly</b> " + dollars(s.monthly_cents) + "/mo";
       radios[1].parentNode.querySelector("span").innerHTML = "<b>Yearly</b> " + dollars(s.yearly_cents) + '/yr <em class="ad-save">2 months free</em>';

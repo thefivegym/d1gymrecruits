@@ -139,3 +139,21 @@ html.ad-modal-open { overflow: hidden; }
 .ad-pick-main em { font-style: normal; font-weight: 800; color: #2e9e5b; }
 .ad-pick-price { flex: none; text-align: right; font-size: .74rem; color: #3f7a5a; line-height: 1.3; }
 .ad-pick-price b { color: #1f5c3a; font-size: .86rem; }
+
+/* "Available Advertising Spots" list + jump-to-spot highlight (Dec 13, 2026) */
+.ad-bar-list { font: inherit; font-size: .8rem; font-weight: 800; padding: 6px 12px; border-radius: 999px; border: 2px solid #fff; cursor: pointer; background: rgba(255, 255, 255, .16); color: #fff; white-space: nowrap; }
+.ad-bar-list:hover { background: rgba(255, 255, 255, .3); }
+.ad-list-dialog { width: min(600px, calc(100% - 16px)); }
+.ad-list-head { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; padding: 16px 16px 10px; background: #fff; border-bottom: 1px solid #f6c4d1; }
+.ad-list-sub { margin: 4px 0 0; font-size: .82rem; color: #3f7a5a; }
+.ad-list-links { margin: 6px 0 0; font-size: .8rem; font-weight: 700; }
+.ad-list-links a { color: #ff4f7b; }
+.ad-list-body { display: flex; flex-direction: column; gap: 6px; padding: 8px 16px 16px; }
+.ad-list-body .ad-picker-group span { color: #3f7a5a; letter-spacing: 0; text-transform: none; font-weight: 700; }
+.ad-list-empty { color: #3f7a5a; font-size: .9rem; }
+.ad-form-place:empty { display: none; }
+tr.ad-row.ad-focus > td, .ad-page-slot.ad-focus { animation: adFocusPulse 1.2s ease-in-out 3; border-radius: 12px; }
+tr.ad-row.ad-focus .ad-open, .ad-page-slot.ad-focus .ad-open { border-style: solid; }
+@keyframes adFocusPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 79, 123, 0); background: transparent; } 50% { box-shadow: 0 0 0 5px rgba(255, 79, 123, .45), 0 0 0 9px rgba(46, 158, 91, .3); background: #fff0f4; } }
+@media (prefers-reduced-motion: reduce) { tr.ad-row.ad-focus > td, .ad-page-slot.ad-focus { animation: none; box-shadow: 0 0 0 4px rgba(255, 79, 123, .45); } }
+@media (max-width: 520px) { .ad-bar-list { font-size: .7rem; padding: 5px 9px; } }
