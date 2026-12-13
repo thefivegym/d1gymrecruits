@@ -348,10 +348,31 @@ button, input, select, textarea { font: inherit; color: var(--ink); }
 .pp-info:focus-visible, .pp-howto-pill:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
 .pp-info-h1 { margin-left: 6px; position: relative; top: -2px; }
 .pp-header-right { display: flex; align-items: center; gap: 8px; flex: none; }
-.pp-howto-pill { display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--green); background: #fff; color: var(--deep); border-radius: 999px; padding: 3px 11px 3px 3px; font-weight: 800; font-size: .74rem; cursor: pointer; line-height: 1; }
+.pp-howto-pill { display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--green); background: #fff; color: var(--deep); border-radius: 999px; padding: 3px 12px 3px 3px; font-weight: 800; font-size: .8rem; cursor: pointer; line-height: 1; }
 .pp-howto-pill:hover { background: var(--mint); }
 .pp-info-i { width: 22px; height: 22px; border-radius: 50%; background: var(--green); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: .9rem; }
-@media (max-width: 440px) { .pp-howto-txt { display: none; } .pp-howto-pill { padding: 3px; } .pp-info-i { width: 24px; height: 24px; } }
+.pp-howto-txt { white-space: nowrap; }
+.pp-acct .pp-btn { white-space: nowrap; }
+.pp-h1 { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; row-gap: 8px; }
+.pp-howto-h1 { font-family: var(--body); font-size: .86rem; padding: 4px 13px 4px 4px; gap: 7px; letter-spacing: 0; }
+.pp-howto-h1 .pp-info-i { width: 24px; height: 24px; font-size: .95rem; }
+@media (max-width: 440px) {
+  .pp-header-row { gap: 6px; }
+  .pp-brand { gap: 7px; }
+  .pp-brand img { width: 34px; height: 34px; }
+  .pp-brand-name { font-size: 1.02rem; }
+  .pp-brand-name small { font-size: .52rem; letter-spacing: .1em; }
+  .pp-header-right { gap: 5px; }
+  .pp-howto-pill { font-size: .68rem; gap: 5px; padding: 2px 9px 2px 2px; }
+  .pp-howto-pill .pp-info-i { width: 20px; height: 20px; font-size: .82rem; }
+  .pp-howto-h1 { font-size: .8rem; padding: 3px 11px 3px 3px; }
+  .pp-howto-h1 .pp-info-i { width: 22px; height: 22px; }
+}
+@media (max-width: 370px) {
+  .pp-brand img { width: 30px; height: 30px; }
+  .pp-brand-name { font-size: .94rem; }
+  .pp-howto-pill { font-size: .64rem; padding-right: 7px; }
+}
 
 .pp-modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 12px; }
 .pp-modal-open { overflow: hidden; }
