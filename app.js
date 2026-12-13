@@ -257,11 +257,6 @@
     var star = document.getElementById("rk-stars").value;
     var rows = boardRows().filter(function (a) { return matches(a, query, star); });
     rows.sort(compare);
-    // All-Around only: always explain Not Ranked above the All-Around table.
-    var note = document.getElementById("rk-nr-note");
-    if (note) {
-      note.hidden = (board !== "aa");
-    }
     var body = document.getElementById("rk-body");
     body.innerHTML = "";
     rows.forEach(function (athlete) {
@@ -283,6 +278,22 @@
       if (badge) name.appendChild(badge);
       var stars = document.createElement("td");
       stars.innerHTML = starHtml(athlete.stars);
+      // Dec 13, 2026: small i circle next to "Not Ranked" explains it (replaces the old box above the table).
+      if (starNumber(athlete.stars) === null) {
+        var info = document.createElement("button");
+        info.type = "button";
+        info.className = "rk-info-btn rk-nr-info";
+        info.setAttribute("aria-label", "What does Not Ranked mean?");
+        info.setAttribute("aria-haspopup", "dialog");
+        info.setAttribute("aria-controls", "nr-dialog");
+        info.innerHTML = '<span aria-hidden="true">i</span>';
+        info.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          openNotRankedInfo(info);
+        });
+        stars.appendChild(info);
+      }
       tr.appendChild(rank);
       tr.appendChild(name);
       tr.appendChild(stars);
@@ -378,6 +389,51 @@
     }
     if (wantsOpen()) openPopup(openBtn);
     window.addEventListener("hashchange", function () { if (wantsOpen()) openPopup(openBtn); });
+  })();
+
+  // Not Ranked info popup (Dec 13, 2026): the small i circle next to "Not Ranked" in the Stars column.
+  var openNotRankedInfo = function () {};
+  (function setupNotRankedInfo() {
+    var dialog = document.getElementById("nr-dialog");
+    if (!dialog) return;
+    var opener = null;
+    var text = document.getElementById("nr-text");
+    var AA_TEXT = '<strong class="nr-strong">Not Ranked</strong> on All-Around means an athlete hasn\u2019t posted a complete four-event all-around score yet. Check the Vault, Bars, Beam and Floor tabs to see her individual event rankings.';
+
+    openNotRankedInfo = function (from) {
+      if (dialog.open) return;
+      opener = from || document.activeElement;
+      if (text) {
+        if (board === "aa") text.innerHTML = AA_TEXT;
+        else text.innerHTML = '<strong class="nr-strong">Not Ranked</strong> on ' + BOARDS[board].label + ' means an athlete hasn\u2019t posted a score on this event yet.';
+      }
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+      document.documentElement.classList.add("hwr-modal-open");
+      var close = document.getElementById("nr-close");
+      if (close) close.focus({ preventScroll: true });
+    };
+
+    function closePopup() {
+      if (!dialog.open) return;
+      if (typeof dialog.close === "function") dialog.close();
+      else dialog.removeAttribute("open");
+    }
+
+    dialog.addEventListener("close", function () {
+      document.documentElement.classList.remove("hwr-modal-open");
+      if (opener && opener.isConnected && typeof opener.focus === "function") opener.focus({ preventScroll: true });
+      opener = null;
+    });
+    dialog.addEventListener("cancel", function (e) { e.preventDefault(); closePopup(); });
+    dialog.addEventListener("click", function (e) {
+      if (e.target !== dialog) return;
+      var r = dialog.getBoundingClientRect();
+      var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!inside) closePopup();
+    });
+    var closeBtn = document.getElementById("nr-close");
+    if (closeBtn) closeBtn.addEventListener("click", closePopup);
   })();
 
   function escapeText(value) {
