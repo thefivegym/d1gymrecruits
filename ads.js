@@ -288,11 +288,14 @@
   function openClaim(slotId) {
     var slot = slots && slots[slotId];
     if (!slot || slot.status !== "available") return;
+    var current = slot;
     if (!dlg) { dlg = document.createElement("dialog"); dlg.className = "ad-dialog"; document.body.appendChild(dlg); dlg.addEventListener("close", function () { document.documentElement.classList.remove("ad-modal-open"); }); dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); }); }
     dlg.innerHTML = '<form class="ad-form" novalidate>'
       + '<div class="ad-form-head"><div><p class="ad-kicker">Claim this ad spot</p><h2 class="ad-form-title">' + esc(slot.name.split(" \u00b7 ")[0]) + "</h2>"
       + '<p class="ad-form-cov">' + esc(coverage(slot)) + "</p>" + levelsBadge(slot) + "<p class=\"ad-form-place\">" + esc(String(slot.placement).replace(/ \(all 4 levels[^)]*\)/i, "")) + "</p></div>"
       + '<button type="button" class="ad-x" aria-label="Close">&times;</button></div>'
+      + '<button type="button" class="ad-other-btn" aria-expanded="false" aria-controls="ad-picker">Look at other options \u25BE</button>'
+      + '<div class="ad-picker" id="ad-picker" hidden></div>'
       + '<fieldset class="ad-plan"><legend>Billing</legend>'
       + '<label><input type="radio" name="plan" value="monthly" checked><span><b>Monthly</b> ' + dollars(slot.monthly_cents) + "/mo</span></label>"
       + '<label><input type="radio" name="plan" value="yearly"><span><b>Yearly</b> ' + dollars(slot.yearly_cents) + '/yr <em class="ad-save">2 months free</em></span></label></fieldset>'
@@ -307,6 +310,55 @@
     var tool = CropTool(dlg.querySelector(".ad-crop-host"));
     var form = dlg.querySelector("form"), errEl = dlg.querySelector(".ad-err"), submit = dlg.querySelector(".ad-submit");
     dlg.querySelector(".ad-x").addEventListener("click", function () { dlg.close(); });
+
+    // "Look at other options": in-modal picker of every currently available spot. Switching keeps whatever the advertiser already typed or uploaded.
+    var otherBtn = dlg.querySelector(".ad-other-btn"), picker = dlg.querySelector(".ad-picker");
+    var GROUPS = [["aa", "All-Around"], ["vt", "Vault"], ["ub", "Bars"], ["bb", "Beam"], ["fx", "Floor"], ["page", "Page Top Banners"]];
+    function pickerHtml() {
+      var avail = Object.keys(slots || {}).map(function (k) { return slots[k]; }).filter(function (s) { return s.status === "available"; }).sort(function (a, b) { return a.sort - b.sort; });
+      var h = '<div class="ad-picker-head"><strong>Open ad spots (' + avail.length + ')</strong><button type="button" class="ad-picker-close">Back to form</button></div>';
+      GROUPS.forEach(function (g) {
+        var list = avail.filter(function (s) { return g[0] === "page" ? (s.event === "camps" || s.event === "tickets") : s.event === g[0]; });
+        if (!list.length) return;
+        h += '<p class="ad-picker-group">' + g[1] + "</p>";
+        list.forEach(function (s) {
+          var page = s.event === "camps" || s.event === "tickets";
+          h += '<button type="button" class="ad-pick' + (s.id === current.id ? " is-current" : "") + '" data-pick="' + esc(s.id) + '"' + (s.id === current.id ? ' aria-current="true"' : "") + '>'
+            + '<span class="ad-pick-main"><b>' + esc(s.name.split(" \u00b7 ")[0]) + "</b><span>" + (page ? esc(coverage(s)) : esc(EVENT_LABEL[s.event]) + " board \u00b7 All 4 level tabs") + (s.id === current.id ? " \u00b7 <em>Selected</em>" : "") + "</span></span>"
+            + '<span class="ad-pick-price"><b>' + dollars(s.monthly_cents) + "</b>/mo<br>" + dollars(s.yearly_cents) + "/yr</span></button>";
+        });
+      });
+      return h;
+    }
+    function showPicker(on) {
+      if (on) { picker.innerHTML = pickerHtml(); picker.hidden = false; form.classList.add("ad-picking"); }
+      else { picker.hidden = true; form.classList.remove("ad-picking"); }
+      otherBtn.setAttribute("aria-expanded", String(on));
+      otherBtn.innerHTML = on ? "Hide other options \u25B4" : "Look at other options \u25BE";
+      dlg.scrollTop = 0;
+    }
+    function switchSlot(id) {
+      var s = slots && slots[id];
+      if (!s || s.status !== "available") return;
+      current = s;
+      dlg.querySelector(".ad-form-title").textContent = s.name.split(" \u00b7 ")[0];
+      dlg.querySelector(".ad-form-cov").textContent = coverage(s);
+      var badge = dlg.querySelector(".ad-form-head .ad-levels");
+      if (badge) { if (levelsBadge(s)) badge.outerHTML = levelsBadge(s); else badge.remove(); }
+      else if (levelsBadge(s)) dlg.querySelector(".ad-form-cov").insertAdjacentHTML("afterend", levelsBadge(s));
+      dlg.querySelector(".ad-form-place").textContent = String(s.placement).replace(/ \(all 4 levels[^)]*\)/i, "");
+      var radios = form.querySelectorAll('input[name="plan"]');
+      radios[0].parentNode.querySelector("span").innerHTML = "<b>Monthly</b> " + dollars(s.monthly_cents) + "/mo";
+      radios[1].parentNode.querySelector("span").innerHTML = "<b>Yearly</b> " + dollars(s.yearly_cents) + '/yr <em class="ad-save">2 months free</em>';
+      errEl.hidden = true;
+      showPicker(false);
+    }
+    otherBtn.addEventListener("click", function () { showPicker(picker.hidden); });
+    picker.addEventListener("click", function (e) {
+      if (e.target.closest(".ad-picker-close")) { showPicker(false); return; }
+      var b = e.target.closest("[data-pick]");
+      if (b) switchSlot(b.getAttribute("data-pick"));
+    });
     function fail(msg) { errEl.textContent = msg; errEl.hidden = false; submit.disabled = false; submit.textContent = "Continue to save card \u2014 $0 today"; }
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -320,7 +372,7 @@
       if (!image) return fail("That image could not be compressed under 350 KB. Try a simpler graphic.");
       submit.disabled = true; submit.textContent = "Saving your spot\u2026";
       fetch(API + "/ads/claim", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit",
-        body: JSON.stringify({ slot_id: slot.id, plan: form.plan.value, sponsor_name: sponsor, email: email, url: url, image: image }) })
+        body: JSON.stringify({ slot_id: current.id, plan: form.plan.value, sponsor_name: sponsor, email: email, url: url, image: image }) })
         .then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
         .then(function (x) {
           if (x.d && x.d.ok && x.d.url) { try { sessionStorage.setItem("d1gr_ad_sub", x.d.submission); } catch (e) {} location.href = x.d.url; return; }
