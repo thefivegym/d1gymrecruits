@@ -1,0 +1,52 @@
+/* Advertiser Portal + Ad Admin (Dec 13, 2026) */
+.ap-main { padding-top: 18px; padding-bottom: 40px; color: #1f5c3a; }
+.ap-wide { max-width: 1180px; }
+.ap-kicker { margin: 0; font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #ff4f7b; }
+.ap-title { margin: 2px 0 4px; font-family: var(--display); font-size: clamp(1.6rem, 5vw, 2.2rem); color: #1f5c3a; }
+.ap-sub { margin: 0 0 14px; color: #3f7a5a; }
+.ap-card { background: #fff; border: 1.5px solid #f6c4d1; border-radius: 14px; padding: 14px; margin: 0 0 14px; box-shadow: 0 2px 12px rgba(255, 79, 123, .08); }
+.ap-card h2, .ap-card h3 { margin: 0 0 6px; }
+.ap-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.ap-row input, .ap-input { flex: 1 1 220px; font: inherit; padding: 10px 12px; border: 2px solid #cfe9da; border-radius: 10px; color: #1f5c3a; background: #fff; min-width: 0; }
+.ap-row input:focus, .ap-input:focus { outline: none; border-color: #ff4f7b; }
+.ap-btn { font: inherit; font-weight: 800; padding: 10px 16px; border-radius: 999px; border: 2px solid #ff4f7b; background: #ff4f7b; color: #fff; cursor: pointer; white-space: nowrap; }
+.ap-btn:disabled { opacity: .55; cursor: progress; }
+.ap-btn-ghost { background: #fff; color: #1f5c3a; border-color: #2e9e5b; }
+.ap-btn-green { background: #2e9e5b; border-color: #2e9e5b; }
+.ap-btn-danger { background: #fff; color: #c2234f; border-color: #ff4f7b; }
+.ap-btn-sm { padding: 6px 12px; font-size: .8rem; }
+.ap-link { font: inherit; background: none; border: 0; color: #ff4f7b; font-weight: 800; cursor: pointer; padding: 0 4px; text-decoration: underline; }
+.ap-msg { min-height: 1.2em; margin: 8px 0 0; font-size: .9rem; }
+.ap-small { font-size: .8rem; color: #3f7a5a; }
+.ap-notice { padding: 12px 14px; border-radius: 12px; margin: 0 0 14px; background: #eaf7ef; border: 1.5px solid #2e9e5b; color: #1f5c3a; }
+.ap-notice.ap-bad { background: #fff0f4; border-color: #ff4f7b; color: #c2234f; }
+.ap-notice[hidden] { display: none; }
+.ap-who { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: .86rem; margin-bottom: 10px; flex-wrap: wrap; }
+.ap-ad-head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+.ap-badge { display: inline-block; font-size: .7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; border: 1.5px solid #2e9e5b; color: #1f5c3a; background: #fff; white-space: nowrap; }
+.ap-badge.b-active { background: #2e9e5b; color: #fff; }
+.ap-badge.b-pending, .ap-badge.b-held { background: #fff0f4; border-color: #ff4f7b; color: #c2234f; }
+.ap-badge.b-canceling { background: #fff7e6; border-color: #e7a43a; color: #8a5a10; }
+.ap-badge.b-available { background: #f3faf6; }
+.ap-preview { margin: 10px 0; max-width: 720px; position: relative; }
+.ap-preview img { display: block; width: 100%; aspect-ratio: 5 / 1; object-fit: cover; border-radius: 10px; border: 1px solid #f6c4d1; }
+.ap-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 12px; margin: 8px 0; font-size: .86rem; }
+.ap-meta b { display: block; font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: #3f7a5a; }
+.ap-meta a { color: #1f5c3a; word-break: break-all; }
+.ap-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.ap-sub-card { margin-top: 10px; padding: 12px; border-radius: 12px; background: #f3faf6; border: 1px solid #cfe9da; }
+.ap-sub-card[hidden] { display: none; }
+.ap-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.ap-stat { background: #fff; border: 1.5px solid #cfe9da; border-radius: 12px; padding: 10px 12px; }
+.ap-stat b { display: block; font-size: 1.3rem; }
+.ap-stat span { font-size: .74rem; color: #3f7a5a; }
+.ap-h2 { font-family: var(--display); font-size: 1.25rem; margin: 18px 0 8px; color: #1f5c3a; }
+.ap-group { margin-bottom: 12px; }
+.ap-group h3 { margin: 0 0 6px; font-size: 1rem; color: #ff4f7b; }
+.ap-table-wrap { overflow-x: auto; border: 1.5px solid #f6c4d1; border-radius: 12px; background: #fff; }
+.ap-table { width: 100%; border-collapse: collapse; font-size: .84rem; min-width: 760px; }
+.ap-table th, .ap-table td { padding: 8px 10px; text-align: left; border-top: 1px solid #fbe0e8; vertical-align: middle; }
+.ap-table th { background: #fff0f4; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; border-top: 0; }
+.ap-price { width: 84px; font: inherit; padding: 6px 8px; border: 1.5px solid #cfe9da; border-radius: 8px; color: #1f5c3a; }
+.ap-empty { color: #3f7a5a; font-size: .9rem; }
+.ap-note { width: 100%; font: inherit; padding: 8px 10px; border: 1.5px solid #cfe9da; border-radius: 10px; margin-top: 8px; color: #1f5c3a; }

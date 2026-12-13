@@ -1,0 +1,156 @@
+/* Advertiser Portal (Dec 13, 2026) */
+(function () {
+  "use strict";
+  var API = "https://api.d1gymrecruits.com";
+  var TK = "d1gr_ads_token";
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function dollars(c) { var d = c / 100; return "$" + (d % 1 ? d.toFixed(2) : d.toLocaleString("en-US")); }
+  function fmtDate(t) { return t ? new Date(t * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "—"; }
+  function token() { try { return localStorage.getItem(TK); } catch (e) { return null; } }
+  function setToken(t) { try { if (t) localStorage.setItem(TK, t); else localStorage.removeItem(TK); } catch (e) {} }
+  function call(method, path, data) {
+    var h = { "Content-Type": "application/json" }, t = token();
+    if (t) h.Authorization = "Bearer " + t;
+    return fetch(API + path, { method: method, headers: h, credentials: "omit", body: data ? JSON.stringify(data) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d = d || {}; d._status = r.status; return d; }); });
+  }
+  function notice(msg, bad) { var n = $("ap-notice"); n.innerHTML = msg; n.className = "ap-notice" + (bad ? " ap-bad" : ""); n.hidden = false; }
+  function stripParams(keys) {
+    try { var u = new URL(location.href); keys.forEach(function (k) { u.searchParams.delete(k); }); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (e) {}
+  }
+  function statusBadge(a) {
+    if (a.status === "active" && a.cancel_at_period_end) return '<span class="ap-badge b-canceling">Canceling at period end</span>';
+    var m = { active: ["b-active", "Live"], pending_approval: ["b-pending", "Pending approval"], declined: ["", "Declined"], ended: ["", "Ended"], withdrawn: ["", "Withdrawn"], conflict: ["", "Spot taken"] }[a.status] || ["", a.status];
+    return '<span class="ap-badge ' + m[0] + '">' + esc(m[1]) + (a.status === "active" && a.sub_status === "past_due" ? " · payment issue" : "") + "</span>";
+  }
+  function setupLogin(scope, after) {
+    $("ap-login").hidden = false; $("ap-dash").hidden = true;
+    var f = $("ap-login-form");
+    if (f._wired) return; f._wired = true;
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var btn = f.querySelector("button"), msg = $("ap-login-msg"), email = $("ap-email").value.trim();
+      btn.disabled = true; msg.textContent = "Sending…";
+      call("POST", "/ads/auth/request-link", { email: email, scope: scope }).then(function (d) {
+        btn.disabled = false;
+        if (d.ok) msg.textContent = scope === "admin" ? "If that's the admin email, a login link is on its way. Check your inbox (and spam)." : "If that email has an ad with us, a login link is on its way. Check your inbox (and spam).";
+        else msg.textContent = d.error === "too_many_requests" ? "Too many requests. Please wait a few minutes." : "Couldn't send the link. Please try again.";
+      }).catch(function () { btn.disabled = false; msg.textContent = "Network error. Please try again."; });
+    });
+  }
+  function handleLoginParam() {
+    var p = new URLSearchParams(location.search), t = p.get("login");
+    if (!t) return Promise.resolve();
+    stripParams(["login"]);
+    return call("POST", "/ads/auth/verify-link", { token: t }).then(function (d) {
+      if (d.ok && d.token) setToken(d.token);
+      else notice("That login link has expired or was already used. Please request a new one.", true);
+    });
+  }
+
+  function handleSetupParams() {
+    var p = new URLSearchParams(location.search), setup = p.get("setup"), sub = p.get("submission"), sid = p.get("session_id");
+    if (!setup) return Promise.resolve();
+    stripParams(["setup", "submission", "session_id"]);
+    if (setup === "success" && sub && sid) {
+      notice("Saving your card and sending your ad for review…");
+      return call("POST", "/ads/setup/confirm", { submission: sub, session_id: sid }).then(function (d) {
+        if (d.ok) notice("<strong>Your ad was received! 🎉</strong> <strong>$0 has been charged.</strong> Your card is saved on file and is only charged once D1 Gym Recruits approves your ad. We'll email you as soon as it's reviewed. Cancel anytime — your subscription ends at the end of your current billing cycle (no pausing).");
+        else if (d.error === "slot_taken") notice("Sorry — that spot was taken while your checkout was open. <strong>$0 was charged.</strong> <a href=\"/?advertise=1\">Pick another open spot →</a>", true);
+        else notice("We couldn't confirm your card setup yet. If you finished Stripe checkout, it will process automatically in a moment — check your email for confirmation.", true);
+      });
+    }
+    if (setup === "canceled" && sub) {
+      return call("POST", "/ads/release", { submission: sub }).then(function () {
+        notice("Checkout canceled — nothing was saved or charged, and the spot was released. <a href=\"/?advertise=1\">Browse open ad spots →</a>", true);
+      });
+    }
+    return Promise.resolve();
+  }
+
+  function adCard(a) {
+    var live = a.status === "active";
+    var end = a.cancel_at_period_end ? "Ends " + fmtDate(a.current_period_end) : (live ? "Renews " + fmtDate(a.current_period_end) : "—");
+    var h = '<article class="ap-card" data-id="' + esc(a.id) + '"><div class="ap-ad-head"><div><h3>' + esc(a.slot_name.split(" · ")[0]) + "</h3>"
+      + '<p class="ap-small">' + esc(a.placement) + "</p></div>" + statusBadge(a) + "</div>"
+      + '<div class="ap-preview"><img src="' + esc(a.image) + '" alt="Your banner"><span class="ad-pill">Sponsored</span></div>'
+      + '<div class="ap-meta"><div><b>Sponsor</b>' + esc(a.sponsor_name) + '</div><div><b>Link</b><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.url) + "</a></div>"
+      + "<div><b>Plan</b>" + (a.plan === "yearly" ? "Yearly " + dollars(a.price_cents) + "/yr" : "Monthly " + dollars(a.price_cents) + "/mo") + "</div>"
+      + "<div><b>Billing</b>" + esc(end) + "</div><div><b>Clicks</b>" + (a.clicks || 0) + "</div><div><b>Impressions</b>" + (a.impressions || 0) + "</div></div>";
+    if (a.status === "pending_approval") h += '<p class="ap-small"><strong>$0 charged so far.</strong> Your card is only charged once we approve your ad.</p>';
+    if (a.status === "declined" && a.note) h += '<p class="ap-small"><strong>Note:</strong> ' + esc(a.note) + "</p>";
+    if (a.cancel_at_period_end && live) h += '<p class="ap-small"><strong>Your ad will stay live through ' + esc(fmtDate(a.current_period_end)) + ", then end automatically and the spot will reopen.</strong></p>";
+    if (a.pending_update) h += '<div class="ap-sub-card"><strong>Update pending review</strong> — your current ad stays live until it\'s approved.'
+      + (a.pending_update.image ? '<div class="ap-preview"><img src="' + esc(a.pending_update.image) + '" alt="Pending banner"></div>' : "")
+      + (a.pending_update.url ? '<p class="ap-small">New link: ' + esc(a.pending_update.url) + "</p>" : "") + "</div>";
+    h += '<div class="ap-actions">';
+    if (live) {
+      h += '<button type="button" class="ap-btn ap-btn-ghost ap-btn-sm" data-act="update">Update graphic / link</button>';
+      h += '<button type="button" class="ap-btn ap-btn-ghost ap-btn-sm" data-act="billing">Update payment method / invoices</button>';
+      if (!a.cancel_at_period_end) h += '<button type="button" class="ap-btn ap-btn-danger ap-btn-sm" data-act="cancel">Cancel subscription</button>';
+    }
+    if (a.status === "pending_approval") h += '<button type="button" class="ap-btn ap-btn-danger ap-btn-sm" data-act="withdraw">Withdraw request</button>';
+    h += '</div><div class="ap-sub-card" data-form hidden></div><p class="ap-msg" data-msg role="status"></p></article>';
+    return h;
+  }
+
+  var ads = [];
+  function load() {
+    return call("GET", "/ads/me").then(function (d) {
+      if (d._status === 401) { setToken(null); setupLogin("advertiser"); return; }
+      if (!d.ok) { notice("Couldn't load your ads. Please refresh.", true); return; }
+      $("ap-login").hidden = true; $("ap-dash").hidden = false;
+      $("ap-who").textContent = "Logged in as " + d.email;
+      ads = d.ads || [];
+      $("ap-ads").innerHTML = ads.length ? ads.map(adCard).join("") : '<div class="ap-card"><p>No ads on this email yet. <a href="/?advertise=1">Browse open ad spots →</a></p></div>';
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-act]");
+    if (!b) return;
+    var card = b.closest("[data-id]"), id = card.getAttribute("data-id"), msg = card.querySelector("[data-msg]");
+    var a = ads.filter(function (x) { return x.id === id; })[0];
+    var act = b.getAttribute("data-act");
+    if (act === "cancel") {
+      if (!confirm("Cancel this ad?\n\nYour ad will stay live through " + fmtDate(a.current_period_end) + ", then end automatically and the spot will reopen. You won't be charged again. (Ads can't be paused.)")) return;
+      b.disabled = true; msg.textContent = "Canceling…";
+      call("POST", "/ads/cancel", { ad_id: id }).then(function (d) {
+        if (d.ok) { notice("Canceled. Your ad will stay live through <strong>" + esc(fmtDate(d.current_period_end)) + "</strong>, then end automatically and the spot will reopen."); load(); }
+        else { b.disabled = false; msg.textContent = "Couldn't cancel: " + (d.message || d.error || "error"); }
+      });
+    } else if (act === "withdraw") {
+      if (!confirm("Withdraw this ad request? Nothing has been charged, and the spot will reopen for others.")) return;
+      call("POST", "/ads/cancel", { ad_id: id }).then(function (d) { if (d.ok) { notice("Request withdrawn. Nothing was charged."); load(); } else msg.textContent = "Couldn't withdraw. Please try again."; });
+    } else if (act === "billing") {
+      b.disabled = true; msg.textContent = "Opening secure billing…";
+      call("POST", "/ads/billing-portal", { ad_id: id }).then(function (d) { if (d.ok && d.url) location.href = d.url; else { b.disabled = false; msg.textContent = "Couldn't open billing. Please try again."; } });
+    } else if (act === "update") {
+      var box = card.querySelector("[data-form]");
+      if (!box.hidden) { box.hidden = true; return; }
+      box.hidden = false;
+      box.innerHTML = '<p class="ap-small"><strong>Submit an update.</strong> Your current ad stays live until we approve the new version.</p>'
+        + '<label class="ad-field">Click-through link<input class="ap-input" name="url" type="url" value="' + esc(a.url) + '"></label>'
+        + '<div class="ad-field" style="margin-top:8px">New banner graphic (optional)<div class="ap-crop"></div></div>'
+        + '<div class="ap-actions"><button type="button" class="ap-btn ap-btn-sm" data-submit>Submit update for review</button></div>';
+      var tool = window.D1Ads.CropTool(box.querySelector(".ap-crop"));
+      box.querySelector("[data-submit]").addEventListener("click", function () {
+        var url = box.querySelector("input[name=url]").value.trim(), payload = { ad_id: id };
+        if (url && url !== a.url) { if (!/^https:\/\/[^\s.]+\.[^\s]+$/i.test(url)) { msg.textContent = "Your link must start with https://"; return; } payload.url = url; }
+        if (tool.hasImage()) { var img = tool.export(); if (!img) { msg.textContent = "That image couldn't be compressed under 350 KB."; return; } payload.image = img; }
+        if (!payload.url && !payload.image) { msg.textContent = "Change the link or upload a new graphic first."; return; }
+        msg.textContent = "Submitting…";
+        call("POST", "/ads/update", payload).then(function (d) {
+          if (d.ok) { notice("Update submitted! Your current ad stays live until we approve it — we'll email you."); load(); }
+          else msg.textContent = "Couldn't submit: " + (d.error || "error");
+        });
+      });
+    }
+  });
+  $("ap-logout").addEventListener("click", function () { call("POST", "/auth/logout").finally(function () { setToken(null); location.href = "/ads/"; }); });
+
+  Promise.all([handleLoginParam(), handleSetupParams()]).then(function () {
+    if (token()) load(); else setupLogin("advertiser");
+  });
+})();

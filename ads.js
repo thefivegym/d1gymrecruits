@@ -1,0 +1,345 @@
+/* D1 Gym Recruits sponsor banners (Dec 13, 2026).
+   Normal browsing: only sold + approved banners show, in place. Unsold slots are invisible.
+   Ad Browse Mode (?advertise=1 or the "Advertise Here" link, kept in sessionStorage): every open slot
+   lights up in place with its price and a "Claim This Spot" button. Never loaded on /pro/ or inside the Story card. */
+(function () {
+  "use strict";
+  var API = "https://api.d1gymrecruits.com";
+  var KEY = "d1gr_ad_browse";
+  var BANNER_W = 1200, BANNER_H = 240; // 5:1
+  var MAX_BYTES = 350 * 1024;
+  var EVENT_LABEL = { aa: "All-Around", vt: "Vault", ub: "Bars", bb: "Beam", fx: "Floor", camps: "College Camps", tickets: "College Tickets" };
+  var TIERS = [["star_5", 5], ["star_4_5", 4.5], ["star_4", 4], ["star_3_5", 3.5], ["star_3", 3], ["star_2_5", 2.5], ["star_2", 2], ["star_1_5", 1.5], ["star_1", 1]];
+  var POLICY_CANCEL = "Cancel anytime \u2014 your subscription ends at the end of your current billing cycle. No pausing; once your cycle ends, the spot reopens for sale.";
+  var POLICY_CHARGE = "$0 charged today. Your card is saved on file and only charged once D1 Gym Recruits approves your ad.";
+
+  var body = document.body;
+  var page = body.classList.contains("recruits-page") ? "rankings" : (body.classList.contains("tc-page") ? (body.getAttribute("data-tc-mode") === "tickets" ? "tickets" : "camps") : "other");
+  var live = null, slots = null, lastCtx = null, slotsLoading = false;
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function dollars(c) { var d = c / 100; return "$" + (d % 1 ? d.toFixed(2) : d.toLocaleString("en-US")); }
+
+  // ---------- browse mode ----------
+  function browseOn() { try { return sessionStorage.getItem(KEY) === "1"; } catch (e) { return false; } }
+  function setBrowse(on) {
+    try { if (on) sessionStorage.setItem(KEY, "1"); else sessionStorage.removeItem(KEY); } catch (e) {}
+    try {
+      var u = new URL(location.href);
+      if (u.searchParams.has("advertise")) { u.searchParams.delete("advertise"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); }
+    } catch (e) {}
+    paintBar();
+    if (on) loadSlots(); else rerender();
+  }
+  (function readParam() {
+    try {
+      var v = new URL(location.href).searchParams.get("advertise");
+      if (v === "1") setBrowseSilently(true);
+      if (v === "0") setBrowseSilently(false);
+    } catch (e) {}
+    function setBrowseSilently(on) { try { if (on) sessionStorage.setItem(KEY, "1"); else sessionStorage.removeItem(KEY); } catch (e) {} }
+  })();
+
+  var bar = null;
+  function paintBar() {
+    var on = browseOn() && page !== "other";
+    body.classList.toggle("ad-browse", on);
+    if (!on) { if (bar) { bar.remove(); bar = null; } return; }
+    if (bar) return;
+    bar = document.createElement("div");
+    bar.className = "ad-bar";
+    bar.setAttribute("role", "region");
+    bar.setAttribute("aria-label", "Ad Browse Mode");
+    bar.innerHTML = '<div class="ad-bar-in"><p class="ad-bar-text"><strong>Ad Browse Mode</strong><span> \u2014 scroll and tap any open spot to see pricing &amp; claim it. Spots cover all 4 levels.</span></p>'
+      + '<div class="ad-bar-actions"><a class="ad-bar-login" href="/ads/">Advertiser Login</a><button type="button" class="ad-bar-exit">Exit</button></div></div>';
+    body.insertBefore(bar, body.firstChild);
+    bar.querySelector(".ad-bar-exit").addEventListener("click", function () { setBrowse(false); });
+  }
+
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("[data-ad-advertise]");
+    if (!a || page === "other") return;
+    e.preventDefault();
+    setBrowse(!browseOn());
+    if (browseOn()) {
+      var first = document.querySelector(".ad-open");
+      if (first && page !== "rankings") first.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  });
+
+  // ---------- data ----------
+  function loadLive() {
+    if (page === "other") return;
+    fetch(API + "/ads/live", { credentials: "omit" }).then(function (r) { return r.ok ? r.json() : { ads: [] }; })
+      .then(function (d) { live = {}; (d.ads || []).forEach(function (a) { live[a.slot_id] = a; }); rerender(); })
+      .catch(function () { live = {}; });
+  }
+  function loadSlots() {
+    if (page === "other" || slotsLoading) return;
+    slotsLoading = true;
+    fetch(API + "/ads/slots", { credentials: "omit", cache: "no-store" }).then(function (r) { return r.json(); })
+      .then(function (d) { slots = {}; (d.slots || []).forEach(function (s) { slots[s.id] = s; }); slotsLoading = false; rerender(); })
+      .catch(function () { slotsLoading = false; });
+  }
+
+  // ---------- rendering ----------
+  function bannerHtml(ad) {
+    return '<a class="ad-banner" href="' + esc(ad.click) + '" target="_blank" rel="sponsored noopener noreferrer" data-ad-id="' + esc(ad.id) + '" aria-label="Sponsored: ' + esc(ad.sponsor) + '">'
+      + '<img src="' + esc(ad.image) + '" width="' + BANNER_W + '" height="' + BANNER_H + '" alt="' + esc(ad.sponsor) + '" loading="lazy" decoding="async">'
+      + '<span class="ad-pill">Sponsored</span></a>';
+  }
+  function coverage(slot) {
+    if (slot.event === "camps" || slot.event === "tickets") return "Top of the " + EVENT_LABEL[slot.event] + " page";
+    return EVENT_LABEL[slot.event] + " board \u00b7 All 4 levels: Sr Elite, Jr Elite, L10, L9";
+  }
+  function openHtml(slot) {
+    if (slot.status !== "available") {
+      var label = slot.status === "pending" ? "Pending Review" : slot.status === "held" ? "Reserved \u00b7 checkout in progress" : "Reserved";
+      return '<div class="ad-taken"><span class="ad-lock" aria-hidden="true">\uD83D\uDD12</span> <strong>' + esc(slot.name.split(" \u00b7 ")[0]) + '</strong> <span class="ad-taken-tag">' + label + "</span></div>";
+    }
+    return '<div class="ad-open" data-slot="' + esc(slot.id) + '">'
+      + '<div class="ad-open-main"><span class="ad-open-tag">Open ad spot</span>'
+      + '<strong class="ad-open-name">' + esc(slot.name.split(" \u00b7 ")[0]) + "</strong>"
+      + '<span class="ad-open-cov">' + esc(coverage(slot)) + "</span>"
+      + '<span class="ad-open-price"><b>' + dollars(slot.monthly_cents) + "</b>/mo \u00b7 or <b>" + dollars(slot.yearly_cents) + '</b>/yr <span class="ad-save">Save 2 months</span></span></div>'
+      + '<button type="button" class="ad-claim-btn" data-claim="' + esc(slot.id) + '">Claim This Spot \u2192</button></div>';
+  }
+  function slotContent(slotId) {
+    var ad = live && live[slotId];
+    if (ad) return bannerHtml(ad);
+    if (browseOn() && slots && slots[slotId]) return openHtml(slots[slotId]);
+    return "";
+  }
+
+  function starNumber(stars) {
+    if (stars === "NR" || stars == null || stars === "") return null;
+    var n = Math.round(Number(stars) * 2) / 2;
+    if (!isFinite(n) || n <= 0) return null;
+    return Math.min(5, n);
+  }
+
+  // Called by app.js after every table render.
+  function decorateTable(ctx) {
+    lastCtx = ctx;
+    var tbody = ctx.tbody;
+    Array.prototype.slice.call(tbody.querySelectorAll("tr.ad-row")).forEach(function (r) { r.remove(); });
+    if (ctx.query) return;
+    var rankOrder = ctx.sortKey === "rank" && ctx.sortDir === "asc";
+    var starOrder = ctx.sortKey === "stars" && ctx.sortDir === "desc";
+    if (!rankOrder && !starOrder) return;
+    var rows = ctx.rows;
+    var trs = Array.prototype.slice.call(tbody.children);
+    var places = []; // [afterIndex, tier, order]
+    if (rankOrder) {
+      for (var i = 0; i < rows.length; i++) if (rows[i].rank === 5) { places.push([i, "top5", 0]); break; }
+    }
+    TIERS.forEach(function (t, k) {
+      var last = -1;
+      for (var j = 0; j < rows.length; j++) if (starNumber(rows[j].stars) === t[1]) last = j;
+      if (last >= 0) places.push([last, t[0], k + 1]);
+    });
+    places.sort(function (a, b) { return b[0] - a[0] || b[2] - a[2]; });
+    var shown = [];
+    places.forEach(function (p) {
+      var slotId = ctx.board + "_" + p[1];
+      var html = slotContent(slotId);
+      if (!html || !trs[p[0]]) return;
+      var tr = document.createElement("tr");
+      tr.className = "ad-row";
+      tr.innerHTML = '<td colspan="3" class="ad-cell">' + html + "</td>";
+      trs[p[0]].after(tr);
+      shown.push(tr);
+    });
+    watch(shown);
+  }
+
+  function renderPage() {
+    if (page !== "camps" && page !== "tickets") return;
+    var host = document.querySelector(".tc-scroll > .wrap");
+    if (!host) return;
+    var box = document.getElementById("ad-page-slot");
+    if (!box) { box = document.createElement("div"); box.id = "ad-page-slot"; box.className = "ad-page-slot"; host.insertBefore(box, host.firstChild); }
+    var html = slotContent("page_" + page);
+    box.innerHTML = html;
+    box.hidden = !html;
+    watch([box]);
+  }
+
+  function rerender() {
+    if (page === "rankings" && lastCtx) decorateTable(lastCtx);
+    renderPage();
+  }
+
+  // ---------- impressions (one per ad per session) ----------
+  var seen = {}, queue = [], flushT = null, io = null;
+  try { seen = JSON.parse(sessionStorage.getItem("d1gr_ad_seen") || "{}"); } catch (e) { seen = {}; }
+  function flush() {
+    flushT = null;
+    if (!queue.length) return;
+    var ids = queue.splice(0, queue.length);
+    try { sessionStorage.setItem("d1gr_ad_seen", JSON.stringify(seen)); } catch (e) {}
+    var payload = JSON.stringify(ids);
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(API + "/ads/imp", new Blob([payload], { type: "text/plain" }))) return;
+    } catch (e) {}
+    try { fetch(API + "/ads/imp", { method: "POST", body: payload, headers: { "Content-Type": "text/plain" }, keepalive: true, credentials: "omit" }); } catch (e) {}
+  }
+  function watch(nodes) {
+    if (!("IntersectionObserver" in window)) return;
+    if (!io) io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var id = en.target.getAttribute("data-ad-id");
+        io.unobserve(en.target);
+        if (!id || seen[id]) return;
+        seen[id] = 1; queue.push(id);
+        if (!flushT) flushT = setTimeout(flush, 1500);
+      });
+    }, { threshold: 0.5 });
+    nodes.forEach(function (n) { Array.prototype.forEach.call(n.querySelectorAll(".ad-banner"), function (b) { io.observe(b); }); });
+  }
+
+  // ---------- banner crop tool (shared with /ads/ portal) ----------
+  function CropTool(host) {
+    host.innerHTML = '<div class="ad-crop">'
+      + '<label class="ad-file"><input type="file" accept="image/png,image/jpeg,image/webp" class="ad-file-input"><span class="ad-file-btn">Upload your banner (PNG, JPG or WebP)</span></label>'
+      + '<p class="ad-crop-hint">Banner size is <b>1200 \u00d7 240</b> (5:1). Any image works \u2014 we\u2019ll fit or crop it for you.</p>'
+      + '<div class="ad-crop-stage" hidden><canvas width="' + BANNER_W + '" height="' + BANNER_H + '" class="ad-crop-canvas" aria-label="Banner preview (drag to reposition)"></canvas><span class="ad-pill ad-pill-preview">Sponsored</span></div>'
+      + '<div class="ad-crop-controls" hidden>'
+      + '<div class="ad-seg" role="group" aria-label="Fit mode"><button type="button" data-mode="fill" aria-pressed="true">Fill / Crop</button><button type="button" data-mode="fit" aria-pressed="false">Fit whole image</button></div>'
+      + '<label class="ad-range">Zoom <input type="range" min="1" max="3" step="0.01" value="1" data-k="zoom"></label>'
+      + '<label class="ad-range">Left / Right <input type="range" min="-1" max="1" step="0.01" value="0" data-k="px"></label>'
+      + '<label class="ad-range">Up / Down <input type="range" min="-1" max="1" step="0.01" value="0" data-k="py"></label>'
+      + '<div class="ad-bgs" role="group" aria-label="Background color"><span>Background</span>'
+      + ["#ffffff", "#ffe3ea", "#e6f4ec", "#ff4f7b", "#2e9e5b", "#1f5c3a"].map(function (c, i) { return '<button type="button" class="ad-bg" data-bg="' + c + '" style="background:' + c + '" aria-label="Background ' + c + '" aria-pressed="' + (i === 0) + '"></button>'; }).join("")
+      + "</div><p class=\"ad-crop-tip\">Tip: drag the preview to reposition.</p></div></div>";
+    var canvas = host.querySelector("canvas"), ctx2 = canvas.getContext("2d");
+    var stage = host.querySelector(".ad-crop-stage"), controls = host.querySelector(".ad-crop-controls");
+    var st = { img: null, mode: "fill", zoom: 1, px: 0, py: 0, bg: "#ffffff" };
+    function geom() {
+      var w = st.img.naturalWidth, h = st.img.naturalHeight;
+      var base = st.mode === "fill" ? Math.max(BANNER_W / w, BANNER_H / h) : Math.min(BANNER_W / w, BANNER_H / h);
+      var s = base * st.zoom, dw = w * s, dh = h * s;
+      return { dw: dw, dh: dh, x: (BANNER_W - dw) / 2 + st.px * Math.abs(BANNER_W - dw) / 2, y: (BANNER_H - dh) / 2 + st.py * Math.abs(BANNER_H - dh) / 2 };
+    }
+    function draw() {
+      if (!st.img) return;
+      ctx2.fillStyle = st.bg; ctx2.fillRect(0, 0, BANNER_W, BANNER_H);
+      ctx2.imageSmoothingQuality = "high";
+      var g = geom(); ctx2.drawImage(st.img, g.x, g.y, g.dw, g.dh);
+    }
+    host.querySelector(".ad-file-input").addEventListener("change", function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { alert("Please choose a PNG, JPG or WebP image."); return; }
+      if (f.size > 20 * 1024 * 1024) { alert("That image is over 20 MB. Please choose a smaller one."); return; }
+      var url = URL.createObjectURL(f), img = new Image();
+      img.onload = function () {
+        st.img = img; st.zoom = 1; st.px = 0; st.py = 0;
+        var ratio = img.naturalWidth / img.naturalHeight;
+        setMode(ratio > 3.2 && ratio < 7.5 ? "fill" : "fit");
+        host.querySelectorAll("input[type=range]").forEach(function (r) { r.value = r.getAttribute("data-k") === "zoom" ? 1 : 0; });
+        stage.hidden = false; controls.hidden = false; draw();
+        host.dispatchEvent(new CustomEvent("adimage"));
+      };
+      img.onerror = function () { alert("That image could not be read. Please try another file."); };
+      img.src = url;
+    });
+    function setMode(m) { st.mode = m; host.querySelectorAll(".ad-seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-mode") === m)); }); draw(); }
+    host.querySelectorAll(".ad-seg button").forEach(function (b) { b.addEventListener("click", function () { setMode(b.getAttribute("data-mode")); }); });
+    host.querySelectorAll("input[type=range]").forEach(function (r) { r.addEventListener("input", function () { st[r.getAttribute("data-k")] = Number(r.value); draw(); }); });
+    host.querySelectorAll(".ad-bg").forEach(function (b) { b.addEventListener("click", function () { st.bg = b.getAttribute("data-bg"); host.querySelectorAll(".ad-bg").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); draw(); }); });
+    var drag = null;
+    canvas.addEventListener("pointerdown", function (e) { if (!st.img) return; drag = { x: e.clientX, y: e.clientY, px: st.px, py: st.py }; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var scale = BANNER_W / canvas.getBoundingClientRect().width, g = geom();
+      var rx = Math.abs(BANNER_W - g.dw) / 2, ry = Math.abs(BANNER_H - g.dh) / 2;
+      if (rx > 0) st.px = Math.max(-1, Math.min(1, drag.px + (e.clientX - drag.x) * scale / rx));
+      if (ry > 0) st.py = Math.max(-1, Math.min(1, drag.py + (e.clientY - drag.y) * scale / ry));
+      host.querySelector('[data-k="px"]').value = st.px; host.querySelector('[data-k="py"]').value = st.py;
+      draw();
+    });
+    function endDrag() { drag = null; }
+    canvas.addEventListener("pointerup", endDrag); canvas.addEventListener("pointercancel", endDrag);
+    canvas.style.touchAction = "none";
+    return {
+      hasImage: function () { return !!st.img; },
+      export: function () {
+        draw();
+        var types = ["image/webp", "image/jpeg"], qs = [0.92, 0.85, 0.78, 0.7, 0.62, 0.54, 0.46];
+        for (var t = 0; t < types.length; t++) for (var q = 0; q < qs.length; q++) {
+          var d = canvas.toDataURL(types[t], qs[q]);
+          if (d.indexOf("data:" + types[t]) !== 0) break;
+          if ((d.length - d.indexOf(",") - 1) * 0.75 < MAX_BYTES) return d;
+        }
+        return null;
+      }
+    };
+  }
+
+  // ---------- claim modal ----------
+  var dlg = null;
+  function openClaim(slotId) {
+    var slot = slots && slots[slotId];
+    if (!slot || slot.status !== "available") return;
+    if (!dlg) { dlg = document.createElement("dialog"); dlg.className = "ad-dialog"; document.body.appendChild(dlg); dlg.addEventListener("close", function () { document.documentElement.classList.remove("ad-modal-open"); }); dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); }); }
+    dlg.innerHTML = '<form class="ad-form" novalidate>'
+      + '<div class="ad-form-head"><div><p class="ad-kicker">Claim this ad spot</p><h2 class="ad-form-title">' + esc(slot.name.split(" \u00b7 ")[0]) + "</h2>"
+      + '<p class="ad-form-cov">' + esc(coverage(slot)) + "</p><p class=\"ad-form-place\">" + esc(String(slot.placement).replace(/ \(all 4 levels[^)]*\)/i, "")) + "</p></div>"
+      + '<button type="button" class="ad-x" aria-label="Close">&times;</button></div>'
+      + '<fieldset class="ad-plan"><legend>Billing</legend>'
+      + '<label><input type="radio" name="plan" value="monthly" checked><span><b>Monthly</b> ' + dollars(slot.monthly_cents) + "/mo</span></label>"
+      + '<label><input type="radio" name="plan" value="yearly"><span><b>Yearly</b> ' + dollars(slot.yearly_cents) + '/yr <em class="ad-save">2 months free</em></span></label></fieldset>'
+      + '<div class="ad-policy"><p>\u2705 ' + esc(POLICY_CHARGE) + "</p><p>\u21BA " + esc(POLICY_CANCEL) + "</p></div>"
+      + '<label class="ad-field">Business / Sponsor name<input name="sponsor" maxlength="80" required autocomplete="organization"></label>'
+      + '<label class="ad-field">Contact email<input name="email" type="email" maxlength="254" required autocomplete="email"></label>'
+      + '<label class="ad-field">Click-through link<input name="url" type="url" maxlength="500" required placeholder="https://yourwebsite.com" inputmode="url"></label>'
+      + '<div class="ad-field">Banner graphic<div class="ad-crop-host"></div></div>'
+      + '<p class="ad-err" role="alert" hidden></p>'
+      + '<button type="submit" class="ad-submit">Continue to save card \u2014 $0 today</button>'
+      + '<p class="ad-fine">You\u2019ll add your card on Stripe\u2019s secure page. Nothing is charged until your ad is approved. By continuing you agree to the <a href="/terms/" target="_blank" rel="noopener">Terms</a>.</p></form>';
+    var tool = CropTool(dlg.querySelector(".ad-crop-host"));
+    var form = dlg.querySelector("form"), errEl = dlg.querySelector(".ad-err"), submit = dlg.querySelector(".ad-submit");
+    dlg.querySelector(".ad-x").addEventListener("click", function () { dlg.close(); });
+    function fail(msg) { errEl.textContent = msg; errEl.hidden = false; submit.disabled = false; submit.textContent = "Continue to save card \u2014 $0 today"; }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      errEl.hidden = true;
+      var sponsor = form.sponsor.value.trim(), email = form.email.value.trim(), url = form.url.value.trim();
+      if (!sponsor) return fail("Please enter your business or sponsor name.");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail("Please enter a valid email.");
+      if (!/^https:\/\/[^\s.]+\.[^\s]+$/i.test(url)) return fail("Your link must start with https:// (for example https://yourwebsite.com).");
+      if (!tool.hasImage()) return fail("Please upload your banner graphic.");
+      var image = tool.export();
+      if (!image) return fail("That image could not be compressed under 350 KB. Try a simpler graphic.");
+      submit.disabled = true; submit.textContent = "Saving your spot\u2026";
+      fetch(API + "/ads/claim", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit",
+        body: JSON.stringify({ slot_id: slot.id, plan: form.plan.value, sponsor_name: sponsor, email: email, url: url, image: image }) })
+        .then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
+        .then(function (x) {
+          if (x.d && x.d.ok && x.d.url) { try { sessionStorage.setItem("d1gr_ad_sub", x.d.submission); } catch (e) {} location.href = x.d.url; return; }
+          var code = x.d && x.d.error;
+          if (code === "slot_taken") { fail("Sorry \u2014 someone just reserved this spot. Please pick another open spot."); loadSlots(); return; }
+          if (code === "invalid_url") return fail("Please check your link (it must start with https://).");
+          if (code === "too_many_requests") return fail("Too many attempts. Please wait a bit and try again.");
+          fail((x.d && x.d.message) || "Something went wrong. Please try again.");
+        })
+        .catch(function () { fail("Network error. Please try again."); });
+    });
+    if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+    document.documentElement.classList.add("ad-modal-open");
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-claim]");
+    if (b) { e.preventDefault(); openClaim(b.getAttribute("data-claim")); }
+  });
+
+  window.D1Ads = { decorateTable: decorateTable, CropTool: CropTool, API: API };
+  if (page !== "other") {
+    paintBar();
+    loadLive();
+    if (browseOn()) loadSlots();
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderPage); else renderPage();
+  }
+})();

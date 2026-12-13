@@ -300,6 +300,10 @@
       body.appendChild(tr);
     });
     document.getElementById("rk-empty").hidden = rows.length !== 0;
+    // Sponsor banners (Dec 13, 2026): ads.js places sold banners (and open spots in Ad Browse Mode) between rows.
+    if (window.D1Ads && typeof window.D1Ads.decorateTable === "function") {
+      try { window.D1Ads.decorateTable({ board: board, rows: rows, tbody: body, sortKey: sortKey, sortDir: sortDir, query: query, star: star }); } catch (e) {}
+    }
     var countEl = document.getElementById("rk-count");
     if (countEl) {
       countEl.textContent = "";
