@@ -180,3 +180,9 @@ tr.ad-row.ad-focus .ad-open, .ad-page-slot.ad-focus .ad-open { border-style: sol
 .rk-table tr.ad-row td.ad-cell:has(.ad-slim) { position: relative; height: 46px; padding: 0; }
 .rk-table .ad-slim { position: absolute; left: 10px; right: 10px; top: 5px; width: auto; max-width: none; }
 @media (max-width: 560px) { .rk-table tr.ad-row td.ad-cell:has(.ad-slim) { height: 44px; } }
+
+/* Search Results Exclusive Sponsor (Dec 13, 2026) */
+.ad-search-slot { margin: 0 0 12px; }
+.ad-search-slot[hidden] { display: none; }
+.ad-search-slot .ad-open, .ad-search-slot .ad-taken, .ad-search-slot .ad-banner { max-width: 900px; margin-left: auto; margin-right: auto; }
+#ad-search-slot .ad-open.ad-focus, #ad-search-slot .ad-taken.ad-focus, #ad-search-slot .ad-banner.ad-focus { animation: adFocusPulse 1.2s ease-in-out 3; }

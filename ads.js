@@ -8,7 +8,7 @@
   var KEY = "d1gr_ad_browse";
   var BANNER_W = 1200, BANNER_H = 240; // 5:1
   var MAX_BYTES = 350 * 1024;
-  var EVENT_LABEL = { aa: "All-Around", vt: "Vault", ub: "Bars", bb: "Beam", fx: "Floor", camps: "College Camps", tickets: "College Tickets" };
+  var EVENT_LABEL = { aa: "All-Around", vt: "Vault", ub: "Bars", bb: "Beam", fx: "Floor", camps: "College Camps", tickets: "College Tickets", search: "Search Results" };
   var TIERS = [["star_5", 5], ["star_4_5", 4.5], ["star_4", 4], ["star_3_5", 3.5], ["star_3", 3], ["star_2_5", 2.5], ["star_2", 2], ["star_1_5", 1.5], ["star_1", 1]];
   var POLICY_CANCEL = "Cancel anytime \u2014 your subscription ends at the end of your current billing cycle. No pausing; once your cycle ends, the spot reopens for sale.";
   var POLICY_CHARGE = "$0 charged today. Your card is saved on file and only charged once D1 Gym Recruits approves your ad.";
@@ -69,7 +69,8 @@
 
   // ---------- "Available Sponsorship Spots" list ----------
   var listDlg = null, listOpener = null, slotsWaiters = [];
-  var LIST_GROUPS = [["aa", "All-Around"], ["vt", "Vault"], ["ub", "Bars"], ["bb", "Beam"], ["fx", "Floor"], ["page", "Page Top Banners"]];
+  var SEARCH_COV = "Every name search across all 4 level tabs &amp; all 5 events";
+  var LIST_GROUPS = [["search", "Marquee Placement"], ["aa", "All-Around"], ["vt", "Vault"], ["ub", "Bars"], ["bb", "Beam"], ["fx", "Floor"], ["page", "Page Top Banners"]];
   function whenSlots(cb) {
     if (slots) { cb(); return; }
     slotsWaiters.push(cb);
@@ -93,11 +94,11 @@
     LIST_GROUPS.forEach(function (g) {
       var list = avail.filter(function (s) { return g[0] === "page" ? (s.event === "camps" || s.event === "tickets") : s.event === g[0]; });
       if (!list.length) return;
-      h += '<p class="ad-picker-group">' + g[1] + (g[0] === "page" ? "" : ' <span>(all 4 level tabs)</span>') + "</p>";
+      h += '<p class="ad-picker-group">' + g[1] + (g[0] === "page" ? "" : g[0] === "search" ? ' <span>(all 4 level tabs &amp; all 5 events)</span>' : ' <span>(all 4 level tabs)</span>') + "</p>";
       list.forEach(function (s) {
         var pg = s.event === "camps" || s.event === "tickets";
         h += '<button type="button" class="ad-pick" data-goto="' + esc(s.id) + '">'
-          + '<span class="ad-pick-main"><b>' + esc(s.name.split(" \u00b7 ")[0]) + "</b><span>" + (pg ? esc(coverage(s)) : esc(EVENT_LABEL[s.event]) + " board \u00b7 All 4 level tabs") + "</span></span>"
+          + '<span class="ad-pick-main"><b>' + esc(s.name.split(" \u00b7 ")[0]) + "</b><span>" + (s.event === "search" ? SEARCH_COV : pg ? esc(coverage(s)) : esc(EVENT_LABEL[s.event]) + " board \u00b7 All 4 level tabs") + "</span></span>"
           + '<span class="ad-pick-price"><b>' + dollars(s.monthly_cents) + "</b>/mo<br>" + dollars(s.yearly_cents) + "/yr</span></button>";
       });
     });
@@ -133,16 +134,19 @@
   }
 
   // ---------- jump to a spot ----------
-  function slotEvent(id) { return id.indexOf("page_") === 0 ? id.slice(5) : id.split("_")[0]; }
+  function slotEvent(id) { return id === "search_exclusive" ? "search" : id.indexOf("page_") === 0 ? id.slice(5) : id.split("_")[0]; }
   function goToSlot(id) {
     var ev = slotEvent(id);
+    var wasBrowse = browseOn();
     try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
     if (ev === "camps" || ev === "tickets") {
       if (page !== ev) { location.href = "/college-" + ev + "/?advertise=1&focus=" + encodeURIComponent(id); return; }
+    } else if (ev === "search") {
+      if (page !== "rankings") { location.href = "/?advertise=1&focus=" + encodeURIComponent(id); return; }
     } else {
       if (page !== "rankings") { location.href = "/?" + (ev !== "aa" ? "event=" + ev + "&" : "") + "advertise=1&focus=" + encodeURIComponent(id); return; }
     }
-    if (!browseOn()) setBrowse(true); else paintBar();
+    if (!wasBrowse) setBrowse(true); else { paintBar(); rerender(); }
     focusWhenReady(id, 0);
   }
   function currentBoard() {
@@ -160,7 +164,7 @@
     var rankAsc = rankTh && rankTh.closest("th").getAttribute("aria-sort") === "ascending";
     var starsDesc = starsTh && starsTh.closest("th").getAttribute("aria-sort") === "descending";
     if (!rankAsc && !starsDesc && rankTh) rankTh.click();
-    if (currentBoard() !== ev) { var t = document.querySelector("#rk-board-tabs button[data-board='" + ev + "']"); if (t) t.click(); }
+    if (ev !== "search" && currentBoard() !== ev) { var t = document.querySelector("#rk-board-tabs button[data-board='" + ev + "']"); if (t) t.click(); }
   }
   function findSpot(id) {
     return document.querySelector('.ad-open[data-slot="' + id + '"], .ad-taken') && (document.querySelector('.ad-open[data-slot="' + id + '"]') || document.querySelector("#ad-page-slot .ad-taken"));
@@ -168,7 +172,7 @@
   function focusWhenReady(id, tries) {
     var ev = slotEvent(id);
     if (page === "rankings" && tries === 0) prepareRankings(ev);
-    var el = page === "rankings" ? document.querySelector('.ad-open[data-slot="' + id + '"]') : document.querySelector("#ad-page-slot .ad-open, #ad-page-slot .ad-taken, #ad-page-slot .ad-banner");
+    var el = page === "rankings" ? (document.querySelector('.ad-open[data-slot="' + id + '"]') || (id === "search_exclusive" ? document.querySelector('#ad-search-slot .ad-taken, #ad-search-slot .ad-banner') : null)) : document.querySelector("#ad-page-slot .ad-open, #ad-page-slot .ad-taken, #ad-page-slot .ad-banner");
     if (!el) {
       if (tries < 40) { setTimeout(function () { focusWhenReady(id, tries + 1); }, 150); return; }
       if (page === "rankings") prepareRankings(ev);
@@ -220,14 +224,17 @@
       + '<span class="ad-pill">Sponsored</span></a>';
   }
   function coverage(slot) {
+    if (slot.event === "search") return "";
     if (slot.event === "camps" || slot.event === "tickets") return "Top of the " + EVENT_LABEL[slot.event] + " page";
     return EVENT_LABEL[slot.event] + " board";
   }
   function placeText(slot) {
+    if (slot.event === "search") return "";
     var t = String(slot.placement || "").replace(/ \(all 4 levels[^)]*\)/i, "");
     return t === coverage(slot) ? "" : t;
   }
   function levelsBadge(slot) {
+    if (slot.event === "search") return '<span class="ad-levels">\u2713 Appears under <b>every name search</b> across all 4 level tabs &amp; all 5 events</span>';
     if (slot.event === "camps" || slot.event === "tickets") return "";
     return '<span class="ad-levels">\u2713 Includes this spot across <b>all 4 level tabs</b>: Sr Elite, Jr Elite, L10 &amp; L9</span>';
   }
@@ -249,6 +256,12 @@
     var page = slot.event === "camps" || slot.event === "tickets";
     var short = page ? (slot.event === "camps" ? "College Camps top banner" : "College Tickets top banner") : slot.name.split(" · ")[0].replace(/ Banner$/, "");
     var price = dollars(slot.monthly_cents) + "/mo";
+    if (slot.id === "search_exclusive") {
+      return '<button type="button" class="ad-slim ad-slim-search" data-claim="search_exclusive" aria-label="Sponsor every name search: Search Results Exclusive Sponsor, ' + price + '">'
+        + '<span class="ad-slim-long">Sponsor every name search \u00b7 Search Results Exclusive (' + price + ')</span>'
+        + '<span class="ad-slim-short">Sponsor every search \u00b7 ' + price + '</span>'
+        + '<span class="ad-slim-arrow" aria-hidden="true">\u2192</span></button>';
+    }
     return '<button type="button" class="ad-slim" data-claim="' + esc(slot.id) + '" aria-label="Sponsor this spot: ' + esc(slot.name) + ', ' + price + '">'
       + '<span class="ad-slim-long">Sponsor this spot · ' + esc(short) + " (" + price + ')</span>'
       + '<span class="ad-slim-short">Sponsor this spot · ' + price + "</span>"
@@ -275,7 +288,8 @@
     lastCtx = ctx;
     var tbody = ctx.tbody;
     Array.prototype.slice.call(tbody.querySelectorAll("tr.ad-row")).forEach(function (r) { r.remove(); });
-    if (ctx.query) return;
+    renderSearchTop(ctx);
+    if (ctx.query) { placeSearchRow(ctx); return; }
     var rankOrder = ctx.sortKey === "rank" && ctx.sortDir === "asc";
     var starOrder = ctx.sortKey === "stars" && ctx.sortDir === "desc";
     if (!rankOrder && !starOrder) return;
@@ -303,6 +317,40 @@
       shown.push(tr);
     });
     watch(shown);
+  }
+
+  // Search Results Exclusive Sponsor: in Sponsor Browse Mode, a full card right above the rankings table.
+  function renderSearchTop(ctx) {
+    if (page !== "rankings") return;
+    var wrap = document.querySelector(".rk-table-wrap");
+    if (!wrap) return;
+    var box = document.getElementById("ad-search-slot");
+    if (!box) { box = document.createElement("div"); box.id = "ad-search-slot"; box.className = "ad-search-slot"; wrap.parentNode.insertBefore(box, wrap); }
+    var html = "";
+    if (browseOn() && !ctx.query) {
+      var ad = live && live.search_exclusive;
+      html = ad ? bannerHtml(ad) : (slots && slots.search_exclusive ? openHtml(slots.search_exclusive) : "");
+    }
+    if (box.innerHTML !== html) box.innerHTML = html;
+    box.hidden = !html;
+    if (html) watch([box]);
+  }
+
+  // During a name search: the exclusive spot sits right under the matching athlete(s), or after the 3rd match when there are more.
+  function placeSearchRow(ctx) {
+    var tbody = ctx.tbody;
+    var n = ctx.rows ? ctx.rows.length : 0;
+    if (!n) return;
+    var trs = Array.prototype.slice.call(tbody.children).filter(function (tr) { return !tr.classList.contains("ad-row"); });
+    var idx = Math.min(n, 3) - 1;
+    if (!trs[idx] || trs.length < n) return;
+    var html = slotContent("search_exclusive");
+    if (!html) return;
+    var tr = document.createElement("tr");
+    tr.className = "ad-row ad-row-search";
+    tr.innerHTML = '<td colspan="3" class="ad-cell">' + html + "</td>";
+    trs[idx].after(tr);
+    watch([tr]);
   }
 
   function renderPage() {
@@ -460,7 +508,7 @@
 
     // "Look at other options": in-modal picker of every currently available spot. Switching keeps whatever the advertiser already typed or uploaded.
     var otherBtn = dlg.querySelector(".ad-other-btn"), picker = dlg.querySelector(".ad-picker");
-    var GROUPS = [["aa", "All-Around"], ["vt", "Vault"], ["ub", "Bars"], ["bb", "Beam"], ["fx", "Floor"], ["page", "Page Top Banners"]];
+    var GROUPS = [["search", "Marquee Placement"], ["aa", "All-Around"], ["vt", "Vault"], ["ub", "Bars"], ["bb", "Beam"], ["fx", "Floor"], ["page", "Page Top Banners"]];
     function pickerHtml() {
       var avail = Object.keys(slots || {}).map(function (k) { return slots[k]; }).filter(function (s) { return s.status === "available"; }).sort(function (a, b) { return a.sort - b.sort; });
       var h = '<div class="ad-picker-head"><strong>Open sponsorship spots (' + avail.length + ')</strong><button type="button" class="ad-picker-close">Back to form</button></div>';
@@ -471,7 +519,7 @@
         list.forEach(function (s) {
           var page = s.event === "camps" || s.event === "tickets";
           h += '<button type="button" class="ad-pick' + (s.id === current.id ? " is-current" : "") + '" data-pick="' + esc(s.id) + '"' + (s.id === current.id ? ' aria-current="true"' : "") + '>'
-            + '<span class="ad-pick-main"><b>' + esc(s.name.split(" \u00b7 ")[0]) + "</b><span>" + (page ? esc(coverage(s)) : esc(EVENT_LABEL[s.event]) + " board \u00b7 All 4 level tabs") + (s.id === current.id ? " \u00b7 <em>Selected</em>" : "") + "</span></span>"
+            + '<span class="ad-pick-main"><b>' + esc(s.name.split(" \u00b7 ")[0]) + "</b><span>" + (s.event === "search" ? SEARCH_COV : page ? esc(coverage(s)) : esc(EVENT_LABEL[s.event]) + " board \u00b7 All 4 level tabs") + (s.id === current.id ? " \u00b7 <em>Selected</em>" : "") + "</span></span>"
             + '<span class="ad-pick-price"><b>' + dollars(s.monthly_cents) + "</b>/mo<br>" + dollars(s.yearly_cents) + "/yr</span></button>";
         });
       });
