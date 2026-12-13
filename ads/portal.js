@@ -20,9 +20,9 @@
     try { var u = new URL(location.href); keys.forEach(function (k) { u.searchParams.delete(k); }); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (e) {}
   }
   function statusBadge(a) {
-    if (a.status === "active" && a.cancel_at_period_end) return '<span class="ap-badge b-canceling">Canceling at period end</span>';
+    if (a.status === "active" && a.cancel_at_period_end) return '<span class="ap-badge b-canceling">Canceling at period end</span>' + (a.comped ? '<span class="ap-badge" style="background:#ff4f7b;color:#fff;margin-left:6px">Free</span>' : "");
     var m = { active: ["b-active", "Live"], pending_approval: ["b-pending", "Pending approval"], declined: ["", "Declined"], ended: ["", "Ended"], withdrawn: ["", "Withdrawn"], conflict: ["", "Spot taken"] }[a.status] || ["", a.status];
-    return '<span class="ap-badge ' + m[0] + '">' + esc(m[1]) + (a.status === "active" && a.sub_status === "past_due" ? " · payment issue" : "") + "</span>";
+    return '<span class="ap-badge ' + m[0] + '">' + esc(m[1]) + (a.status === "active" && a.sub_status === "past_due" ? " · payment issue" : "") + "</span>" + (a.comped && a.status === "active" ? '<span class="ap-badge" style="background:#ff4f7b;color:#fff;margin-left:6px">Free</span>' : "");
   }
   function setupLogin(scope, after) {
     $("ap-login").hidden = false; $("ap-dash").hidden = true;
@@ -76,8 +76,9 @@
       + '<p class="ap-small">' + esc(a.placement) + "</p></div>" + statusBadge(a) + "</div>"
       + '<div class="ap-preview"><img src="' + esc(a.image) + '" alt="Your banner"><span class="ad-pill">Advertisement</span></div>'
       + '<div class="ap-meta"><div><b>Advertiser</b>' + esc(a.sponsor_name) + '</div><div><b>Link</b><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.url) + "</a></div>"
-      + "<div><b>Plan</b>" + (a.plan === "yearly" ? "Yearly " + dollars(a.price_cents) + "/yr" : "Monthly " + dollars(a.price_cents) + "/mo") + "</div>"
+      + "<div><b>Plan</b>" + (a.comped ? "Complimentary — $0, never charged" : a.plan === "yearly" ? "Yearly " + dollars(a.price_cents) + "/yr" : "Monthly " + dollars(a.price_cents) + "/mo") + "</div>"
       + "<div><b>Billing</b>" + esc(end) + "</div><div><b>Clicks</b>" + (a.clicks || 0) + "</div><div><b>Impressions</b>" + (a.impressions || 0) + "</div></div>";
+    if (a.comped && live && !a.cancel_at_period_end) h += '<p class="ap-small"><strong>This advertising spot is complimentary — you will not be charged.</strong> You can still update the graphic or link, or cancel anytime.</p>';
     if (a.status === "pending_approval") h += '<p class="ap-small"><strong>$0 charged so far.</strong> Your card is only charged once we approve your ad.</p>';
     if (a.status === "declined" && a.note) h += '<p class="ap-small"><strong>Note:</strong> ' + esc(a.note) + "</p>";
     if (a.cancel_at_period_end && live) h += '<p class="ap-small"><strong>Your ad will stay live through ' + esc(fmtDate(a.current_period_end)) + ", then end automatically and the spot will reopen.</strong></p>";

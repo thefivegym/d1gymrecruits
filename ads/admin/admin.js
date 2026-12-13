@@ -70,13 +70,14 @@
       + (a.note ? '<p class="ap-small"><strong>Note:</strong> ' + esc(a.note) + "</p>" : "")
       + '<input class="ap-note" data-note maxlength="500" placeholder="Optional note to the advertiser (sent if you decline)">'
       + '<div class="ap-actions"><button type="button" class="ap-btn ap-btn-green" data-act="approve">' + (upd ? "Approve update" : "Approve &amp; charge card") + "</button>"
+      + (upd ? "" : '<button type="button" class="ap-btn ap-btn-sm" style="background:#ff4f7b;color:#fff;border-color:#ff4f7b" data-act="approve-free" title="Complimentary: $0 forever, card never charged">Approve Free</button>')
       + '<button type="button" class="ap-btn ap-btn-danger" data-act="decline">Decline' + (upd ? " update" : " ($0 charged)") + "</button></div>"
       + '<p class="ap-msg" data-msg role="status"></p></article>';
   }
   function render() {
     var d = data;
     var active = d.slots.filter(function (s) { return s.ad && s.ad.status === "active"; });
-    var mrr = active.reduce(function (t, s) { return t + (s.ad.plan === "yearly" ? s.ad.price_cents / 12 : s.ad.price_cents); }, 0);
+    var mrr = active.reduce(function (t, s) { if (s.ad.comped) return t; return t + (s.ad.plan === "yearly" ? s.ad.price_cents / 12 : s.ad.price_cents); }, 0);
     var full = d.slots.reduce(function (t, s) { return t + s.monthly_cents; }, 0);
     var clicks = active.reduce(function (t, s) { return t + (s.ad.clicks || 0); }, 0);
     $("ap-stats").innerHTML = [["" + d.pending.length, "Pending approvals"], [active.length + " / " + d.slots.length, "Slots live"], [dollars(Math.round(mrr)), "Monthly revenue (yearly ÷ 12)"], [dollars(full), "Full sell-out / month"], ["" + clicks, "Clicks on live ads"]]
@@ -89,7 +90,7 @@
           var ad = s.ad;
           return '<tr data-slot="' + esc(s.id) + '"><td>' + esc(s.name.split(" · ")[0]) + "</td><td>" + slotStatus(s)
             + (ad && ad.cancel_at_period_end ? '<div class="ap-small">ends ' + fmtDate(ad.current_period_end) + "</div>" : "") + (ad && ad.status === "active" && !ad.cancel_at_period_end ? '<div class="ap-small">renews ' + fmtDate(ad.current_period_end) + "</div>" : "") + "</td>"
-            + "<td>" + (ad ? esc(ad.sponsor_name) + '<div class="ap-small">' + esc(ad.email) + "</div>" : "—") + "</td><td>" + (ad && ad.status === "active" ? ad.clicks : "—") + "</td>"
+            + "<td>" + (ad ? esc(ad.sponsor_name) + (ad.comped ? '<span class="ap-badge" style="background:#ff4f7b;color:#fff;margin-left:6px">Free</span>' : "") + '<div class="ap-small">' + esc(ad.email) + "</div>" : "—") + "</td><td>" + (ad && ad.status === "active" ? ad.clicks : "—") + "</td>"
             + '<td>$<input class="ap-price" data-m type="number" min="1" step="1" value="' + s.monthly_cents / 100 + '"></td>'
             + '<td>$<input class="ap-price" data-y type="number" min="1" step="1" value="' + s.yearly_cents / 100 + '"></td>'
             + '<td><button type="button" class="ap-btn ap-btn-sm ap-btn-ghost" data-act="price">Save price</button>'
@@ -98,7 +99,7 @@
         }).join("") + "</tbody></table></div></div>";
     }).join("");
     $("ap-recent").innerHTML = d.recent.length ? '<div class="ap-table-wrap"><table class="ap-table"><thead><tr><th>Slot</th><th>Advertiser</th><th>Status</th><th>Updated</th><th>Note</th></tr></thead><tbody>'
-      + d.recent.map(function (a) { return "<tr><td>" + esc(a.slot_name) + "</td><td>" + esc(a.sponsor_name) + '<div class="ap-small">' + esc(a.email) + "</div></td><td>" + statusBadge(a) + "</td><td>" + fmtDate(a.ended_at || a.created_at) + "</td><td>" + esc(a.note || "") + "</td></tr>"; }).join("")
+      + d.recent.map(function (a) { return "<tr><td>" + esc(a.slot_name) + "</td><td>" + esc(a.sponsor_name) + '<div class="ap-small">' + esc(a.email) + "</div></td><td>" + statusBadge(a) + (a.comped ? '<span class="ap-badge" style="background:#ff4f7b;color:#fff;margin-left:6px">Free</span>' : "") + "</td><td>" + fmtDate(a.ended_at || a.created_at) + "</td><td>" + esc(a.note || "") + "</td></tr>"; }).join("")
       + "</tbody></table></div>" : '<p class="ap-empty">No history yet.</p>';
   }
   function load() {
@@ -118,14 +119,16 @@
     var b = e.target.closest && e.target.closest("[data-act]");
     if (!b) return;
     var act = b.getAttribute("data-act");
-    if (act === "approve" || act === "decline") {
+    if (act === "approve" || act === "approve-free" || act === "decline") {
+      var free = act === "approve-free"; if (free) act = "approve";
       var card = b.closest("[data-id]"), id = card.getAttribute("data-id"), msg = card.querySelector("[data-msg]");
-      if (act === "approve" && !confirm("Approve this ad?" + (card.querySelector(".b-pending") ? " This charges their card now and puts the ad live." : " The new version goes live right away."))) return;
+      if (free && !confirm("Approve this ad for FREE?\n\nIt goes live now as a complimentary ad: $0 forever, their card is never charged. The advertiser is emailed that it is complimentary.")) return;
+      if (act === "approve" && !free && !confirm("Approve this ad?" + (card.querySelector(".b-pending") ? " This charges their card now and puts the ad live." : " The new version goes live right away."))) return;
       if (act === "decline" && !confirm("Decline this " + (card.querySelector(".b-pending") ? "ad? $0 is charged and the spot reopens." : "update? The current ad stays live."))) return;
       card.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
       msg.textContent = act === "approve" ? "Approving…" : "Declining…";
-      call("POST", "/ads/admin/" + act, { ad_id: id, note: card.querySelector("[data-note]").value.trim() }).then(function (d) {
-        if (d.ok) { notice(act === "approve" ? "Approved — it's live and the advertiser was emailed." : "Declined — the advertiser was emailed."); load(); }
+      call("POST", "/ads/admin/" + act, { ad_id: id, free: free, note: card.querySelector("[data-note]").value.trim() }).then(function (d) {
+        if (d.ok) { notice(act === "approve" ? (free ? "Approved FREE — it's live ($0, never charged) and the advertiser was emailed." : "Approved — it's live and the advertiser was emailed.") : "Declined — the advertiser was emailed."); load(); }
         else { card.querySelectorAll("button").forEach(function (x) { x.disabled = false; }); msg.textContent = (d.error === "charge_failed" ? "Card charge failed: " : "Error: ") + (d.message || d.error || "unknown"); }
       });
     } else if (act === "price") {
