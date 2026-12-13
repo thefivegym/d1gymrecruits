@@ -63,7 +63,7 @@
     }
     if (setup === "canceled" && sub) {
       return call("POST", "/ads/release", { submission: sub }).then(function () {
-        notice("Checkout canceled — nothing was saved or charged, and the spot was released. <a href=\"/?advertise=1\">Browse open ad spots →</a>", true);
+        notice("Checkout canceled — nothing was saved or charged, and the spot was released. <a href=\"/?advertise=1\">Browse open sponsorship spots →</a>", true);
       });
     }
     return Promise.resolve();
@@ -103,7 +103,7 @@
       $("ap-login").hidden = true; $("ap-dash").hidden = false;
       $("ap-who").textContent = "Logged in as " + d.email;
       ads = d.ads || [];
-      $("ap-ads").innerHTML = ads.length ? ads.map(adCard).join("") : '<div class="ap-card"><p>No ads on this email yet. <a href="/?advertise=1">Browse open ad spots →</a></p></div>';
+      $("ap-ads").innerHTML = ads.length ? ads.map(adCard).join("") : '<div class="ap-card"><p>No sponsorships on this email yet. <a href="/?advertise=1">Browse open sponsorship spots →</a></p></div>';
     });
   }
 
