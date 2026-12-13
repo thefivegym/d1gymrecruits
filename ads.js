@@ -251,7 +251,7 @@
   function bannerHtml(ad) {
     return '<a class="ad-banner" href="' + esc(ad.click) + '" target="_blank" rel="sponsored noopener noreferrer" data-ad-id="' + esc(ad.id) + '" data-ad-slot="' + esc(ad.slot_id) + '" aria-label="Advertisement: ' + esc(ad.sponsor) + '">'
       + '<img src="' + esc(ad.image) + '" width="' + BANNER_W + '" height="' + BANNER_H + '" alt="' + esc(ad.sponsor) + '" loading="lazy" decoding="async">'
-      + '<span class="ad-pill">Advertisement</span></a>';
+      + '</a>';
   }
   function coverage(slot) {
     if (slot.event === "search") return "";
@@ -440,7 +440,7 @@
     host.innerHTML = '<div class="ad-crop">'
       + '<p class="ad-crop-hint"><span class="ad-size-label">Recommended size: 1200 × 240 px (5:1 ratio · PNG, JPG, or WebP)</span><br>Build your graphic to this size for the crispest result. Uploaded a different size? We\u2019ll fit or crop it automatically.</p>'
       + '<label class="ad-file"><input type="file" accept="image/png,image/jpeg,image/webp" class="ad-file-input"><span class="ad-file-btn">Upload your banner (PNG, JPG or WebP)</span></label>'
-      + '<div class="ad-crop-stage" hidden><canvas width="' + BANNER_W + '" height="' + BANNER_H + '" class="ad-crop-canvas" aria-label="Banner preview (drag to reposition)"></canvas><span class="ad-pill ad-pill-preview">Advertisement</span></div>'
+      + '<div class="ad-crop-stage" hidden><canvas width="' + BANNER_W + '" height="' + BANNER_H + '" class="ad-crop-canvas" aria-label="Banner preview (drag to reposition)"></canvas></div>'
       + '<div class="ad-crop-controls" hidden>'
       + '<div class="ad-seg" role="group" aria-label="Fit mode"><button type="button" data-mode="fill" aria-pressed="true">Fill / Crop</button><button type="button" data-mode="fit" aria-pressed="false">Fit whole image</button></div>'
       + '<label class="ad-range">Zoom <input type="range" min="1" max="3" step="0.01" value="1" data-k="zoom"></label>'
