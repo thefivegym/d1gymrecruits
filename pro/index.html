@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/fonts/body-var.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/pro/pro.css?v=20261212layout1">
+<link rel="stylesheet" href="/pro/pro.css?v=20261212crop1">
 </head>
 <body>
 <header class="pp-header">
@@ -166,6 +166,12 @@
               <label class="pp-field pp-span2"><span>School name</span><input type="text" id="crest-college" maxlength="40" placeholder="Type her college"></label>
               <label class="pp-field pp-span2"><span>Class of</span>
                 <select id="crest-class"><option>2027</option><option selected>2028</option><option>2029</option><option>2030</option><option>2031</option><option>2032</option><option value="">Hide year</option></select></label>
+              <div class="pp-field pp-span2"><span id="crest-style-label">Style</span>
+                <div class="pp-seg pp-seg-pos pp-seg-style" id="crest-style" role="group" aria-labelledby="crest-style-label">
+                  <button type="button" data-style="badge" aria-selected="true">Badge<em>Shield crest</em></button>
+                  <button type="button" data-style="bar" aria-selected="false">Bar<em>Across the photo</em></button>
+                </div>
+              </div>
               <div class="pp-field pp-span2"><span id="crest-pos-label">Position</span>
                 <div class="pp-seg pp-seg-eq3 pp-seg-pos" id="crest-pos" role="group" aria-labelledby="crest-pos-label">
                   <button type="button" data-pos="left" aria-selected="true">Left</button>
@@ -173,7 +179,7 @@
                   <button type="button" data-pos="reset" aria-selected="false">Reset</button>
                 </div>
               </div>
-              <div class="pp-field pp-span2"><span id="crest-size-label">Size</span>
+              <div class="pp-field pp-span2"><span id="crest-size-label">Size <output class="pp-size-val" id="crest-size-val">100%</output></span>
                 <div class="pp-seg pp-seg-eq3 pp-seg-pos" id="crest-size" role="group" aria-labelledby="crest-size-label">
                   <button type="button" data-size="s" aria-selected="false">Small</button>
                   <button type="button" data-size="m" aria-selected="true">Medium</button>
@@ -195,7 +201,8 @@
           <p class="pp-hint" id="photo-hint" hidden>No photo yet — upload her action shot to see it behind her ranking.</p>
           <label class="pp-range"><span>Photo zoom <output id="zoom-out">100%</output></span>
             <input type="range" id="photo-zoom" min="50" max="300" step="1" value="100"></label>
-          <div class="pp-fine"><button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="photo-reset">Reset Photo</button><span class="pp-hint">Or drag and pinch right on the card preview.</span></div>
+          <div class="pp-fine pp-fine-crop"><button type="button" class="pp-btn pp-btn-deep pp-btn-sm" id="photo-crop">Crop Photo</button><button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="photo-reset">Reset Photo</button></div>
+          <p class="pp-hint pp-photo-tip">Crop Photo frames her in the 9:16 Story with your layout's stats shown. Or drag and pinch right on the card.</p>
         </div>
 
         <div class="pp-ctl">
@@ -212,9 +219,10 @@
       </div>
 
       <div class="pp-preview">
-        <div class="pp-canvas-wrap" id="studio-stage"><canvas id="studio-canvas" width="1080" height="1920" aria-label="Story card preview"></canvas><div class="pp-crest-handle" id="crest-handle" role="button" tabindex="0" aria-label="Move the Commit / Signed crest. Drag, or use arrow keys." hidden><span class="pp-crest-ring" id="crest-ring"></span></div><span class="pp-drag-hint" id="drag-hint" hidden aria-hidden="true">Drag to move · Pinch to zoom</span></div>
+        <div class="pp-canvas-wrap" id="studio-stage"><canvas id="studio-canvas" width="1080" height="1920" aria-label="Story card preview"></canvas><div class="pp-crest-handle" id="crest-handle" role="button" tabindex="0" aria-label="Move the Commit / Signed crest. Drag, or use arrow keys." hidden><span class="pp-crest-ring" id="crest-ring"><span class="pp-crest-grip" id="crest-grip" title="Drag to resize" aria-hidden="true"></span></span></div><span class="pp-drag-hint" id="drag-hint" hidden aria-hidden="true">Drag to move · Pinch to zoom</span></div>
         <div class="pp-frame-bar" id="frame-bar" hidden>
           <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="frame-reset">Reset Photo</button>
+          <button type="button" class="pp-btn pp-btn-deep pp-btn-sm" id="frame-crop">Crop Photo</button>
           <span class="pp-frame-vals" id="frame-vals">Zoom 100%</span>
         </div>
         <p class="pp-frame-tip" id="frame-tip" hidden>Drag the photo on the card to move it · pinch or scroll to zoom</p>
@@ -295,6 +303,34 @@
   </div>
 </div>
 
-<script src="/pro/pro.js?v=20261212layout1" defer></script>
+<div class="pp-modal pp-crop-modal" id="crop-modal" hidden>
+  <div class="pp-modal-backdrop" id="crop-backdrop"></div>
+  <div class="pp-modal-card pp-crop-card" role="dialog" aria-modal="true" aria-labelledby="crop-title">
+    <div class="pp-modal-head">
+      <h2 id="crop-title">Crop Photo</h2>
+      <button type="button" class="pp-modal-x" id="crop-close" aria-label="Close crop photo">&times;</button>
+    </div>
+    <div class="pp-modal-body pp-crop-body">
+      <div class="pp-crop-stage" id="crop-stage"><canvas id="crop-canvas" width="540" height="960" aria-label="Crop preview in the 9:16 Story frame"></canvas><span class="pp-crop-tag" id="crop-tag">Bottom Stats guides</span></div>
+      <label class="pp-range pp-crop-range"><span>Zoom <output id="crop-zoom-out">100%</output></span>
+        <input type="range" id="crop-zoom" min="50" max="400" step="1" value="100"></label>
+      <div class="pp-crop-tools">
+        <div class="pp-seg pp-crop-mode" id="crop-mode" role="group" aria-label="Fill or fit the photo">
+          <button type="button" data-mode="fill" aria-selected="true">Fill</button>
+          <button type="button" data-mode="fit" aria-selected="false">Fit</button>
+        </div>
+        <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="crop-rotate">Rotate 90&deg;</button>
+        <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="crop-reset">Reset</button>
+      </div>
+      <p class="pp-crop-hint">Drag to move &middot; pinch or scroll to zoom. Shaded areas show where her stats sit.</p>
+      <div class="pp-crop-actions">
+        <button type="button" class="pp-btn pp-btn-ghost" id="crop-cancel">Cancel</button>
+        <button type="button" class="pp-btn pp-btn-pink" id="crop-apply">Apply Crop</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/pro/pro.js?v=20261212crop1" defer></script>
 </body>
 </html>

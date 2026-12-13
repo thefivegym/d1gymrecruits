@@ -370,3 +370,29 @@ button, input, select, textarea { font: inherit; color: var(--ink); }
 .pp-tips li { counter-increment: tip; position: relative; padding-left: 34px; font-size: .88rem; line-height: 1.35; color: var(--deep); }
 .pp-tips li::before { content: counter(tip); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--pink); color: #fff; font-weight: 800; font-size: .8rem; display: grid; place-items: center; }
 .pp-tips li b { color: var(--pink); }
+
+/* Crop Photo modal, feathered photo edges, crest pinch-resize + Badge/Bar style (Dec 12, 2026) */
+.pp-fine-crop { flex-wrap: wrap; }
+.pp-photo-tip { margin: 6px 0 0; }
+.pp-frame-bar .pp-frame-vals { margin-left: auto; }
+.pp-preview { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+.pp-frame-tip { margin-bottom: 4px; }
+.pp-seg-style button { padding: 9px 6px; }
+.pp-size-val { font-weight: 800; color: var(--pink); margin-left: 4px; }
+.pp-crest-grip { position: absolute; right: -11px; bottom: -11px; width: 20px; height: 20px; border-radius: 50%; background: #ff4f7b; border: 3px solid #fff; box-shadow: 0 0 0 1.5px #2e9e5b; cursor: nwse-resize; display: none; pointer-events: auto; box-sizing: border-box; }
+@media (hover: hover) and (pointer: fine) {
+  .pp-crest-handle:hover .pp-crest-grip, .pp-crest-handle.is-dragging .pp-crest-grip, .pp-crest-handle:focus-visible .pp-crest-grip { display: block; }
+}
+.pp-crop-card { max-width: 430px; }
+.pp-crop-body { padding: 10px 14px 14px; }
+.pp-crop-stage { position: relative; margin: 0 auto; height: min(50vh, 520px); height: min(50dvh, 520px); aspect-ratio: 9 / 16; max-width: 100%; border-radius: 18px; overflow: hidden; border: 3px solid var(--pink); box-shadow: 0 0 0 3px var(--green); background: var(--deep); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.pp-crop-stage.is-grabbing { cursor: grabbing; }
+.pp-crop-stage canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
+.pp-crop-tag { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); background: rgba(31,92,58,.85); color: #fff; border: 1.5px solid #ff4f7b; border-radius: 999px; padding: 4px 10px; font-size: .66rem; font-weight: 800; letter-spacing: .02em; white-space: nowrap; pointer-events: none; }
+.pp-crop-range { display: block; margin: 12px 0 0; }
+.pp-crop-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin-top: 10px; }
+.pp-crop-mode { margin: 0; min-width: 132px; }
+.pp-crop-mode button { padding: 7px 10px; }
+.pp-crop-hint { text-align: center; font-size: .74rem; color: var(--muted); font-weight: 700; margin: 8px 0 0; }
+.pp-crop-actions { display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; margin-top: 12px; }
+.pp-btn:disabled { opacity: .5; cursor: not-allowed; }

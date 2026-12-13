@@ -360,7 +360,7 @@
 
   // ---------- State ----------
   var state = { tab: "studio", profileId: null, claimAthlete: null, method: "ig", code: "", claimPhoto: "", claimShot: "",
-    studio: { id: null, type: "photo", board: "full", theme: "d1", school: "", sample: true, zoom: 100, posy: 50, posx: 50, status: "C", college: "", classYear: "2028", commitPhoto: false, crest: "off", crestPos: "left", collegeCustom: false, layout: "bottom", crestAt: null, crestSize: "m" } };
+    studio: { id: null, type: "photo", board: "full", theme: "d1", school: "", sample: true, zoom: 100, posy: 50, posx: 50, status: "C", college: "", classYear: "2028", commitPhoto: false, crest: "off", crestPos: "left", collegeCustom: false, layout: "bottom", crestAt: null, crestSize: "m", crestScale: 1, crestStyle: "badge" } };
   var pickers = {};
 
   // ---------- Tab 3: Pro Story Studio — canvas renderer ----------
@@ -469,12 +469,39 @@
     rrect(ctx, 44, 44, W - 88, H - 88, 40); ctx.lineWidth = 3; ctx.strokeStyle = t.light ? "#f6c4d1" : t.accent; ctx.globalAlpha = t.light ? 1 : 0.7; ctx.stroke();
     rrect(ctx, 56, 56, W - 112, H - 112, 30); ctx.lineWidth = 2; ctx.strokeStyle = t.light ? "#bfe3cd" : "rgba(255,255,255,.35)"; ctx.globalAlpha = 1; ctx.stroke();
   }
+  function imgW(img) { return img.naturalWidth || img.width; }
+  function imgH(img) { return img.naturalHeight || img.height; }
+  // Draw img at (x, y, w, h) on a cw x ch canvas. Any photo edge that lands inside the canvas is feathered to
+  // transparent on an offscreen canvas, so a zoomed-out / fitted photo melts into the card background (no hard box edges).
+  var featherCache = {};
+  function drawFeathered(ctx, img, x, y, w, h, cw, ch, fw) {
+    var inL = x > 0.5, inT = y > 0.5, inR = x + w < cw - 0.5, inB = y + h < ch - 0.5;
+    if (!inL && !inT && !inR && !inB) { ctx.drawImage(img, x, y, w, h); return; }
+    var key = cw + "x" + ch, cv = featherCache[key];
+    if (!cv) { cv = featherCache[key] = document.createElement("canvas"); cv.width = cw; cv.height = ch; }
+    var f = cv.getContext("2d");
+    f.globalCompositeOperation = "source-over"; f.clearRect(0, 0, cw, ch);
+    f.drawImage(img, x, y, w, h);
+    f.globalCompositeOperation = "destination-in";
+    fw = Math.max(6, Math.min(fw, w * 0.42, h * 0.42));
+    function ramp(x0, y0, x1, y1) {
+      var g = f.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.3, "rgba(255,255,255,.2)"); g.addColorStop(0.65, "rgba(255,255,255,.66)"); g.addColorStop(1, "rgba(255,255,255,1)");
+      f.fillStyle = g; f.fillRect(0, 0, cw, ch);
+    }
+    if (inL) ramp(x, 0, x + fw, 0);
+    if (inR) ramp(x + w, 0, x + w - fw, 0);
+    if (inT) ramp(0, y, 0, y + fw);
+    if (inB) ramp(0, y + h, 0, y + h - fw);
+    f.globalCompositeOperation = "source-over";
+    ctx.drawImage(cv, 0, 0);
+  }
   function drawPhoto(ctx, img, s, t, mode) {
-    var sc = Math.max(W / img.naturalWidth, H / img.naturalHeight) * (s.zoom / 100);
-    var dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
+    var iw = imgW(img), ih = imgH(img), sc = Math.max(W / iw, H / ih) * (s.zoom / 100);
+    var dw = iw * sc, dh = ih * sc;
     var px = (W - dw) * (s.posx / 100), py = (H - dh) * (s.posy / 100);
-    if (px > 0.5 || py > 0.5 || px + dw < W - 0.5 || py + dh < H - 0.5) drawPhotoBackdrop(ctx, t);
-    ctx.drawImage(img, (W - dw) * (s.posx / 100), (H - dh) * (s.posy / 100), dw, dh);
+    if (img.__soft || px > 0.5 || py > 0.5 || px + dw < W - 0.5 || py + dh < H - 0.5) drawPhotoBackdrop(ctx, t);
+    drawFeathered(ctx, img, px, py, dw, dh, W, H, Math.min(dw, dh) * 0.16);
     var o = t.overlay.join(",");
     if (mode === "commit") {
       ctx.fillStyle = "rgba(" + o + ",.55)"; ctx.fillRect(0, 0, W, H);
@@ -666,7 +693,7 @@
     drawFooter(ctx, P, p, FY);
   }
   // Pro: Photo Overlay (3 Story Board layouts: Bottom Stats, Top Stats, Minimal).
-  var topStatsEnd = 1100;
+  var topStatsEnd = 1100, photoStatsTop = 860;
   // Compact bottom bar: rank + stars + Top % for one board row (Minimal layout).
   function drawCompactBar(ctx, P, row, x, y, w, h) {
     rrect(ctx, x, y, w, h, 36); ctx.fillStyle = P.panel; ctx.fill();
@@ -702,7 +729,7 @@
       var bh = 164, by = FY - 40 - bh;
       drawCompactBar(ctx, P, boardRow(p, s.board === "full" ? "aa" : s.board), L, by, CW, bh);
       var mn = drawName(ctx, P, p.name, by - 38, 104, 64, CW, "left", true);
-      drawLevelPills(ctx, P, p, L, Math.round(mn.top - 30 - 54));
+      drawLevelPills(ctx, P, p, L, Math.round(mn.top - 30 - 54)); photoStatsTop = Math.round(mn.top - 30 - 54);
       drawFooter(ctx, P, p, FY);
       return;
     }
@@ -716,7 +743,7 @@
     ctx.save(); ctx.shadowColor = "rgba(0,0,0,0)";
     var nm = drawName(ctx, P, p.name, panelTop - 40, 120, 70, CW, "left", true);
     ctx.restore();
-    drawLevelPills(ctx, P, p, L, Math.round(nm.top - 34 - 54));
+    drawLevelPills(ctx, P, p, L, Math.round(nm.top - 34 - 54)); photoStatsTop = Math.round(nm.top - 34 - 54);
     drawFooter(ctx, P, p, FY);
   }
   // Pro: Commit / Signing celebration card.
@@ -779,9 +806,7 @@
   // Design size: shield 296x340 at (x, y); ribbon tails reach 44px past each side; "CLASS OF" sits ~46px below the shield tip.
   var CREST_W = 296, CREST_H = 340, CREST_TAIL = 44;
   function crestCollege(s) { return String(s.college || "").trim() || String(s.school || "").trim(); }
-  function drawCommitCrest(ctx, t, o) {
-    var signed = o.status === "S";
-    var x = o.x, y = o.y, w = CREST_W, h = CREST_H, cx = x + w / 2;
+  function crestColors(t) {
     var primary = t.sw[0], secondary = t.sw[1];
     var bodyTop, bodyBot, metalBase, banner, onBanner;
     if (t.key === "d1") { bodyTop = "#2a7a4c"; bodyBot = "#1b4f34"; metalBase = "#ff4f7b"; banner = "#ff4f7b"; onBanner = "#ffffff"; }
@@ -794,7 +819,49 @@
       banner = secondary; if (crestContrast(banner, bodyTop) < 1.6) banner = mix(banner, "#ffffff", 0.25);
       onBanner = crestContrast(banner, "#ffffff") >= crestContrast(banner, "#14261c") ? "#ffffff" : "#14261c";
     }
-    var accentTxt = crestReadable(metalBase, bodyBot, 3.4);
+    return { bodyTop: bodyTop, bodyBot: bodyBot, metal: metalBase, banner: banner, onBanner: onBanner, accentTxt: crestReadable(metalBase, bodyBot, 3.4) };
+  }
+  // Bar style: a sleek horizontal banner (emblem + VERBALLY COMMITTED / OFFICIALLY SIGNED + school + class pill).
+  var BAR_W = 840, BAR_H = 172, BAR_MAXK = 968 / 840;
+  function drawCommitBar(ctx, t, o) {
+    var c = crestColors(t), signed = o.status === "S", k = o.scale || 1, w = BAR_W, h = BAR_H, R = 30;
+    ctx.save(); ctx.translate(o.x, o.y); ctx.scale(k, k);
+    ctx.save(); ctx.shadowColor = rgba(c.metal, .5); ctx.shadowBlur = 30; ctx.shadowOffsetY = 6;
+    rrect(ctx, 0, 0, w, h, R); var g = ctx.createLinearGradient(0, 0, w * 0.3, h); g.addColorStop(0, c.bodyTop); g.addColorStop(1, c.bodyBot); ctx.fillStyle = g; ctx.fill(); ctx.restore();
+    ctx.save(); rrect(ctx, 0, 0, w, h, R); ctx.clip();
+    ctx.globalAlpha = 0.07; ctx.fillStyle = "#ffffff";
+    for (var i = 0; i < 9; i++) { var sx = 200 + i * 86; ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx + 34, 0); ctx.lineTo(sx - 26, h); ctx.lineTo(sx - 60, h); ctx.closePath(); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(148, 0); ctx.lineTo(116, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fillStyle = crestMetal(ctx, 0, 148, c.metal); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(156, 0); ctx.lineTo(166, 0); ctx.lineTo(134, h); ctx.lineTo(124, h); ctx.closePath(); ctx.fillStyle = rgba(c.metal, .8); ctx.fill();
+    ctx.restore();
+    var ex = 62, ey = h / 2;
+    ctx.beginPath(); ctx.arc(ex, ey, 44, 0, Math.PI * 2); ctx.fillStyle = c.bodyBot; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = "#ffffff"; ctx.stroke();
+    if (signed) { crestStar(ctx, ex, ey + 1, 27, 11.5); ctx.fillStyle = "#ffffff"; ctx.fill(); }
+    else { ctx.beginPath(); ctx.moveTo(ex - 20, ey + 1); ctx.lineTo(ex - 5, ey + 16); ctx.lineTo(ex + 21, ey - 14); ctx.lineWidth = 10; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#ffffff"; ctx.stroke(); }
+    rrect(ctx, 0, 0, w, h, R); ctx.lineWidth = 5; ctx.strokeStyle = crestMetal(ctx, 0, w, c.metal); ctx.stroke();
+    rrect(ctx, 11, 11, w - 22, h - 22, R - 9); ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(255,255,255,.32)"; ctx.stroke();
+    var tx = 184, right = w - 34, yr = String(o.classYear == null ? "" : o.classYear).trim();
+    if (yr) {
+      var pw = 150, ph = h - 56, pxl = w - 26 - pw, pyt = 28;
+      rrect(ctx, pxl, pyt, pw, ph, 22); ctx.fillStyle = "rgba(255,255,255,.10)"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = c.accentTxt; ctx.stroke();
+      ctx.fillStyle = c.accentTxt; ctx.font = "800 19px " + BODY; spaced(ctx, "CLASS OF", pxl + pw / 2, pyt + 38, 3, "center");
+      ctx.fillStyle = "#ffffff"; ctx.font = "800 50px " + DISPLAY; ctx.textAlign = "center"; ctx.fillText(yr, pxl + pw / 2, pyt + ph - 18, pw - 20);
+      right = pxl - 22;
+    }
+    ctx.fillStyle = c.accentTxt; ctx.font = "800 25px " + BODY;
+    spaced(ctx, signed ? "OFFICIALLY SIGNED" : "VERBALLY COMMITTED", tx, 62, 4, "left");
+    var name = String(o.college || "").trim(), nm = name || "Your College";
+    ctx.fillStyle = "#ffffff"; ctx.globalAlpha = name ? 1 : 0.55; ctx.textAlign = "left";
+    var fs = fitFont(ctx, nm, 800, DISPLAY, 74, 38, right - tx);
+    ctx.fillText(nm, tx, h - 34 - (74 - fs) * 0.32, right - tx); ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+  function drawCommitCrest(ctx, t, o) {
+    var signed = o.status === "S";
+    var x = o.x, y = o.y, w = CREST_W, h = CREST_H, cx = x + w / 2;
+    var cc0 = crestColors(t), bodyTop = cc0.bodyTop, bodyBot = cc0.bodyBot, metalBase = cc0.metal, banner = cc0.banner, onBanner = cc0.onBanner;
+    var accentTxt = cc0.accentTxt;
     var k = o.scale || 1;
     ctx.save();
     if (k !== 1) { ctx.translate(x, y); ctx.scale(k, k); ctx.translate(-x, -y); }
@@ -875,49 +942,68 @@
   var crestBox = null; // last rendered crest bounding box in canvas px {l,t,r,b}; null when the crest is off
   function crestYearOn(s) { return !!String(s.classYear == null ? "2028" : s.classYear).trim(); }
   function crestOffB(s) { return crestYearOn(s) ? 380 : 346; }
-  function clampCrestXY(x, y, k, s) {
-    return { x: Math.min(1024 - (CREST_W + CREST_TAIL) * k, Math.max(56 + CREST_TAIL * k, x)), y: Math.min(1760 - crestOffB(s) * k, Math.max(120 + 6 * k, y)) };
-  }
+  var CREST_MIN = 0.55, CREST_MAX = 1.65;
+  function crestScaleMax(s) { return (s.crestStyle === "bar" && s.type === "photo") ? BAR_MAXK : CREST_MAX; }
+  function crestScaleOf(s) { var v = Number(s.crestScale); if (!(v > 0)) v = CREST_SIZES[s.crestSize] || 1; return Math.min(crestScaleMax(s), Math.max(CREST_MIN, v)); }
+  function clampBox(x, y, w, h) { return { x: Math.min(1024 - w, Math.max(56, x)), y: Math.min(1760 - h, Math.max(120, y)) }; }
   function crestPlacement(ctx, t, p, s) {
-    var side = s.crestPos === "right" ? "right" : "left", f = CREST_SIZES[s.crestSize] || 1, k, x, y, pl;
-    if (s.type === "photo") {
-      k = f;
-      x = side === "left" ? 64 + CREST_TAIL * k : 1016 - (CREST_W + CREST_TAIL) * k;
-      if (s.layout === "top") { y = 1534 - crestOffB(s) * k; y = Math.max(y, topStatsEnd + 26 + 6 * k); } else y = 440;
-      pl = { x: x, y: y, scale: k };
-    } else {
-      // Full Card / Single Event: no photo, so the crest sits in the open top-right area beside the header,
-      // or (Position = Left) in the open area to the right of her name. Scaled down to fit.
-      k = 0.64 * f; var outerR = W - 70; // keep ribbon tail inside the inner frame (x <= 1024)
-      var xr = outerR - (CREST_W + CREST_TAIL) * k;
-      if (side === "right") pl = { x: xr, y: 76, scale: k };
-      else {
-        var nm = String(p.name || "").trim();
-        ctx.save(); fitFont(ctx, nm, 800, DISPLAY, 108, 66, 928); var nw = ctx.measureText(nm).width; ctx.restore();
-        var twoLine = nw > 928, nameRight = 76 + Math.min(nw, 928);
-        var k2 = 0.5 * f, xl = outerR - (CREST_W + CREST_TAIL) * k2;
-        if (twoLine || xl < nameRight + 22) pl = { x: xr, y: 76, scale: k }; else pl = { x: xl, y: 428, scale: k2 };
+    var side = s.crestPos === "right" ? "right" : "left", f = crestScaleOf(s), k, x, y, pl, bar = s.crestStyle === "bar";
+    if (bar) {
+      if (s.type === "photo") {
+        k = Math.min(BAR_MAXK, f); var bw = BAR_W * k, bh = BAR_H * k;
+        x = (W - bw) / 2 + (side === "right" ? 1 : -1) * Math.max(0, (968 - bw) / 2 - 8);
+        y = s.layout === "top" ? 1562 - 34 - bh : photoStatsTop - 30 - bh;
+        if (s.layout === "top") y = Math.max(y, topStatsEnd + 30);
+      } else {
+        // Full Card / Single Event: tucked into the open band above the logo row.
+        k = 0.52 * f; var bw2 = BAR_W * k;
+        x = side === "right" ? 1004 - bw2 : 76; y = 104;
       }
+      pl = { x: x, y: y, scale: k, bar: true, w: BAR_W * k, h: BAR_H * k, ox: 0, oy: 0 };
+    } else {
+      if (s.type === "photo") {
+        k = f;
+        x = side === "left" ? 64 + CREST_TAIL * k : 1016 - (CREST_W + CREST_TAIL) * k;
+        if (s.layout === "top") { y = 1534 - crestOffB(s) * k; y = Math.max(y, topStatsEnd + 26 + 6 * k); } else y = 440;
+        pl = { x: x, y: y, scale: k };
+      } else {
+        // Full Card / Single Event: no photo, so the crest sits in the open top-right area beside the header,
+        // or (Position = Left) in the open area to the right of her name. Scaled down to fit.
+        k = 0.64 * f; var outerR = W - 70; // keep ribbon tail inside the inner frame (x <= 1024)
+        var xr = outerR - (CREST_W + CREST_TAIL) * k;
+        if (side === "right") pl = { x: xr, y: 76, scale: k };
+        else {
+          var nm = String(p.name || "").trim();
+          ctx.save(); fitFont(ctx, nm, 800, DISPLAY, 108, 66, 928); var nw = ctx.measureText(nm).width; ctx.restore();
+          var twoLine = nw > 928, nameRight = 76 + Math.min(nw, 928);
+          var k2 = 0.5 * f, xl = outerR - (CREST_W + CREST_TAIL) * k2;
+          if (twoLine || xl < nameRight + 22) pl = { x: xr, y: 76, scale: k }; else pl = { x: xl, y: 428, scale: k2 };
+        }
+      }
+      // bounding box relative to the shield top-left: ribbon tails reach CREST_TAIL past each side
+      pl.w = (CREST_W + 2 * CREST_TAIL) * pl.scale; pl.h = (crestOffB(s) + 6) * pl.scale; pl.ox = -CREST_TAIL * pl.scale; pl.oy = -6 * pl.scale;
     }
-    if (s.crestAt) {
-      // Dragged position: stored as the crest's bounding-box center, so resizing keeps it where she put it.
-      var kk = pl.scale, c = clampCrestXY(s.crestAt.x - (CREST_W / 2) * kk, s.crestAt.y - ((crestOffB(s) - 6) / 2) * kk, kk, s);
-      pl = { x: c.x, y: c.y, scale: kk };
-    }
+    var bx = pl.x + pl.ox, by = pl.y + pl.oy;
+    if (s.crestAt) { bx = s.crestAt.x - pl.w / 2; by = s.crestAt.y - pl.h / 2; } // dragged: stored as the box center, so resizing keeps it in place
+    var c = clampBox(bx, by, pl.w, pl.h);
+    pl.x = c.x - pl.ox; pl.y = c.y - pl.oy;
+    pl.box = { l: c.x, t: c.y, r: c.x + pl.w, b: c.y + pl.h };
     return pl;
   }
   function drawCrestAddon(ctx, t, p, s) {
     crestBox = null;
     if (!s.crest || s.crest === "off" || s.type === "commit") return;
-    var pl = crestPlacement(ctx, t, p, s), k = pl.scale;
+    var pl = crestPlacement(ctx, t, p, s);
     var classInk = null;
+    crestBox = pl.box;
+    if (pl.bar) { drawCommitBar(ctx, t, { status: s.crest === "S" ? "S" : "C", college: crestCollege(s), classYear: s.classYear, x: pl.x, y: pl.y, scale: pl.scale }); return; }
     if (s.type !== "photo" && t.light && !(pl.y < 400)) classInk = t.key === "d1" ? "#1f5c3a" : t.ink;
-    crestBox = { l: pl.x - CREST_TAIL * k, t: pl.y - 6 * k, r: pl.x + (CREST_W + CREST_TAIL) * k, b: pl.y + crestOffB(s) * k };
     drawCommitCrest(ctx, t, { status: s.crest === "S" ? "S" : "C", college: crestCollege(s), classYear: s.classYear, x: pl.x, y: pl.y, scale: pl.scale, classInk: classInk });
   }
 
-  var assets = { logo: null, sample: null, upload: null, uploadUrl: "" };
-  function currentPhoto() { var s = state.studio; return assets.upload || (s.sample ? assets.sample : null); }
+  var assets = { logo: null, sample: null, upload: null, uploadUrl: "", cropped: null, cropFor: null, cropState: null };
+  function sourcePhoto() { var s = state.studio; return assets.upload || (s.sample ? assets.sample : null); }
+  function currentPhoto() { var src = sourcePhoto(); return src && assets.cropped && assets.cropFor === src ? assets.cropped : src; }
   function drawStudio(canvas) {
     var p = BY_ID[state.studio.id], s = state.studio, t = THEME_BY_KEY[s.theme] || THEMES[0];
     var ctx = canvas.getContext("2d"); ctx.textBaseline = "alphabetic"; ctx.clearRect(0, 0, W, H);
@@ -947,11 +1033,46 @@
     var first = !s.crestAt; s.crestAt = { x: cx, y: cy };
     if (first) renderStudioControls();
   }
+  var wheelUiT = 0;
+  function crestCenter() { var s = state.studio; return s.crestAt ? { x: s.crestAt.x, y: s.crestAt.y } : crestBox ? { x: (crestBox.l + crestBox.r) / 2, y: (crestBox.t + crestBox.b) / 2 } : null; }
+  function ensureCrestAt() { var c = crestCenter(); if (c && !state.studio.crestAt) state.studio.crestAt = c; }
+  function moveCrestBy(dx, dy) { var c = crestCenter(); if (c) setCrestCenter(c.x + dx, c.y + dy); }
+  // Pinch / wheel resize: continuous scale (0.55 - 1.65) around the crest center, while the pinch midpoint also moves it.
+  function scaleCrestBy(r, dx, dy) {
+    var s = state.studio, c = crestCenter(); if (!c || !crestBox) return;
+    var old = crestScaleOf(s), nw = Math.min(crestScaleMax(s), Math.max(CREST_MIN, old * r)), q = nw / old;
+    s.crestScale = nw;
+    var hw = (crestBox.r - crestBox.l) / 2 * q, hh = (crestBox.b - crestBox.t) / 2 * q, x = c.x + (dx || 0), y = c.y + (dy || 0);
+    s.crestAt = { x: Math.min(1024 - hw, Math.max(56 + hw, x)), y: Math.min(1760 - hh, Math.max(120 + hh, y)) };
+  }
   function initCrestDrag() {
     var h = $("crest-handle"), stage = $("studio-stage"), drag = null;
+    var grip = $("crest-grip"), rs = null;
+    grip.addEventListener("pointerdown", function (e) {
+      if (!crestBox || e.pointerType !== "mouse" || e.button !== 0) return;
+      e.preventDefault(); e.stopPropagation();
+      try { grip.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      var r = stage.getBoundingClientRect(), k = r.width / W, cx = r.left + (crestBox.l + crestBox.r) / 2 * k, cy = r.top + (crestBox.t + crestBox.b) / 2 * k;
+      rs = { id: e.pointerId, cx: cx, cy: cy, d: Math.hypot(e.clientX - cx, e.clientY - cy) || 1, sc: crestScaleOf(state.studio) };
+      ensureCrestAt(); h.classList.add("is-dragging"); stage.classList.add("is-crest-drag");
+    });
+    grip.addEventListener("pointermove", function (e) {
+      if (!rs || e.pointerId !== rs.id) return; e.preventDefault(); e.stopPropagation();
+      var s = state.studio; s.crestScale = Math.min(crestScaleMax(s), Math.max(CREST_MIN, rs.sc * (Math.hypot(e.clientX - rs.cx, e.clientY - rs.cy) || 1) / rs.d));
+      scheduleRender();
+    });
+    function gripEnd(e) { if (!rs || e.pointerId !== rs.id) return; rs = null; h.classList.remove("is-dragging"); stage.classList.remove("is-crest-drag"); renderStudioControls(); }
+    grip.addEventListener("pointerup", gripEnd); grip.addEventListener("pointercancel", gripEnd); grip.addEventListener("lostpointercapture", gripEnd);
+    h.addEventListener("wheel", function (e) {
+      if (!crestBox) return;
+      e.preventDefault(); e.stopPropagation();
+      var dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      scaleCrestBy(Math.exp(-dy * 0.0016), 0, 0); scheduleRender();
+      clearTimeout(wheelUiT); wheelUiT = setTimeout(renderStudioControls, 220);
+    }, { passive: false });
     h.addEventListener("pointerdown", function (e) {
       if (!crestBox || drag) return;
-      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (e.pointerType !== "mouse" || e.button !== 0) return; // touch: handled by the stage touch gestures (drag + pinch-resize)
       e.preventDefault(); e.stopPropagation();
       try { h.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, cx: (crestBox.l + crestBox.r) / 2, cy: (crestBox.t + crestBox.b) / 2 };
@@ -987,8 +1108,8 @@
   // ---------- Drag to move + pinch to zoom (Instagram Stories style) ----------
   var gestureActive = false, hintTimer = 0, hintSeen = false;
   function photoDims(img) {
-    var z = state.studio.zoom / 100, cover = Math.max(W / img.naturalWidth, H / img.naturalHeight) * z;
-    return { dw: img.naturalWidth * cover, dh: img.naturalHeight * cover };
+    var z = state.studio.zoom / 100, iw = imgW(img), ih = imgH(img), cover = Math.max(W / iw, H / ih) * z;
+    return { dw: iw * cover, dh: ih * cover };
   }
   function clampFrame() {
     var s = state.studio, img = currentPhoto();
@@ -1025,74 +1146,255 @@
     $("photo-zoom").value = z; $("zoom-out").textContent = z + "%"; $("frame-vals").textContent = "Zoom " + z + "%";
   }
   function resetPhotoFrame() { state.studio.zoom = 100; state.studio.posx = 50; state.studio.posy = 50; }
-  function resetAndRender() { resetPhotoFrame(); renderStudioControls(); scheduleRender(); toast("Photo reset"); }
+  function resetAndRender() { var had = !!(assets.cropped && assets.cropFor === sourcePhoto()); assets.cropped = null; assets.cropFor = null; assets.cropState = null; resetPhotoFrame(); renderStudioControls(); scheduleRender(); toast(had ? "Photo reset to the original" : "Photo reset"); }
   function fadeHint() { var h = $("drag-hint"); clearTimeout(hintTimer); hintTimer = setTimeout(function () { h.classList.add("is-faded"); }, 2600); }
   function setGestureActive(on) {
     var stage = $("studio-stage"), hint = $("drag-hint");
     stage.classList.toggle("is-photo", on);
     $("frame-bar").hidden = !on; $("frame-tip").hidden = !on;
-    if (on && !gestureActive) { hint.hidden = false; hint.classList.remove("is-faded"); if (!hintSeen) fadeHint(); }
+    if (on && !gestureActive) { hint.hidden = false; if (hintSeen) hint.classList.add("is-faded"); else { hint.classList.remove("is-faded"); fadeHint(); } }
     if (!on) hint.hidden = true;
     if (on) syncZoomUi();
     gestureActive = on;
   }
-  function initGestures() {
-    var stage = $("studio-stage"), pts = {}, order = [], drag = null, pinch = null;
-    function list() { return order.map(function (id) { return pts[id]; }); }
-    function cssPoint(p) { var r = stage.getBoundingClientRect(); return { x: p.x - r.left, y: p.y - r.top, k: W / r.width }; }
-    function startPinch() {
-      var l = list(); if (l.length < 2) return;
-      pinch = { dist: Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y) || 1, zoom: state.studio.zoom }; drag = null;
+  // Shared iOS-safe touch gestures: non-passive touch listeners that preventDefault, 1-finger pan, 2-finger pinch
+  // around the midpoint. Every finger change re-baselines, so going from 2 fingers to 1 never jumps.
+  function bindTouch(el, h) {
+    var active = false, last = null;
+    function pts(e) { return [].filter.call(e.touches, function (t) { return el.contains(t.target); }); }
+    function snap(l) {
+      if (!l.length) return null;
+      if (l.length === 1) return { n: 1, x: l[0].clientX, y: l[0].clientY, d: 0 };
+      var a = l[0], b = l[1];
+      return { n: 2, x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1 };
     }
-    function startDrag(p) { drag = { x: p.x, y: p.y }; pinch = null; }
+    el.addEventListener("touchstart", function (e) {
+      var cur = snap(pts(e)); if (!cur) return;
+      if (!active) { if (!h.start(e, cur)) return; active = true; } else if (h.more) h.more(e, cur);
+      e.preventDefault(); last = cur;
+    }, { passive: false });
+    el.addEventListener("touchmove", function (e) {
+      if (!active) return;
+      e.preventDefault();
+      var cur = snap(pts(e)); if (!cur) return;
+      if (!last || cur.n !== last.n) { last = cur; return; }
+      if (cur.n === 1) h.pan(cur.x - last.x, cur.y - last.y, cur); else h.pinch(cur.d / last.d, last, cur);
+      last = cur;
+    }, { passive: false });
+    function end(e) {
+      if (!active) return;
+      if (e.cancelable) e.preventDefault();
+      var cur = snap(pts(e));
+      if (!cur) { active = false; last = null; if (h.end) h.end(); } else last = cur;
+    }
+    el.addEventListener("touchend", end, { passive: false });
+    el.addEventListener("touchcancel", end, { passive: false });
+    ["gesturestart", "gesturechange", "gestureend"].forEach(function (n) {
+      el.addEventListener(n, function (e) { if (active || (h.block && h.block())) e.preventDefault(); }, { passive: false });
+    });
+  }
+  function initGestures() {
+    var stage = $("studio-stage"), handle = $("crest-handle"), mode = null, mouse = null;
+    function cssK() { return W / stage.getBoundingClientRect().width; }
+    function toCanvas(x, y) { var r = stage.getBoundingClientRect(), k = W / r.width; return { x: (x - r.left) * k, y: (y - r.top) * k }; }
+    function nearCrest(cur) {
+      if (!crestBox || handle.hidden) return false;
+      var p = toCanvas(cur.x, cur.y), pad = 90;
+      return p.x >= crestBox.l - pad && p.x <= crestBox.r + pad && p.y >= crestBox.t - pad && p.y <= crestBox.b + pad;
+    }
+    function begin() {
+      if (mode === "crest") { handle.classList.add("is-dragging"); stage.classList.add("is-crest-drag"); stage.classList.remove("is-grabbing"); ensureCrestAt(); }
+      else stage.classList.add("is-grabbing");
+      hintSeen = true; $("drag-hint").classList.add("is-faded");
+    }
+    bindTouch(stage, {
+      start: function (e, cur) {
+        var onHandle = !!(crestBox && !handle.hidden && handle.contains(e.target));
+        if (onHandle || (cur.n === 2 && nearCrest(cur))) mode = "crest"; else if (gestureActive) mode = "photo"; else return false;
+        begin(); return true;
+      },
+      more: function (e, cur) { if (mode === "photo" && cur.n === 2 && (nearCrest(cur) || handle.contains(e.target))) { mode = "crest"; begin(); } },
+      pan: function (dx, dy) { if (mode === "photo") panBy(dx, dy); else { var k = cssK(); moveCrestBy(dx * k, dy * k); } scheduleRender(); },
+      pinch: function (r, a, b) {
+        if (mode === "photo") { var p0 = toCanvas(a.x, a.y), p1 = toCanvas(b.x, b.y); zoomAround(p0.x, p0.y, state.studio.zoom * r, p1.x, p1.y); }
+        else { var k = cssK(); scaleCrestBy(r, (b.x - a.x) * k, (b.y - a.y) * k); }
+        scheduleRender();
+      },
+      end: function () {
+        var was = mode; mode = null;
+        handle.classList.remove("is-dragging"); stage.classList.remove("is-crest-drag"); stage.classList.remove("is-grabbing");
+        if (was === "crest") renderStudioControls();
+      },
+      block: function () { return gestureActive; }
+    });
+    // Mouse: drag to pan (touch is handled above).
     stage.addEventListener("pointerdown", function (e) {
-      if (!gestureActive) return;
-      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (!gestureActive || e.pointerType !== "mouse" || e.button !== 0) return;
       e.preventDefault();
       try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-      pts[e.pointerId] = { x: e.clientX, y: e.clientY }; order.push(e.pointerId);
-      stage.classList.add("is-grabbing");
-      hintSeen = true; $("drag-hint").classList.add("is-faded");
-      if (order.length === 1) startDrag(pts[e.pointerId]); else if (order.length === 2) startPinch();
+      mouse = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      stage.classList.add("is-grabbing"); hintSeen = true; $("drag-hint").classList.add("is-faded");
     });
     stage.addEventListener("pointermove", function (e) {
-      if (!gestureActive || !pts[e.pointerId]) return;
+      if (!mouse || e.pointerId !== mouse.id) return;
       e.preventDefault();
-      var p = pts[e.pointerId];
-      if (order.length >= 2 && pinch) {
-        var ox = p.x, oy = p.y; p.x = e.clientX; p.y = e.clientY;
-        var l = list(), a = cssPoint(l[0]), b = cssPoint(l[1]);
-        var dist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
-        // Focal point before this move, so the pinch also pans as the midpoint moves.
-        var la = l[0] === p ? { x: ox, y: oy } : l[0], lb = l[1] === p ? { x: ox, y: oy } : l[1];
-        var pa = cssPoint(la), pb = cssPoint(lb);
-        var prevMid = { x: (pa.x + pb.x) / 2 * a.k, y: (pa.y + pb.y) / 2 * a.k };
-        var mid = { x: (a.x + b.x) / 2 * a.k, y: (a.y + b.y) / 2 * a.k };
-        zoomAround(prevMid.x, prevMid.y, pinch.zoom * dist / pinch.dist, mid.x, mid.y);
-      } else if (drag) {
-        var dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
-        panBy(dx, dy);
-      }
-      scheduleRender();
+      var dx = e.clientX - mouse.x, dy = e.clientY - mouse.y; mouse.x = e.clientX; mouse.y = e.clientY;
+      panBy(dx, dy); scheduleRender();
     });
-    function end(e) {
-      if (!pts[e.pointerId]) return;
-      delete pts[e.pointerId]; order = order.filter(function (id) { return id !== e.pointerId; });
-      var l = list();
-      if (l.length === 1) startDrag(l[0]); else if (l.length >= 2) startPinch(); else { drag = null; pinch = null; stage.classList.remove("is-grabbing"); }
-    }
-    stage.addEventListener("pointerup", end);
-    stage.addEventListener("pointercancel", end);
-    stage.addEventListener("lostpointercapture", end);
+    function mend(e) { if (!mouse || e.pointerId !== mouse.id) return; mouse = null; stage.classList.remove("is-grabbing"); }
+    stage.addEventListener("pointerup", mend); stage.addEventListener("pointercancel", mend); stage.addEventListener("lostpointercapture", mend);
     stage.addEventListener("wheel", function (e) {
       if (!gestureActive) return;
       e.preventDefault();
-      var c = cssPoint({ x: e.clientX, y: e.clientY });
+      var c = toCanvas(e.clientX, e.clientY);
       var dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-      zoomAround(c.x * c.k, c.y * c.k, state.studio.zoom * Math.exp(-dy * 0.0018));
+      zoomAround(c.x, c.y, state.studio.zoom * Math.exp(-dy * 0.0018));
       scheduleRender();
     }, { passive: false });
     stage.addEventListener("dblclick", function (e) { if (gestureActive && !(e.target.closest && e.target.closest("#crest-handle"))) { e.preventDefault(); resetAndRender(); } });
+  }
+
+  // ---------- Crop Photo modal (9:16 Story frame, layout guides, drag / pinch / rotate / fill-fit) ----------
+  var crop = { src: null, work: null, rot: 0, mode: "fill", zoom: 1, ox: 0, oy: 0, raf: 0, last: null };
+  var CROP_MIN = 0.5, CROP_MAX = 4;
+  function cropWork() {
+    // Downscaled (max 3000px) + rotated working copy of the original photo.
+    var src = crop.src, iw = imgW(src), ih = imgH(src), sc = Math.min(1, 3000 / Math.max(iw, ih)), r = crop.rot % 180 !== 0;
+    if (sc === 1 && crop.rot === 0) return src;
+    var cv = document.createElement("canvas"), w = Math.round(iw * sc), hh = Math.round(ih * sc);
+    cv.width = r ? hh : w; cv.height = r ? w : hh;
+    var c = cv.getContext("2d"); c.translate(cv.width / 2, cv.height / 2); c.rotate(crop.rot * Math.PI / 180); c.drawImage(src, -w / 2, -hh / 2, w, hh);
+    return cv;
+  }
+  function cropDims() {
+    var iw = imgW(crop.work), ih = imgH(crop.work);
+    var base = crop.mode === "fit" ? Math.min(W / iw, H / ih) : Math.max(W / iw, H / ih), sc = base * crop.zoom;
+    return { dw: iw * sc, dh: ih * sc };
+  }
+  function cropClamp() {
+    crop.zoom = Math.min(CROP_MAX, Math.max(CROP_MIN, crop.zoom));
+    var d = cropDims(), mx = Math.abs(d.dw - W) / 2, my = Math.abs(d.dh - H) / 2;
+    crop.ox = Math.min(mx, Math.max(-mx, crop.ox)); crop.oy = Math.min(my, Math.max(-my, crop.oy));
+  }
+  function cropZoomAround(fx, fy, z, tx, ty) {
+    var d0 = cropDims(), u = (fx - (W / 2 + crop.ox)) / d0.dw, v = (fy - (H / 2 + crop.oy)) / d0.dh;
+    crop.zoom = Math.min(CROP_MAX, Math.max(CROP_MIN, z));
+    var d1 = cropDims(), ax = tx == null ? fx : tx, ay = ty == null ? fy : ty;
+    crop.ox = ax - W / 2 - u * d1.dw; crop.oy = ay - H / 2 - v * d1.dh;
+    cropClamp(); syncCropUi(); paintCropSoon();
+  }
+  function syncCropUi() {
+    var z = Math.round(crop.zoom * 100);
+    $("crop-zoom").value = z; $("crop-zoom-out").textContent = z + "%";
+    document.querySelectorAll("#crop-mode button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-mode") === crop.mode ? "true" : "false"); });
+  }
+  function paintCropSoon() { if (crop.raf) return; crop.raf = requestAnimationFrame(function () { crop.raf = 0; paintCrop(); }); }
+  function cropPlace(cw) {
+    var f = cw / W, d = cropDims();
+    return { x: (W / 2 + crop.ox - d.dw / 2) * f, y: (H / 2 + crop.oy - d.dh / 2) * f, w: d.dw * f, h: d.dh * f };
+  }
+  // Translucent guides for where the card's header, stats and footer sit in the selected layout.
+  function cropGuides(c) {
+    var s = state.studio, lay = s.layout === "top" || s.layout === "minimal" ? s.layout : "bottom", zones;
+    if (s.type === "commit") zones = [[0, 330, "Header"], [430, 1562, "Commit text & stats"], [1562, H, "Footer"]];
+    else if (lay === "top") zones = [[0, 330, "Header"], [400, Math.max(900, topStatsEnd + 10), "Stats"], [1562, H, "Footer"]];
+    else zones = [[0, 330, "Header"], [Math.min(1400, photoStatsTop - 10), 1562, "Stats"], [1562, H, "Footer"]];
+    zones.forEach(function (z) {
+      var big = z[2] !== "Header" && z[2] !== "Footer";
+      c.fillStyle = big ? "rgba(31,92,58,.42)" : "rgba(31,92,58,.26)"; c.fillRect(0, z[0], W, z[1] - z[0]);
+      c.save(); c.setLineDash([22, 16]); c.lineWidth = 5; c.strokeStyle = "rgba(255,79,123,.95)";
+      c.beginPath(); if (z[0] > 0) { c.moveTo(0, z[0]); c.lineTo(W, z[0]); } if (z[1] < H) { c.moveTo(0, z[1]); c.lineTo(W, z[1]); } c.stroke(); c.restore();
+      c.font = "800 " + (big ? 44 : 34) + "px " + BODY; var label = z[2].toUpperCase(), tw = c.measureText(label).width + 48, ty = big ? z[0] + 40 : z[0] + (z[1] - z[0]) / 2 - 28;
+      rrect(c, (W - tw) / 2, ty, tw, big ? 66 : 56, 28); c.fillStyle = "rgba(255,255,255,.88)"; c.fill();
+      c.fillStyle = "#1f5c3a"; c.textAlign = "center"; c.fillText(label, W / 2, ty + (big ? 48 : 41));
+    });
+    if (crestBox) { c.save(); c.setLineDash([16, 12]); c.lineWidth = 5; c.strokeStyle = "rgba(255,255,255,.9)"; rrect(c, crestBox.l, crestBox.t, crestBox.r - crestBox.l, crestBox.b - crestBox.t, 22); c.stroke(); c.restore(); }
+    rrect(c, 56, 56, W - 112, H - 112, 30); c.lineWidth = 3; c.strokeStyle = "rgba(255,255,255,.55)"; c.stroke();
+  }
+  function paintCrop() {
+    var cv = $("crop-canvas"), c = cv.getContext("2d"), t = THEME_BY_KEY[state.studio.theme] || THEMES[0], f = cv.width / W;
+    c.setTransform(f, 0, 0, f, 0, 0); c.clearRect(0, 0, W, H); drawPhotoBackdrop(c, t);
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    var p = cropPlace(cv.width); drawFeathered(c, crop.work, p.x, p.y, p.w, p.h, cv.width, cv.height, Math.min(p.w, p.h) * 0.16);
+    c.setTransform(f, 0, 0, f, 0, 0); cropGuides(c); c.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  function openCrop() {
+    var src = sourcePhoto(); if (!src) { toast("Add a photo first"); return; }
+    crop.src = src;
+    var st = assets.cropFor === src && assets.cropState;
+    crop.rot = st ? st.rot : 0; crop.mode = st ? st.mode : "fill"; crop.zoom = st ? st.zoom : 1; crop.ox = st ? st.ox : 0; crop.oy = st ? st.oy : 0;
+    crop.work = cropWork(); cropClamp();
+    var names = { bottom: "Bottom Stats", top: "Top Stats", minimal: "Minimal" };
+    $("crop-tag").textContent = state.studio.type === "commit" ? "Commit card guides" : (names[state.studio.layout] || "Bottom Stats") + " guides";
+    crop.last = document.activeElement;
+    $("crop-modal").hidden = false; document.body.classList.add("pp-modal-open");
+    syncCropUi(); paintCrop();
+    setTimeout(function () { $("crop-close").focus(); }, 0);
+  }
+  function closeCrop() {
+    if ($("crop-modal").hidden) return;
+    $("crop-modal").hidden = true; document.body.classList.remove("pp-modal-open");
+    if (crop.last && crop.last.focus) { try { crop.last.focus(); } catch (e) { /* ignore */ } }
+  }
+  function applyCrop() {
+    var S = 1.5, out = document.createElement("canvas"); out.width = W * S; out.height = H * S;
+    var p = cropPlace(out.width), oc = out.getContext("2d");
+    drawFeathered(oc, crop.work, p.x, p.y, p.w, p.h, out.width, out.height, Math.min(p.w, p.h) * 0.16);
+    out.__soft = p.x > 0.5 || p.y > 0.5 || p.x + p.w < out.width - 0.5 || p.y + p.h < out.height - 0.5;
+    delete featherCache[out.width + "x" + out.height]; // free the big offscreen buffer
+    assets.cropped = out; assets.cropFor = crop.src; assets.cropState = { rot: crop.rot, mode: crop.mode, zoom: crop.zoom, ox: crop.ox, oy: crop.oy };
+    resetPhotoFrame(); closeCrop(); renderStudioControls(); scheduleRender();
+    toast("Crop applied \u2014 Reset Photo restores the original");
+  }
+  function initCrop() {
+    var stage = $("crop-stage"), mouse = null;
+    function k() { return W / stage.getBoundingClientRect().width; }
+    function toC(x, y) { var r = stage.getBoundingClientRect(), kk = W / r.width; return { x: (x - r.left) * kk, y: (y - r.top) * kk }; }
+    bindTouch(stage, {
+      start: function () { stage.classList.add("is-grabbing"); return true; },
+      pan: function (dx, dy) { var kk = k(); crop.ox += dx * kk; crop.oy += dy * kk; cropClamp(); paintCropSoon(); },
+      pinch: function (r, a, b) { var p0 = toC(a.x, a.y), p1 = toC(b.x, b.y); cropZoomAround(p0.x, p0.y, crop.zoom * r, p1.x, p1.y); },
+      end: function () { stage.classList.remove("is-grabbing"); },
+      block: function () { return true; }
+    });
+    stage.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      e.preventDefault(); try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      mouse = { id: e.pointerId, x: e.clientX, y: e.clientY }; stage.classList.add("is-grabbing");
+    });
+    stage.addEventListener("pointermove", function (e) {
+      if (!mouse || e.pointerId !== mouse.id) return;
+      var kk = k(); crop.ox += (e.clientX - mouse.x) * kk; crop.oy += (e.clientY - mouse.y) * kk; mouse.x = e.clientX; mouse.y = e.clientY;
+      cropClamp(); paintCropSoon();
+    });
+    function mend(e) { if (!mouse || e.pointerId !== mouse.id) return; mouse = null; stage.classList.remove("is-grabbing"); }
+    stage.addEventListener("pointerup", mend); stage.addEventListener("pointercancel", mend); stage.addEventListener("lostpointercapture", mend);
+    stage.addEventListener("wheel", function (e) {
+      e.preventDefault(); var c = toC(e.clientX, e.clientY), dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      cropZoomAround(c.x, c.y, crop.zoom * Math.exp(-dy * 0.0018));
+    }, { passive: false });
+    $("crop-zoom").addEventListener("input", function () { cropZoomAround(W / 2, H / 2, Number(this.value) / 100); });
+    document.querySelectorAll("#crop-mode button").forEach(function (b) {
+      b.addEventListener("click", function () { crop.mode = b.getAttribute("data-mode"); crop.zoom = 1; crop.ox = 0; crop.oy = 0; cropClamp(); syncCropUi(); paintCrop(); });
+    });
+    $("crop-rotate").addEventListener("click", function () { crop.rot = (crop.rot + 90) % 360; crop.work = cropWork(); crop.zoom = 1; crop.ox = 0; crop.oy = 0; cropClamp(); syncCropUi(); paintCrop(); });
+    $("crop-reset").addEventListener("click", function () { crop.rot = 0; crop.mode = "fill"; crop.zoom = 1; crop.ox = 0; crop.oy = 0; crop.work = cropWork(); cropClamp(); syncCropUi(); paintCrop(); });
+    $("crop-apply").addEventListener("click", applyCrop);
+    $("crop-cancel").addEventListener("click", closeCrop);
+    $("crop-close").addEventListener("click", closeCrop);
+    $("crop-backdrop").addEventListener("click", closeCrop);
+    $("photo-crop").addEventListener("click", openCrop);
+    $("frame-crop").addEventListener("click", openCrop);
+    document.addEventListener("keydown", function (e) {
+      if ($("crop-modal").hidden) return;
+      if (e.key === "Escape") { e.preventDefault(); closeCrop(); }
+      else if (e.key === "Tab") {
+        var f = [].filter.call($("crop-modal").querySelectorAll("button, input"), function (n) { return !n.disabled; });
+        if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+    });
   }
 
   function revealSwatch(b) {
@@ -1135,8 +1437,11 @@
     var ccl = $("commit-college"); if (document.activeElement !== ccl && ccl.value !== s.college) ccl.value = s.college;
     $("crest-class").value = s.classYear; $("commit-class").value = s.classYear;
     document.querySelectorAll("#crest-pos button[data-pos]").forEach(function (b) { var d = b.getAttribute("data-pos"); b.setAttribute("aria-selected", d !== "reset" && !s.crestAt && d === (s.crestPos || "left") ? "true" : "false"); });
-    document.querySelectorAll("#crest-size button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-size") === (s.crestSize || "m") ? "true" : "false"); });
-    $("crest-hint").textContent = s.type === "photo" ? "Drag the crest right on the card to place it anywhere, or tap Left / Right." : "Drag the crest on the card to place it anywhere, or tap Left / Right for a clean default spot.";
+    var csc = crestScaleOf(s);
+    document.querySelectorAll("#crest-size button").forEach(function (b) { b.setAttribute("aria-selected", Math.abs(Math.min(crestScaleMax(s), CREST_SIZES[b.getAttribute("data-size")]) - csc) < 0.006 ? "true" : "false"); });
+    document.querySelectorAll("#crest-style button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-style") === (s.crestStyle || "badge") ? "true" : "false"); });
+    $("crest-size-val").textContent = Math.round(csc * 100) + "%";
+    $("crest-hint").textContent = "Drag the " + (s.crestStyle === "bar" ? "bar" : "badge") + " anywhere on the card and pinch it to resize (on a computer, scroll over it or drag its corner dot). Small / Medium / Large snap to presets; Reset restores the spot and size.";
     document.querySelectorAll("#commit-status button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-status") === s.status ? "true" : "false"); });
     var usesPhoto = s.type === "photo" || (s.type === "commit" && s.commitPhoto), photo = currentPhoto();
     $("ctl-photo").hidden = !usesPhoto;
@@ -1145,12 +1450,13 @@
     $("photo-hint").hidden = !!photo;
     var active = !!(usesPhoto && photo);
     $("photo-zoom").disabled = !active; $("photo-zoom").parentNode.classList.toggle("is-off", !active);
-    $("photo-reset").disabled = !active;
+    $("photo-reset").disabled = !active; $("photo-crop").disabled = !active; $("frame-crop").disabled = !active;
     $("photo-zoom").value = Math.round(s.zoom); $("zoom-out").textContent = Math.round(s.zoom) + "%";
     setGestureActive(active);
     var crestOn = !!(s.crest && s.crest !== "off" && s.type !== "commit"), tip = $("frame-tip");
     tip.hidden = !(active || crestOn);
-    tip.textContent = active && crestOn ? "Drag photo to move \u00b7 Drag crest to reposition \u00b7 Pinch to zoom" : active ? "Drag the photo on the card to move it \u00b7 pinch or scroll to zoom" : "Drag the crest on the card to reposition it";
+    var gname = s.crestStyle === "bar" ? "bar" : "crest";
+    tip.textContent = active && crestOn ? "Drag or pinch photo \u00b7 Drag or pinch " + gname : active ? "Drag the photo to move it \u00b7 pinch or scroll to zoom" : "Drag or pinch the " + gname + " to move and resize it";
     document.querySelectorAll("#studio-themes .pp-swatch").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-theme") === s.theme ? "true" : "false"); });
     var sel2 = $("studio-school"); if (sel2 && sel2.value !== (s.school || "")) sel2.value = s.school || "";
     var t2 = THEME_BY_KEY[s.theme];
@@ -1179,7 +1485,10 @@
       b.addEventListener("click", function () { state.studio.layout = b.getAttribute("data-layout"); state.studio.crestAt = null; renderStudioControls(); scheduleRender(); });
     });
     document.querySelectorAll("#crest-size button").forEach(function (b) {
-      b.addEventListener("click", function () { state.studio.crestSize = b.getAttribute("data-size"); renderStudioControls(); scheduleRender(); });
+      b.addEventListener("click", function () { var s = state.studio; s.crestSize = b.getAttribute("data-size"); s.crestScale = Math.min(crestScaleMax(s), CREST_SIZES[s.crestSize] || 1); renderStudioControls(); scheduleRender(); });
+    });
+    document.querySelectorAll("#crest-style button").forEach(function (b) {
+      b.addEventListener("click", function () { var s = state.studio; s.crestStyle = b.getAttribute("data-style"); s.crestAt = null; s.crestScale = crestScaleOf(s); renderStudioControls(); scheduleRender(); });
     });
     document.querySelectorAll("#commit-status button").forEach(function (b) {
       b.addEventListener("click", function () { state.studio.status = b.getAttribute("data-status"); renderStudioControls(); scheduleRender(); });
@@ -1192,7 +1501,7 @@
     $("crest-college").addEventListener("input", function () { state.studio.college = this.value; state.studio.collegeCustom = true; renderStudioControls(); scheduleRender(); });
     $("crest-class").addEventListener("change", function () { state.studio.classYear = this.value; renderStudioControls(); scheduleRender(); });
     document.querySelectorAll("#crest-pos button").forEach(function (b) {
-      b.addEventListener("click", function () { var d = b.getAttribute("data-pos"); if (d !== "reset") state.studio.crestPos = d; state.studio.crestAt = null; renderStudioControls(); scheduleRender(); });
+      b.addEventListener("click", function () { var d = b.getAttribute("data-pos"); if (d !== "reset") state.studio.crestPos = d; else { state.studio.crestScale = 1; state.studio.crestSize = "m"; } state.studio.crestAt = null; renderStudioControls(); scheduleRender(); });
     });
     $("commit-photo").addEventListener("change", function () { state.studio.commitPhoto = this.checked; renderStudioControls(); scheduleRender(); });
     $("photo-sample").addEventListener("change", function () { state.studio.sample = this.checked; renderStudioControls(); scheduleRender(); });
@@ -1203,7 +1512,7 @@
       assets.uploadUrl = URL.createObjectURL(f);
       loadImage(assets.uploadUrl).then(function (img) {
         if (!img) { toast("Couldn't open that photo"); return; }
-        assets.upload = img; resetPhotoFrame();
+        assets.upload = img; assets.cropped = null; assets.cropFor = null; assets.cropState = null; resetPhotoFrame();
         if (state.studio.type === "commit") { state.studio.commitPhoto = true; $("commit-photo").checked = true; }
         renderStudioControls(); scheduleRender(); toast("Photo added — drag and pinch on the card to frame her");
       });
@@ -1216,7 +1525,7 @@
     $("photo-zoom").addEventListener("input", function () { zoomAround(W / 2, H / 2, Number(this.value)); scheduleRender(); });
     $("photo-reset").addEventListener("click", resetAndRender);
     $("frame-reset").addEventListener("click", resetAndRender);
-    initGestures(); initCrestDrag(); initHowTo();
+    initGestures(); initCrestDrag(); initHowTo(); initCrop();
     var sw = $("studio-themes");
     THEMES.forEach(function (t) {
       var b = el("button", "pp-swatch"); b.type = "button"; b.setAttribute("data-theme", t.key); b.title = t.name;
