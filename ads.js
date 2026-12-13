@@ -69,7 +69,7 @@
 
   // ---------- "Available Advertising Spots" list ----------
   var listDlg = null, listOpener = null, slotsWaiters = [];
-  var SEARCH_COV = "Every name search across all 4 level tabs &amp; all 5 events";
+  var SEARCH_COV = "Shows up under every name search";
   var LIST_GROUPS = [["search", "Marquee Placement"], ["aa", "All-Around"], ["vt", "Vault"], ["ub", "Bars"], ["bb", "Beam"], ["fx", "Floor"], ["page", "Page Top Banners"]];
   function whenSlots(cb) {
     if (slots) { cb(); return; }
@@ -94,7 +94,7 @@
     LIST_GROUPS.forEach(function (g) {
       var list = avail.filter(function (s) { return g[0] === "page" ? (s.event === "camps" || s.event === "tickets") : s.event === g[0]; });
       if (!list.length) return;
-      h += '<p class="ad-picker-group">' + g[1] + (g[0] === "page" ? "" : g[0] === "search" ? ' <span>(all 4 level tabs &amp; all 5 events)</span>' : ' <span>(all 4 level tabs)</span>') + "</p>";
+      h += '<p class="ad-picker-group">' + g[1] + (g[0] === "page" ? "" : g[0] === "search" ? ' <span>(shows under every name search)</span>' : ' <span>(all 4 level tabs)</span>') + "</p>";
       list.forEach(function (s) {
         var pg = s.event === "camps" || s.event === "tickets";
         h += '<button type="button" class="ad-pick" data-goto="' + esc(s.id) + '">'
@@ -234,7 +234,7 @@
     return t === coverage(slot) ? "" : t;
   }
   function levelsBadge(slot) {
-    if (slot.event === "search") return '<span class="ad-levels">\u2713 Appears under <b>every name search</b> across all 4 level tabs &amp; all 5 events</span>';
+    if (slot.event === "search") return '<span class="ad-levels">\u2713 Shows up under <b>every name search</b></span>';
     if (slot.event === "camps" || slot.event === "tickets") return "";
     return '<span class="ad-levels">\u2713 Includes this spot across <b>all 4 level tabs</b>: Sr Elite, Jr Elite, L10 &amp; L9</span>';
   }
