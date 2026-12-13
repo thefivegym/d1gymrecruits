@@ -197,6 +197,18 @@
       return;
     }
     scrollToEl(el);
+    // Layout above the spot can still shift (late images/rows), so re-center once scrolling settles if it drifted off.
+    [900, 1800].forEach(function (ms) {
+      setTimeout(function () {
+        if (!el.isConnected) {
+          // The table re-renders and replaces ad rows; find the spot again.
+          el = page === "rankings" ? document.querySelector('.ad-open[data-slot="' + id + '"], [data-ad-slot="' + id + '"]') : document.querySelector("#ad-page-slot .ad-open, #ad-page-slot .ad-taken, #ad-page-slot .ad-banner");
+          if (!el) return;
+        }
+        var r = el.getBoundingClientRect(), barH2 = bar ? bar.getBoundingClientRect().height : 0;
+        if (r.bottom < barH2 + 8 || r.top > window.innerHeight - 8) scrollToEl(el);
+      }, ms);
+    });
     var pulse = el.closest("tr.ad-row") || el;
     pulse.classList.remove("ad-focus"); void pulse.offsetWidth; pulse.classList.add("ad-focus");
     setTimeout(function () { pulse.classList.remove("ad-focus"); }, 3600);
