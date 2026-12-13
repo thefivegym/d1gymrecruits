@@ -287,6 +287,17 @@
     for (var i = 0; i < ALL.length; i++) if (ALL[i].name === name && (!level || ALL[i].level === level)) return ALL[i];
     return null;
   }
+  // Master preview account only: a fictional sample gymnast (not from rankings.json, never searchable).
+  var MASTER_SAMPLE_ID = "master-sample-maya-collins";
+  function masterSample() {
+    var ev = function (key, label, abbr, rank, total) { return { key: key, label: label, abbr: abbr, rank: rank, stars: 5, total: total, unknown: false }; };
+    return {
+      id: MASTER_SAMPLE_ID, name: "Maya Collins", n: "maya collins", level: "10", cs: "", masterSample: true,
+      aa: { rank: 12, stars: 5, total: 1712 },
+      events: [ev("vault", "Vault", "VT", 8, 1694), ev("bars", "Bars", "UB", 19, 1703), ev("beam", "Beam", "BB", 14, 1708), ev("floor", "Floor", "FX", 11, 1699)]
+    };
+  }
+  function isMaster(s) { return !!(s && s.plan === "master"); }
 
   // ---------- Stars (HTML, vector half-stars) ----------
   var starUid = 0;
@@ -1225,7 +1236,7 @@
     $("acct-signout").addEventListener("click", function () {
       var btn = this; busy(btn, true, "Signing out…");
       api("POST", "/auth/logout", {}).then(function () {
-        busy(btn, false); setToken(""); acct.me = null; acct.studioReady = false; flash("");
+        busy(btn, false); setToken(""); acct.me = null; acct.studioReady = false; state.studio.id = null; flash("");
         renderAccount(); toast("Signed out");
       });
     });
@@ -1264,7 +1275,33 @@
   }
 
   // Locked studio + billing
+  var masterSwitchReady = false;
+  function masterPick(p) {
+    BY_ID[p.id] = p;
+    acct.studioReady = true;
+    $("studio-missing").hidden = true; $("panel-studio").querySelector(".pp-studio").hidden = false;
+    $("master-current").textContent = p.masterSample ? "Showing the fictional sample gymnast Maya Collins." : "Testing " + p.name + " (" + levelOf(p).label + ").";
+    $("master-sample-btn").hidden = !!p.masterSample;
+    setStudioAthlete(p);
+  }
+  function initMasterSwitch() {
+    if (masterSwitchReady) return;
+    masterSwitchReady = true;
+    pickers.master = createPicker($("master-picker"), { placeholder: "Switch gymnast — search any ranked gymnast", current: function () { return BY_ID[state.studio.id]; },
+      onSelect: function (p) { masterPick(p); pickers.master.set(null); } });
+    $("master-sample-btn").addEventListener("click", function () { masterPick(BY_ID[MASTER_SAMPLE_ID] || masterSample()); });
+  }
   function lockStudio(s) {
+    var master = isMaster(s);
+    $("master-switch").hidden = !master;
+    if (master) {
+      if (!BY_ID[MASTER_SAMPLE_ID]) BY_ID[MASTER_SAMPLE_ID] = masterSample();
+      initMasterSwitch();
+      $("studio-lockbadge").innerHTML = "<b>Master Preview · Free</b> · switch to any gymnast anytime";
+      if (!acct.studioReady || !BY_ID[state.studio.id]) masterPick(BY_ID[MASTER_SAMPLE_ID]);
+      else { renderStudioControls(); scheduleRender(); }
+      return;
+    }
     var p = BY_ID[s.athlete_id] || findByName(s.athlete_name, levelKeyFromLabel(s.athlete_level)) || findByName(s.athlete_name);
     $("studio-lockbadge").innerHTML = "<b>Pro unlocked for " + esc(s.athlete_name || "your gymnast") + (s.athlete_level ? " (" + esc(s.athlete_level) + ")" : "") + "</b> · 1-athlete lock active";
     var miss = $("studio-missing");
@@ -1278,6 +1315,9 @@
     else { renderStudioControls(); scheduleRender(); }
   }
   function renderBilling(s) {
+    var master = isMaster(s);
+    $("billing-normal").hidden = master; $("billing-master").hidden = !master; $("studio-free-note").hidden = master;
+    if (master) { showErr("bill-error", ""); return; }
     $("bill-plan").textContent = s.plan === "annual" ? "Annual · $39/yr" : s.plan === "monthly" ? "Monthly · $4.99/mo" : "Pro";
     var paused = !!s.pause_resumes_at, canceling = !!s.cancel_at_period_end;
     $("bill-status").textContent = canceling ? "Canceling at period end" : paused ? "Paused at period end" : s.status === "trialing" ? "Trial" : "Active";

@@ -102,6 +102,12 @@
       <h1 class="pp-h1">Pro Story Studio</h1>
       <p class="pp-lockbadge" id="studio-lockbadge"></p>
       <p class="pp-error" id="studio-missing" hidden></p>
+      <div class="pp-master" id="master-switch" hidden style="margin-top:12px;max-width:640px">
+        <p class="pp-ctl-label">Switch Gymnast <span style="font-weight:600;opacity:.75">(master preview only)</span></p>
+        <div class="pp-picker" id="master-picker"></div>
+        <p class="pp-hint" id="master-current" style="margin:0 0 6px"></p>
+        <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="master-sample-btn" hidden>Back to Sample · Maya Collins</button>
+      </div>
     </div>
 
     <div class="pp-studio">
@@ -200,6 +206,11 @@
     </div>
 
     <div class="pp-billing" id="billing">
+      <div id="billing-master" hidden>
+        <h2 class="pp-h2">Master Preview · Free</h2>
+        <p class="pp-hint">This is your free master preview account. There's no subscription or billing attached, so nothing is ever charged.</p>
+      </div>
+      <div id="billing-normal">
       <h2 class="pp-h2">Manage Billing</h2>
       <dl class="pp-bill-grid">
         <div><dt>Plan</dt><dd id="bill-plan">—</dd></div>
@@ -232,8 +243,9 @@
       </div>
       <button type="button" class="pp-btn pp-btn-ghost pp-btn-block" id="bill-portal">Manage / Cancel in Stripe</button>
       <p class="pp-error" id="bill-error" role="alert" hidden></p>
+      </div>
     </div>
-    <p class="pp-free-note">Pro is locked to one gymnast. Any other gymnast on the rankings still gets the free standard Story card from her rankings page.</p>
+    <p class="pp-free-note" id="studio-free-note">Pro is locked to one gymnast. Any other gymnast on the rankings still gets the free standard Story card from her rankings page.</p>
   </section>
 </main>
 
@@ -242,6 +254,6 @@
 </footer>
 
 <div class="pp-toast" id="pp-toast" role="status" aria-live="polite" hidden></div>
-<script src="/pro/pro.js?v=20261212crest1" defer></script>
+<script src="/pro/pro.js?v=20261212master1" defer></script>
 </body>
 </html>
