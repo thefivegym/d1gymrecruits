@@ -75,7 +75,9 @@
       var top = footer.getBoundingClientRect().top;
       if (top < window.innerHeight) lift = window.innerHeight - top;
     }
-    btn.style.bottom = "calc(" + Math.round(lift) + "px + 12px + env(safe-area-inset-bottom, 0px))";
+    // Dec 13, 2026: on phones sit a little higher (20px) so Safari's bottom bar never covers the button.
+    var base = window.innerWidth <= 560 ? 20 : 12;
+    btn.style.bottom = "calc(" + Math.round(lift) + "px + " + base + "px + env(safe-area-inset-bottom, 0px))";
   }
   function onScroll() {
     if (ticking) return;

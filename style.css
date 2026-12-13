@@ -722,3 +722,54 @@ html.sc-modal-open { overflow: hidden; }
   .rk-nr { padding: 3px 6px; font-size: .7rem; }
   .rk-nr-info { width: 18px; height: 18px; margin-left: 4px; font-size: .72rem; }
 }
+
+/* Mobile rankings rows (Dec 13, 2026): keep every row on one even line on phones.
+   The rankings card spans the full viewport width with equal 8px side margins; the
+   back-to-top button floats over the page instead of reserving a right-hand lane.
+   Narrower rank column, tighter cell padding and slightly smaller stars give the name
+   column more width, and the C/S badge always stays inline right after the name.
+   Very long names ellipsize instead of wrapping. */
+@media (max-width: 560px) {
+  .rk-main { width: calc(100% - 16px); }
+  .rk-table-wrap { margin-right: 0; }
+  .rk-table { table-layout: fixed; }
+  .rk-table th:first-child, .rk-table td.rk-rank { width: 44px; }
+  .rk-table th:last-child, .rk-table td:last-child { width: 96px; }
+  .rk-table:has(.rk-nr-info) th:last-child, .rk-table:has(.rk-nr-info) td:last-child { width: 124px; }
+  .rk-table th button, .rk-table td { padding-left: 4px; padding-right: 4px; }
+  .rk-table th:first-child button, .rk-table td.rk-rank { padding-left: 6px; padding-right: 2px; }
+  .rk-table th:last-child button, .rk-table td:last-child { padding-left: 2px; padding-right: 10px; }
+  .rk-rank { font-size: .9rem; }
+  .rk-name { font-size: .89rem; }
+  td.rk-name { white-space: nowrap; overflow: hidden; }
+  .rk-name-btn { display: inline-block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+  td.rk-name { padding-right: 2px; }
+  td.rk-name:has(.rk-cs) .rk-name-btn { max-width: calc(100% - 1.45rem); }
+  .rk-cs { vertical-align: middle; margin-left: .2rem; width: 1.25rem; height: 1.25rem; }
+  td:last-child .rk-stars { font-size: .86rem; gap: 1px; }
+  /* Back-to-top floats over the page content, clear of Safari's bottom bar. */
+  .back-to-top {
+    right: calc(14px + env(safe-area-inset-right, 0px));
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    z-index: 60;
+  }
+}
+@media (max-width: 360px) {
+  .rk-table th:first-child, .rk-table td.rk-rank { width: 41px; }
+  .rk-table th:last-child, .rk-table td:last-child { width: 86px; }
+  .rk-table:has(.rk-nr-info) th:last-child, .rk-table:has(.rk-nr-info) td:last-child { width: 112px; }
+  .rk-table td.rk-name { padding-left: 3px; padding-right: 2px; }
+  .rk-table th:last-child button, .rk-table td:last-child { padding-right: 8px; }
+  .rk-name { font-size: .86rem; }
+  .rk-cs { margin-left: .22rem; width: 1.15rem; height: 1.15rem; font-size: .66rem; }
+  td.rk-name:has(.rk-cs) .rk-name-btn { max-width: calc(100% - 1.4rem); }
+  td:last-child .rk-stars { font-size: .78rem; gap: 1px; }
+}
+/* Keep the Not Ranked pill + i circle inside the card. */
+@media (max-width: 560px) {
+  .rk-table:has(.rk-nr-info) td:has(.rk-nr-info), .rk-table td:has(.rk-nr-info) { padding-right: 10px; }
+}
+@media (max-width: 360px) {
+  .rk-table:has(.rk-nr-info) td:has(.rk-nr-info), .rk-table td:has(.rk-nr-info) { padding-right: 8px; }
+  .rk-table td:has(.rk-nr-info) .rk-nr { padding: 3px 6px; font-size: .7rem; }
+}
