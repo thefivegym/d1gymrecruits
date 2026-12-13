@@ -50,7 +50,7 @@
     bar.className = "ad-bar";
     bar.setAttribute("role", "region");
     bar.setAttribute("aria-label", "Ad Browse Mode");
-    bar.innerHTML = '<div class="ad-bar-in"><p class="ad-bar-text"><strong>Ad Browse Mode</strong><span> \u2014 scroll and tap any open spot to see pricing &amp; claim it. Spots cover all 4 levels.</span></p>'
+    bar.innerHTML = '<div class="ad-bar-in"><div class="ad-bar-copy"><p class="ad-bar-text"><strong>Ad Browse Mode</strong><span> \u2014 scroll and tap any open spot to see pricing &amp; claim it. Spots cover all 4 levels.</span></p><p class="ad-bar-size">Banner size: 1200 × 240 px (5:1)</p></div>'
       + '<div class="ad-bar-actions"><a class="ad-bar-login" href="/ads/">Advertiser Login</a><button type="button" class="ad-bar-exit">Exit</button></div></div>';
     body.insertBefore(bar, body.firstChild);
     bar.querySelector(".ad-bar-exit").addEventListener("click", function () { setBrowse(false); });
@@ -90,7 +90,11 @@
   }
   function coverage(slot) {
     if (slot.event === "camps" || slot.event === "tickets") return "Top of the " + EVENT_LABEL[slot.event] + " page";
-    return EVENT_LABEL[slot.event] + " board \u00b7 All 4 levels: Sr Elite, Jr Elite, L10, L9";
+    return EVENT_LABEL[slot.event] + " board";
+  }
+  function levelsBadge(slot) {
+    if (slot.event === "camps" || slot.event === "tickets") return "";
+    return '<span class="ad-levels">\u2713 Includes this spot across <b>all 4 level tabs</b>: Sr Elite, Jr Elite, L10 &amp; L9</span>';
   }
   function openHtml(slot) {
     if (slot.status !== "available") {
@@ -101,7 +105,8 @@
       + '<div class="ad-open-main"><span class="ad-open-tag">Open ad spot</span>'
       + '<strong class="ad-open-name">' + esc(slot.name.split(" \u00b7 ")[0]) + "</strong>"
       + '<span class="ad-open-cov">' + esc(coverage(slot)) + "</span>"
-      + '<span class="ad-open-price"><b>' + dollars(slot.monthly_cents) + "</b>/mo \u00b7 or <b>" + dollars(slot.yearly_cents) + '</b>/yr <span class="ad-save">Save 2 months</span></span></div>'
+      + '<span class="ad-open-price"><b>' + dollars(slot.monthly_cents) + "</b>/mo \u00b7 or <b>" + dollars(slot.yearly_cents) + '</b>/yr <span class="ad-save">Save 2 months</span></span><span class="ad-open-size">Banner size: 1200 × 240 px (5:1)</span>'
+      + levelsBadge(slot) + '</div>'
       + '<button type="button" class="ad-claim-btn" data-claim="' + esc(slot.id) + '">Claim This Spot \u2192</button></div>';
   }
   function slotContent(slotId) {
@@ -202,8 +207,8 @@
   // ---------- banner crop tool (shared with /ads/ portal) ----------
   function CropTool(host) {
     host.innerHTML = '<div class="ad-crop">'
+      + '<p class="ad-crop-hint"><span class="ad-size-label">Recommended size: 1200 × 240 px (5:1 ratio · PNG, JPG, or WebP)</span><br>Build your graphic to this size for the crispest result. Uploaded a different size? We\u2019ll fit or crop it automatically.</p>'
       + '<label class="ad-file"><input type="file" accept="image/png,image/jpeg,image/webp" class="ad-file-input"><span class="ad-file-btn">Upload your banner (PNG, JPG or WebP)</span></label>'
-      + '<p class="ad-crop-hint">Banner size is <b>1200 \u00d7 240</b> (5:1). Any image works \u2014 we\u2019ll fit or crop it for you.</p>'
       + '<div class="ad-crop-stage" hidden><canvas width="' + BANNER_W + '" height="' + BANNER_H + '" class="ad-crop-canvas" aria-label="Banner preview (drag to reposition)"></canvas><span class="ad-pill ad-pill-preview">Sponsored</span></div>'
       + '<div class="ad-crop-controls" hidden>'
       + '<div class="ad-seg" role="group" aria-label="Fit mode"><button type="button" data-mode="fill" aria-pressed="true">Fill / Crop</button><button type="button" data-mode="fit" aria-pressed="false">Fit whole image</button></div>'
@@ -286,7 +291,7 @@
     if (!dlg) { dlg = document.createElement("dialog"); dlg.className = "ad-dialog"; document.body.appendChild(dlg); dlg.addEventListener("close", function () { document.documentElement.classList.remove("ad-modal-open"); }); dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); }); }
     dlg.innerHTML = '<form class="ad-form" novalidate>'
       + '<div class="ad-form-head"><div><p class="ad-kicker">Claim this ad spot</p><h2 class="ad-form-title">' + esc(slot.name.split(" \u00b7 ")[0]) + "</h2>"
-      + '<p class="ad-form-cov">' + esc(coverage(slot)) + "</p><p class=\"ad-form-place\">" + esc(String(slot.placement).replace(/ \(all 4 levels[^)]*\)/i, "")) + "</p></div>"
+      + '<p class="ad-form-cov">' + esc(coverage(slot)) + "</p>" + levelsBadge(slot) + "<p class=\"ad-form-place\">" + esc(String(slot.placement).replace(/ \(all 4 levels[^)]*\)/i, "")) + "</p></div>"
       + '<button type="button" class="ad-x" aria-label="Close">&times;</button></div>'
       + '<fieldset class="ad-plan"><legend>Billing</legend>'
       + '<label><input type="radio" name="plan" value="monthly" checked><span><b>Monthly</b> ' + dollars(slot.monthly_cents) + "/mo</span></label>"
@@ -298,7 +303,7 @@
       + '<div class="ad-field">Banner graphic<div class="ad-crop-host"></div></div>'
       + '<p class="ad-err" role="alert" hidden></p>'
       + '<button type="submit" class="ad-submit">Continue to save card \u2014 $0 today</button>'
-      + '<p class="ad-fine">You\u2019ll add your card on Stripe\u2019s secure page. Nothing is charged until your ad is approved. By continuing you agree to the <a href="/terms/" target="_blank" rel="noopener">Terms</a>.</p></form>';
+      + '<p class="ad-fine">You\u2019ll add your card on Stripe\u2019s secure page. Nothing is charged until your ad is approved. By continuing you agree to the <a href="/terms/" target="_blank" rel="noopener">Terms</a> · <a href="/terms/#advertising" target="_blank" rel="noopener">Advertising slots &amp; terms</a>.</p></form>';
     var tool = CropTool(dlg.querySelector(".ad-crop-host"));
     var form = dlg.querySelector("form"), errEl = dlg.querySelector(".ad-err"), submit = dlg.querySelector(".ad-submit");
     dlg.querySelector(".ad-x").addEventListener("click", function () { dlg.close(); });

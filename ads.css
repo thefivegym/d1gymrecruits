@@ -22,7 +22,7 @@ body.ad-browse .main-nav a.nav-ad { background: var(--green, #2e9e5b); border-co
   .ad-bar-in { flex-wrap: nowrap; padding: 6px 10px; gap: 8px; }
   .ad-bar-text { font-size: .74rem; }
   .ad-bar-text span { display: none; }
-  .ad-bar-text::after { content: "Tap any open spot to claim it"; display: block; font-size: .7rem; opacity: .95; }
+  .ad-bar-text::after { content: "Tap any open spot to claim it"; display: block; font-size: .7rem; opacity: .95; color: #fff; }
   .ad-bar-login, .ad-bar-exit { font-size: .7rem; padding: 5px 9px; }
 }
 
@@ -107,3 +107,16 @@ html.ad-modal-open { overflow: hidden; }
 .ad-bgs { display: flex; align-items: center; gap: 6px; font-size: .78rem; flex-wrap: wrap; }
 .ad-bg { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #cfe9da; cursor: pointer; padding: 0; }
 .ad-bg[aria-pressed="true"] { border-color: #ff4f7b; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ff4f7b; }
+
+/* Banner dimension specs (Dec 13, 2026) */
+.ad-bar-size { margin: 0 0 0 8px; display: inline-block; padding: 2px 9px; border-radius: 999px; background: #fff; color: #1f5c3a; font-weight: 800; font-size: .76rem; white-space: nowrap; }
+.ad-open-size { display: inline-block; align-self: flex-start; margin-top: 2px; padding: 2px 8px; border-radius: 999px; background: #fff; border: 1px solid #2e9e5b; color: #1f5c3a; font-size: .74rem; font-weight: 800; }
+.ad-size-label { display: inline-block; padding: 4px 10px; border-radius: 8px; background: #fff0f4; border: 1.5px solid #ff4f7b; color: #1f5c3a; font-weight: 800; font-size: .8rem; }
+.ad-crop-hint { line-height: 1.5; }
+@media (max-width: 520px) {
+  .ad-bar-size { margin-left: 0; margin-top: 2px; font-size: .66rem; padding: 1px 7px; }
+}
+.ad-bar-copy { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 0; min-width: 0; }
+@media (max-width: 520px) { .ad-bar-copy { flex-direction: column; align-items: flex-start; } }
+.ad-levels { display: inline-block; align-self: flex-start; margin-top: 4px; padding: 4px 10px; border-radius: 8px; background: #2e9e5b; color: #fff; font-size: .78rem; font-weight: 700; line-height: 1.35; }
+.ad-form-head .ad-levels { margin: 6px 0 2px; font-size: .8rem; }
