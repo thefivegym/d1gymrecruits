@@ -61,9 +61,9 @@
     var url = upd ? (a.pending_update.url || a.url) : a.url;
     return '<article class="ap-card" data-id="' + esc(a.id) + '"><div class="ap-ad-head"><div><h3>' + esc(a.slot_name) + '</h3><p class="ap-small">' + esc(a.placement) + "</p></div>"
       + '<span class="ap-badge ' + (upd ? "b-canceling" : "b-pending") + '">' + (upd ? "Creative Update" : "New Ad") + "</span></div>"
-      + '<div class="ap-preview"><img src="' + esc(img) + '" alt="Submitted banner"><span class="ad-pill">Sponsored</span></div>'
+      + '<div class="ap-preview"><img src="' + esc(img) + '" alt="Submitted banner"><span class="ad-pill">Advertisement</span></div>'
       + (upd && a.pending_update.image ? '<p class="ap-small">Currently live:</p><div class="ap-preview" style="max-width:360px"><img src="' + esc(a.image) + '" alt="Current banner"></div>' : "")
-      + '<div class="ap-meta"><div><b>Sponsor</b>' + esc(a.sponsor_name) + '</div><div><b>Email</b><a href="mailto:' + esc(a.email) + '">' + esc(a.email) + "</a></div>"
+      + '<div class="ap-meta"><div><b>Advertiser</b>' + esc(a.sponsor_name) + '</div><div><b>Email</b><a href="mailto:' + esc(a.email) + '">' + esc(a.email) + "</a></div>"
       + '<div><b>Destination</b><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(url) + "</a>" + (upd && a.pending_update.url ? " (new)" : "") + "</div>"
       + "<div><b>Plan</b>" + (a.plan === "yearly" ? "Yearly " + dollars(a.price_cents) + "/yr" : "Monthly " + dollars(a.price_cents) + "/mo") + "</div>"
       + "<div><b>Submitted</b>" + fmtDate(upd ? a.pending_update.at : a.submitted_at) + "</div></div>"
@@ -84,7 +84,7 @@
     $("ap-pending").innerHTML = d.pending.length ? d.pending.map(pendingCard).join("") : '<p class="ap-empty">Nothing waiting for approval. 🎉</p>';
     $("ap-slots").innerHTML = GROUPS.map(function (g) {
       var rows = d.slots.filter(function (s) { return g[0] === "page" ? (s.event === "camps" || s.event === "tickets") : s.event === g[0]; });
-      return '<div class="ap-group"><h3>' + g[1] + '</h3><div class="ap-table-wrap"><table class="ap-table"><thead><tr><th>Slot</th><th>Status</th><th>Sponsor</th><th>Clicks</th><th>Monthly</th><th>Yearly</th><th></th></tr></thead><tbody>'
+      return '<div class="ap-group"><h3>' + g[1] + '</h3><div class="ap-table-wrap"><table class="ap-table"><thead><tr><th>Slot</th><th>Status</th><th>Advertiser</th><th>Clicks</th><th>Monthly</th><th>Yearly</th><th></th></tr></thead><tbody>'
         + rows.map(function (s) {
           var ad = s.ad;
           return '<tr data-slot="' + esc(s.id) + '"><td>' + esc(s.name.split(" · ")[0]) + "</td><td>" + slotStatus(s)
@@ -97,7 +97,7 @@
             + '<span class="ap-small" data-msg></span></td></tr>';
         }).join("") + "</tbody></table></div></div>";
     }).join("");
-    $("ap-recent").innerHTML = d.recent.length ? '<div class="ap-table-wrap"><table class="ap-table"><thead><tr><th>Slot</th><th>Sponsor</th><th>Status</th><th>Updated</th><th>Note</th></tr></thead><tbody>'
+    $("ap-recent").innerHTML = d.recent.length ? '<div class="ap-table-wrap"><table class="ap-table"><thead><tr><th>Slot</th><th>Advertiser</th><th>Status</th><th>Updated</th><th>Note</th></tr></thead><tbody>'
       + d.recent.map(function (a) { return "<tr><td>" + esc(a.slot_name) + "</td><td>" + esc(a.sponsor_name) + '<div class="ap-small">' + esc(a.email) + "</div></td><td>" + statusBadge(a) + "</td><td>" + fmtDate(a.ended_at || a.created_at) + "</td><td>" + esc(a.note || "") + "</td></tr>"; }).join("")
       + "</tbody></table></div>" : '<p class="ap-empty">No history yet.</p>';
   }

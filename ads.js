@@ -49,9 +49,9 @@
     bar = document.createElement("div");
     bar.className = "ad-bar";
     bar.setAttribute("role", "region");
-    bar.setAttribute("aria-label", "Sponsor Browse Mode");
-    bar.innerHTML = '<div class="ad-bar-in"><div class="ad-bar-copy"><p class="ad-bar-text"><strong>Sponsor Browse Mode</strong><span> \u2014 scroll and tap any open spot to see pricing &amp; claim it. Spots cover all 4 levels.</span></p><p class="ad-bar-size">Banner size: 1200 × 240 px (5:1)</p></div>'
-      + '<div class="ad-bar-actions"><button type="button" class="ad-bar-list" data-ad-list>← Back to Sponsorships</button><a class="ad-bar-login" href="/ads/">Sponsor Login</a><button type="button" class="ad-bar-exit">Exit</button></div></div>';
+    bar.setAttribute("aria-label", "Advertising Browse Mode");
+    bar.innerHTML = '<div class="ad-bar-in"><div class="ad-bar-copy"><p class="ad-bar-text"><strong>Advertising Browse Mode</strong><span> \u2014 scroll and tap any open spot to see pricing &amp; claim it. Spots cover all 4 levels.</span></p><p class="ad-bar-size">Banner size: 1200 × 240 px (5:1)</p></div>'
+      + '<div class="ad-bar-actions"><button type="button" class="ad-bar-list" data-ad-list>← Back to Advertising</button><a class="ad-bar-login" href="/ads/">Advertiser Login</a><button type="button" class="ad-bar-exit">Exit</button></div></div>';
     body.insertBefore(bar, body.firstChild);
     bar.querySelector(".ad-bar-exit").addEventListener("click", function () { setBrowse(false); });
   }
@@ -67,7 +67,7 @@
     if (b) { e.preventDefault(); openList(b); }
   });
 
-  // ---------- "Available Sponsorship Spots" list ----------
+  // ---------- "Available Advertising Spots" list ----------
   var listDlg = null, listOpener = null, slotsWaiters = [];
   var SEARCH_COV = "Every name search across all 4 level tabs &amp; all 5 events";
   var LIST_GROUPS = [["search", "Marquee Placement"], ["aa", "All-Around"], ["vt", "Vault"], ["ub", "Bars"], ["bb", "Beam"], ["fx", "Floor"], ["page", "Page Top Banners"]];
@@ -85,9 +85,9 @@
   function flushWaiters() { var w = slotsWaiters.splice(0); w.forEach(function (cb) { cb(); }); }
   function listHtml() {
     var avail = Object.keys(slots || {}).map(function (k) { return slots[k]; }).filter(function (s) { return s.status === "available"; }).sort(function (a, b) { return a.sort - b.sort; });
-    var h = '<div class="ad-list-head"><div><p class="ad-kicker">Sponsor with D1 Gym Recruits</p><h2 class="ad-form-title" id="ad-list-title">Available Sponsorship Spots</h2>'
+    var h = '<div class="ad-list-head"><div><p class="ad-kicker">Advertise with D1 Gym Recruits</p><h2 class="ad-form-title" id="ad-list-title">Available Advertising Spots</h2>'
       + '<p class="ad-list-sub">Tap any spot to jump straight to where it appears on the site \u00b7 Banner size: 1200 \u00d7 240 px (5:1)</p>'
-      + '<p class="ad-list-links"><a href="/ads/">Sponsor Login</a> \u00b7 <a href="/terms/#advertising">Sponsorship spots &amp; terms</a></p></div>'
+      + '<p class="ad-list-links"><a href="/ads/">Advertiser Login</a> \u00b7 <a href="/terms/#advertising">Advertising spots &amp; terms</a></p></div>'
       + '<button type="button" class="ad-x" aria-label="Close">&times;</button></div><div class="ad-list-body">';
     if (!slots) return h + '<p class="ad-list-empty">Loading open spots\u2026</p></div>';
     if (!avail.length) return h + '<p class="ad-list-empty">All spots are currently taken. Check back soon, or DM <a href="https://ig.me/m/d1gymrecruits" target="_blank" rel="noopener">@d1gymrecruits</a> on Instagram.</p></div>';
@@ -219,9 +219,9 @@
 
   // ---------- rendering ----------
   function bannerHtml(ad) {
-    return '<a class="ad-banner" href="' + esc(ad.click) + '" target="_blank" rel="sponsored noopener noreferrer" data-ad-id="' + esc(ad.id) + '" aria-label="Sponsored: ' + esc(ad.sponsor) + '">'
+    return '<a class="ad-banner" href="' + esc(ad.click) + '" target="_blank" rel="sponsored noopener noreferrer" data-ad-id="' + esc(ad.id) + '" aria-label="Advertisement: ' + esc(ad.sponsor) + '">'
       + '<img src="' + esc(ad.image) + '" width="' + BANNER_W + '" height="' + BANNER_H + '" alt="' + esc(ad.sponsor) + '" loading="lazy" decoding="async">'
-      + '<span class="ad-pill">Sponsored</span></a>';
+      + '<span class="ad-pill">Advertisement</span></a>';
   }
   function coverage(slot) {
     if (slot.event === "search") return "";
@@ -244,12 +244,12 @@
       return '<div class="ad-taken"><span class="ad-lock" aria-hidden="true">\uD83D\uDD12</span> <strong>' + esc(slot.name.split(" \u00b7 ")[0]) + '</strong> <span class="ad-taken-tag">' + label + "</span></div>";
     }
     return '<div class="ad-open" data-slot="' + esc(slot.id) + '">'
-      + '<div class="ad-open-main"><span class="ad-open-tag">Open sponsorship spot</span>'
+      + '<div class="ad-open-main"><span class="ad-open-tag">Open advertising spot</span>'
       + '<strong class="ad-open-name">' + esc(slot.name.split(" \u00b7 ")[0]) + "</strong>"
       + '<span class="ad-open-cov">' + esc(coverage(slot)) + "</span>"
       + '<span class="ad-open-price"><b>' + dollars(slot.monthly_cents) + "</b>/mo \u00b7 or <b>" + dollars(slot.yearly_cents) + '</b>/yr <span class="ad-save">Save 2 months</span></span><span class="ad-open-size">Banner size: 1200 × 240 px (5:1)</span>'
       + levelsBadge(slot) + '</div>'
-      + '<div class="ad-open-actions"><button type="button" class="ad-back-btn" data-ad-list>\u2190 Back to Sponsorships</button>'
+      + '<div class="ad-open-actions"><button type="button" class="ad-back-btn" data-ad-list>\u2190 Back to Advertising</button>'
       + '<button type="button" class="ad-claim-btn" data-claim="' + esc(slot.id) + '">Claim This Spot \u2192</button></div></div>';
   }
   function slimHtml(slot) {
@@ -257,18 +257,18 @@
     var short = page ? (slot.event === "camps" ? "College Camps Top Banner" : "College Tickets Top Banner") : slot.name.split(" · ")[0].replace(/ Banner$/, "");
     var price = dollars(slot.monthly_cents) + "/mo";
     if (slot.id === "search_exclusive") {
-      return '<button type="button" class="ad-slim ad-slim-search" data-claim="search_exclusive" aria-label="Marquee Sponsorship Every Search — lock it in before it is gone, ' + price + '">'
+      return '<button type="button" class="ad-slim ad-slim-search" data-claim="search_exclusive" aria-label="Marquee Advertising Every Search — lock it in before it is gone, ' + price + '">'
         + '<span class="ad-slim-copy">'
-        + '<span class="ad-slim-title"><span class="ad-slim-long">Marquee Sponsorship \u00b7 Every Search — lock it in before it\u2019s gone</span><span class="ad-slim-short">Marquee Sponsorship \u00b7 Every Search</span></span>'
+        + '<span class="ad-slim-title"><span class="ad-slim-long">Marquee Advertising \u00b7 Every Search — lock it in before it\u2019s gone</span><span class="ad-slim-short">Marquee Advertising \u00b7 Every Search</span></span>'
         + '<span class="ad-slim-sub"><span class="ad-slim-long">Exclusive across all 4 levels &amp; 5 events \u00b7 ' + price + '</span><span class="ad-slim-short">Lock it in before it\u2019s gone \u00b7 ' + price + '</span></span>'
         + '</span>'
         + '<span class="ad-slim-cta"><span class="ad-slim-long">Claim This Spot \u2192</span><span class="ad-slim-short">Claim \u2192</span></span></button>';
     }
     var subLong = page ? (esc(short) + " \u00b7 " + price + " \u00b7 1200\u00d7240 Banner") : (esc(short) + " \u00b7 All 4 Levels \u00b7 " + price);
     var subShort = page ? ("Top Banner \u00b7 " + price) : (esc(short) + " \u00b7 " + price);
-    return '<button type="button" class="ad-slim" data-claim="' + esc(slot.id) + '" aria-label="Lock in your sponsorship before it is gone: ' + esc(slot.name) + ', ' + price + '">'
+    return '<button type="button" class="ad-slim" data-claim="' + esc(slot.id) + '" aria-label="Lock in this advertisement: ' + esc(slot.name) + ', ' + price + '">'
       + '<span class="ad-slim-copy">'
-      + '<span class="ad-slim-title"><span class="ad-slim-long">Your banner here — lock in this sponsorship before it\u2019s gone</span><span class="ad-slim-short">Lock in this sponsorship before it\u2019s gone</span></span>'
+      + '<span class="ad-slim-title"><span class="ad-slim-long">Your ad here — lock in this advertisement</span><span class="ad-slim-short">Lock in this advertisement</span></span>'
       + '<span class="ad-slim-sub"><span class="ad-slim-long">' + subLong + '</span><span class="ad-slim-short">' + subShort + '</span></span>'
       + '</span>'
       + '<span class="ad-slim-cta"><span class="ad-slim-long">Claim This Spot \u2192</span><span class="ad-slim-short">Claim \u2192</span></span></button>';
@@ -277,7 +277,7 @@
     var ad = live && live[slotId];
     if (ad) return bannerHtml(ad);
     if (browseOn() && slots && slots[slotId]) return openHtml(slots[slotId]);
-    // Normal browsing: a whisper-thin "Sponsor this spot" bar at every open spot (pending/held spots stay hidden).
+    // Normal browsing: a whisper-thin "Lock in this advertisement" bar at every open spot (pending/held spots stay hidden).
     if (!browseOn() && slots && slots[slotId] && slots[slotId].status === "available") return slimHtml(slots[slotId]);
     return "";
   }
@@ -325,7 +325,7 @@
     watch(shown);
   }
 
-  // Search Results Exclusive Sponsor: in Sponsor Browse Mode, a full card right above the rankings table.
+  // Search Results Exclusive Ad: in Advertising Browse Mode, a full card right above the rankings table.
   function renderSearchTop(ctx) {
     if (page !== "rankings") return;
     var wrap = document.querySelector(".rk-table-wrap");
@@ -410,7 +410,7 @@
     host.innerHTML = '<div class="ad-crop">'
       + '<p class="ad-crop-hint"><span class="ad-size-label">Recommended size: 1200 × 240 px (5:1 ratio · PNG, JPG, or WebP)</span><br>Build your graphic to this size for the crispest result. Uploaded a different size? We\u2019ll fit or crop it automatically.</p>'
       + '<label class="ad-file"><input type="file" accept="image/png,image/jpeg,image/webp" class="ad-file-input"><span class="ad-file-btn">Upload your banner (PNG, JPG or WebP)</span></label>'
-      + '<div class="ad-crop-stage" hidden><canvas width="' + BANNER_W + '" height="' + BANNER_H + '" class="ad-crop-canvas" aria-label="Banner preview (drag to reposition)"></canvas><span class="ad-pill ad-pill-preview">Sponsored</span></div>'
+      + '<div class="ad-crop-stage" hidden><canvas width="' + BANNER_W + '" height="' + BANNER_H + '" class="ad-crop-canvas" aria-label="Banner preview (drag to reposition)"></canvas><span class="ad-pill ad-pill-preview">Advertisement</span></div>'
       + '<div class="ad-crop-controls" hidden>'
       + '<div class="ad-seg" role="group" aria-label="Fit mode"><button type="button" data-mode="fill" aria-pressed="true">Fill / Crop</button><button type="button" data-mode="fit" aria-pressed="false">Fit whole image</button></div>'
       + '<label class="ad-range">Zoom <input type="range" min="1" max="3" step="0.01" value="1" data-k="zoom"></label>'
@@ -492,7 +492,7 @@
     var current = slot;
     if (!dlg) { dlg = document.createElement("dialog"); dlg.className = "ad-dialog"; document.body.appendChild(dlg); dlg.addEventListener("close", function () { document.documentElement.classList.remove("ad-modal-open"); }); dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); }); }
     dlg.innerHTML = '<form class="ad-form" novalidate>'
-      + '<div class="ad-form-head"><div><p class="ad-kicker">Claim this sponsorship spot</p><h2 class="ad-form-title">' + esc(slot.name.split(" \u00b7 ")[0]) + "</h2>"
+      + '<div class="ad-form-head"><div><p class="ad-kicker">Claim this advertising spot</p><h2 class="ad-form-title">' + esc(slot.name.split(" \u00b7 ")[0]) + "</h2>"
       + '<p class="ad-form-cov">' + esc(coverage(slot)) + "</p>" + levelsBadge(slot) + "<p class=\"ad-form-place\">" + esc(placeText(slot)) + "</p></div>"
       + '<button type="button" class="ad-x" aria-label="Close">&times;</button></div>'
       + '<button type="button" class="ad-other-btn" aria-expanded="false" aria-controls="ad-picker">Look at other options \u25BE</button>'
@@ -501,13 +501,13 @@
       + '<label><input type="radio" name="plan" value="monthly" checked><span><b>Monthly</b> ' + dollars(slot.monthly_cents) + "/mo</span></label>"
       + '<label><input type="radio" name="plan" value="yearly"><span><b>Yearly</b> ' + dollars(slot.yearly_cents) + '/yr <em class="ad-save">2 months free</em></span></label></fieldset>'
       + '<div class="ad-policy"><p>\u2705 ' + esc(POLICY_CHARGE) + "</p><p>\u21BA " + esc(POLICY_CANCEL) + "</p></div>"
-      + '<label class="ad-field">Business / Sponsor name<input name="sponsor" maxlength="80" required autocomplete="organization"></label>'
+      + '<label class="ad-field">Business / Advertiser name<input name="sponsor" maxlength="80" required autocomplete="organization"></label>'
       + '<label class="ad-field">Contact email<input name="email" type="email" maxlength="254" required autocomplete="email"></label>'
       + '<label class="ad-field">Click-through link<input name="url" type="url" maxlength="500" required placeholder="https://yourwebsite.com" inputmode="url"></label>'
       + '<div class="ad-field">Banner graphic<div class="ad-crop-host"></div></div>'
       + '<p class="ad-err" role="alert" hidden></p>'
       + '<button type="submit" class="ad-submit">Continue to save card \u2014 $0 today</button>'
-      + '<p class="ad-fine">You\u2019ll add your card on Stripe\u2019s secure page. Nothing is charged until your ad is approved. By continuing you agree to the <a href="/terms/" target="_blank" rel="noopener">Terms</a> · <a href="/terms/#advertising" target="_blank" rel="noopener">Sponsorship spots &amp; terms</a>.</p></form>';
+      + '<p class="ad-fine">You\u2019ll add your card on Stripe\u2019s secure page. Nothing is charged until your ad is approved. By continuing you agree to the <a href="/terms/" target="_blank" rel="noopener">Terms</a> · <a href="/terms/#advertising" target="_blank" rel="noopener">Advertising spots &amp; terms</a>.</p></form>';
     var tool = CropTool(dlg.querySelector(".ad-crop-host"));
     var form = dlg.querySelector("form"), errEl = dlg.querySelector(".ad-err"), submit = dlg.querySelector(".ad-submit");
     dlg.querySelector(".ad-x").addEventListener("click", function () { dlg.close(); });
@@ -517,7 +517,7 @@
     var GROUPS = [["search", "Marquee Placement"], ["aa", "All-Around"], ["vt", "Vault"], ["ub", "Bars"], ["bb", "Beam"], ["fx", "Floor"], ["page", "Page Top Banners"]];
     function pickerHtml() {
       var avail = Object.keys(slots || {}).map(function (k) { return slots[k]; }).filter(function (s) { return s.status === "available"; }).sort(function (a, b) { return a.sort - b.sort; });
-      var h = '<div class="ad-picker-head"><strong>Open sponsorship spots (' + avail.length + ')</strong><button type="button" class="ad-picker-close">Back to form</button></div>';
+      var h = '<div class="ad-picker-head"><strong>Open advertising spots (' + avail.length + ')</strong><button type="button" class="ad-picker-close">Back to form</button></div>';
       GROUPS.forEach(function (g) {
         var list = avail.filter(function (s) { return g[0] === "page" ? (s.event === "camps" || s.event === "tickets") : s.event === g[0]; });
         if (!list.length) return;
@@ -565,7 +565,7 @@
       e.preventDefault();
       errEl.hidden = true;
       var sponsor = form.sponsor.value.trim(), email = form.email.value.trim(), url = form.url.value.trim();
-      if (!sponsor) return fail("Please enter your business or sponsor name.");
+      if (!sponsor) return fail("Please enter your business or advertiser name.");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail("Please enter a valid email.");
       if (!/^https:\/\/[^\s.]+\.[^\s]+$/i.test(url)) return fail("Your link must start with https:// (for example https://yourwebsite.com).");
       if (!tool.hasImage()) return fail("Please upload your banner graphic.");

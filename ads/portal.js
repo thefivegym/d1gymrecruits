@@ -63,7 +63,7 @@
     }
     if (setup === "canceled" && sub) {
       return call("POST", "/ads/release", { submission: sub }).then(function () {
-        notice("Checkout canceled — nothing was saved or charged, and the spot was released. <a href=\"/?advertise=1\">Browse open sponsorship spots →</a>", true);
+        notice("Checkout canceled — nothing was saved or charged, and the spot was released. <a href=\"/?advertise=1\">Browse open advertising spots →</a>", true);
       });
     }
     return Promise.resolve();
@@ -74,8 +74,8 @@
     var end = a.cancel_at_period_end ? "Ends " + fmtDate(a.current_period_end) : (live ? "Renews " + fmtDate(a.current_period_end) : "—");
     var h = '<article class="ap-card" data-id="' + esc(a.id) + '"><div class="ap-ad-head"><div><h3>' + esc(a.slot_name.split(" · ")[0]) + "</h3>"
       + '<p class="ap-small">' + esc(a.placement) + "</p></div>" + statusBadge(a) + "</div>"
-      + '<div class="ap-preview"><img src="' + esc(a.image) + '" alt="Your banner"><span class="ad-pill">Sponsored</span></div>'
-      + '<div class="ap-meta"><div><b>Sponsor</b>' + esc(a.sponsor_name) + '</div><div><b>Link</b><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.url) + "</a></div>"
+      + '<div class="ap-preview"><img src="' + esc(a.image) + '" alt="Your banner"><span class="ad-pill">Advertisement</span></div>'
+      + '<div class="ap-meta"><div><b>Advertiser</b>' + esc(a.sponsor_name) + '</div><div><b>Link</b><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.url) + "</a></div>"
       + "<div><b>Plan</b>" + (a.plan === "yearly" ? "Yearly " + dollars(a.price_cents) + "/yr" : "Monthly " + dollars(a.price_cents) + "/mo") + "</div>"
       + "<div><b>Billing</b>" + esc(end) + "</div><div><b>Clicks</b>" + (a.clicks || 0) + "</div><div><b>Impressions</b>" + (a.impressions || 0) + "</div></div>";
     if (a.status === "pending_approval") h += '<p class="ap-small"><strong>$0 charged so far.</strong> Your card is only charged once we approve your ad.</p>';
@@ -103,7 +103,7 @@
       $("ap-login").hidden = true; $("ap-dash").hidden = false;
       $("ap-who").textContent = "Logged in as " + d.email;
       ads = d.ads || [];
-      $("ap-ads").innerHTML = ads.length ? ads.map(adCard).join("") : '<div class="ap-card"><p>No sponsorships on this email yet. <a href="/?advertise=1">Browse open sponsorship spots →</a></p></div>';
+      $("ap-ads").innerHTML = ads.length ? ads.map(adCard).join("") : '<div class="ap-card"><p>No advertisements on this email yet. <a href="/?advertise=1">Browse open advertising spots →</a></p></div>';
     });
   }
 
