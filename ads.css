@@ -198,3 +198,11 @@ tr.ad-row.ad-focus .ad-open, .ad-page-slot.ad-focus .ad-open { border-style: sol
 .ad-search-slot[hidden] { display: none; }
 .ad-search-slot .ad-open, .ad-search-slot .ad-taken, .ad-search-slot .ad-banner { max-width: 900px; margin-left: auto; margin-right: auto; }
 #ad-search-slot .ad-open.ad-focus, #ad-search-slot .ad-taken.ad-focus, #ad-search-slot .ad-banner.ad-focus { animation: adFocusPulse 1.2s ease-in-out 3; }
+
+/* Unavailable spots stay listed, greyed out (Dec 13, 2026) */
+.ad-pick.ad-pick-taken { background: #f4f6f5; border-color: #d9e2dc; border-style: dashed; color: #6b8a78; cursor: pointer; }
+.ad-pick.ad-pick-taken:hover { background: #eef2f0; border-color: #b9ccc0; }
+.ad-pick.ad-pick-taken .ad-pick-main b { color: #6b8a78; }
+.ad-pick.ad-pick-taken .ad-pick-main span { color: #8aa394; }
+.ad-pick.ad-pick-taken .ad-pick-price, .ad-pick.ad-pick-taken .ad-pick-price b { color: #8aa394; text-decoration: line-through; }
+.ad-pick-badge { display: inline-block; vertical-align: middle; margin-left: 4px; font-size: .62rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; background: #fff; border: 1.5px solid #2e9e5b; color: #1f5c3a !important; text-decoration: none; }

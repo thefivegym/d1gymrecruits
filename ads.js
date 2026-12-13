@@ -92,22 +92,31 @@
       .catch(function () { slotsLoading = false; flushWaiters(); });
   }
   function flushWaiters() { var w = slotsWaiters.splice(0); w.forEach(function (cb) { cb(); }); }
+  // Unavailable spots stay listed in their normal order, greyed out with a Taken / Pending / Reserved badge.
+  function takenLabel(s) {
+    if (s.status === "available") return "";
+    if (s.status === "pending") return "Pending";
+    if (s.status === "held") return "Reserved";
+    return "Taken";
+  }
   function listHtml() {
-    var avail = Object.keys(slots || {}).map(function (k) { return slots[k]; }).filter(function (s) { return s.status === "available"; }).sort(function (a, b) { return a.sort - b.sort; });
+    var avail = Object.keys(slots || {}).map(function (k) { return slots[k]; }).sort(function (a, b) { return a.sort - b.sort; });
     var h = '<div class="ad-list-head"><div><p class="ad-kicker">Advertise with D1 Gym Recruits</p><h2 class="ad-form-title" id="ad-list-title">Available Advertising Spots</h2>'
       + '<p class="ad-list-sub">Tap any spot to jump straight to where it appears on the site \u00b7 Banner size: 1200 \u00d7 240 px (5:1)</p>'
       + '<p class="ad-list-links"><a href="/ads/">Advertiser Login</a> \u00b7 <a href="/terms/#advertising">Advertising spots &amp; terms</a></p></div>'
       + '<button type="button" class="ad-x" aria-label="Close">&times;</button></div><div class="ad-list-body">';
     if (!slots) return h + '<p class="ad-list-empty">Loading open spots\u2026</p></div>';
-    if (!avail.length) return h + '<p class="ad-list-empty">All spots are currently taken. Check back soon, or DM <a href="https://ig.me/m/d1gymrecruits" target="_blank" rel="noopener">@d1gymrecruits</a> on Instagram.</p></div>';
+    if (!avail.length) return h + '<p class="ad-list-empty">No spots to show right now. Check back soon, or DM <a href="https://ig.me/m/d1gymrecruits" target="_blank" rel="noopener">@d1gymrecruits</a> on Instagram.</p></div>';
+    if (!avail.some(function (s) { return s.status === "available"; })) h += '<p class="ad-list-empty">All spots are currently taken. Check back soon, or DM <a href="https://ig.me/m/d1gymrecruits" target="_blank" rel="noopener">@d1gymrecruits</a> on Instagram.</p>';
     LIST_GROUPS.forEach(function (g) {
       var list = avail.filter(function (s) { return g[0] === "page" ? (s.event === "camps" || s.event === "tickets") : s.event === g[0]; });
       if (!list.length) return;
       h += '<p class="ad-picker-group">' + g[1] + (g[0] === "page" ? "" : g[0] === "search" ? ' <span>(shows under every name search)</span>' : ' <span>(all 4 level tabs)</span>') + "</p>";
       list.forEach(function (s) {
         var pg = s.event === "camps" || s.event === "tickets";
-        h += '<button type="button" class="ad-pick" data-goto="' + esc(s.id) + '">'
-          + '<span class="ad-pick-main"><b>' + esc(s.name.split(" \u00b7 ")[0]) + "</b><span>" + (s.event === "search" ? SEARCH_COV : pg ? esc(coverage(s)) : esc(EVENT_LABEL[s.event]) + " board \u00b7 All 4 level tabs") + "</span></span>"
+        var tk = takenLabel(s);
+        h += '<button type="button" class="ad-pick' + (tk ? " ad-pick-taken" : "") + '" data-goto="' + esc(s.id) + '"' + (tk ? ' aria-label="' + esc(s.name.split(" \u00b7 ")[0] + ", " + tk + " \u00b7 view on site") + '"' : "") + '>'
+          + '<span class="ad-pick-main"><b>' + esc(s.name.split(" \u00b7 ")[0]) + (tk ? ' <span class="ad-pick-badge">' + tk + "</span>" : "") + "</b><span>" + (s.event === "search" ? SEARCH_COV : pg ? esc(coverage(s)) : esc(EVENT_LABEL[s.event]) + " board \u00b7 All 4 level tabs") + "</span></span>"
           + '<span class="ad-pick-price"><b>' + dollars(s.monthly_cents) + "</b>/mo<br>" + dollars(s.yearly_cents) + "/yr</span></button>";
       });
     });
@@ -181,7 +190,7 @@
   function focusWhenReady(id, tries) {
     var ev = slotEvent(id);
     if (page === "rankings" && tries === 0) prepareRankings(ev);
-    var el = page === "rankings" ? (document.querySelector('.ad-open[data-slot="' + id + '"]') || (id === "search_exclusive" ? document.querySelector('#ad-search-slot .ad-taken, #ad-search-slot .ad-banner') : null)) : document.querySelector("#ad-page-slot .ad-open, #ad-page-slot .ad-taken, #ad-page-slot .ad-banner");
+    var el = page === "rankings" ? (document.querySelector('.ad-open[data-slot="' + id + '"], [data-ad-slot="' + id + '"]') || (id === "search_exclusive" ? document.querySelector('#ad-search-slot .ad-taken, #ad-search-slot .ad-banner') : null)) : document.querySelector("#ad-page-slot .ad-open, #ad-page-slot .ad-taken, #ad-page-slot .ad-banner");
     if (!el) {
       if (tries < 40) { setTimeout(function () { focusWhenReady(id, tries + 1); }, 150); return; }
       if (page === "rankings") prepareRankings(ev);
@@ -228,7 +237,7 @@
 
   // ---------- rendering ----------
   function bannerHtml(ad) {
-    return '<a class="ad-banner" href="' + esc(ad.click) + '" target="_blank" rel="sponsored noopener noreferrer" data-ad-id="' + esc(ad.id) + '" aria-label="Advertisement: ' + esc(ad.sponsor) + '">'
+    return '<a class="ad-banner" href="' + esc(ad.click) + '" target="_blank" rel="sponsored noopener noreferrer" data-ad-id="' + esc(ad.id) + '" data-ad-slot="' + esc(ad.slot_id) + '" aria-label="Advertisement: ' + esc(ad.sponsor) + '">'
       + '<img src="' + esc(ad.image) + '" width="' + BANNER_W + '" height="' + BANNER_H + '" alt="' + esc(ad.sponsor) + '" loading="lazy" decoding="async">'
       + '<span class="ad-pill">Advertisement</span></a>';
   }
@@ -250,7 +259,7 @@
   function openHtml(slot) {
     if (slot.status !== "available") {
       var label = slot.status === "pending" ? "Pending Review" : slot.status === "held" ? "Reserved \u00b7 checkout in progress" : "Reserved";
-      return '<div class="ad-taken"><span class="ad-lock" aria-hidden="true">\uD83D\uDD12</span> <strong>' + esc(slot.name.split(" \u00b7 ")[0]) + '</strong> <span class="ad-taken-tag">' + label + "</span></div>";
+      return '<div class="ad-taken" data-ad-slot="' + esc(slot.id) + '"><span class="ad-lock" aria-hidden="true">\uD83D\uDD12</span> <strong>' + esc(slot.name.split(" \u00b7 ")[0]) + '</strong> <span class="ad-taken-tag">' + label + "</span></div>";
     }
     return '<div class="ad-open" data-slot="' + esc(slot.id) + '">'
       + '<div class="ad-open-main"><span class="ad-open-tag">Open advertising spot</span>'
