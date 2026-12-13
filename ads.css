@@ -166,15 +166,27 @@ tr.ad-row.ad-focus .ad-open, .ad-page-slot.ad-focus .ad-open { border-style: sol
 @media (max-width: 520px) { .ad-open-actions { width: 100%; } .ad-open-actions .ad-back-btn, .ad-open-actions .ad-claim-btn { flex: 1 1 0; width: auto; padding-left: 8px; padding-right: 8px; font-size: .8rem; } }
 @media (max-width: 340px) { .ad-open-actions { flex-direction: column; align-items: stretch; } }
 
-/* Banner-proportioned "Sponsor this spot" bars during normal browsing (Dec 13, 2026) */
+/* Banner-proportioned "Sponsor this spot" pitch bars during normal browsing (Dec 13, 2026) */
 .rk-table tr.ad-row td.ad-cell:has(.ad-slim) { padding: 8px 10px; }
 .ad-page-slot:has(.ad-slim) { margin-bottom: 12px; }
-.ad-slim { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: 900px; min-height: 104px; margin: 0 auto; padding: 14px 18px; border: 2px solid #ff4f7b; border-radius: 12px; background: linear-gradient(90deg, #ffe8f0, #fff4f8 55%, #e8f7ee); box-shadow: 0 3px 10px rgba(255, 79, 123, .14); color: #1f5c3a; font: inherit; font-size: .95rem; font-weight: 800; line-height: 1.25; cursor: pointer; white-space: nowrap; overflow: hidden; }
-.ad-slim:hover { border-color: #e63966; background: linear-gradient(90deg, #ffdbe7, #ffedf3); box-shadow: 0 4px 14px rgba(255, 79, 123, .22); }
+.ad-slim { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; max-width: 900px; min-height: 104px; margin: 0 auto; padding: 14px 22px; border: 2px solid #ff4f7b; border-radius: 12px; background: linear-gradient(90deg, #ffe8f0, #fff6f9 55%, #e8f7ee); box-shadow: 0 3px 10px rgba(255, 79, 123, .14); color: #1f5c3a; font: inherit; text-align: left; cursor: pointer; overflow: hidden; }
+.ad-slim:hover { border-color: #e63966; background: linear-gradient(90deg, #ffdbe7, #ffeff5 55%, #dcf3e5); box-shadow: 0 4px 14px rgba(255, 79, 123, .22); }
 .ad-slim:focus-visible { outline: 3px solid #2e9e5b; outline-offset: 2px; }
-.ad-slim-arrow { color: #ff4f7b; font-weight: 900; font-size: 1.05em; }
+.ad-slim-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ad-slim-title { font-size: 1rem; font-weight: 800; line-height: 1.2; color: #1f5c3a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-slim-sub { font-size: .82rem; font-weight: 700; line-height: 1.2; color: #2e9e5b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-slim-cta { flex-shrink: 0; padding: 8px 16px; border-radius: 999px; background: #ff4f7b; color: #ffffff; font-size: .82rem; font-weight: 800; line-height: 1; white-space: nowrap; box-shadow: 0 2px 6px rgba(255, 79, 123, .28); }
+.ad-slim:hover .ad-slim-cta { background: #e63966; }
 .ad-slim-short { display: none; }
-@media (max-width: 560px) { .ad-slim { font-size: .88rem; padding: 10px 12px; min-height: 66px; border-radius: 10px; } .ad-slim-long { display: none; } .ad-slim-short { display: inline; overflow: hidden; text-overflow: ellipsis; } }
+@media (max-width: 560px) {
+  .ad-slim { gap: 8px; padding: 8px 10px; min-height: 66px; border-radius: 10px; }
+  .ad-slim-copy { gap: 2px; }
+  .ad-slim-title { font-size: .78rem; }
+  .ad-slim-sub { font-size: .7rem; }
+  .ad-slim-cta { padding: 6px 10px; font-size: .72rem; }
+  .ad-slim-long { display: none; }
+  .ad-slim-short { display: inline; }
+}
 
 /* Keep sponsor bars from widening the rankings table on phones (Dec 13, 2026) */
 .rk-table tr.ad-row td.ad-cell:has(.ad-slim) { position: relative; height: 120px; padding: 0; }

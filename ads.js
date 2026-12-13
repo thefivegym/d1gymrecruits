@@ -254,18 +254,24 @@
   }
   function slimHtml(slot) {
     var page = slot.event === "camps" || slot.event === "tickets";
-    var short = page ? (slot.event === "camps" ? "College Camps top banner" : "College Tickets top banner") : slot.name.split(" · ")[0].replace(/ Banner$/, "");
+    var short = page ? (slot.event === "camps" ? "College Camps Top Banner" : "College Tickets Top Banner") : slot.name.split(" · ")[0].replace(/ Banner$/, "");
     var price = dollars(slot.monthly_cents) + "/mo";
     if (slot.id === "search_exclusive") {
-      return '<button type="button" class="ad-slim ad-slim-search" data-claim="search_exclusive" aria-label="Sponsor every name search: Search Results Exclusive Sponsor, ' + price + '">'
-        + '<span class="ad-slim-long">Sponsor every name search \u00b7 Search Results Exclusive (' + price + ')</span>'
-        + '<span class="ad-slim-short">Sponsor every search \u00b7 ' + price + '</span>'
-        + '<span class="ad-slim-arrow" aria-hidden="true">\u2192</span></button>';
+      return '<button type="button" class="ad-slim ad-slim-search" data-claim="search_exclusive" aria-label="Lock in the Search Results Exclusive sponsorship before it is gone, ' + price + '">'
+        + '<span class="ad-slim-copy">'
+        + '<span class="ad-slim-title"><span class="ad-slim-long">Your banner on every athlete search — lock it in before it\u2019s gone</span><span class="ad-slim-short">Sponsor every search before it\u2019s gone</span></span>'
+        + '<span class="ad-slim-sub"><span class="ad-slim-long">Search Results Exclusive \u00b7 All 4 Levels &amp; 5 Events \u00b7 ' + price + '</span><span class="ad-slim-short">Exclusive \u00b7 ' + price + '</span></span>'
+        + '</span>'
+        + '<span class="ad-slim-cta"><span class="ad-slim-long">Claim This Spot \u2192</span><span class="ad-slim-short">Claim \u2192</span></span></button>';
     }
-    return '<button type="button" class="ad-slim" data-claim="' + esc(slot.id) + '" aria-label="Sponsor this spot: ' + esc(slot.name) + ', ' + price + '">'
-      + '<span class="ad-slim-long">Sponsor this spot · ' + esc(short) + " (" + price + ')</span>'
-      + '<span class="ad-slim-short">Sponsor this spot · ' + price + "</span>"
-      + '<span class="ad-slim-arrow" aria-hidden="true">→</span></button>';
+    var subLong = page ? (esc(short) + " \u00b7 " + price + " \u00b7 1200\u00d7240 Banner") : (esc(short) + " \u00b7 All 4 Levels \u00b7 " + price);
+    var subShort = page ? ("Top Banner \u00b7 " + price) : (esc(short) + " \u00b7 " + price);
+    return '<button type="button" class="ad-slim" data-claim="' + esc(slot.id) + '" aria-label="Lock in your sponsorship before it is gone: ' + esc(slot.name) + ', ' + price + '">'
+      + '<span class="ad-slim-copy">'
+      + '<span class="ad-slim-title"><span class="ad-slim-long">Your banner here — lock in this sponsorship before it\u2019s gone</span><span class="ad-slim-short">Lock in this sponsorship before it\u2019s gone</span></span>'
+      + '<span class="ad-slim-sub"><span class="ad-slim-long">' + subLong + '</span><span class="ad-slim-short">' + subShort + '</span></span>'
+      + '</span>'
+      + '<span class="ad-slim-cta"><span class="ad-slim-long">Claim This Spot \u2192</span><span class="ad-slim-short">Claim \u2192</span></span></button>';
   }
   function slotContent(slotId) {
     var ad = live && live[slotId];
