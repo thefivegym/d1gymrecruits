@@ -40,10 +40,11 @@
     paintBar();
     if (on) loadSlots(); else rerender();
   }
+  var openListOnLoad = false;
   (function readParam() {
     try {
-      var v = new URL(location.href).searchParams.get("advertise");
-      if (v === "1") setBrowseSilently(true);
+      var pu = new URL(location.href), v = pu.searchParams.get("advertise");
+      if (v === "1") { setBrowseSilently(true); if (!pu.searchParams.get("focus")) openListOnLoad = true; }
       if (v === "0") setBrowseSilently(false);
     } catch (e) {}
     function setBrowseSilently(on) { try { if (on) sessionStorage.setItem(KEY, "1"); else sessionStorage.removeItem(KEY); } catch (e) {} }
@@ -632,5 +633,7 @@
     loadLive();
     loadSlots();
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderPage); else renderPage();
+    // A shared ?advertise=1 link (e.g. from an IG DM) opens the "Available Advertising Spots" list right away.
+    if (openListOnLoad) { try { var cu = new URL(location.href); cu.searchParams.delete("advertise"); history.replaceState(history.state, "", cu.pathname + cu.search + cu.hash); } catch (e) {} openList(null); }
   }
 })();
