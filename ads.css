@@ -165,3 +165,13 @@ tr.ad-row.ad-focus .ad-open, .ad-page-slot.ad-focus .ad-open { border-style: sol
 .ad-back-btn:focus-visible { outline: 3px solid #ff4f7b; outline-offset: 2px; }
 @media (max-width: 520px) { .ad-open-actions { width: 100%; } .ad-open-actions .ad-back-btn, .ad-open-actions .ad-claim-btn { flex: 1 1 0; width: auto; padding-left: 8px; padding-right: 8px; font-size: .8rem; } }
 @media (max-width: 340px) { .ad-open-actions { flex-direction: column; align-items: stretch; } }
+
+/* Slim "Sponsor this spot" bars during normal browsing (Dec 13, 2026) */
+.rk-table tr.ad-row td.ad-cell:has(.ad-slim) { padding: 5px 10px; }
+.ad-page-slot:has(.ad-slim) { margin-bottom: 10px; }
+.ad-slim { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; max-width: 900px; min-height: 36px; margin: 0 auto; padding: 6px 14px; border: 1px solid #f6c4d1; border-radius: 999px; background: linear-gradient(90deg, #fff7f9, #f4fbf6); color: #1f5c3a; font: inherit; font-size: .8rem; font-weight: 700; line-height: 1.2; cursor: pointer; white-space: nowrap; overflow: hidden; }
+.ad-slim:hover { border-color: #ff4f7b; background: #fff0f4; }
+.ad-slim:focus-visible { outline: 3px solid #2e9e5b; outline-offset: 2px; }
+.ad-slim-arrow { color: #ff4f7b; font-weight: 800; }
+.ad-slim-short { display: none; }
+@media (max-width: 560px) { .ad-slim { font-size: .76rem; padding: 6px 10px; min-height: 34px; } .ad-slim-long { display: none; } .ad-slim-short { display: inline; overflow: hidden; text-overflow: ellipsis; } }

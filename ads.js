@@ -245,10 +245,21 @@
       + '<div class="ad-open-actions"><button type="button" class="ad-back-btn" data-ad-list>\u2190 Back to Advertising</button>'
       + '<button type="button" class="ad-claim-btn" data-claim="' + esc(slot.id) + '">Claim This Spot \u2192</button></div></div>';
   }
+  function slimHtml(slot) {
+    var page = slot.event === "camps" || slot.event === "tickets";
+    var short = page ? (slot.event === "camps" ? "College Camps top banner" : "College Tickets top banner") : slot.name.split(" · ")[0].replace(/ Banner$/, "");
+    var price = dollars(slot.monthly_cents) + "/mo";
+    return '<button type="button" class="ad-slim" data-claim="' + esc(slot.id) + '" aria-label="Sponsor this spot: ' + esc(slot.name) + ', ' + price + '">'
+      + '<span class="ad-slim-long">Sponsor this spot · ' + esc(short) + " (" + price + ')</span>'
+      + '<span class="ad-slim-short">Sponsor this spot · ' + esc(short) + " · " + price + "</span>"
+      + '<span class="ad-slim-arrow" aria-hidden="true">→</span></button>';
+  }
   function slotContent(slotId) {
     var ad = live && live[slotId];
     if (ad) return bannerHtml(ad);
     if (browseOn() && slots && slots[slotId]) return openHtml(slots[slotId]);
+    // Normal browsing: a whisper-thin "Sponsor this spot" bar at every open spot (pending/held spots stay hidden).
+    if (!browseOn() && slots && slots[slotId] && slots[slotId].status === "available") return slimHtml(slots[slotId]);
     return "";
   }
 
@@ -532,7 +543,7 @@
   if (page !== "other") {
     paintBar();
     loadLive();
-    if (browseOn()) loadSlots();
+    loadSlots();
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderPage); else renderPage();
   }
 })();
