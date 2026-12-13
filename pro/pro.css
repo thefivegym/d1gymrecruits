@@ -311,3 +311,16 @@ button, input, select, textarea { font: inherit; color: var(--ink); }
 .pp-footer a { color: inherit; font-weight: 700; }
 .pp-lede b { color: var(--deep); }
 .pp-hint a { color: var(--deep); font-weight: 700; }
+
+/* Commit / Signed Graphic add-on controls */
+.pp-ctl-crest { border-color: var(--mint-line); background: linear-gradient(180deg, #ffffff 0%, #f6fcf8 100%); }
+.pp-ctl-crest .pp-ctl-label { display: flex; align-items: center; gap: 8px; }
+.pp-new { background: var(--pink); color: #fff; font-size: .6rem; letter-spacing: .1em; padding: 2px 7px; border-radius: 999px; }
+.pp-seg-3 { grid-template-columns: .7fr 1.25fr 1.25fr; margin-bottom: 0; }
+.pp-seg-3 button { font-size: .78rem; padding: 9px 4px; }
+#crest-options { margin-top: 12px; }
+#crest-options .pp-field { margin-bottom: 0; }
+#crest-options .pp-span2 { margin-bottom: 10px; }
+.pp-seg-pos { margin-bottom: 0; }
+.pp-seg-pos button { padding: 10px 6px; }
+#crest-options .pp-hint { margin-top: 10px; }

@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/fonts/body-var.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/pro/pro.css?v=20261212pro2">
+<link rel="stylesheet" href="/pro/pro.css?v=20261212crest1">
 </head>
 <body>
 <header class="pp-header">
@@ -130,8 +130,31 @@
           <div class="pp-grid2">
             <label class="pp-field pp-span2"><span>College name</span><input type="text" id="commit-college" maxlength="40" placeholder="Type her college"></label>
             <label class="pp-field"><span>Class of</span>
-              <select id="commit-class"><option>2027</option><option selected>2028</option><option>2029</option><option>2030</option><option>2031</option><option>2032</option></select></label>
+              <select id="commit-class"><option>2027</option><option selected>2028</option><option>2029</option><option>2030</option><option>2031</option><option>2032</option><option value="">Hide year</option></select></label>
             <label class="pp-check pp-check-inline"><input type="checkbox" id="commit-photo"><span>Photo background</span></label>
+          </div>
+        </div>
+
+        <div class="pp-ctl pp-ctl-crest" id="ctl-crest">
+          <p class="pp-ctl-label">Commit / Signed Graphic <b class="pp-new">NEW</b></p>
+          <div class="pp-seg pp-seg-3" id="crest-status" role="group" aria-label="Commit or signed graphic">
+            <button type="button" data-crest="off" aria-selected="true">Off</button>
+            <button type="button" data-crest="C" aria-selected="false">Verbally Committed</button>
+            <button type="button" data-crest="S" aria-selected="false">Officially Signed</button>
+          </div>
+          <div id="crest-options" hidden>
+            <div class="pp-grid2">
+              <label class="pp-field pp-span2"><span>School name</span><input type="text" id="crest-college" maxlength="40" placeholder="Type her college"></label>
+              <label class="pp-field"><span>Class of</span>
+                <select id="crest-class"><option>2027</option><option selected>2028</option><option>2029</option><option>2030</option><option>2031</option><option>2032</option><option value="">Hide year</option></select></label>
+              <div class="pp-field"><span id="crest-pos-label">Position</span>
+                <div class="pp-seg pp-seg-2 pp-seg-pos" id="crest-pos" role="group" aria-labelledby="crest-pos-label">
+                  <button type="button" data-pos="left" aria-selected="true">Left</button>
+                  <button type="button" data-pos="right" aria-selected="false">Right</button>
+                </div>
+              </div>
+            </div>
+            <p class="pp-hint" id="crest-hint">Move the crest left or right so it never covers her face.</p>
           </div>
         </div>
 
@@ -219,6 +242,6 @@
 </footer>
 
 <div class="pp-toast" id="pp-toast" role="status" aria-live="polite" hidden></div>
-<script src="/pro/pro.js?v=20261212pro2" defer></script>
+<script src="/pro/pro.js?v=20261212crest1" defer></script>
 </body>
 </html>

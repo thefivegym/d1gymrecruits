@@ -349,7 +349,7 @@
 
   // ---------- State ----------
   var state = { tab: "studio", profileId: null, claimAthlete: null, method: "ig", code: "", claimPhoto: "", claimShot: "",
-    studio: { id: null, type: "photo", board: "full", theme: "d1", school: "", sample: true, zoom: 100, posy: 50, posx: 50, status: "C", college: "", classYear: "2028", commitPhoto: false } };
+    studio: { id: null, type: "photo", board: "full", theme: "d1", school: "", sample: true, zoom: 100, posy: 50, posx: 50, status: "C", college: "", classYear: "2028", commitPhoto: false, crest: "off", crestPos: "left", collegeCustom: false } };
   var pickers = {};
 
   // ---------- Tab 3: Pro Story Studio — canvas renderer ----------
@@ -673,7 +673,7 @@
       ctx.restore();
     }
     drawHeader(ctx, P, logo, !P.light);
-    drawKicker(ctx, P, (s.status === "S" ? "SIGNING DAY" : "COMMITMENT") + "  \u00b7  CLASS OF " + s.classYear);
+    drawKicker(ctx, P, (s.status === "S" ? "SIGNING DAY" : "COMMITMENT") + (s.classYear ? "  \u00b7  CLASS OF " + s.classYear : ""));
     var l1 = s.status === "S" ? "OFFICIALLY" : "VERBALLY", l2 = s.status === "S" ? "SIGNED" : "COMMITTED";
     ctx.textAlign = "center"; ctx.fillStyle = P.ink; fitFont(ctx, l1, 800, DISPLAY, 104, 60, CW); ctx.fillText(l1, cx, 552);
     ctx.fillStyle = P.accentText; var s2 = fitFont(ctx, l2, 800, DISPLAY, s.status === "S" ? 200 : 158, 80, CW); ctx.fillText(l2, cx, 552 + s2 * 0.86);
@@ -684,16 +684,158 @@
     var py = cy0 + 50, ph = 150;
     rrect(ctx, L, py, CW, ph, 40); ctx.fillStyle = P.light ? "#ffffff" : "rgba(255,255,255,.10)"; ctx.fill();
     ctx.lineWidth = 5; ctx.strokeStyle = P.accent; ctx.stroke();
-    var college = String(s.college || "").trim(), ctext = college || "Your College";
+    var college = s.collegeCustom ? String(s.college || "").trim() : crestCollege(s), ctext = college || "Your College";
     ctx.fillStyle = P.ink; ctx.globalAlpha = college ? 1 : 0.45; ctx.textAlign = "center";
     var cs = fitFont(ctx, ctext, 800, DISPLAY, 86, 36, CW - 80); ctx.fillText(ctext, cx, py + ph / 2 + cs * 0.36); ctx.globalAlpha = 1;
     var ly = py + ph + 28, lv = levelOf(p).word, cls = "CLASS OF " + s.classYear;
-    var w1 = pillWidth(ctx, lv, 25, 3, 26), w2 = pillWidth(ctx, cls, 25, 3, 26), sx = cx - (w1 + 14 + w2) / 2;
+    var w1 = pillWidth(ctx, lv, 25, 3, 26), w2 = s.classYear ? pillWidth(ctx, cls, 25, 3, 26) : -14, sx = cx - (w1 + 14 + w2) / 2;
     pill(ctx, lv, sx, ly, 54, { size: 25, sp: 3, padX: 26, fill: P.light ? "#edf8f1" : P.chip, stroke: P.light ? "#2e9e5b" : P.chipLine, lw: 3, color: P.light ? "#1f5c3a" : P.chipInk });
-    pill(ctx, cls, sx + w1 + 14, ly, 54, { size: 25, sp: 3, padX: 26, fill: P.light ? "#ffffff" : "rgba(255,255,255,.06)", stroke: P.accent, lw: 3.5, color: P.ink });
+    if (s.classYear) pill(ctx, cls, sx + w1 + 14, ly, 54, { size: 25, sp: 3, padX: 26, fill: P.light ? "#ffffff" : "rgba(255,255,255,.06)", stroke: P.accent, lw: 3.5, color: P.ink });
     var hy = ly + 54 + 34, hh = FY - 40 - hy;
     drawHero(ctx, P, boardRow(p, s.board === "full" ? bestBoard(p) : s.board), L, hy, CW, hh);
     drawFooter(ctx, P, p, FY);
+  }
+
+  // ---------- Commit / Signed Graphic crest (add-on for Photo Overlay, Full Card, Single Event) ----------
+  function crestHx(c) { c = String(c).trim(); if (c[0] === "#") { if (c.length === 4) c = "#" + c[1] + c[1] + c[2] + c[2] + c[3] + c[3]; return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; } var m = c.match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : [0, 0, 0]; }
+  function crestLum(c) { return crestHx(c).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce(function (s, v, i) { return s + v * [0.2126, 0.7152, 0.0722][i]; }, 0); }
+  function crestContrast(a, b) { var x = crestLum(a), y = crestLum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function crestReadable(c, bg, min) { var g = c, i = 0; while (crestContrast(g, bg) < min && i++ < 20) g = mix(g, "#ffffff", 0.08); return g; }
+  function crestShield(ctx, x, y, w, h, r) {
+    var cx = x + w / 2, sh = y + h * 0.62;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, sh);
+    ctx.bezierCurveTo(x + w, y + h * 0.84, x + w * 0.78, y + h * 0.95, cx, y + h);
+    ctx.bezierCurveTo(x + w * 0.22, y + h * 0.95, x, y + h * 0.84, x, sh);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  }
+  function crestStar(ctx, cx, cy, R, r) { ctx.beginPath(); for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; var px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr; if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); } ctx.closePath(); }
+  function crestMetal(ctx, x0, x1, base) {
+    var g = ctx.createLinearGradient(x0, 0, x1, 0);
+    g.addColorStop(0, mix(base, "#ffffff", 0.15)); g.addColorStop(0.28, mix(base, "#ffffff", 0.62));
+    g.addColorStop(0.5, base); g.addColorStop(0.72, mix(base, "#ffffff", 0.5)); g.addColorStop(1, mix(base, "#14261c", 0.18));
+    return g;
+  }
+  // Design size: shield 296x340 at (x, y); ribbon tails reach 44px past each side; "CLASS OF" sits ~46px below the shield tip.
+  var CREST_W = 296, CREST_H = 340, CREST_TAIL = 44;
+  function crestCollege(s) { return String(s.college || "").trim() || String(s.school || "").trim(); }
+  function drawCommitCrest(ctx, t, o) {
+    var signed = o.status === "S";
+    var x = o.x, y = o.y, w = CREST_W, h = CREST_H, cx = x + w / 2;
+    var primary = t.sw[0], secondary = t.sw[1];
+    var bodyTop, bodyBot, metalBase, banner, onBanner;
+    if (t.key === "d1") { bodyTop = "#2a7a4c"; bodyBot = "#1b4f34"; metalBase = "#ff4f7b"; banner = "#ff4f7b"; onBanner = "#ffffff"; }
+    else {
+      bodyTop = mix(primary, "#ffffff", 0.04); bodyBot = mix(primary, "#14261c", 0.42);
+      while (crestContrast(bodyTop, "#ffffff") < 5.2) { bodyTop = mix(bodyTop, "#14261c", 0.08); bodyBot = mix(bodyBot, "#14261c", 0.08); }
+      metalBase = secondary;
+      if (crestContrast(metalBase, bodyTop) < 2.2) metalBase = mix(metalBase, "#ffffff", 0.35);
+      if (crestLum(metalBase) < 0.25) metalBase = mix(metalBase, "#ffffff", 0.35);
+      banner = secondary; if (crestContrast(banner, bodyTop) < 1.6) banner = mix(banner, "#ffffff", 0.25);
+      onBanner = crestContrast(banner, "#ffffff") >= crestContrast(banner, "#14261c") ? "#ffffff" : "#14261c";
+    }
+    var accentTxt = crestReadable(metalBase, bodyBot, 3.4);
+    var k = o.scale || 1;
+    ctx.save();
+    if (k !== 1) { ctx.translate(x, y); ctx.scale(k, k); ctx.translate(-x, -y); }
+
+    // ribbon tails behind the shield
+    var ry = y + h * 0.70, rh = 74, tailW = 58, notch = 22;
+    [[x - tailW + 14, -1], [x + w - 14, 1]].forEach(function (q) {
+      var tx = q[0], dir = q[1];
+      ctx.save(); ctx.shadowColor = "rgba(20,38,28,.35)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
+      ctx.beginPath();
+      if (dir < 0) { ctx.moveTo(tx, ry); ctx.lineTo(tx + tailW, ry); ctx.lineTo(tx + tailW, ry + rh); ctx.lineTo(tx, ry + rh); ctx.lineTo(tx + notch, ry + rh / 2); }
+      else { ctx.moveTo(tx + tailW, ry); ctx.lineTo(tx, ry); ctx.lineTo(tx, ry + rh); ctx.lineTo(tx + tailW, ry + rh); ctx.lineTo(tx + tailW - notch, ry + rh / 2); }
+      ctx.closePath(); ctx.fillStyle = mix(banner, "#14261c", 0.22); ctx.fill(); ctx.restore();
+    });
+
+    // shield body + glow
+    ctx.save(); ctx.shadowColor = rgba(metalBase, .55); ctx.shadowBlur = 34;
+    crestShield(ctx, x, y, w, h, 26); var bg = ctx.createLinearGradient(x, y, x + w * 0.4, y + h); bg.addColorStop(0, bodyTop); bg.addColorStop(1, bodyBot); ctx.fillStyle = bg; ctx.fill(); ctx.restore();
+    ctx.save(); crestShield(ctx, x, y, w, h, 26); ctx.clip();
+    var gl = ctx.createLinearGradient(x, y, x, y + h * 0.5); gl.addColorStop(0, "rgba(255,255,255,.16)"); gl.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = gl; ctx.fillRect(x, y, w, h * 0.5);
+    ctx.restore();
+    crestShield(ctx, x, y, w, h, 26); ctx.lineWidth = 9; ctx.lineJoin = "round"; ctx.strokeStyle = crestMetal(ctx, x, x + w, metalBase); ctx.stroke();
+    crestShield(ctx, x + 14, y + 14, w - 28, h - 27, 18); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.stroke();
+
+    // medallion with icon
+    var my = y + 70, mr = 40;
+    ctx.save(); ctx.shadowColor = rgba(metalBase, .6); ctx.shadowBlur = 16;
+    ctx.beginPath(); ctx.arc(cx, my, mr, 0, Math.PI * 2); ctx.fillStyle = crestMetal(ctx, cx - mr, cx + mr, metalBase); ctx.fill(); ctx.restore();
+    ctx.beginPath(); ctx.arc(cx, my, mr - 7, 0, Math.PI * 2); ctx.fillStyle = bodyBot; ctx.fill();
+    if (!signed) {
+      ctx.beginPath(); ctx.moveTo(cx - 17, my + 1); ctx.lineTo(cx - 5, my + 13); ctx.lineTo(cx + 18, my - 12);
+      ctx.lineWidth = 8; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#ffffff"; ctx.stroke();
+    } else {
+      ctx.save(); ctx.translate(cx, my); ctx.rotate(-Math.PI * 0.75);
+      ctx.beginPath(); ctx.moveTo(0, -25); ctx.bezierCurveTo(12, -13, 13, 2, 8, 12); ctx.lineTo(-8, 12); ctx.bezierCurveTo(-13, 2, -12, -13, 0, -25); ctx.closePath();
+      ctx.fillStyle = "#ffffff"; ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -3, 3.4, 0, Math.PI * 2); ctx.fillStyle = bodyBot; ctx.fill();
+      ctx.fillRect(-1.2, -25, 2.4, 22);
+      ctx.fillStyle = crestMetal(ctx, -9, 9, metalBase); ctx.fillRect(-9, 12, 18, 7);
+      ctx.restore();
+      ctx.beginPath(); ctx.moveTo(cx - 22, my + 24); ctx.quadraticCurveTo(cx - 6, my + 16, cx + 4, my + 24); ctx.quadraticCurveTo(cx + 12, my + 30, cx + 23, my + 20);
+      ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.strokeStyle = accentTxt; ctx.stroke();
+    }
+
+    // status text (SIGNED is nudged up 7px so it keeps the same gap above the ribbon as COMMITTED)
+    var l1 = signed ? "OFFICIALLY" : "VERBALLY", l2 = signed ? "SIGNED" : "COMMITTED";
+    ctx.textAlign = "center"; ctx.fillStyle = accentTxt; ctx.font = "800 30px " + BODY;
+    spaced(ctx, l1, cx, y + 156, 7, "center");
+    ctx.fillStyle = "#ffffff"; var s2 = fitFont(ctx, l2, 800, DISPLAY, signed ? 78 : 62, 40, w - 64); ctx.textAlign = "center";
+    ctx.fillText(l2, cx, y + 156 + 16 + s2 * 0.78 - (signed ? 7 : 0));
+
+    // college banner across the shield
+    var by = y + h * 0.64, bh = 96, bx = x - 18, bw = w + 36;
+    ctx.save(); ctx.shadowColor = "rgba(20,38,28,.35)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 6;
+    rrect(ctx, bx, by, bw, bh, 14); ctx.fillStyle = banner; ctx.fill(); ctx.restore();
+    rrect(ctx, bx, by, bw, bh, 14); ctx.lineWidth = 3; ctx.strokeStyle = crestMetal(ctx, bx, bx + bw, mix(metalBase, "#ffffff", 0.25)); ctx.stroke();
+    var college = String(o.college || "").trim(), ctext = (college || "Your College").toUpperCase();
+    ctx.fillStyle = onBanner; ctx.globalAlpha = college ? 1 : 0.6;
+    var cs = fitFont(ctx, ctext, 800, DISPLAY, 50, 22, bw - 48);
+    ctx.textAlign = "center"; ctx.fillText(ctext, cx, by + bh / 2 + cs * 0.35); ctx.globalAlpha = 1;
+
+    // class of (optional)
+    var yr = String(o.classYear == null ? "2028" : o.classYear).trim();
+    if (yr) {
+      var label = "CLASS OF " + yr;
+      ctx.fillStyle = o.classInk || "rgba(255,255,255,.92)"; ctx.font = "800 26px " + BODY;
+      spaced(ctx, label, cx, by + bh + 50, 5, "center");
+      var cw = spacedWidth(ctx, label, 5);
+      crestStar(ctx, cx - cw / 2 - 22, by + bh + 41, 9, 4); ctx.fillStyle = o.classInk ? accentTxt : accentTxt; ctx.fill();
+      crestStar(ctx, cx + cw / 2 + 22, by + bh + 41, 9, 4); ctx.fill();
+    }
+    ctx.restore();
+  }
+  // Where the crest goes on each card type. Returns the shield's top-left in design units + scale.
+  function crestPlacement(ctx, t, p, s) {
+    var side = s.crestPos === "right" ? "right" : "left";
+    if (s.type === "photo") {
+      return { x: side === "left" ? 84 : W - 84 - CREST_W, y: 440, scale: 1 };
+    }
+    // Full Card / Single Event: no photo, so the crest sits in the open top-right area beside the header,
+    // or (Position = Left) in the open area to the right of her name. Scaled down to fit.
+    var k = 0.64, outerR = W - 70; // keep ribbon tail inside the inner frame (x <= 1024)
+    var xr = outerR - (CREST_W + CREST_TAIL) * k;
+    if (side === "right") return { x: xr, y: 76, scale: k };
+    // Left: right of her name, between the level pills and the ranking panel.
+    var nm = String(p.name || "").trim();
+    ctx.save(); var size = fitFont(ctx, nm, 800, DISPLAY, 108, 66, 928); var nw = ctx.measureText(nm).width; ctx.restore();
+    var twoLine = nw > 928;
+    var nameRight = 76 + Math.min(nw, 928);
+    var k2 = 0.5, xl = outerR - (CREST_W + CREST_TAIL) * k2;
+    if (twoLine || xl < nameRight + 22) return { x: xr, y: 76, scale: k }; // no clean room beside her name: use the top-right spot
+    return { x: xl, y: 428, scale: k2 };
+  }
+  function drawCrestAddon(ctx, t, p, s) {
+    if (!s.crest || s.crest === "off" || s.type === "commit") return;
+    var pl = crestPlacement(ctx, t, p, s);
+    var classInk = null;
+    if (s.type !== "photo" && t.light && !(pl.y < 400)) classInk = t.key === "d1" ? "#1f5c3a" : t.ink;
+    drawCommitCrest(ctx, t, { status: s.crest === "S" ? "S" : "C", college: crestCollege(s), classYear: s.classYear, x: pl.x, y: pl.y, scale: pl.scale, classInk: classInk });
   }
 
   var assets = { logo: null, sample: null, upload: null, uploadUrl: "" };
@@ -705,6 +847,7 @@
     if (s.type === "photo") drawPhotoCard(ctx, t, p, assets.logo, currentPhoto(), s);
     else if (s.type === "commit") drawCommit(ctx, t, p, assets.logo, currentPhoto(), s);
     else { drawBackground(ctx, t); if (s.type === "single") drawSingle(ctx, t, p, assets.logo, s.board); else drawFull(ctx, t, p, assets.logo); }
+    drawCrestAddon(ctx, t, p, s);
   }
   var rafId = 0;
   function scheduleRender() {
@@ -853,6 +996,15 @@
       host.appendChild(b);
     });
     $("ctl-commit").hidden = s.type !== "commit";
+    $("ctl-crest").hidden = s.type === "commit";
+    document.querySelectorAll("#crest-status button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-crest") === (s.crest || "off") ? "true" : "false"); });
+    $("crest-options").hidden = !s.crest || s.crest === "off";
+    var cc = $("crest-college"), shown = s.collegeCustom ? s.college : crestCollege(s);
+    if (document.activeElement !== cc && cc.value !== shown) cc.value = shown;
+    var ccl = $("commit-college"); if (document.activeElement !== ccl && ccl.value !== s.college) ccl.value = s.college;
+    $("crest-class").value = s.classYear; $("commit-class").value = s.classYear;
+    document.querySelectorAll("#crest-pos button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-pos") === (s.crestPos || "left") ? "true" : "false"); });
+    $("crest-hint").textContent = s.type === "photo" ? "Move the crest left or right so it never covers her face." : "Right: top-right beside the header. Left: beside her name (moves to the top-right if her name is long).";
     document.querySelectorAll("#commit-status button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-status") === s.status ? "true" : "false"); });
     var usesPhoto = s.type === "photo" || (s.type === "commit" && s.commitPhoto), photo = currentPhoto();
     $("ctl-photo").hidden = !usesPhoto;
@@ -891,8 +1043,16 @@
     document.querySelectorAll("#commit-status button").forEach(function (b) {
       b.addEventListener("click", function () { state.studio.status = b.getAttribute("data-status"); renderStudioControls(); scheduleRender(); });
     });
-    $("commit-college").addEventListener("input", function () { state.studio.college = this.value; scheduleRender(); });
-    $("commit-class").addEventListener("change", function () { state.studio.classYear = this.value; scheduleRender(); });
+    $("commit-college").addEventListener("input", function () { state.studio.college = this.value; state.studio.collegeCustom = true; renderStudioControls(); scheduleRender(); });
+    $("commit-class").addEventListener("change", function () { state.studio.classYear = this.value; renderStudioControls(); scheduleRender(); });
+    document.querySelectorAll("#crest-status button").forEach(function (b) {
+      b.addEventListener("click", function () { state.studio.crest = b.getAttribute("data-crest"); renderStudioControls(); scheduleRender(); });
+    });
+    $("crest-college").addEventListener("input", function () { state.studio.college = this.value; state.studio.collegeCustom = true; renderStudioControls(); scheduleRender(); });
+    $("crest-class").addEventListener("change", function () { state.studio.classYear = this.value; renderStudioControls(); scheduleRender(); });
+    document.querySelectorAll("#crest-pos button").forEach(function (b) {
+      b.addEventListener("click", function () { state.studio.crestPos = b.getAttribute("data-pos"); renderStudioControls(); scheduleRender(); });
+    });
     $("commit-photo").addEventListener("change", function () { state.studio.commitPhoto = this.checked; renderStudioControls(); scheduleRender(); });
     $("photo-sample").addEventListener("change", function () { state.studio.sample = this.checked; renderStudioControls(); scheduleRender(); });
     $("photo-upload").addEventListener("change", function () {
