@@ -5,6 +5,15 @@
 (function () {
   "use strict";
   var API = "https://api.d1gymrecruits.com";
+  // Forgiving link entry: trim, upgrade http:// to https://, add https:// when no scheme was typed.
+  function normLink(v) {
+    v = String(v || "").trim();
+    if (!v) return v;
+    if (/^http:\/\//i.test(v)) return "https://" + v.slice(7);
+    if (/^\/\//.test(v)) return "https:" + v;
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) return "https://" + v;
+    return v;
+  }
   var KEY = "d1gr_ad_browse";
   var BANNER_W = 1200, BANNER_H = 240; // 5:1
   var MAX_BYTES = 350 * 1024;
@@ -503,7 +512,7 @@
       + '<div class="ad-policy"><p>\u2705 ' + esc(POLICY_CHARGE) + "</p><p>\u21BA " + esc(POLICY_CANCEL) + "</p></div>"
       + '<label class="ad-field">Business / Advertiser name<input name="sponsor" maxlength="80" required autocomplete="organization"></label>'
       + '<label class="ad-field">Contact email<input name="email" type="email" maxlength="254" required autocomplete="email"></label>'
-      + '<label class="ad-field">Click-through link<input name="url" type="url" maxlength="500" required placeholder="https://yourwebsite.com" inputmode="url"></label>'
+      + '<label class="ad-field">Click-through link<input name="url" type="text" maxlength="500" required placeholder="https://yourwebsite.com" inputmode="url"></label>'
       + '<div class="ad-field">Banner graphic<div class="ad-crop-host"></div></div>'
       + '<p class="ad-err" role="alert" hidden></p>'
       + '<button type="submit" class="ad-submit">Continue to save card \u2014 $0 today</button>'
@@ -561,10 +570,13 @@
       if (b) switchSlot(b.getAttribute("data-pick"));
     });
     function fail(msg) { errEl.textContent = msg; errEl.hidden = false; submit.disabled = false; submit.textContent = "Continue to save card \u2014 $0 today"; }
+    var urlInput = form.url;
+    urlInput.addEventListener("blur", function () { urlInput.value = normLink(urlInput.value); });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       errEl.hidden = true;
-      var sponsor = form.sponsor.value.trim(), email = form.email.value.trim(), url = form.url.value.trim();
+      var sponsor = form.sponsor.value.trim(), email = form.email.value.trim(), url = normLink(form.url.value);
+      form.url.value = url;
       if (!sponsor) return fail("Please enter your business or advertiser name.");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail("Please enter a valid email.");
       if (!/^https:\/\/[^\s.]+\.[^\s]+$/i.test(url)) return fail("Your link must start with https:// (for example https://yourwebsite.com).");

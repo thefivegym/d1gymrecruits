@@ -2,6 +2,15 @@
 (function () {
   "use strict";
   var API = "https://api.d1gymrecruits.com";
+  // Forgiving link entry: trim, upgrade http:// to https://, add https:// when no scheme was typed.
+  function normLink(v) {
+    v = String(v || "").trim();
+    if (!v) return v;
+    if (/^http:\/\//i.test(v)) return "https://" + v.slice(7);
+    if (/^\/\//.test(v)) return "https:" + v;
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) return "https://" + v;
+    return v;
+  }
   var TK = "d1gr_ads_token";
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -132,12 +141,16 @@
       if (!box.hidden) { box.hidden = true; return; }
       box.hidden = false;
       box.innerHTML = '<p class="ap-small"><strong>Submit an update.</strong> Your current ad stays live until we approve the new version.</p>'
-        + '<label class="ad-field">Click-through link<input class="ap-input" name="url" type="url" value="' + esc(a.url) + '"></label>'
+        + '<label class="ad-field">Click-through link<input class="ap-input" name="url" type="text" inputmode="url" value="' + esc(a.url) + '"></label>'
         + '<div class="ad-field" style="margin-top:8px">New banner graphic (optional)<div class="ap-crop"></div></div>'
         + '<div class="ap-actions"><button type="button" class="ap-btn ap-btn-sm" data-submit>Submit update for review</button></div>';
       var tool = window.D1Ads.CropTool(box.querySelector(".ap-crop"));
+      var urlEl0 = box.querySelector("input[name=url]");
+      urlEl0.addEventListener("blur", function () { urlEl0.value = normLink(urlEl0.value); });
       box.querySelector("[data-submit]").addEventListener("click", function () {
-        var url = box.querySelector("input[name=url]").value.trim(), payload = { ad_id: id };
+        var urlEl = box.querySelector("input[name=url]");
+        var url = normLink(urlEl.value), payload = { ad_id: id };
+        urlEl.value = url;
         if (url && url !== a.url) { if (!/^https:\/\/[^\s.]+\.[^\s]+$/i.test(url)) { msg.textContent = "Your link must start with https://"; return; } payload.url = url; }
         if (tool.hasImage()) { var img = tool.export(); if (!img) { msg.textContent = "That image couldn't be compressed under 350 KB."; return; } payload.image = img; }
         if (!payload.url && !payload.image) { msg.textContent = "Change the link or upload a new graphic first."; return; }
