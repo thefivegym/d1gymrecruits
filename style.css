@@ -773,3 +773,74 @@ html.sc-modal-open { overflow: hidden; }
   .rk-table:has(.rk-nr-info) td:has(.rk-nr-info), .rk-table td:has(.rk-nr-info) { padding-right: 8px; }
   .rk-table td:has(.rk-nr-info) .rk-nr { padding: 3px 6px; font-size: .7rem; }
 }
+
+/* "How we rank" pointer (Dec 14, 2026): small stacked label under the i button by the level tabs,
+   with an arrow pointing up at it. Absolutely positioned inside the 10px gap + right edge of the
+   board tabs bar, so nothing moves. Soft pulse; static when reduced motion is requested. */
+.rk-level-row { position: relative; }
+.hwr-pointer {
+  position: absolute;
+  top: calc(100% + 1px);
+  right: -7px;
+  z-index: 3;
+  box-sizing: border-box;
+  width: 19px;
+  margin: 0;
+  padding: 7px 0 3px;
+  border: 0;
+  background: transparent;
+  color: #1f5c3a;
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.hwr-pointer-arrow {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0;
+  height: 0;
+  margin-left: -4px;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 6px solid #ff4f7b;
+}
+.hwr-pointer-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 3px 0 3px;
+  border: 1.5px solid #ff4f7b;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(255, 79, 123, .25);
+  font-family: var(--display);
+  font-size: 7px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: .01em;
+  text-align: center;
+  animation: hwr-pointer-pulse 2.4s ease-in-out infinite;
+}
+.hwr-pointer-arrow { animation: hwr-pointer-pulse 2.4s ease-in-out infinite; }
+/* Keep the arrowhead under the middle of the i (the phone label sits slightly right of it). */
+@media (max-width: 520px) { .hwr-pointer-arrow { margin-left: -14px; } }
+@media (max-width: 360px) { .hwr-pointer-arrow { margin-left: -13px; } }
+.hwr-pointer:focus-visible { outline: none; }
+.hwr-pointer:focus-visible .hwr-pointer-text { outline: 2px solid #2e9e5b; outline-offset: 2px; }
+@keyframes hwr-pointer-pulse {
+  0%, 100% { opacity: 1; transform: translateY(0); }
+  50% { opacity: .45; transform: translateY(1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hwr-pointer-text, .hwr-pointer-arrow { animation: none; opacity: 1; transform: none; }
+}
+@media (min-width: 521px) {
+  .hwr-pointer { width: 26px; right: -4px; }
+  .hwr-pointer-text { font-size: 9px; }
+}

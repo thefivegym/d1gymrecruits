@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/style.css?v=20261213rows1">
+<link rel="stylesheet" href="/style.css?v=20261214hwr1">
 <link rel="stylesheet" href="/ads.css?v=20261213ads19">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://d1gymrecruits.com/#website","name":"D1 Gym Recruits","url":"https://d1gymrecruits.com/"},{"@type":"WebPage","name":"Recruit rankings","url":"https://d1gymrecruits.com/","description":"All-Around and per-event recruit rankings of women's senior elite, junior elite, Level 10, and Level 9 gymnasts on separate tabs, ranked using D1 Gym Recruits' own unique criteria and ranking system.","isPartOf":{"@id":"https://d1gymrecruits.com/#website"}}]}</script>
 </head>
@@ -61,6 +61,8 @@
       <button type="button" data-level="9" aria-pressed="false" aria-label="Level 9">Level 9</button>
     </div>
     <button type="button" class="rk-info-btn" id="hwr-open" aria-label="How we rank" aria-haspopup="dialog" aria-controls="hwr-dialog"><span aria-hidden="true">i</span></button>
+    <!-- Dec 14, 2026: blinking "How we rank" pointer under the i button (tap opens the same popup). -->
+    <button type="button" class="hwr-pointer" id="hwr-pointer" data-hwr-link aria-label="How we rank" aria-haspopup="dialog" aria-controls="hwr-dialog"><span class="hwr-pointer-arrow" aria-hidden="true"></span><span class="hwr-pointer-text" aria-hidden="true"><span>How</span><span>we</span><span>rank</span></span></button>
   </div>
 
   <div class="rk-board-tabs" id="rk-board-tabs" role="tablist" aria-label="Ranking board">
