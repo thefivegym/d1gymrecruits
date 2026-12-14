@@ -378,19 +378,20 @@
     var txt = String(S.score || "").trim(), ghost = !txt && preview;
     var meta = [S.level, fmtDate(S.date)].filter(Boolean).join("  \u00b7  ").toUpperCase(), meet = String(S.meet || "").trim().toUpperCase();
     var m = scoreMetrics(txt || "9.950"), autoScore = (!!txt || ghost) && !S.sc.placed, blockH = autoScore ? m.cap + 70 : 0;
-    function kicker(y) { if (!meet) return; ctx.fillStyle = P.acc; ctx.fillRect(L, y - 22, 46, 8); ctx.font = "800 28px " + BODY; ctx.fillStyle = WHITE; var sz = fitSpaced(ctx, meet, 800, 28, 16, 4, CW - 66); ctx.font = "800 " + sz + "px " + BODY; spaced(ctx, meet, L + 62, y - 8, 4 * sz / 28, "left"); }
+    function kicker(y) { if (!meet) return; ctx.fillStyle = P.acc; ctx.fillRect(L, y - 25, 52, 9); ctx.font = "800 34px " + BODY; ctx.fillStyle = WHITE; var sz = fitSpaced(ctx, meet, 800, 34, 18, 4, CW - 70); ctx.font = "800 " + sz + "px " + BODY; spaced(ctx, meet, L + 70, y - 8, 4 * sz / 34, "left"); }
     if (!top) {
       var metaY = fy - 38, sb = meta ? metaY - 62 : fy - 50;
-      if (meta) { ctx.fillStyle = rgba(WHITE, 0.92); ctx.font = "800 26px " + BODY; spaced(ctx, meta, L, metaY, 3, "left"); }
+      if (meta) { ctx.fillStyle = rgba(WHITE, 0.92); ctx.font = "800 31px " + BODY; spaced(ctx, meta, L, metaY, 3, "left"); }
       var nm = drawName(ctx, S.name, autoScore ? sb - blockH - 40 : sb - 8, 112, 64, CW, true);
       kicker(nm.top - 34);
       S.sc.auto = { left: L - 4, base: sb };
     } else {
       var ky = 330; if (meet) kicker(ky + 8); else ky = 280;
       var nm2 = drawName(ctx, S.name, ky + 120, 112, 64, CW, false);
-      var sb2 = nm2.bottom + 44 + blockH + m.cap;
+      // caption top is ~64px above the score baseline minus cap; put it CAP_GAP below the name
+      var sb2 = ghost ? nm2.bottom + 64 + m.cap : autoScore ? nm2.bottom + 50 + 64 + m.cap : nm2.bottom + m.cap;
       S.sc.auto = { left: L - 4, base: sb2 };
-      if (meta) { ctx.fillStyle = rgba(WHITE, 0.92); ctx.font = "800 26px " + BODY; spaced(ctx, meta, L, (autoScore ? sb2 : nm2.bottom + 4) + 66, 3, "left"); }
+      if (meta) { ctx.fillStyle = rgba(WHITE, 0.92); ctx.font = "800 31px " + BODY; spaced(ctx, meta, L, (autoScore ? sb2 : nm2.bottom - 4) + 66, 3, "left"); }
     }
     if (ghost) drawScoreItem(ctx, true);
     drawBorder(ctx);
