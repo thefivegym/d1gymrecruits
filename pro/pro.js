@@ -1012,13 +1012,14 @@
   function crestScaleMax(s) { return CREST_MAX; }
   function crestScaleOf(s) { var v = Number(s.crestScale); if (!(v > 0)) v = CREST_SIZES[s.crestSize] || 1; return Math.min(crestScaleMax(s), Math.max(CREST_MIN, v)); }
   function clampBox(x, y, w, h) { return { x: Math.min(1024 - w, Math.max(56, x)), y: Math.min(1760 - h, Math.max(120, y)) }; }
-  // Crest lock (Dec 14, 2026): the Committed / Signed crest is always the shield Badge, fixed in the top-right spot of the
-  // Bottom Stats photo layout (right edge of the ribbon at x = 1016, shield top at y = 440). Same spot for every Story layout
-  // and for Full Card / Single Event. Saved bar style, Left position or a dragged spot (crestAt) are ignored.
-  var CREST_LOCK = { right: 1016, top: 440 };
+  // Crest lock (Dec 14, 2026, updated 12:15 PM): the Committed / Signed crest is always the shield Badge, tucked into the
+  // empty top-right corner of the card, inside the frame, beside the D1 Gym Recruits header and above the season pill.
+  // One fixed size and spot for every Story layout and for Full Card / Single Event. Saved bar style, Left position, a
+  // dragged spot (crestAt) or an old size are ignored.
+  var CREST_LOCK = { right: 1008, top: 68, k: 0.56 };
   function crestPlacement(ctx, t, p, s) {
-    var k = crestScaleOf(s);
-    var pl = { x: CREST_LOCK.right - (CREST_W + CREST_TAIL) * k, y: CREST_LOCK.top, scale: k };
+    var k = CREST_LOCK.k;
+    var pl = { x: CREST_LOCK.right - (CREST_W + CREST_TAIL) * k, y: CREST_LOCK.top + 6 * k, scale: k };
     pl.w = (CREST_W + 2 * CREST_TAIL) * k; pl.h = (crestOffB(s) + 6) * k; pl.ox = -CREST_TAIL * k; pl.oy = -6 * k;
     var bx = pl.x + pl.ox, by = pl.y + pl.oy;
     pl.box = { l: bx, t: by, r: bx + pl.w, b: by + pl.h };
@@ -1030,7 +1031,7 @@
     var pl = crestPlacement(ctx, t, p, s);
     var classInk = null;
     crestBox = pl.box;
-    if (s.type !== "photo" && t.light && !(pl.y < 400)) classInk = t.key === "d1" ? "#1f5c3a" : t.ink;
+    if (s.type !== "photo" && t.light) classInk = t.key === "d1" ? "#1f5c3a" : t.ink;
     drawCommitCrest(ctx, t, { status: s.crest === "S" ? "S" : "C", college: crestCollege(s), classYear: s.classYear, x: pl.x, y: pl.y, scale: pl.scale, classInk: classInk });
   }
 
@@ -1593,10 +1594,7 @@
     if (document.activeElement !== cc && cc.value !== shown) cc.value = shown;
     var ccl = $("commit-college"); if (document.activeElement !== ccl && ccl.value !== s.college) ccl.value = s.college;
     $("crest-class").value = s.classYear; $("commit-class").value = s.classYear;
-    var csc = crestScaleOf(s);
-    document.querySelectorAll("#crest-size button").forEach(function (b) { b.setAttribute("aria-selected", Math.abs(Math.min(crestScaleMax(s), CREST_SIZES[b.getAttribute("data-size")]) - csc) < 0.006 ? "true" : "false"); });
-    $("crest-size-val").textContent = Math.round(csc * 100) + "%";
-    $("crest-hint").textContent = "The crest always sits in the top-right of the card. Pick Small, Medium or Large to change its size.";
+    $("crest-hint").textContent = "The crest always sits in the top-right corner of the card, beside the D1 Gym Recruits header.";
     document.querySelectorAll("#commit-status button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-status") === s.status ? "true" : "false"); });
     var usesPhoto = s.type === "photo" || s.type === "score" || (s.type === "commit" && s.commitPhoto), photo = currentPhoto();
     $("ctl-photo").hidden = !usesPhoto;
@@ -1641,9 +1639,6 @@
     });
     document.querySelectorAll("#studio-layout button").forEach(function (b) {
       b.addEventListener("click", function () { state.studio.layout = b.getAttribute("data-layout"); state.studio.crestAt = null; renderStudioControls(); scheduleRender(); });
-    });
-    document.querySelectorAll("#crest-size button").forEach(function (b) {
-      b.addEventListener("click", function () { var s = state.studio; s.crestSize = b.getAttribute("data-size"); s.crestScale = Math.min(crestScaleMax(s), CREST_SIZES[s.crestSize] || 1); renderStudioControls(); scheduleRender(); });
     });
     document.querySelectorAll("#commit-status button").forEach(function (b) {
       b.addEventListener("click", function () { state.studio.status = b.getAttribute("data-status"); renderStudioControls(); scheduleRender(); });
