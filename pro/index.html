@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/fonts/body-var.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/pro/pro.css?v=20261212howto2">
+<link rel="stylesheet" href="/pro/pro.css?v=20261214first100">
 </head>
 <body>
 <header class="pp-header">
@@ -52,6 +52,12 @@
       <h1 class="pp-h1">Pro Story Studio <button type="button" class="pp-howto-pill pp-howto-h1" data-howto aria-label="How to use Pro Story Studio" aria-haspopup="dialog" aria-controls="howto-modal"><span class="pp-info-i" aria-hidden="true">i</span><span class="pp-howto-txt">How to use app</span></button></h1>
       <p class="pp-lede">Photo Story cards, 61 D1 college color themes and Commit / Signing cards for your gymnast, built from her live national rankings. <b>$4.99/month or $39/year.</b> Sign in with your email to subscribe or open your studio.</p>
     </div>
+
+    <div class="pp-promo" id="promo-banner-signin" data-promo-banner hidden>
+      <p class="pp-promo-kicker">Launch offer · New on D1 Gym Recruits</p>
+      <p class="pp-promo-text">The first 100 people to use code <b class="pp-promo-code">FIRST100</b> get PRO free forever for their own gymnast. No card needed. Sign in, choose your gymnast, then tap <b>Have a code?</b></p>
+      <p class="pp-promo-left" data-promo-left></p>
+    </div>
     <form class="pp-card-box" id="signin-form" novalidate>
       <h2 class="pp-h2">Sign In with Email</h2>
       <label class="pp-field"><span>Parent / athlete email</span>
@@ -74,6 +80,12 @@
       <h1 class="pp-h1">Go Pro</h1>
       <p class="pp-lede" id="sub-status-note">Unlock Pro Story Studio for your gymnast in three quick steps.</p>
     </div>
+
+    <div class="pp-promo" id="promo-banner-sub" data-promo-banner hidden>
+      <p class="pp-promo-kicker">Launch offer</p>
+      <p class="pp-promo-text">Have code <b class="pp-promo-code">FIRST100</b>? Choose your gymnast in step 1, then tap <b>Have a code?</b> under Checkout to get PRO free forever. No card needed.</p>
+      <p class="pp-promo-left" data-promo-left></p>
+    </div>
     <div class="pp-step">
       <div class="pp-step-head"><span class="pp-step-num">1</span><h2>Choose Your 1 Gymnast</h2></div>
       <div class="pp-picker" data-picker="subscribe"></div>
@@ -93,6 +105,16 @@
     <div class="pp-step">
       <div class="pp-step-head"><span class="pp-step-num">3</span><h2>Checkout</h2></div>
       <button type="button" class="pp-btn pp-btn-pink pp-btn-block" id="sub-checkout" disabled>Continue to Stripe Checkout</button>
+
+      <div class="pp-promo-row"><button type="button" class="pp-btn pp-btn-text" id="promo-toggle" aria-expanded="false" aria-controls="promo-box">Have a code?</button><span class="pp-promo-left-inline" data-promo-left></span></div>
+      <div class="pp-promo-box" id="promo-box" hidden>
+        <label class="pp-field"><span>Promo code</span>
+          <input type="text" id="promo-code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="FIRST100" maxlength="40"></label>
+        <p class="pp-promo-lock" id="promo-lock-note">Free PRO from a code is locked to the one gymnast you choose in step 1, forever. It covers only your own gymnast.</p>
+        <button type="button" class="pp-btn pp-btn-deep pp-btn-block" id="promo-redeem">Redeem Free PRO</button>
+        <button type="button" class="pp-btn pp-btn-text" id="promo-cancel" hidden>Go back</button>
+        <p class="pp-error" id="promo-error" role="alert" hidden></p>
+      </div>
       <p class="pp-hint">Secure checkout by Stripe. Renews automatically until you cancel or pause. Cancel anytime; Pro stays on through the end of the period you paid for. By subscribing you agree to the <a href="/terms/">Terms, Privacy &amp; Refund Policy</a>.</p>
       <p class="pp-error" id="sub-error" role="alert" hidden></p>
     </div>
@@ -239,6 +261,11 @@
         <h2 class="pp-h2">Master Preview · Free</h2>
         <p class="pp-hint">This is your free master preview account. There's no subscription or billing attached, so nothing is ever charged.</p>
       </div>
+      <div id="billing-free" hidden>
+        <h2 class="pp-h2">Free PRO · <span id="free-code-name">FIRST100</span></h2>
+        <p class="pp-hint">Free forever. There's no card on file and nothing is ever charged. Your free PRO is locked to <b id="free-athlete">your gymnast</b> and covers only your own gymnast.</p>
+        <p class="pp-hint">Want PRO cards for another gymnast too? Upgrade with a paid PRO subscription for her ($4.99/month or $39/year): sign out, sign in with a different email, choose her and continue to checkout.</p>
+      </div>
       <div id="billing-normal">
       <h2 class="pp-h2">Manage Billing</h2>
       <dl class="pp-bill-grid">
@@ -331,6 +358,6 @@
   </div>
 </div>
 
-<script src="/pro/pro.js?v=20261214rank2" defer></script>
+<script src="/pro/pro.js?v=20261214first100" defer></script>
 </body>
 </html>

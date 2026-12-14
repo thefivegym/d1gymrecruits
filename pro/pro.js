@@ -298,6 +298,8 @@
     };
   }
   function isMaster(s) { return !!(s && s.plan === "master"); }
+  function isFree(s) { return !!(s && typeof s.plan === "string" && s.plan.indexOf("free_") === 0); }
+  function freeCodeName(s) { return isFree(s) ? s.plan.slice(5).toUpperCase() : ""; }
 
   // ---------- Stars (HTML, vector half-stars) ----------
   var starUid = 0;
@@ -1673,6 +1675,12 @@
     invalid_plan: "Choose Monthly or Annual.", athlete_required: "Choose your gymnast first.", invalid_return_url: "Something went wrong with the return link.",
     subscription_exists: "You already have a Pro subscription on this account.", no_billing_account: "No billing account yet.",
     no_active_subscription: "No active subscription found.", invalid_months: "Choose 1, 2 or 3 months.", cancel_scheduled: "Your cancellation is scheduled, so a pause isn't available. Tap Keep My Subscription first.", billing_error: "Stripe had a problem. Try again in a moment.",
+    invalid_promo_code: "That code isn't valid. Check the spelling and try again.",
+    promo_sold_out: "All 100 free spots are claimed. You can still get PRO for $4.99/mo or $39/yr: choose a plan above and continue to Stripe Checkout.",
+    already_redeemed: "This account has already used the FIRST100 code.", already_pro: "This account already has PRO, so it can't also use a free code.",
+    athlete_claimed: "That gymnast has already been claimed with a free code. Each gymnast can be claimed once. If she's your gymnast, DM us on Instagram @d1gymrecruits.",
+    athlete_not_found: "We couldn't find that gymnast on this week's rankings. Choose her from the search list in step 1.",
+    rankings_unavailable: "The rankings didn't load. Try again in a moment.",
     server_error: "Something went wrong. Try again.", network: "Couldn't reach D1 Gym Recruits. Check your connection and try again."
   };
   function token() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } }
@@ -1718,9 +1726,10 @@
     if (!me || !me.authenticated) { $("acct-bar").hidden = true; showPanel("signin"); return; }
     $("acct-bar").hidden = false; $("acct-email").textContent = me.user.email;
     var s = me.subscription || {};
-    if (s.pro_active) { showPanel("studio"); lockStudio(s); renderBilling(s); return; }
+    if (s.pro_active) { showPanel("studio"); lockStudio(s); renderBilling(s); checkOtherAthlete(s); return; }
     showPanel("subscribe");
     applyPendingAthlete();
+    applyPromoPrefill();
     var note = "Unlock Pro Story Studio for your gymnast in three quick steps.";
     if (s.status === "canceled") note = "Your Pro subscription for " + (s.athlete_name || "your gymnast") + " has ended. Subscribe again to unlock Pro Story Studio.";
     else if (s.status === "past_due" || s.status === "unpaid") note = "Your last payment didn't go through. Update your card in Stripe to keep Pro.";
@@ -1775,12 +1784,98 @@
   }
 
   // Subscribe
+  // ---------- FIRST100 free-forever code (locked to one gymnast) ----------
+  var PROMO_KEY = "d1gr_promo_code", promo = { status: null, confirmFor: null };
+  function promoCodeFromUrl() {
+    var q = new URLSearchParams(location.search), c = (q.get("code") || "").trim().slice(0, 40);
+    if (c) { try { sessionStorage.setItem(PROMO_KEY, c.toUpperCase()); } catch (e) { /* private mode */ } }
+  }
+  function savedPromo() { try { return sessionStorage.getItem(PROMO_KEY) || ""; } catch (e) { return ""; } }
+  function renderPromoStatus() {
+    var st = promo.status;
+    var text = "", sold = false;
+    if (st && st.ok && st.active) { sold = st.remaining <= 0; text = sold ? "All " + st.cap + " free spots are claimed" : st.remaining + " of " + st.cap + (st.remaining === 1 ? " free spot left" : " free spots left"); }
+    document.querySelectorAll("[data-promo-left]").forEach(function (n) { n.textContent = text; n.classList.toggle("pp-promo-soldout", sold); });
+    document.querySelectorAll("[data-promo-banner]").forEach(function (n) { n.hidden = !(st && st.ok && st.active && !sold); });
+  }
+  function loadPromoStatus() {
+    return api("GET", "/promo/status?code=FIRST100").then(function (res) { promo.status = res.ok ? res.data : null; renderPromoStatus(); });
+  }
+  function openPromo(focus) {
+    $("promo-box").hidden = false; $("promo-toggle").setAttribute("aria-expanded", "true");
+    if (focus) { try { $("promo-code").focus(); } catch (e) { /* ignore */ } }
+  }
+  function applyPromoPrefill() {
+    var c = savedPromo();
+    if (c && !$("promo-code").value) { $("promo-code").value = c; openPromo(false); }
+  }
+  function resetPromoConfirm() {
+    promo.confirmFor = null;
+    var n = $("promo-lock-note"); n.classList.remove("is-confirm");
+    n.textContent = "Free PRO from a code is locked to the one gymnast you choose in step 1, forever. It covers only your own gymnast.";
+    $("promo-redeem").textContent = "Redeem Free PRO"; $("promo-cancel").hidden = true;
+  }
+  function initPromo() {
+    $("promo-toggle").addEventListener("click", function () {
+      var open = $("promo-box").hidden; $("promo-box").hidden = !open; this.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) { try { $("promo-code").focus(); } catch (e) { /* ignore */ } }
+    });
+    $("promo-code").addEventListener("input", function () { showErr("promo-error", ""); resetPromoConfirm(); });
+    $("promo-code").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("promo-redeem").click(); } });
+    $("promo-cancel").addEventListener("click", resetPromoConfirm);
+    $("promo-redeem").addEventListener("click", function () {
+      var code = $("promo-code").value.trim().toUpperCase(), p = acct.pick, btn = this;
+      showErr("promo-error", "");
+      if (!code) { showErr("promo-error", "Enter your code."); return; }
+      if (!p) { showErr("promo-error", "Choose your gymnast in step 1 first. Free PRO locks to her."); try { document.querySelector('[data-picker="subscribe"] input').focus(); } catch (e) { /* ignore */ } return; }
+      if (promo.confirmFor !== p.id + "|" + code) {
+        promo.confirmFor = p.id + "|" + code;
+        var n = $("promo-lock-note"); n.classList.add("is-confirm");
+        n.textContent = "This locks your free PRO to " + p.name + " (" + levelOf(p).label + ") forever. It can't be moved to another gymnast later. Is she your gymnast?";
+        btn.textContent = "Yes, Lock Free PRO to " + p.name.split(" ")[0]; $("promo-cancel").hidden = false;
+        return;
+      }
+      busy(btn, true, "Redeeming…");
+      api("POST", "/promo/redeem", { code: code, athlete_id: p.id, athlete_name: p.name, athlete_level: levelOf(p).label }).then(function (res) {
+        busy(btn, false);
+        if (res.status === 401) { setToken(""); refreshMe(); return; }
+        if (!res.ok) {
+          resetPromoConfirm();
+          var e = res.data.error, msg = errText(res);
+          if (e === "already_redeemed" && res.data.athlete_name) msg += " It's locked to " + res.data.athlete_name + ".";
+          if (e === "already_pro" && res.data.athlete_name) msg += " It's locked to " + res.data.athlete_name + ".";
+          if (e === "athlete_claimed") msg = (res.data.athlete_name || "That gymnast") + " has already been claimed with a free code. Each gymnast can be claimed once. If she's your gymnast, DM us on Instagram @d1gymrecruits.";
+          showErr("promo-error", msg);
+          if (e === "promo_sold_out") loadPromoStatus();
+          return;
+        }
+        try { sessionStorage.removeItem(PROMO_KEY); } catch (err) { /* ignore */ }
+        resetPromoConfirm(); $("promo-code").value = ""; $("promo-box").hidden = true;
+        loadPromoStatus();
+        refreshMe().then(function () { flash("Code redeemed! PRO is free forever for " + res.data.athlete_name + ". No card needed.", "ok"); try { window.scrollTo(0, 0); } catch (err) { /* ignore */ } });
+      });
+    });
+  }
+  // A PRO account arriving with ?athlete= for a different gymnast: explain the 1-gymnast lock (checked by the API).
+  function checkOtherAthlete(s) {
+    if (!pendingAthlete || isMaster(s)) { pendingAthlete = null; return; }
+    var p = pendingAthlete; pendingAthlete = null;
+    if (p.id === s.athlete_id || (p.name === s.athlete_name && levelOf(p).label === s.athlete_level)) return;
+    api("POST", "/pro/check-athlete", { athlete_id: p.id, athlete_name: p.name, athlete_level: levelOf(p).label }).then(function (res) {
+      if (res.ok || res.data.error !== "athlete_locked") return;
+      var locked = res.data.locked_to || s.athlete_name || "your gymnast";
+      if (res.data.free) flash("Your free " + (freeCodeName(s) || "FIRST100") + " PRO covers only your own gymnast, " + locked + ". To make PRO cards for " + p.name + ", upgrade with a paid PRO subscription for her ($4.99/mo or $39/yr) using a different email.", "warn");
+      else flash("Your PRO subscription is locked to " + locked + ". To make PRO cards for " + p.name + ", subscribe to PRO for her ($4.99/mo or $39/yr) using a different email.", "warn");
+    });
+  }
+
   function renderPlans() {
     document.querySelectorAll(".pp-plan").forEach(function (b) { b.setAttribute("aria-checked", b.getAttribute("data-plan") === acct.plan ? "true" : "false"); });
     $("sub-checkout").disabled = !acct.pick;
   }
   function setSubAthlete(p) {
     acct.pick = p;
+    if ($("promo-error")) { showErr("promo-error", ""); resetPromoConfirm(); }
     var box = $("sub-selected"); box.hidden = false;
     box.innerHTML = '<span class="pp-avatar" style="width:44px;height:44px;font-size:1rem;border-width:2px">' + esc(initials(p.name)) + '</span><span class="pp-s-name">' + esc(p.name) +
       '<br><small style="font-weight:700;color:#3f7a5a">' + esc(levelOf(p).label + " · " + (p.aa.rank != null ? "AA #" + p.aa.rank + " of " + fmtInt(p.aa.total) : rankSummary(p))) + "</small></span>" + csPill(p.cs);
@@ -1835,7 +1930,9 @@
       return;
     }
     var p = BY_ID[s.athlete_id] || findByName(s.athlete_name, levelKeyFromLabel(s.athlete_level)) || findByName(s.athlete_name);
-    $("studio-lockbadge").innerHTML = "<b>Pro unlocked for " + esc(s.athlete_name || "your gymnast") + (s.athlete_level ? " (" + esc(s.athlete_level) + ")" : "") + "</b> · 1-athlete lock active";
+    $("studio-lockbadge").innerHTML = isFree(s)
+      ? "<b>Free PRO for " + esc(s.athlete_name || "your gymnast") + (s.athlete_level ? " (" + esc(s.athlete_level) + ")" : "") + "</b> · " + esc(freeCodeName(s)) + " · free forever, locked to your gymnast"
+      : "<b>Pro unlocked for " + esc(s.athlete_name || "your gymnast") + (s.athlete_level ? " (" + esc(s.athlete_level) + ")" : "") + "</b> · 1-athlete lock active";
     var miss = $("studio-missing");
     if (!p) {
       miss.hidden = false; miss.textContent = (s.athlete_name || "Your gymnast") + " isn't on this week's rankings yet, so her stat cards can't load. Her Pro access is still active.";
@@ -1847,9 +1944,10 @@
     else { renderStudioControls(); scheduleRender(); }
   }
   function renderBilling(s) {
-    var master = isMaster(s);
-    $("billing-normal").hidden = master; $("billing-master").hidden = !master; $("studio-free-note").hidden = master;
-    if (master) { showErr("bill-error", ""); return; }
+    var master = isMaster(s), free = isFree(s);
+    $("billing-normal").hidden = master || free; $("billing-master").hidden = !master; $("billing-free").hidden = !free; $("studio-free-note").hidden = master;
+    if (free) { $("free-athlete").textContent = s.athlete_name || "your gymnast"; $("free-code-name").textContent = freeCodeName(s); }
+    if (master || free) { showErr("bill-error", ""); return; }
     $("bill-plan").textContent = s.plan === "annual" ? "Annual · $39/yr" : s.plan === "monthly" ? "Monthly · $4.99/mo" : "Pro";
     var paused = !!s.pause_resumes_at, canceling = !!s.cancel_at_period_end;
     $("bill-status").textContent = canceling ? "Canceling at period end" : paused ? "Paused at period end" : s.status === "trialing" ? "Trial" : "Active";
@@ -1969,7 +2067,8 @@
       DATA = res[0]; assets.logo = res[2]; assets.sample = res[3];
       ALL = buildIndex(DATA); ALL.forEach(function (p) { BY_ID[p.id] = p; });
       pendingAthlete = findPendingAthlete();
-      initStudio(); initSignin(); initSubscribe(); initBilling();
+      initStudio(); initSignin(); initSubscribe(); initBilling(); initPromo();
+      promoCodeFromUrl(); loadPromoStatus();
       return handleCheckoutReturn();
     }).catch(function (err) {
       $("pp-loading").hidden = false;

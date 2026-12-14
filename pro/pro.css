@@ -417,3 +417,20 @@ button, input, select, textarea { font: inherit; color: var(--ink); }
 .pp-crop-hint { text-align: center; font-size: .74rem; color: var(--muted); font-weight: 700; margin: 8px 0 0; }
 .pp-crop-actions { display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; margin-top: 12px; }
 .pp-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* FIRST100 free-forever code (Dec 14, 2026) */
+.pp-promo { margin: 14px 0 4px; padding: 14px 16px; border-radius: 16px; background: linear-gradient(135deg, #fff 0%, var(--pink-tint) 100%); border: 1.5px solid var(--pink); box-shadow: var(--shadow); max-width: 640px; }
+.pp-promo-kicker { margin: 0 0 4px; font-size: .7rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--pink); }
+.pp-promo-text { margin: 0; color: var(--deep); font-size: .92rem; line-height: 1.45; }
+.pp-promo-code { display: inline-block; padding: 1px 8px; border-radius: 8px; background: var(--deep); color: #fff; letter-spacing: .08em; font-weight: 800; }
+.pp-promo-left { margin: 8px 0 0; font-size: .82rem; font-weight: 800; color: var(--green); }
+.pp-promo-left:empty, .pp-promo-left-inline:empty { display: none; }
+.pp-promo-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.pp-promo-row .pp-btn-text { font-size: .95rem; min-height: 44px; }
+.pp-promo-left-inline { font-size: .78rem; font-weight: 800; color: var(--green); background: var(--mint); border: 1.5px solid var(--mint-line); border-radius: 999px; padding: 4px 10px; }
+.pp-promo-box { margin-top: 6px; padding: 14px; border-radius: 14px; border: 1.5px dashed var(--green); background: var(--mint); }
+.pp-promo-box .pp-field input { text-transform: uppercase; letter-spacing: .08em; font-weight: 800; }
+.pp-promo-lock { margin: 8px 0 10px; font-size: .84rem; line-height: 1.45; color: var(--deep); }
+.pp-promo-lock.is-confirm { background: #fff; border-left: 4px solid var(--pink); border-radius: 8px; padding: 9px 11px; font-weight: 700; }
+.pp-promo-soldout { color: var(--pink) !important; }
+#billing-free .pp-h2 { color: var(--green); }
