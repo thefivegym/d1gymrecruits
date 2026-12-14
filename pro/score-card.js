@@ -118,7 +118,21 @@
   var MAX_TEXTS = 6, textSeq = 0;
   function newText(txt) { textSeq++; return { id: "t" + textSeq, text: txt || "Your text", font: "bebas", color: "#ffffff", effect: "shadow", x: W / 2, y: 760 + (S.texts.length % 4) * 150, s: 1 }; }
 
+  // Score overlay (drawn straight over the photo; no box). Fonts are the ones already loaded on the site.
+  var SFONTS = [
+    { key: "bricolage", name: "Bricolage", k: 1 },
+    { key: "montserrat", name: "Montserrat", k: 0.92 },
+    { key: "bebas", name: "Bebas Neue", k: 1.3 },
+    { key: "anton", name: "Anton", k: 1.1 },
+    { key: "oswald", name: "Oswald", k: 1.18 },
+    { key: "poppins", name: "Poppins", k: 0.95 }
+  ];
+  var SFONT = {}; SFONTS.forEach(function (f) { SFONT[f.key] = f; });
+  var SCOLORS = [{ key: "#ffffff", name: "White" }, { key: "#ff4f7b", name: "Pink" }, { key: "#2e9e5b", name: "Green" }, { key: "acc", name: "Card accent" }];
+  var SC_BASE = 240, SC_MIN = 0.5, SC_MAX = 1.5, SC_AMIN = 0.4;
+
   var S = {
+    sc: { font: "bricolage", a: 1, s: 1, color: "#ffffff", effect: "shadow", placed: false, x: 540, y: 1500, auto: { left: 72, base: 1616 } },
     name: "", event: "BB", score: "", level: "", meet: "", date: "", textPos: "bottom",
     border: "classic", borderCombo: "theme", step: 0, sample: true, photo: null, zoom: 1, ox: 0, oy: 0, sel: "top100",
     badges: {}, texts: []
@@ -334,7 +348,35 @@
     var b1 = anchorBottom ? baseline - s2 * 0.98 : baseline, b2 = b1 + s2 * 0.98;
     ctx.fillText(l1, L, b1); ctx.fillText(l2, L, b2); return { top: b1 - s2 * 0.76, bottom: b2 };
   }
+  // Top layout with a default badge in the top-right: keep the name left of the badge. Shrink a little first, then wrap to two lines.
+  function nameLimit() {
+    if (S.textPos !== "top") return 0;
+    var lim = 0;
+    BADGES.forEach(function (bd) { var b = S.badges[bd.key]; if (b.on && b.auto && b.slotIdx === 0) { var d = DESIGN[b.design] || DESIGN.seal; var left = b.x - d.w * b.s / 2 - 26; lim = lim ? Math.min(lim, left) : left; } });
+    return lim ? lim - 76 : 0;
+  }
+  function drawNameTop(ctx, name, baseline, maxW) {
+    var L = 76; name = String(name || "").trim() || "Her Name"; ctx.fillStyle = WHITE; ctx.textAlign = "left";
+    var size = fitFont(ctx, name, 800, DISPLAY, 112, 84, maxW);
+    if (ctx.measureText(name).width <= maxW) { ctx.font = "800 " + size + "px " + DISPLAY; ctx.fillText(name, L, baseline); return { top: baseline - size * 0.76, bottom: baseline }; }
+    var parts = name.split(/\s+/), cands = [];
+    for (var i = 1; i < parts.length; i++) cands.push([parts.slice(0, i).join(" "), parts.slice(i).join(" ")]);
+    for (var j = 0; j < parts.length; j++) { var h = parts[j].indexOf("-"); if (h > 0 && h < parts[j].length - 1) { var a = parts.slice(0, j).concat([parts[j].slice(0, h + 1)]).join(" "), bq = [parts[j].slice(h + 1)].concat(parts.slice(j + 1)).join(" "); cands.push([a, bq]); } }
+    if (!cands.length) { var half = Math.ceil(name.length / 2); cands.push([name.slice(0, half), name.slice(half)]); }
+    var best = null;
+    cands.forEach(function (c) {
+      var sz = 84;
+      for (; sz > 40; sz -= 2) { ctx.font = "800 " + sz + "px " + DISPLAY; if (Math.max(ctx.measureText(c[0]).width, ctx.measureText(c[1]).width) <= maxW) break; }
+      var bal = Math.abs(c[0].length - c[1].length);
+      if (!best || sz > best.sz || (sz === best.sz && bal < best.bal)) best = { c: c, sz: sz, bal: bal };
+    });
+    ctx.font = "800 " + best.sz + "px " + DISPLAY;
+    var b2 = baseline + best.sz * 0.98;
+    ctx.fillText(best.c[0], L, baseline); ctx.fillText(best.c[1], L, b2);
+    return { top: baseline - best.sz * 0.76, bottom: b2 };
+  }
   function drawCard(ctx, preview) {
+    placeDefaults(); // keep default badges in their layout/design spots (e.g. after a design change)
     var P = cardPal(), L = 76, R = 1004, CW = 928, img = photoImg(), o = P.ov;
     ctx.save(); ctx.textBaseline = "alphabetic";
     if (HOOK.photo && HOOK.photo(ctx)) { /* photo drawn by the studio (its own drag / pinch / crop frame) */ }
@@ -360,32 +402,30 @@
     ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,255,255,.32)"; ctx.beginPath(); ctx.moveTo(L, fy); ctx.lineTo(R, fy); ctx.stroke();
     pill(ctx, "D1GYMRECRUITS.COM", L, fy + 26, 58, 28, 2, P.acc, P.onAcc);
     ctx.fillStyle = WHITE; ctx.font = "800 30px " + BODY; ctx.textAlign = "right"; ctx.fillText("@d1gymrecruits", R, fy + 66);
-    // info block
-    var score = String(S.score || "").trim() || "—", ev = EVENT[S.event] ? EVENT[S.event].label.toUpperCase() : "";
-    var meta = [S.level, fmtDate(S.date)].filter(Boolean).join("  ·  ").toUpperCase(), meet = String(S.meet || "").trim().toUpperCase();
-    ctx.font = "800 26px " + BODY; var evW = ev ? spacedWidth(ctx, ev, 3) + 60 : 0;
-    var ss = fitFont(ctx, score, 800, DISPLAY, 250, 120, CW - evW - 40), cap = ss * 0.72;
-    function scoreRow(base) {
-      ctx.fillStyle = WHITE; ctx.font = "800 " + ss + "px " + DISPLAY; ctx.textAlign = "left"; ctx.fillText(score, L - 4, base);
-      var sw = ctx.measureText(score).width;
-      if (ev) { var ph = 64, px = L + sw + 34, py = base - cap / 2 - ph / 2 - 6; pill(ctx, ev, px, py, ph, 26, 3, P.acc, P.onAcc);
-        ctx.fillStyle = rgba(WHITE, 0.85); ctx.font = "800 20px " + BODY; spaced(ctx, "SCORE", px + 4, py + ph + 34, 4, "left"); }
-    }
-    function kicker(y) { if (!meet) return; ctx.fillStyle = P.acc; ctx.fillRect(L, y - 22, 46, 8); ctx.font = "800 28px " + BODY; ctx.fillStyle = WHITE; var sz = fitSpaced(ctx, meet, 800, 28, 16, 4, CW - 66); ctx.font = "800 " + sz + "px " + BODY; spaced(ctx, meet, L + 62, y - 8, 4 * sz / 28, "left"); }
+    // info block. The score is NOT part of the block: it is drawn straight over the photo (see drawScoreItem).
+    var txt = String(S.score || "").trim(), ghost = !txt && preview;
+    var meta = [S.level, fmtDate(S.date)].filter(Boolean).join("  \u00b7  ").toUpperCase(), meet = String(S.meet || "").trim().toUpperCase();
+    var m = scoreMetrics(txt || "9.950"), autoScore = (!!txt || ghost) && !S.sc.placed, blockH = autoScore ? m.cap + 70 : 0;
+    function kicker(y) { if (!meet) return; ctx.fillStyle = P.acc; ctx.fillRect(L, y - 25, 52, 9); ctx.font = "800 34px " + BODY; ctx.fillStyle = WHITE; var sz = fitSpaced(ctx, meet, 800, 34, 18, 4, CW - 70); ctx.font = "800 " + sz + "px " + BODY; spaced(ctx, meet, L + 70, y - 8, 4 * sz / 34, "left"); }
     if (!top) {
       var metaY = fy - 38, sb = meta ? metaY - 62 : fy - 50;
-      if (meta) { ctx.fillStyle = rgba(WHITE, 0.92); ctx.font = "800 26px " + BODY; spaced(ctx, meta, L, metaY, 3, "left"); }
-      scoreRow(sb);
-      var nm = drawName(ctx, S.name, sb - cap - 44, 112, 64, CW, true);
+      if (meta) { ctx.fillStyle = rgba(WHITE, 0.92); ctx.font = "800 31px " + BODY; spaced(ctx, meta, L, metaY, 3, "left"); }
+      // ghost score (preview only, no score typed yet) has no "EVENT SCORE" line, so drop the name by that line's space
+      var nm = drawName(ctx, S.name, autoScore ? sb - blockH - 40 + (ghost ? 62 : 0) : sb - 8, 112, 64, CW, true);
       kicker(nm.top - 34);
+      S.sc.auto = { left: L - 4, base: sb };
     } else {
       var ky = 330; if (meet) kicker(ky + 8); else ky = 280;
-      var nm2 = drawName(ctx, S.name, ky + 120, 112, 64, CW, false);
-      var sb2 = nm2.bottom + 44 + cap; scoreRow(sb2);
-      if (meta) { ctx.fillStyle = rgba(WHITE, 0.92); ctx.font = "800 26px " + BODY; spaced(ctx, meta, L, sb2 + 66, 3, "left"); }
+      var nlim = nameLimit();
+      var nm2 = nlim ? drawNameTop(ctx, S.name, ky + 120, nlim) : drawName(ctx, S.name, ky + 120, 112, 64, CW, false);
+      // caption top is ~64px above the score baseline minus cap; put it CAP_GAP below the name
+      var sb2 = ghost ? nm2.bottom + 50 + m.cap : autoScore ? nm2.bottom + 50 + 64 + m.cap : nm2.bottom + m.cap;
+      S.sc.auto = { left: L - 4, base: sb2 };
+      if (meta) { ctx.fillStyle = rgba(WHITE, 0.92); ctx.font = "800 31px " + BODY; spaced(ctx, meta, L, (autoScore ? sb2 : nm2.bottom - 4) + 66, 3, "left"); }
     }
+    if (ghost) drawScoreItem(ctx, true);
     drawBorder(ctx);
-    order().forEach(function (k) { if (isText(k)) { drawText(ctx, item(k)); return; } var b = S.badges[k]; ctx.save(); ctx.translate(b.x, b.y); ctx.scale(b.s, b.s); drawBadge(ctx, k); ctx.restore(); });
+    order().forEach(function (k) { if (k === "t0") { drawScoreItem(ctx, false); return; } if (isText(k)) { drawText(ctx, item(k)); return; } var b = S.badges[k]; ctx.save(); ctx.translate(b.x, b.y); ctx.scale(b.s, b.s); drawBadge(ctx, k); ctx.restore(); });
     if (preview && HOOK.frameOn && HOOK.frameOn() && S.sel && itemOn(S.sel)) {
       var bx = box(S.sel); ctx.save(); ctx.setLineDash([16, 12]); ctx.lineWidth = 5; ctx.strokeStyle = WHITE; ctx.shadowColor = "rgba(14,40,26,.6)"; ctx.shadowBlur = 8;
       rrect(ctx, bx.l, bx.t, bx.r - bx.l, bx.b - bx.t, 18); ctx.stroke(); ctx.setLineDash([]);
@@ -415,14 +455,40 @@
       ctx.fillStyle = c.s; [[i0, i0, 1, 1], [W - i0, i0, -1, 1], [i0, H - i0, 1, -1], [W - i0, H - i0, -1, -1]].forEach(function (q) { ctx.fillRect(q[0] + q[2] * (Lg + 14) - (q[2] < 0 ? 10 : 0), q[1] - (q[3] < 0 ? 10 : 0) + q[3] * 2, 10, 10); });
     }
   }
-  function isText(k) { return /^t\d+$/.test(String(k)); }
-  function item(k) { if (isText(k)) { for (var i = 0; i < S.texts.length; i++) if (S.texts[i].id === k) return S.texts[i]; return null; } return S.badges[k] || null; }
-  function itemOn(k) { var it = item(k); return !!it && (isText(k) || it.on); }
-  function order() { var on = BADGES.map(function (b) { return b.key; }).filter(function (k) { return S.badges[k].on; }).concat(S.texts.map(function (t) { return t.id; })); if (S.sel && on.indexOf(S.sel) >= 0) { on.splice(on.indexOf(S.sel), 1); on.push(S.sel); } return on; }
+  function isText(k) { return /^t[1-9]\d*$/.test(String(k)); }
+  function scoreTxt() { return String(S.score || "").trim(); }
+  function scoreMetrics(txt) {
+    var sf = SFONT[S.sc.font] || SFONTS[0], f = FONT[sf.key], px = Math.round(SC_BASE * sf.k * S.sc.s);
+    mctx.font = fontCss(f, px); var w = mctx.measureText(txt).width;
+    if (!S.sc.placed && w > 928) { px = Math.floor(px * 928 / w); mctx.font = fontCss(f, px); w = mctx.measureText(txt).width; }
+    var cap = mctx.measureText("0").actualBoundingBoxAscent || px * 0.72;
+    return { f: f, px: px, w: w, cap: cap, txt: txt };
+  }
+  function scorePos(m) { return S.sc.placed ? { left: S.sc.x - m.w / 2, base: S.sc.y + m.cap / 2 } : { left: S.sc.auto.left, base: S.sc.auto.base }; }
+  function scoreColor() { return S.sc.color === "acc" ? cardPal().acc : S.sc.color; }
+  function drawScoreItem(ctx, ghost) {
+    var txt = ghost ? "9.950" : scoreTxt(); if (!txt) return;
+    var m = scoreMetrics(txt), ps = scorePos(m), P = cardPal(), evl = EVENT[S.event] ? EVENT[S.event].label.toUpperCase() + " SCORE" : "SCORE";
+    ctx.save(); ctx.globalAlpha = S.sc.a * (ghost ? 0.22 : 1); ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.lineJoin = "round";
+    if (!ghost) {
+      var cy = ps.base - m.cap - 40; ctx.fillStyle = P.acc; ctx.fillRect(ps.left + 4, cy - 22, 46, 9);
+      ctx.fillStyle = WHITE; ctx.font = "800 32px " + BODY; var sz = fitSpaced(ctx, evl, 800, 32, 16, 4.5, Math.max(260, m.w - 66)); ctx.font = "800 " + sz + "px " + BODY;
+      if (S.sc.effect === "shadow") { ctx.shadowColor = "rgba(14,40,26,.55)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3; }
+      spaced(ctx, evl, ps.left + 66, cy, 4.5 * sz / 32, "left"); shadowOff(ctx);
+    }
+    ctx.font = fontCss(m.f, m.px);
+    if (S.sc.effect === "shadow") { ctx.shadowColor = "rgba(14,40,26,.55)"; ctx.shadowBlur = Math.round(m.px * 0.1); ctx.shadowOffsetY = Math.round(m.px * 0.035); }
+    ctx.fillStyle = scoreColor(); ctx.fillText(txt, ps.left, ps.base); ctx.restore();
+  }
+  function scoreDetach() { if (S.sc.placed) return; var m = scoreMetrics(scoreTxt() || "9.950"), ps = scorePos(m); S.sc.x = ps.left + m.w / 2; S.sc.y = ps.base - m.cap / 2; S.sc.placed = true; }
+  function item(k) { if (k === "t0") return S.sc; if (isText(k)) { for (var i = 0; i < S.texts.length; i++) if (S.texts[i].id === k) return S.texts[i]; return null; } return S.badges[k] || null; }
+  function itemOn(k) { if (k === "t0") return !!scoreTxt(); var it = item(k); return !!it && (isText(k) || it.on); }
+  function order() { var on = (scoreTxt() ? ["t0"] : []).concat(BADGES.map(function (b) { return b.key; }).filter(function (k) { return S.badges[k].on; })).concat(S.texts.map(function (t) { return t.id; })); if (S.sel && on.indexOf(S.sel) >= 0) { on.splice(on.indexOf(S.sel), 1); on.push(S.sel); } return on; }
   var mctx = document.createElement("canvas").getContext("2d");
   function textLines(t) { var l = String(t.text || "").split(/\n/).map(function (x) { return x.trim(); }).filter(Boolean); return l.length ? l : [" "]; }
   function textMetrics(t) { var px = 100 * t.s, f = FONT[t.font] || FONTS[0], lines = textLines(t); mctx.font = fontCss(f, px); var w = 0; lines.forEach(function (l) { w = Math.max(w, mctx.measureText(l).width); }); return { px: px, f: f, lines: lines, w: Math.max(w, px * 0.6), lh: px * 1.12, h: lines.length * px * 1.12 }; }
   function box(k) {
+    if (k === "t0") { var m = scoreMetrics(scoreTxt() || "9.950"), ps = scorePos(m); return { l: ps.left - 14, r: ps.left + m.w + 14, t: ps.base - m.cap - 84, b: ps.base + 24 }; }
     if (isText(k)) { var t = item(k), m = textMetrics(t), pad = 14; return { l: t.x - m.w / 2 - pad, r: t.x + m.w / 2 + pad, t: t.y - m.h / 2 - pad, b: t.y + m.h / 2 + pad }; }
     var b = S.badges[k], d = DESIGN[b.design], hw = d.w * b.s / 2, hh = d.h * b.s / 2; return { l: b.x - hw, r: b.x + hw, t: b.y - hh, b: b.y + hh };
   }
@@ -437,8 +503,8 @@
     });
     ctx.restore();
   }
-  function hit(x, y, pad) { var o = order(); for (var i = o.length - 1; i >= 0; i--) { var bx = box(o[i]); if (x >= bx.l - pad && x <= bx.r + pad && y >= bx.t - pad && y <= bx.b + pad) return o[i]; } return null; }
-  function clampBadge(b) { var tx = b && b.id && isText(b.id); if (!tx) b.placed = true; b.s = Math.max(tx ? TMIN : MIN_S, Math.min(tx ? TMAX : MAX_S, b.s)); b.x = Math.max(40, Math.min(W - 40, b.x)); b.y = Math.max(40, Math.min(H - 40, b.y)); }
+  function hit(x, y, pad) { var o = order(), inScore = !!(HOOK.stepKey && HOOK.stepKey() === "score"); for (var i = o.length - 1; i >= 0; i--) { if (o[i] === "t0" && !inScore) continue; var bx = box(o[i]); if (x >= bx.l - pad && x <= bx.r + pad && y >= bx.t - pad && y <= bx.b + pad) return o[i]; } return null; }
+  function clampBadge(b) { var tx = b && b.id && isText(b.id); if (!tx) { b.placed = true; b.auto = false; } b.s = Math.max(tx ? TMIN : MIN_S, Math.min(tx ? TMAX : MAX_S, b.s)); b.x = Math.max(40, Math.min(W - 40, b.x)); b.y = Math.max(40, Math.min(H - 40, b.y)); }
 
   // ---------- UI ----------
   function seg(host, items, cur, onPick, cls) {
@@ -471,6 +537,7 @@
   }
   function select(k) { if (S.sel === k) return; S.sel = k; buildBadgeUI(); buildTextUI(); render(); }
   function syncSize() {
+    if (S.sel === "t0") { $("sc-sel-bar").hidden = true; return; }
     var b = item(S.sel), on = itemOn(S.sel), bar = $("sc-sel-bar"), tx = isText(S.sel);
     bar.hidden = !on || tx; if (!on) return;
     $("sc-sel-name").textContent = tx ? "Text: " + (textLines(b)[0] || "").slice(0, 18) : BADGE[S.sel].name;
@@ -496,14 +563,14 @@
     var onKeys = BADGES.filter(function (x) { return S.badges[x.key].on; }), ep = $("sc-edit-pills");
     ep.innerHTML = ""; $("sc-editing").hidden = onKeys.length < 2;
     onKeys.forEach(function (x) { var pb = el("button", "epill", x.name); pb.type = "button"; pb.setAttribute("aria-pressed", String(S.sel === x.key)); pb.addEventListener("click", function () { S.sel = x.key; buildBadgeUI(); render(); }); ep.appendChild(pb); });
-    if (!isText(S.sel)) lastBadge = S.sel; var k = lastBadge, b = S.badges[k];
+    if (!isText(S.sel) && S.sel !== "t0") lastBadge = S.sel; var k = lastBadge, b = S.badges[k];
     $("sc-edit-title").textContent = BADGE[k].name + (b.on ? "" : " (off)");
     $("sc-badge-hint").textContent = b.on ? "Drag it on the card, pinch to resize. Tap the chip again or Remove to take it off." : "Tap " + BADGE[k].name + " above to add it.";
     var dh = $("sc-design-pick"); dh.innerHTML = "";
     if (SUBS.badge === "design") DESIGNS.forEach(function (d) {
       var btn = el("button", "dp"); btn.type = "button"; btn.setAttribute("aria-pressed", String(b.design === d.key));
       btn.appendChild(thumb(k, d.key, b.combo)); btn.appendChild(el("span", null, d.name)); btn.appendChild(el("em", null, d.sub));
-      btn.addEventListener("click", function () { b.design = d.key; if (!b.on) { b.on = true; b.placed = true; S.sel = k; } buildBadgeUI(); render(); }); dh.appendChild(btn);
+      btn.addEventListener("click", function () { b.design = d.key; if (!b.on) { b.on = true; b.placed = true; b.auto = true; placeDefaults(); S.sel = k; } buildBadgeUI(); render(); }); dh.appendChild(btn);
     });
     if (SUBS.badge === "color") swatches($("sc-badge-swatches"), b.combo, function (key) { b.combo = key; buildBadgeUI(); render(); });
     $("sc-badge-combo-name").textContent = (COMBO[b.combo] || {}).name || "";
@@ -516,10 +583,27 @@
   }
   function buildEventUI() { seg($("sc-event-pick"), EVENTS.map(function (e) { return { key: e.k, name: e.label }; }), S.event, function (k) { S.event = k; buildEventUI(); buildBadgeUI(); suggest(); render(); }, "sege"); }
   var lastBadge = "top100";
+  // Top layout: badges that are still at their default spot sit higher, in the empty top-right photo area, clear of the score.
+  // Top layout default badge spots. Slot 0: top-right photo area, at 75% of the normal size, with the name kept to its left.
+  // Slots 1-3: lower photo area (below the text block), so extra default badges never stack on the same spot.
+  var TOP_S = 0.6, TOP_SPOTS = [[856, 335], [826, 1080], [262, 1080], [544, 1430]];
+  function isDefaultSpot(k) { var b = S.badges[k]; return !!b.auto; }
+  function defaultSpot(k) { var bd = BADGE[k]; return S.textPos === "top" ? TOP_SPOTS[0] : bd.slot; }
+  function placeDefaults() {
+    // Slot = order among all badges that are on, so a badge the user dragged away keeps its slot reserved
+    // and the other default badges stay put; Reset then returns it to its own slot without stacking.
+    var top = S.textPos === "top", i = 0;
+    BADGES.forEach(function (bd) {
+      var b = S.badges[bd.key]; if (!b.on) return;
+      if (!b.auto) { b.slotIdx = -1; i++; return; }
+      if (top) { var p = TOP_SPOTS[Math.min(i, TOP_SPOTS.length - 1)]; b.x = p[0]; b.y = p[1]; if (i === 0 && b.design === "banner") b.x = p[0] - 18; b.slotIdx = i; if (!b.sUser) b.s = TOP_S; i++; }
+      else { b.x = bd.slot[0]; b.y = bd.slot[1]; b.slotIdx = -1; if (!b.sUser) b.s = 0.8; }
+    });
+  }
   function toggleBadge(k) {
     var b = S.badges[k], bd = BADGE[k];
-    if (!b.on) { b.on = true; if (!b.placed) { b.x = bd.slot[0]; b.y = bd.slot[1]; b.placed = true; } S.sel = k; }
-    else { b.on = false; if (S.sel === k) { var next = BADGES.filter(function (x) { return S.badges[x.key].on; })[0]; S.sel = next ? next.key : k; } }
+    if (!b.on) { b.on = true; if (!b.placed) { b.placed = true; b.auto = true; } placeDefaults(); S.sel = k; } else { b.on = false; if (S.sel === k) { var next = BADGES.filter(function (x) { return S.badges[x.key].on; })[0]; S.sel = next ? next.key : k; } placeDefaults(); }
+   
     buildBadgeUI(); render();
   }
   API.toggleBadge = toggleBadge; API.box = box;
@@ -548,13 +632,36 @@
   function addText() { if (S.texts.length >= MAX_TEXTS) return; setSub("text", "text"); var t = newText(S.texts.length ? "Your text" : "So proud of you!"); S.texts.push(t); S.sel = t.id; buildTextUI(); buildBadgeUI(); render(); setTimeout(function () { try { $("sc-text-input").focus(); $("sc-text-input").select(); } catch (e) { } }, 30); }
   function deleteText(id) { S.texts = S.texts.filter(function (t) { return t.id !== id; }); if (S.sel === id) S.sel = S.texts.length ? S.texts[S.texts.length - 1].id : lastBadge; buildTextUI(); buildBadgeUI(); render(); }
   API.addText = function (o) { var t = newText(); for (var k in o) t[k] = o[k]; S.texts.push(t); S.sel = t.id; buildAll(); render(); return t.id; };
-  function buildAll() { buildEventUI(); buildBadgeUI(); buildBorderUI(); buildTextUI(); syncZoomUI(); }
+  function buildAll() { buildEventUI(); buildBadgeUI(); buildBorderUI(); buildTextUI(); buildScoreUI(); syncZoomUI(); }
   function suggest() {
     var v = parseFloat(S.score), t = "";
     if (S.event === "AA" && v >= 39 && !S.badges.club39.on) t = "39.0+ all-around! Turn on the 39.0 Club badge?";
     else if (S.event === "AA" && v >= 38 && v < 39 && !S.badges.club38.on) t = "38.0+ all-around! Turn on the 38.0 Club badge?";
     else if (S.event !== "AA" && v === 10 && !S.badges.perfect10.on) t = "A perfect 10! Turn on the Perfect 10 badge?";
     $("sc-suggest").textContent = t; $("sc-suggest").hidden = !t;
+  }
+
+  // ---------- score overlay form (Font / Style tabs) ----------
+  function buildScoreUI() {
+    var fh = $("sc-score-fonts"); fh.innerHTML = "";
+    SFONTS.forEach(function (sf) {
+      var f = FONT[sf.key], b = el("button", "fp", sf.name); b.type = "button"; b.style.fontFamily = f.fam + ", sans-serif"; b.style.fontWeight = String(f.w);
+      b.setAttribute("aria-pressed", String(S.sc.font === sf.key)); b.addEventListener("click", function () { S.sc.font = sf.key; buildScoreUI(); render(); }); fh.appendChild(b);
+    });
+    var ch = $("sc-score-colors"); ch.innerHTML = "";
+    SCOLORS.forEach(function (c) {
+      if (c.key === "acc" && SCOLORS.some(function (o) { return o.key !== "acc" && o.key.toLowerCase() === cardPal().acc.toLowerCase(); })) return;
+      var b = el("button", "sw sw1"); b.type = "button"; b.style.background = c.key === "acc" ? cardPal().acc : c.key; b.title = c.name; b.setAttribute("aria-label", "Score color " + c.name);
+      b.setAttribute("aria-pressed", String(S.sc.color === c.key)); b.addEventListener("click", function () { S.sc.color = c.key; buildScoreUI(); render(); }); ch.appendChild(b);
+    });
+    $("sc-score-shadow").checked = S.sc.effect === "shadow";
+    syncScoreUI();
+  }
+  function syncScoreUI() {
+    var a = Math.round(S.sc.a * 100), z = Math.round(S.sc.s * 100);
+    $("sc-score-alpha").value = String(a); $("sc-score-alpha-val").textContent = a + "%";
+    $("sc-score-size").value = String(z); $("sc-score-size-val").textContent = z + "%";
+    $("sc-score-auto").hidden = !S.sc.placed;
   }
 
   function note(t) { if (HOOK.note) HOOK.note(t); }
@@ -570,13 +677,16 @@
   }
 
   // ---------- wiring (Pro Story Studio DOM, ids prefixed sc-) ----------
-  function jumpFor(k) { if (HOOK.jump) HOOK.jump(isText(k) ? "text" : "badges"); setSub(isText(k) ? "text" : "badge", "size"); }
+  function jumpFor(k) {
+    if (k === "t0") { if (HOOK.jump) HOOK.jump("score"); if (SUBS.score !== "font" && SUBS.score !== "style") setSub("score", "style"); return; }
+    if (HOOK.jump) HOOK.jump(isText(k) ? "text" : "badges"); setSub(isText(k) ? "text" : "badge", "size");
+  }
   API.S = S; API.W = W; API.H = H; API.BADGES = BADGES; API.COMBOS = COMBOS; API.FONTS = FONTS; API.isText = isText; API.item = item; API.itemOn = itemOn; API.box = box;
   API.drawCard = drawCard; API.drawBadge = drawBadge; API.afterDraw = function () { syncSize(); };
   API.hit = function (x, y, pad) { return hit(x, y, pad); };
   API.pick = function (k) { S.sel = k; buildBadgeUI(); buildTextUI(); jumpFor(k); render(); };
-  API.moveBy = function (k, dx, dy) { var b = item(k); if (!b) return; b.x += dx; b.y += dy; clampBadge(b); };
-  API.scaleBy = function (k, r) { var b = item(k); if (!b) return; b.s *= r; clampBadge(b); };
+  API.moveBy = function (k, dx, dy) { if (k === "t0") { scoreDetach(); S.sc.x = Math.max(120, Math.min(W - 120, S.sc.x + dx)); S.sc.y = Math.max(160, Math.min(H - 160, S.sc.y + dy)); syncScoreUI(); return; } var b = item(k); if (!b) return; b.x += dx; b.y += dy; clampBadge(b); };
+  API.scaleBy = function (k, r) { if (k === "t0") { S.sc.s = Math.max(SC_MIN, Math.min(SC_MAX, S.sc.s * r)); syncScoreUI(); return; } var b = item(k); if (!b) return; b.s *= r; clampBadge(b); };
   API.setLogo = function (img) { LOGO = img; };
   API.setTheme = function (c) { COMBO.theme = { key: "theme", name: c.name || "Card colors", p: c.p, s: c.s, group: c.group || "" }; if (S.borderCombo === "theme" || !COMBO[S.borderCombo]) S.borderCombo = "theme"; };
   API.setAthlete = function (name, level) {
@@ -585,7 +695,7 @@
     S.level = keep === "" && API._levelTouched ? "" : (level || ""); lv.value = S.level; $("sc-name").textContent = S.name || "Your gymnast";
     buildBadgeUI(); suggest();
   };
-  API.refresh = function (stepKey) { if (stepKey === "badges") buildBadgeUI(); else if (stepKey === "text") buildTextUI(); else if (stepKey === "colors") buildBorderUI(); else if (stepKey === "score") buildEventUI(); };
+  API.refresh = function (stepKey) { if (stepKey === "score") { buildScoreUI(); API.loadFonts(); } if (stepKey === "badges") buildBadgeUI(); else if (stepKey === "text") buildTextUI(); else if (stepKey === "colors") buildBorderUI(); else if (stepKey === "score") buildEventUI(); };
   API.addText = function (o) { var t = newText(); for (var k in o) t[k] = o[k]; S.texts.push(t); S.sel = t.id; buildAll(); render(); return t.id; };
   API.toggleBadge = function (k) { toggleBadge(k); };
   var fontsAsked = false;
@@ -601,21 +711,31 @@
     $("sc-date").addEventListener("input", function () { S.date = this.value; render(); });
     $("sc-level").addEventListener("change", function () { S.level = this.value; API._levelTouched = true; buildBadgeUI(); render(); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-sc-pos]"), function (b) {
-      b.addEventListener("click", function () { S.textPos = b.getAttribute("data-sc-pos"); Array.prototype.forEach.call(document.querySelectorAll("[data-sc-pos]"), function (x) { x.setAttribute("aria-pressed", String(x === b)); }); render(); });
+      b.addEventListener("click", function () { S.textPos = b.getAttribute("data-sc-pos"); placeDefaults(); Array.prototype.forEach.call(document.querySelectorAll("[data-sc-pos]"), function (x) { x.setAttribute("aria-pressed", String(x === b)); }); render(); });
     });
+    $("sc-score-alpha").addEventListener("input", function () { S.sc.a = Math.max(SC_AMIN, Math.min(1, +this.value / 100)); syncScoreUI(); render(); });
+    function scz(fn) { return function () { fn.call(this); S.sc.s = Math.max(SC_MIN, Math.min(SC_MAX, S.sc.s)); syncScoreUI(); render(); }; }
+    $("sc-score-size").addEventListener("input", scz(function () { S.sc.s = +this.value / 100; }));
+    $("sc-score-minus").addEventListener("click", scz(function () { S.sc.s /= 1.1; }));
+    $("sc-score-plus").addEventListener("click", scz(function () { S.sc.s *= 1.1; }));
+    $("sc-score-shadow").addEventListener("change", function () { S.sc.effect = this.checked ? "shadow" : "none"; render(); });
+    $("sc-score-auto").addEventListener("click", function () { S.sc.placed = false; syncScoreUI(); render(); });
     $("sc-badge-sub").addEventListener("input", function () { S.badges[lastBadge].sub = this.value; render(); });
     $("sc-badge-showsub").addEventListener("change", function () { S.badges[lastBadge].showSub = this.checked; render(); });
     $("sc-badge-all").addEventListener("click", function () { var c = S.badges[lastBadge].combo; BADGES.forEach(function (b) { S.badges[b.key].combo = c; }); note("Applied " + (COMBO[c] || {}).name + " to all badges."); render(); });
     $("sc-badge-match-border").addEventListener("click", function () { S.badges[lastBadge].combo = "theme"; buildBadgeUI(); render(); });
     schoolSelect($("sc-badge-school"), function (k) { S.badges[lastBadge].combo = k; buildBadgeUI(); render(); });
     function sz(fn) { return function () { var b = item(S.sel); if (!b) return; fn.call(this, b); clampBadge(b); syncSize(); render(); }; }
-    $("sc-size-range").addEventListener("input", sz(function (b) { b.s = +this.value / 100; }));
-    $("sc-size-minus").addEventListener("click", sz(function (b) { b.s /= 1.1; }));
-    $("sc-size-plus").addEventListener("click", sz(function (b) { b.s *= 1.1; }));
+    $("sc-size-range").addEventListener("input", sz(function (b) { b.s = +this.value / 100; if (!isText(S.sel)) b.sUser = true; }));
+    $("sc-size-minus").addEventListener("click", sz(function (b) { b.s /= 1.1; if (!isText(S.sel)) b.sUser = true; }));
+    $("sc-size-plus").addEventListener("click", sz(function (b) { b.s *= 1.1; if (!isText(S.sel)) b.sUser = true; }));
     $("sc-text-size").addEventListener("input", sz(function (b) { b.s = +this.value / 100; }));
     $("sc-text-minus").addEventListener("click", sz(function (b) { b.s /= 1.1; }));
     $("sc-text-plus").addEventListener("click", sz(function (b) { b.s *= 1.1; }));
-    $("sc-size-reset").addEventListener("click", sz(function (b) { if (isText(S.sel)) { b.s = 1; b.x = W / 2; b.y = 860; } else { var bd = BADGE[S.sel]; b.s = 0.8; b.x = bd.slot[0]; b.y = bd.slot[1]; } }));
+    $("sc-size-reset").addEventListener("click", function () { var rb = item(S.sel), wasBadge = rb && !isText(S.sel); sz(function (b) { if (isText(S.sel)) { b.s = 1; b.x = W / 2; b.y = 860; } else { b.sUser = false; b.auto = true; b.s = 0.8; placeDefaults(); } })();
+      // clampBadge (called by sz) marks a badge as user-moved; a reset badge is back at its default, so restore that after it.
+      if (wasBadge) { rb.auto = true; placeDefaults(); render(); }
+    });
     $("sc-size-hide").addEventListener("click", function () { if (isText(S.sel)) deleteText(S.sel); else { S.badges[S.sel].on = false; buildBadgeUI(); render(); } });
     $("sc-text-add").addEventListener("click", function () { API.loadFonts(); addText(); });
     $("sc-text-delete").addEventListener("click", function () { if (isText(S.sel)) deleteText(S.sel); });

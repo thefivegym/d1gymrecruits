@@ -109,7 +109,54 @@
     collegeLight("burnt-orange", "Burnt Orange & White", "#bf5700", "#ffffff", { photoAccent: "#ffb36b" }),
     collegeDark("green-gold", "Green & Gold", "#115740", "#c9973f", { accent: "#e0b75a" })
   ];
-  var THEME_BY_KEY = {}; THEMES.forEach(function (t) { THEME_BY_KEY[t.key] = t; });
+  // ---------- Solid colors (Dec 14, 2026, preview): plain one-color backgrounds next to the D1 school combos ----------
+  // The background stays exactly the named color. Text is picked automatically: white on dark solids, dark green on white,
+  // deep navy on mid-tone solids (never black). No black solids (brand rule).
+  var SOLID_NAVY = "#0b1a30", SOLID_GREEN = "#1f5c3a";
+  function solidTheme(key, name, bg, mode) {
+    var dark = mode === "white";            // white text on a dark background
+    var ink = dark ? "#ffffff" : mode === "green" ? SOLID_GREEN : SOLID_NAVY;
+    var soft = function (a) { return dark ? "rgba(255,255,255," + a + ")" : rgba(ink, a); };
+    var pinkOk = contrast("#ff4f7b", bg) >= 1.9;
+    var acc = pinkOk ? "#ff4f7b" : ink;
+    var accText = contrast("#ff4f7b", bg) >= 3 ? "#ff4f7b" : ink;
+    if (key === "solid-pink") { acc = "#ffffff"; accText = ink; }
+    var second = dark ? "#ffffff" : ink;
+    if (key === "solid-white") { acc = "#ff4f7b"; accText = "#e63966"; second = "#2e9e5b"; }
+    // Photo scrim: a deep version of the solid (dark green for white), dark enough for white text over the photo.
+    var ov = key === "solid-white" ? "#1f5c3a" : bg;
+    while (contrast(ov, "#ffffff") < 8) ov = mix(ov, SOLID_NAVY, 0.12);
+    return {
+      key: key, name: name, sw: [bg, bg], solid: true, solidMode: mode, light: key === "solid-white",
+      accent: acc, accentText: accText, onAccent: contrast(acc, "#ffffff") >= 3.2 ? "#ffffff" : ink,
+      second: second, onSecond: dark ? SOLID_NAVY : "#ffffff",
+      kicker: key === "solid-white" ? "#236b43" : dark ? "rgba(255,255,255,.16)" : ink,
+      onKicker: key === "solid-white" ? "#ffffff" : dark ? "#ffffff" : bg,
+      ink: ink, ink2: dark ? "rgba(255,255,255,.88)" : mix(ink, bg, 0.12),
+      panel: soft(dark ? ".10" : ".07"), panelLine: dark ? "rgba(255,255,255,.75)" : ink,
+      cell: soft(dark ? ".08" : ".06"), cellLine: soft(dark ? ".55" : ".55"),
+      chip: soft(dark ? ".14" : ".08"), chipLine: soft(dark ? ".45" : ".55"), chipInk: ink,
+      starEmpty: dark ? "rgba(255,255,255,.16)" : rgba(ink, .16),
+      wordmark: key === "solid-white" ? "#ff4f7b" : ink, sub: key === "solid-white" ? "#2e9e5b" : ink,
+      hair: soft(dark ? ".35" : ".35"), overlay: hx(ov), bgA: bg, bgB: bg,
+      frameLine: dark ? "rgba(255,255,255,.55)" : rgba(ink, .45)
+    };
+  }
+  var SOLIDS = [
+    solidTheme("solid-white", "White", "#ffffff", "green"),
+    solidTheme("solid-pink", "Pink", "#ff4f7b", "navy"),
+    solidTheme("solid-green", "Green", "#2e9e5b", "navy"),
+    solidTheme("solid-navy", "Navy", "#13294b", "white"),
+    solidTheme("solid-royal", "Royal Blue", "#1d4ed8", "white"),
+    solidTheme("solid-red", "Red", "#c8102e", "white"),
+    solidTheme("solid-purple", "Purple", "#5b2a86", "white"),
+    solidTheme("solid-orange", "Orange", "#f28c28", "navy"),
+    solidTheme("solid-gold", "Gold", "#d4a93a", "navy"),
+    solidTheme("solid-maroon", "Maroon", "#7a1f3d", "white"),
+    solidTheme("solid-teal", "Teal", "#0e7c7b", "white"),
+    solidTheme("solid-gray", "Gray", "#5f6873", "white")
+  ];
+  var THEME_BY_KEY = {}; THEMES.concat(SOLIDS).forEach(function (t) { THEME_BY_KEY[t.key] = t; });
 
   // All 61 NCAA D1 women's gymnastics programs (same list as the College Camps / College Tickets pages) -> color combo.
   var SCHOOLS = [
@@ -431,7 +478,13 @@
   }
   function seeded(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return function () { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
 
+  function drawSolidBackground(ctx, t) {
+    ctx.fillStyle = t.bgA; ctx.fillRect(0, 0, W, H);
+    rrect(ctx, 44, 44, W - 88, H - 88, 40); ctx.lineWidth = 3; ctx.strokeStyle = t.frameLine; ctx.stroke();
+    rrect(ctx, 56, 56, W - 112, H - 112, 30); ctx.lineWidth = 1.5; ctx.globalAlpha = 0.6; ctx.strokeStyle = t.frameLine; ctx.stroke(); ctx.globalAlpha = 1;
+  }
   function drawBackground(ctx, t) {
+    if (t.solid) { drawSolidBackground(ctx, t); return; }
     if (t.light && t.key !== "d1") {
       // Light college combo: white card with soft primary / secondary corner tints.
       var p1 = t.sw[0], p2 = t.sw[1];
@@ -531,6 +584,7 @@
   }
   // Themed gradient behind a photo that doesn't cover the whole card (zoom < 100% or dragged small).
   function drawPhotoBackdrop(ctx, t) {
+    if (t.solid) { ctx.fillStyle = t.bgA; ctx.fillRect(0, 0, W, H); return; }
     if (!t.light) { drawBackground(ctx, t); return; }
     var o = t.overlay, g = ctx.createLinearGradient(0, 0, W * 0.35, H);
     g.addColorStop(0, toHex([Math.min(255, o[0] + 34), Math.min(255, o[1] + 34), Math.min(255, o[2] + 34)]));
@@ -567,7 +621,8 @@
   }
   function drawLevelPills(ctx, P, p, x, y, opts) {
     var ph = 54, lv = levelOf(p).word, o = opts || {};
-    var lvl = { size: 25, sp: 3, padX: 26, fill: P.light ? "#edf8f1" : P.chip, stroke: P.light ? "#2e9e5b" : P.chipLine, lw: 3, color: P.light ? "#1f5c3a" : P.chipInk };
+    var lite = P.light && !P.solid; // solid colors carry their own pill colors
+    var lvl = { size: 25, sp: 3, padX: 26, fill: lite ? "#edf8f1" : P.chip, stroke: lite ? "#2e9e5b" : P.chipLine, lw: 3, color: lite ? "#1f5c3a" : P.chipInk };
     var w = pill(ctx, lv, x, y, ph, lvl), px = x + w + 14;
     var cs = o.cs != null ? o.cs : p.cs;
     if (cs === "S") pill(ctx, "SIGNED", px, y, ph, { size: 25, sp: 3, padX: 26, fill: P.light ? "#1f5c3a" : P.accent, stroke: P.light ? "#1f5c3a" : P.accent, color: P.light ? "#ffffff" : P.onAccent });
@@ -654,9 +709,9 @@
     var hy = Math.max(648, nm.bottom + 38), hh = 318 - (hy - 648);
     drawFullHero(ctx, P, p, L, hy, CW, hh);
     var sy = hy + hh + 52, label = "EVENT NATIONAL RANKINGS";
-    ctx.fillStyle = P.light ? "#2e9e5b" : P.accentText; ctx.font = "800 26px " + BODY;
+    ctx.fillStyle = P.light && !P.solid ? "#2e9e5b" : P.accentText; ctx.font = "800 26px " + BODY;
     var lw = spacedWidth(ctx, label, 4); spaced(ctx, label, L + CW / 2, sy, 4, "center");
-    ctx.lineWidth = 2; ctx.strokeStyle = P.light ? "#bfe3cd" : P.hair;
+    ctx.lineWidth = 2; ctx.strokeStyle = P.light && !P.solid ? "#bfe3cd" : P.hair;
     ctx.beginPath(); ctx.moveTo(L, sy - 9); ctx.lineTo(L + CW / 2 - lw / 2 - 22, sy - 9); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(L + CW / 2 + lw / 2 + 22, sy - 9); ctx.lineTo(R, sy - 9); ctx.stroke();
     var gx = 24, gy = 24, cw = (CW - gx) / 2, ch = 228, top = sy + 30;
@@ -831,17 +886,17 @@
     ctx.fillStyle = P.accentText; var s2 = fitFont(ctx, l2, 800, DISPLAY, s.status === "S" ? 200 : 158, 80, CW); ctx.fillText(l2, cx, 552 + s2 * 0.86);
     var nm = drawName(ctx, P, p.name, 828, 92, 52, CW, "center", false);
     var cy0 = Math.max(nm.bottom + 26, 856);
-    ctx.fillStyle = P.light ? "#2e9e5b" : P.sub; ctx.font = "800 26px " + BODY;
+    ctx.fillStyle = P.light && !P.solid ? "#2e9e5b" : P.sub; ctx.font = "800 26px " + BODY;
     spaced(ctx, s.status === "S" ? "SIGNED WITH" : "COMMITTED TO", cx, cy0 + 26, 5, "center");
     var py = cy0 + 50, ph = 150;
-    rrect(ctx, L, py, CW, ph, 40); ctx.fillStyle = P.light ? "#ffffff" : "rgba(255,255,255,.10)"; ctx.fill();
+    rrect(ctx, L, py, CW, ph, 40); ctx.fillStyle = P.light ? (P.solid ? "rgba(255,255,255,.55)" : "#ffffff") : "rgba(255,255,255,.10)"; ctx.fill();
     ctx.lineWidth = 5; ctx.strokeStyle = P.accent; ctx.stroke();
     var college = s.collegeCustom ? String(s.college || "").trim() : crestCollege(s), ctext = college || "Your College";
     ctx.fillStyle = P.ink; ctx.globalAlpha = college ? 1 : 0.45; ctx.textAlign = "center";
     var cs = fitFont(ctx, ctext, 800, DISPLAY, 86, 36, CW - 80); ctx.fillText(ctext, cx, py + ph / 2 + cs * 0.36); ctx.globalAlpha = 1;
     var ly = py + ph + 28, lv = levelOf(p).word, cls = "CLASS OF " + s.classYear;
     var w1 = pillWidth(ctx, lv, 25, 3, 26), w2 = s.classYear ? pillWidth(ctx, cls, 25, 3, 26) : -14, sx = cx - (w1 + 14 + w2) / 2;
-    pill(ctx, lv, sx, ly, 54, { size: 25, sp: 3, padX: 26, fill: P.light ? "#edf8f1" : P.chip, stroke: P.light ? "#2e9e5b" : P.chipLine, lw: 3, color: P.light ? "#1f5c3a" : P.chipInk });
+    pill(ctx, lv, sx, ly, 54, { size: 25, sp: 3, padX: 26, fill: P.light && !P.solid ? "#edf8f1" : P.chip, stroke: P.light && !P.solid ? "#2e9e5b" : P.chipLine, lw: 3, color: P.light && !P.solid ? "#1f5c3a" : P.chipInk });
     if (s.classYear) pill(ctx, cls, sx + w1 + 14, ly, 54, { size: 25, sp: 3, padX: 26, fill: P.light ? "#ffffff" : "rgba(255,255,255,.06)", stroke: P.accent, lw: 3.5, color: P.ink });
     var hy = ly + 54 + 34, hh = FY - 40 - hy;
     drawHero(ctx, P, boardRow(p, s.board === "full" ? bestBoard(p) : s.board), L, hy, CW, hh);
@@ -1154,6 +1209,7 @@
   }
   var rafId = 0;
   function scheduleRender() {
+    schedulePrepareSave();
     if (rafId) return;
     rafId = requestAnimationFrame(function () { rafId = 0; if (state.tab === "studio" || window.__ppForceRender) drawStudio($("studio-canvas")); });
   }
@@ -1467,7 +1523,7 @@
   }
 
   function revealSwatch(b) {
-    var sw = $("studio-themes"), l = b.offsetLeft - sw.offsetLeft;
+    var sw = b.parentNode && b.parentNode.classList.contains("pp-swatches") ? b.parentNode : $("studio-themes"), l = b.offsetLeft - sw.offsetLeft;
     if (l < sw.scrollLeft || l + b.offsetWidth > sw.scrollLeft + sw.clientWidth) sw.scrollTo({ left: Math.max(0, l - 12), behavior: "smooth" });
   }
 
@@ -1609,10 +1665,10 @@
     var crestOn = !!(s.crest && s.crest !== "off" && s.type !== "commit" && s.type !== "score"), tip = $("frame-tip");
     tip.hidden = !(active || crestOn);
     tip.textContent = "Drag the photo to move it \u00b7 pinch or scroll to zoom";
-    document.querySelectorAll("#studio-themes .pp-swatch").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-theme") === s.theme ? "true" : "false"); });
+    document.querySelectorAll("#studio-themes .pp-swatch, #studio-solids .pp-swatch").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-theme") === s.theme ? "true" : "false"); });
     var sel2 = $("studio-school"); if (sel2 && sel2.value !== (s.school || "")) sel2.value = s.school || "";
     var t2 = THEME_BY_KEY[s.theme];
-    $("school-note").textContent = s.school && t2 ? s.school + " · " + t2.name : t2 ? t2.name : "";
+    $("school-note").textContent = s.school && t2 ? s.school + " · " + t2.name : t2 ? (t2.solid ? "Solid " + t2.name : t2.name) : "";
     stepsSync();
   }
   function setStudioAthlete(p) {
@@ -1633,6 +1689,49 @@
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
   }
   function note(msg) { $("studio-note").textContent = msg || ""; }
+
+  // ---------- Save to Camera Roll (Dec 14, 2026, preview) ----------
+  // On phones/tablets that can share image files, Save opens the share sheet (iPhone: "Save Image" puts it in Photos;
+  // Android: Save to device / Photos). The PNG is rendered ahead of time so navigator.share() runs inside the tap itself,
+  // which iOS Safari requires. Desktop and browsers without file sharing keep the normal download.
+  var savePrep = { blob: null, key: "", busy: false, again: false, timer: 0, seq: 0 };
+  function isTouchDevice() {
+    var ua = navigator.userAgent || "";
+    if (/Android|iPhone|iPad|iPod/i.test(ua)) return true;
+    if (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return true; // iPadOS reports itself as a Mac
+    return false;
+  }
+  function canShareFiles() {
+    if (!navigator.share || !navigator.canShare || typeof File !== "function") return false;
+    try { return !!navigator.canShare({ files: [new File([new Blob(["x"], { type: "image/png" })], "x.png", { type: "image/png" })] }); } catch (e) { return false; }
+  }
+  function cameraRollOK() { return isTouchDevice() && canShareFiles(); }
+  function saveStateKey() {
+    var s = state.studio, sc = "";
+    try { if (window.D1Score && D1Score.S) sc = JSON.stringify(D1Score.S); } catch (e) { sc = String(Date.now()); }
+    return [s.id, s.type, s.board, s.theme, s.layout, s.status, s.college, s.classYear, s.commitPhoto, s.crest, s.zoom, s.posx, s.posy, s.ox, s.oy, s.crestAt ? s.crestAt.join(",") : "", s.crestScale, s.sample,
+      assets.uploadUrl, assets.cropFor === sourcePhoto() ? "c" : "", sc].join("|");
+  }
+  function syncBlob() {
+    // Synchronous PNG encode, used only if the prepared copy is missing or stale when the button is tapped.
+    var c = exportCanvas(), url = c.toDataURL("image/png"), bin = atob(url.split(",")[1]), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: "image/png" });
+  }
+  function prepareSave() {
+    if (!cameraRollOK()) return;
+    if (savePrep.busy) { savePrep.again = true; return; }
+    var key = saveStateKey(); if (savePrep.blob && key === savePrep.key) return;
+    savePrep.busy = true; var seq = ++savePrep.seq;
+    studioBlob().then(function (b) { if (seq === savePrep.seq) { savePrep.blob = b; savePrep.key = key; } })
+      .catch(function () { /* tap will encode synchronously */ })
+      .then(function () { savePrep.busy = false; if (savePrep.again) { savePrep.again = false; schedulePrepareSave(); } });
+  }
+  function schedulePrepareSave() { clearTimeout(savePrep.timer); savePrep.timer = setTimeout(prepareSave, 350); }
+  function saveLabel() {
+    var b = $("studio-save"); if (!b) return;
+    var cr = cameraRollOK(); b.textContent = cr ? "Save to Camera Roll" : "Save Image"; b.classList.toggle("is-camera-roll", cr);
+  }
   function initStudio() {
     document.querySelectorAll("#studio-type button").forEach(function (b) {
       b.addEventListener("click", function () { state.studio.type = b.getAttribute("data-type"); state.studio.crestAt = null; renderStudioControls(); scheduleRender(); });
@@ -1673,12 +1772,18 @@
     $("photo-reset").addEventListener("click", resetAndRender);
     $("frame-reset").addEventListener("click", resetAndRender);
     initGestures(); initCrestDrag(); initHowTo(); initCrop(); initSteps();
-    var sw = $("studio-themes");
+    var sw = $("studio-themes"), swSolid = $("studio-solids") || sw;
     THEMES.forEach(function (t) {
       var b = el("button", "pp-swatch"); b.type = "button"; b.setAttribute("data-theme", t.key); b.title = t.name;
       b.innerHTML = '<i><b style="background:' + t.sw[0] + '"></b><b style="background:' + t.sw[1] + '"></b></i>' + esc(t.name);
       b.addEventListener("click", function () { state.studio.theme = t.key; state.studio.school = ""; renderStudioControls(); scheduleRender(); revealSwatch(b); });
       sw.appendChild(b);
+    });
+    SOLIDS.forEach(function (t) {
+      var b = el("button", "pp-swatch pp-swatch-solid"); b.type = "button"; b.setAttribute("data-theme", t.key); b.title = "Solid " + t.name;
+      b.innerHTML = '<i style="background:' + t.bgA + '"></i>' + esc(t.name);
+      b.addEventListener("click", function () { state.studio.theme = t.key; state.studio.school = ""; renderStudioControls(); scheduleRender(); revealSwatch(b); });
+      swSolid.appendChild(b);
     });
     var sel = $("studio-school");
     SCHOOLS.slice().sort(function (a, b) { return a[0].localeCompare(b[0]); }).forEach(function (s) {
@@ -1697,7 +1802,26 @@
       var first = [].filter.call(sel.options, function (o, i) { return i > 0 && !o.hidden; });
       $("school-count").textContent = q ? first.length + (first.length === 1 ? " match" : " matches") : "61 D1 schools";
     });
+    saveLabel();
     $("studio-save").addEventListener("click", function () {
+      var name = studioFile();
+      if (cameraRollOK()) {
+        var blob = null;
+        try { blob = savePrep.blob && savePrep.key === saveStateKey() ? savePrep.blob : syncBlob(); } catch (e) { blob = savePrep.blob; }
+        var file = null;
+        try { file = blob ? new File([blob], name, { type: "image/png" }) : null; } catch (e) { file = null; }
+        if (file && navigator.canShare({ files: [file] })) {
+          // Called straight from the tap (no await before it), so iOS treats it as a user gesture.
+          navigator.share({ files: [file] }).then(function () {
+            note("Done! If you chose Save Image, it's in your camera roll. Add it to your Instagram Story and tag @d1gymrecruits.");
+          }).catch(function (err) {
+            if (err && err.name === "AbortError") { note(""); return; } // closed the share sheet: say nothing
+            download(blob, name); note("Saved! Add it to your Instagram Story and tag @d1gymrecruits.");
+          });
+          return;
+        }
+        if (blob) { download(blob, name); note("Saved! Add it to your Instagram Story and tag @d1gymrecruits."); return; }
+      }
       studioBlob().then(function (b) { download(b, studioFile()); note("Saved! Add it to your Instagram Story and tag @d1gymrecruits."); });
     });
     $("studio-share").addEventListener("click", function () {

@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/fonts/body-var.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/pro/pro.css?v=20261214logout2">
+<link rel="stylesheet" href="/pro/pro.css?v=20261214studio2">
 </head>
 <body>
 <header class="pp-header">
@@ -209,7 +209,7 @@
 
           <!-- PHOTO + SCORE: score (all typed by you) -->
           <section class="ps-step sc" data-step="score" hidden>
-            <div class="sc-subtabs subtabs" data-subgroup="score"><button type="button" data-sub="score" aria-pressed="true">Score</button><button type="button" data-sub="details" aria-pressed="false">Meet &amp; Date</button></div>
+            <div class="sc-subtabs subtabs" data-subgroup="score"><button type="button" data-sub="score" aria-pressed="true">Score</button><button type="button" data-sub="font" aria-pressed="false">Font</button><button type="button" data-sub="style" aria-pressed="false">Style</button><button type="button" data-sub="details" aria-pressed="false">Meet &amp; Date</button></div>
             <div class="sub" data-subgroup="score" data-sub="score">
               <p class="sc-who">Gymnast: <b id="sc-name">Your gymnast</b></p>
               <p class="lbl">Event</p>
@@ -219,7 +219,24 @@
                 <label class="field"><span>Level <i>optional</i></span><select id="sc-level"></select></label>
               </div>
               <p class="suggest" id="sc-suggest" hidden></p>
-              <p class="hint">Type her score from the meet. Nothing is pulled from other sites.</p>
+              <p class="hint">Type her score from the meet. It appears right on her photo. Nothing is pulled from other sites.</p>
+            </div>
+            <div class="sub" data-subgroup="score" data-sub="font" hidden>
+              <p class="lbl">Score font</p>
+              <div class="hrow fonts" id="sc-score-fonts" role="group" aria-label="Score font"></div>
+              <p class="lbl">Text opacity <output id="sc-score-alpha-val">100%</output></p>
+              <div class="sel-row"><input type="range" id="sc-score-alpha" min="40" max="100" step="1" value="100" aria-label="Score text opacity"></div>
+              <p class="hint">Lower the opacity to let more of her photo show through.</p>
+            </div>
+            <div class="sub" data-subgroup="score" data-sub="style" hidden>
+              <p class="lbl">Score size <output id="sc-score-size-val">100%</output></p>
+              <div class="sel-row"><button type="button" class="ib" id="sc-score-minus" aria-label="Smaller score">A&minus;</button>
+                <input type="range" id="sc-score-size" min="50" max="150" step="1" value="100" aria-label="Score size">
+                <button type="button" class="ib" id="sc-score-plus" aria-label="Bigger score">A+</button></div>
+              <p class="lbl">Color</p>
+              <div class="hrow swatches sw-sm" id="sc-score-colors" role="group" aria-label="Score color"></div>
+              <label class="check"><input type="checkbox" id="sc-score-shadow" checked><span>Soft shadow (helps it stand out on busy photos)</span></label>
+              <p class="hint">Drag the score on the card to move it, pinch to resize. <button type="button" class="tb" id="sc-score-auto" hidden>Auto-place</button></p>
             </div>
             <div class="sub" data-subgroup="score" data-sub="details" hidden>
               <label class="field"><span>Meet name <i>optional</i></span><input type="text" id="sc-meet" maxlength="40" autocomplete="off" placeholder="e.g. Holiday Classic"></label>
@@ -319,7 +336,10 @@
               <select id="studio-school"><option value="">Choose a school (A–Z)</option></select></label>
             <p class="pp-school-meta"><span id="school-count">61 D1 schools</span><b id="school-note">D1 Signature</b></p>
           </div>
-          <div class="pp-swatches" id="studio-themes" role="group" aria-label="Color combos"></div>
+          <p class="pp-swatch-group" id="swatch-group-school">D1 school colors</p>
+          <div class="pp-swatches" id="studio-themes" role="group" aria-label="D1 school colors"></div>
+          <p class="pp-swatch-group" id="swatch-group-solid">Solid colors</p>
+          <div class="pp-swatches pp-swatches-solid" id="studio-solids" role="group" aria-label="Solid colors"></div>
         </div>
           </section>
 
@@ -445,7 +465,7 @@
   </div>
 </div>
 
-<script src="/pro/score-card.js?v=20261214corner1" defer></script>
-<script src="/pro/pro.js?v=20261214carry1" defer></script>
+<script src="/pro/score-card.js?v=20261214studio2" defer></script>
+<script src="/pro/pro.js?v=20261214studio2" defer></script>
 </body>
 </html>

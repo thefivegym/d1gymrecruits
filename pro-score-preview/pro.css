@@ -615,3 +615,10 @@ body.ps-mode .pp-drag-hint { max-width: 92%; white-space: nowrap; overflow: hidd
 body.ps-mode .ps-app { align-items: stretch; }
 body.ps-mode .ps-pv .pp-preview { position: relative; top: auto; }
 body.ps-mode .ps-home { display: none; }
+
+/* Solid colors + Save to Camera Roll (Dec 14, 2026, approved) */
+.pp-swatch-group { margin: 8px 0 2px; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #1f5c3a; }
+.pp-swatch-solid i { background-clip: padding-box; }
+.pp-swatch-solid i[style*="#ffffff"] { border-color: #c9dccf; }
+#studio-save.is-camera-roll { padding-left: 8px; padding-right: 8px; font-size: .84rem; white-space: nowrap; }
+@media (max-width: 345px) { #studio-save.is-camera-roll { font-size: .76rem; padding-left: 4px; padding-right: 4px; } }
