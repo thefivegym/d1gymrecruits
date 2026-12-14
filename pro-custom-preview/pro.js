@@ -13,7 +13,8 @@
     { key: "sr", label: "Senior Elite", short: "Sr Elite", word: "SENIOR ELITE" },
     { key: "jr", label: "Junior Elite", short: "Jr Elite", word: "JUNIOR ELITE" },
     { key: "10", label: "Level 10", short: "Level 10", word: "LEVEL 10" },
-    { key: "9", label: "Level 9", short: "Level 9", word: "LEVEL 9" }
+    { key: "9", label: "Level 9", short: "Level 9", word: "LEVEL 9" },
+    { key: "8", label: "Level 8", short: "Level 8", word: "LEVEL 8" }
   ];
   var LEVEL_BY_KEY = {}; LEVELS.forEach(function (l) { LEVEL_BY_KEY[l.key] = l; });
   var EVENTS = [
@@ -253,7 +254,7 @@
 
   // ---------- Data: live rankings index ----------
   var DATA = null, ALL = [], BY_ID = {};
-  function sectionFor(d, key) { return key === "sr" ? d.senior_elite : key === "jr" ? d.junior_elite : key === "9" ? d.level9 : d; }
+  function sectionFor(d, key) { return key === "sr" ? d.senior_elite : key === "jr" ? d.junior_elite : key === "9" ? d.level9 : key === "8" ? d.level8 : d; }
   function pick(list, name, cs) {
     var same = (list || []).filter(function (a) { return a.name === name; });
     if (same.length > 1) same = same.filter(function (a) { return (a.cs || "") === (cs || ""); });
@@ -355,6 +356,19 @@
   }
   function findByName(name, level) {
     for (var i = 0; i < ALL.length; i++) if (ALL[i].name === name && (!level || ALL[i].level === level)) return ALL[i];
+    return null;
+  }
+  // Level order, lowest first. A gymnast who moves up (8 -> 9 -> 10 -> Junior -> Senior Elite) keeps her PRO.
+  var LEVEL_ORDER = ["8", "9", "10", "jr", "sr"];
+  function isMoveUp(toKey, fromKey) {
+    var a = LEVEL_ORDER.indexOf(toKey), b = LEVEL_ORDER.indexOf(fromKey);
+    return a >= 0 && b >= 0 && a >= b;
+  }
+  // Her own level first, then the levels above it, nearest first.
+  function findMovedUp(name, levelKey) {
+    var start = LEVEL_ORDER.indexOf(levelKey);
+    if (start < 0) return null;
+    for (var i = start; i < LEVEL_ORDER.length; i++) { var p = findByName(name, LEVEL_ORDER[i]); if (p) return p; }
     return null;
   }
   // Master preview account only: a fictional sample gymnast (not from rankings.json, never searchable).
@@ -2586,7 +2600,7 @@
   function checkOtherAthlete(s) {
     if (!pendingAthlete || isMaster(s)) { pendingAthlete = null; return; }
     var p = pendingAthlete; pendingAthlete = null;
-    if (p.id === s.athlete_id || (p.name === s.athlete_name && levelOf(p).label === s.athlete_level)) return;
+    if (p.id === s.athlete_id || (p.name === s.athlete_name && (levelOf(p).label === s.athlete_level || isMoveUp(p.level, levelKeyFromLabel(s.athlete_level))))) return;
     api("POST", "/pro/check-athlete", { athlete_id: p.id, athlete_name: p.name, athlete_level: levelOf(p).label }).then(function (res) {
       if (res.ok || res.data.error !== "athlete_locked") return;
       var locked = res.data.locked_to || s.athlete_name || "your gymnast";
@@ -2639,7 +2653,7 @@
   }
   function initSubscribe() {
     initCustom();
-    pickers.subscribe = createPicker(document.querySelector('[data-picker="subscribe"]'), { placeholder: "Search her name — Senior Elite, Junior Elite, Level 10 or Level 9", onSelect: setSubAthlete, current: function () { return acct.pick; } });
+    pickers.subscribe = createPicker(document.querySelector('[data-picker="subscribe"]'), { placeholder: "Search her name — Senior Elite, Junior Elite, Level 10, Level 9 or Level 8", onSelect: setSubAthlete, current: function () { return acct.pick; } });
     document.querySelectorAll(".pp-plan").forEach(function (b) {
       b.addEventListener("click", function () { acct.plan = b.getAttribute("data-plan"); renderPlans(); });
     });
@@ -2687,7 +2701,14 @@
       else { renderStudioControls(); scheduleRender(); }
       return;
     }
-    var p = BY_ID[s.athlete_id] || findByName(s.athlete_name, levelKeyFromLabel(s.athlete_level)) || findByName(s.athlete_name);
+    var p = BY_ID[s.athlete_id] || findMovedUp(s.athlete_name, levelKeyFromLabel(s.athlete_level)) || findByName(s.athlete_name);
+    // Moved up a level: tell the API, which carries free PRO over to her new-level athlete id (Dec 14, 2026).
+    if (p && !BY_ID[s.athlete_id] && p.name === s.athlete_name && isMoveUp(p.level, levelKeyFromLabel(s.athlete_level)) && p.level !== levelKeyFromLabel(s.athlete_level) && !s._carryTried) {
+      s._carryTried = true;
+      api("POST", "/pro/check-athlete", { athlete_id: p.id, athlete_name: p.name, athlete_level: levelOf(p).label }).then(function (res) {
+        if (res.ok && res.data && res.data.moved_up) { s.athlete_id = res.data.athlete_id; s.athlete_level = res.data.athlete_level; }
+      });
+    }
     if (String(s.athlete_id || "").indexOf("custom-") === 0) { p = BY_ID[s.athlete_id] || makeCustom({ id: s.athlete_id, name: s.athlete_name, level: s.athlete_level, gym: s.athlete_gym }); BY_ID[p.id] = p; }
     var lvShow = s.athlete_level && s.athlete_level !== "Other" ? " (" + esc(s.athlete_level) + ")" : "";
     $("studio-lockbadge").innerHTML = isFree(s)
@@ -2822,9 +2843,11 @@
   function boot() {
     Promise.all([
       fetch("/rankings.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
-      loadFonts(), loadImage("/logo-512.png"), loadImage("/pro/sample-photo.jpg")
+      loadFonts(), loadImage("/logo-512.png"), loadImage("/pro/sample-photo.jpg"),
+      // Level 8 lives in its own file; if it can't load, the other levels still work.
+      fetch("/rankings-l8.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
     ]).then(function (res) {
-      DATA = res[0]; assets.logo = res[2]; assets.sample = res[3];
+      DATA = res[0]; if (DATA && res[4] && res[4].athletes) DATA.level8 = res[4]; assets.logo = res[2]; assets.sample = res[3];
       ALL = buildIndex(DATA); ALL.forEach(function (p) { BY_ID[p.id] = p; });
       pendingAthlete = findPendingAthlete();
       initStudio(); initSignin(); initSubscribe(); initBilling(); initPromo();

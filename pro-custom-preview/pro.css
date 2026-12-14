@@ -689,6 +689,13 @@ body.ps-mode .ps-home { display: none; }
 #addons-ranked{display:grid;gap:8px}
 #addons-ranked[hidden]{display:none}
 
+/* Header on phones (Dec 14, 2026 preview): if the wordmark and the i / Log Out / PRO pills can't fit on one row, the pills move to a second row, so nothing overlaps. */
+@media (max-width: 430px) {
+  .pp-header .pp-header-row { flex-wrap: wrap; row-gap: 6px; }
+  .pp-header .pp-brand { flex: 0 0 auto; }
+  .pp-header .pp-header-right { margin-left: auto; }
+}
+
 /* PREVIEW ONLY: test banner */
 .pp-preview-bar { background: #1f5c3a; color: #fff; text-align: center; font-size: .68rem; line-height: 1.2; padding: 4px 8px; letter-spacing: .02em; }
 .pp-preview-bar b { background: #ff4f7b; color: #fff; border-radius: 999px; padding: 1px 7px; margin-right: 4px; letter-spacing: .08em; }
