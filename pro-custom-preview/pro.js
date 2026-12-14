@@ -109,7 +109,54 @@
     collegeLight("burnt-orange", "Burnt Orange & White", "#bf5700", "#ffffff", { photoAccent: "#ffb36b" }),
     collegeDark("green-gold", "Green & Gold", "#115740", "#c9973f", { accent: "#e0b75a" })
   ];
-  var THEME_BY_KEY = {}; THEMES.forEach(function (t) { THEME_BY_KEY[t.key] = t; });
+  // ---------- Solid colors (Dec 14, 2026, preview): plain one-color backgrounds next to the D1 school combos ----------
+  // The background stays exactly the named color. Text is picked automatically: white on dark solids, dark green on white,
+  // deep navy on mid-tone solids (never black). No black solids (brand rule).
+  var SOLID_NAVY = "#0b1a30", SOLID_GREEN = "#1f5c3a";
+  function solidTheme(key, name, bg, mode) {
+    var dark = mode === "white";            // white text on a dark background
+    var ink = dark ? "#ffffff" : mode === "green" ? SOLID_GREEN : SOLID_NAVY;
+    var soft = function (a) { return dark ? "rgba(255,255,255," + a + ")" : rgba(ink, a); };
+    var pinkOk = contrast("#ff4f7b", bg) >= 1.9;
+    var acc = pinkOk ? "#ff4f7b" : ink;
+    var accText = contrast("#ff4f7b", bg) >= 3 ? "#ff4f7b" : ink;
+    if (key === "solid-pink") { acc = "#ffffff"; accText = ink; }
+    var second = dark ? "#ffffff" : ink;
+    if (key === "solid-white") { acc = "#ff4f7b"; accText = "#e63966"; second = "#2e9e5b"; }
+    // Photo scrim: a deep version of the solid (dark green for white), dark enough for white text over the photo.
+    var ov = key === "solid-white" ? "#1f5c3a" : bg;
+    while (contrast(ov, "#ffffff") < 8) ov = mix(ov, SOLID_NAVY, 0.12);
+    return {
+      key: key, name: name, sw: [bg, bg], solid: true, solidMode: mode, light: key === "solid-white",
+      accent: acc, accentText: accText, onAccent: contrast(acc, "#ffffff") >= 3.2 ? "#ffffff" : ink,
+      second: second, onSecond: dark ? SOLID_NAVY : "#ffffff",
+      kicker: key === "solid-white" ? "#236b43" : dark ? "rgba(255,255,255,.16)" : ink,
+      onKicker: key === "solid-white" ? "#ffffff" : dark ? "#ffffff" : bg,
+      ink: ink, ink2: dark ? "rgba(255,255,255,.88)" : mix(ink, bg, 0.12),
+      panel: soft(dark ? ".10" : ".07"), panelLine: dark ? "rgba(255,255,255,.75)" : ink,
+      cell: soft(dark ? ".08" : ".06"), cellLine: soft(dark ? ".55" : ".55"),
+      chip: soft(dark ? ".14" : ".08"), chipLine: soft(dark ? ".45" : ".55"), chipInk: ink,
+      starEmpty: dark ? "rgba(255,255,255,.16)" : rgba(ink, .16),
+      wordmark: key === "solid-white" ? "#ff4f7b" : ink, sub: key === "solid-white" ? "#2e9e5b" : ink,
+      hair: soft(dark ? ".35" : ".35"), overlay: hx(ov), bgA: bg, bgB: bg,
+      frameLine: dark ? "rgba(255,255,255,.55)" : rgba(ink, .45)
+    };
+  }
+  var SOLIDS = [
+    solidTheme("solid-white", "White", "#ffffff", "green"),
+    solidTheme("solid-pink", "Pink", "#ff4f7b", "navy"),
+    solidTheme("solid-green", "Green", "#2e9e5b", "navy"),
+    solidTheme("solid-navy", "Navy", "#13294b", "white"),
+    solidTheme("solid-royal", "Royal Blue", "#1d4ed8", "white"),
+    solidTheme("solid-red", "Red", "#c8102e", "white"),
+    solidTheme("solid-purple", "Purple", "#5b2a86", "white"),
+    solidTheme("solid-orange", "Orange", "#f28c28", "navy"),
+    solidTheme("solid-gold", "Gold", "#d4a93a", "navy"),
+    solidTheme("solid-maroon", "Maroon", "#7a1f3d", "white"),
+    solidTheme("solid-teal", "Teal", "#0e7c7b", "white"),
+    solidTheme("solid-gray", "Gray", "#5f6873", "white")
+  ];
+  var THEME_BY_KEY = {}; THEMES.concat(SOLIDS).forEach(function (t) { THEME_BY_KEY[t.key] = t; });
 
   // All 61 NCAA D1 women's gymnastics programs (same list as the College Camps / College Tickets pages) -> color combo.
   var SCHOOLS = [
@@ -454,7 +501,13 @@
   }
   function seeded(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return function () { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
 
+  function drawSolidBackground(ctx, t) {
+    ctx.fillStyle = t.bgA; ctx.fillRect(0, 0, W, H);
+    rrect(ctx, 44, 44, W - 88, H - 88, 40); ctx.lineWidth = 3; ctx.strokeStyle = t.frameLine; ctx.stroke();
+    rrect(ctx, 56, 56, W - 112, H - 112, 30); ctx.lineWidth = 1.5; ctx.globalAlpha = 0.6; ctx.strokeStyle = t.frameLine; ctx.stroke(); ctx.globalAlpha = 1;
+  }
   function drawBackground(ctx, t) {
+    if (t.solid) { drawSolidBackground(ctx, t); return; }
     if (t.light && t.key !== "d1") {
       // Light college combo: white card with soft primary / secondary corner tints.
       var p1 = t.sw[0], p2 = t.sw[1];
@@ -554,6 +607,7 @@
   }
   // Themed gradient behind a photo that doesn't cover the whole card (zoom < 100% or dragged small).
   function drawPhotoBackdrop(ctx, t) {
+    if (t.solid) { ctx.fillStyle = t.bgA; ctx.fillRect(0, 0, W, H); return; }
     if (!t.light) { drawBackground(ctx, t); return; }
     var o = t.overlay, g = ctx.createLinearGradient(0, 0, W * 0.35, H);
     g.addColorStop(0, toHex([Math.min(255, o[0] + 34), Math.min(255, o[1] + 34), Math.min(255, o[2] + 34)]));
@@ -591,7 +645,8 @@
   function drawLevelPills(ctx, P, p, x, y, opts) {
     var ph = 54, lv = levelOf(p).word, o = opts || {};
     if (!lv) return;
-    var lvl = { size: 25, sp: 3, padX: 26, fill: P.light ? "#edf8f1" : P.chip, stroke: P.light ? "#2e9e5b" : P.chipLine, lw: 3, color: P.light ? "#1f5c3a" : P.chipInk };
+    var lite = P.light && !P.solid; // solid colors carry their own pill colors
+    var lvl = { size: 25, sp: 3, padX: 26, fill: lite ? "#edf8f1" : P.chip, stroke: lite ? "#2e9e5b" : P.chipLine, lw: 3, color: lite ? "#1f5c3a" : P.chipInk };
     var w = pill(ctx, lv, x, y, ph, lvl), px = x + w + 14;
     var cs = o.cs != null ? o.cs : p.cs;
     if (cs === "S") pill(ctx, "SIGNED", px, y, ph, { size: 25, sp: 3, padX: 26, fill: P.light ? "#1f5c3a" : P.accent, stroke: P.light ? "#1f5c3a" : P.accent, color: P.light ? "#ffffff" : P.onAccent });
@@ -679,9 +734,9 @@
     var hy = Math.max(648, nm.bottom + 38), hh = 318 - (hy - 648);
     drawFullHero(ctx, P, p, L, hy, CW, hh);
     var sy = hy + hh + 52, label = "EVENT NATIONAL RANKINGS";
-    ctx.fillStyle = P.light ? "#2e9e5b" : P.accentText; ctx.font = "800 26px " + BODY;
+    ctx.fillStyle = P.light && !P.solid ? "#2e9e5b" : P.accentText; ctx.font = "800 26px " + BODY;
     var lw = spacedWidth(ctx, label, 4); spaced(ctx, label, L + CW / 2, sy, 4, "center");
-    ctx.lineWidth = 2; ctx.strokeStyle = P.light ? "#bfe3cd" : P.hair;
+    ctx.lineWidth = 2; ctx.strokeStyle = P.light && !P.solid ? "#bfe3cd" : P.hair;
     ctx.beginPath(); ctx.moveTo(L, sy - 9); ctx.lineTo(L + CW / 2 - lw / 2 - 22, sy - 9); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(L + CW / 2 + lw / 2 + 22, sy - 9); ctx.lineTo(R, sy - 9); ctx.stroke();
     var gx = 24, gy = 24, cw = (CW - gx) / 2, ch = 228, top = sy + 30;
@@ -804,7 +859,47 @@
   }
   // ---------- Custom gymnast Photo Overlay: her own typed meet scores fill the space the ranking panel uses ----------
   var MY_EVENTS = [{ k: "aa", label: "All-Around" }, { k: "vault", label: "Vault" }, { k: "bars", label: "Bars" }, { k: "beam", label: "Beam" }, { k: "floor", label: "Floor" }];
-  function myOf(s) { if (!s.my) s.my = { meet: "", feat: "aa", aa: "", vault: "", bars: "", beam: "", floor: "", note: "" }; return s.my; }
+  function myOf(s) { if (!s.my) s.my = { meet: "", feat: "aa", aa: "", vault: "", bars: "", beam: "", floor: "", note: "", medals: {}, aaAuto: false }; if (!s.my.medals) s.my.medals = {}; return s.my; }
+  // All-Around auto-fill: sum of Vault + Bars + Beam + Floor, only when all four are valid scores (3 decimals).
+  function aaAutoValue(my) {
+    var sum = 0, ev = ["vault", "bars", "beam", "floor"];
+    for (var i = 0; i < 4; i++) { var v = String(my[ev[i]] || "").trim(); if (!/^\d{1,2}(\.\d{0,3})?$/.test(v) || !isFinite(parseFloat(v))) return ""; sum += Math.round(parseFloat(v) * 1000); }
+    return (sum / 1000).toFixed(3);
+  }
+  function syncAutoAA(my) { if (my.aaAuto || !String(my.aa || "").trim()) { my.aa = aaAutoValue(my); my.aaAuto = true; } }
+  function myHasContent(s) { var my = myOf(s); return ["meet", "aa", "vault", "bars", "beam", "floor"].some(function (k) { return String(my[k] || "").trim(); }) || Object.keys(my.medals).some(function (k) { return my.medals[k]; }); }
+  function meetScoreMode(s, p) { return !!p && (isCustom(p) || (s.type === "photo" && myHasContent(s))); }
+  // ---------- Medal stickers (1st gold, 2nd silver, 3rd bronze) on the meet-score tiles ----------
+  var MEDAL = { 1: { t: "1st", hi: "#fff4c2", mid: "#e9bd4a", lo: "#b8860b", edge: "#8a6410", ink: "#6b4a08", rib: "#ff4f7b" },
+    2: { t: "2nd", hi: "#ffffff", mid: "#cfd6dd", lo: "#98a3ad", edge: "#6f7a84", ink: "#3f4a54", rib: "#2e9e5b" },
+    3: { t: "3rd", hi: "#f8dcc4", mid: "#d9915a", lo: "#a5622f", edge: "#7a4520", ink: "#5e3416", rib: "#2e9e5b" } };
+  var medalBoxes = []; // last rendered medal boxes + the score number boxes they must not cover (tests)
+  function drawMedal(ctx, cx, cy, r, place) {
+    var M = MEDAL[place]; if (!M) return;
+    ctx.save();
+    // ribbons
+    ctx.fillStyle = M.rib; var rw = r * 0.42;
+    [[-1], [1]].forEach(function (sg) { var k = sg[0]; ctx.beginPath(); ctx.moveTo(cx + k * r * 0.12, cy - r * 0.2); ctx.lineTo(cx + k * (r * 0.12 + rw), cy - r * 1.55); ctx.lineTo(cx + k * (r * 0.12 + rw * 1.9), cy - r * 1.55); ctx.lineTo(cx + k * (r * 0.12 + rw * 0.9), cy - r * 0.05); ctx.closePath(); ctx.fill(); });
+    ctx.fillStyle = "rgba(255,255,255,.35)";
+    var g = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
+    g.addColorStop(0, M.hi); g.addColorStop(0.55, M.mid); g.addColorStop(1, M.lo);
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = Math.max(2, r * 0.08); ctx.strokeStyle = M.edge; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.78, 0, Math.PI * 2); ctx.lineWidth = Math.max(1.5, r * 0.05); ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.stroke();
+    ctx.fillStyle = M.ink; ctx.font = "800 " + Math.round(r * 0.78) + "px " + DISPLAY; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(M.t, cx, cy + r * 0.04); ctx.textBaseline = "alphabetic";
+    ctx.restore();
+  }
+  function textBoxOf(ctx, t, x, y, align) { var m = ctx.measureText(t), w = m.width, asc = m.actualBoundingBoxAscent || 40, l = align === "center" ? x - w / 2 : x; return { l: l, r: l + w, t: y - asc, b: y + (m.actualBoundingBoxDescent || 4) }; }
+  // medal on the top-right corner of a tile; shrinks if needed so it never covers the score number
+  function medalOnTile(ctx, place, tile, numBox, r) {
+    if (!place) return;
+    var cx = tile.r - r - 8, cy = tile.t + r * 1.6 + 4; // inside the tile, ribbons included
+    var box = function () { return { l: cx - r, r: cx + r, t: cy - r, b: cy + r }; };
+    var hit = function (b) { return numBox && b.l < numBox.r + 6 && b.r > numBox.l - 6 && b.t < numBox.b + 6 && b.b > numBox.t - 6; };
+    while (hit(box()) && r > 18) { r -= 2; cx = tile.r - r - 8; cy = tile.t + r * 1.6 + 4; }
+    drawMedal(ctx, cx, cy, r, place);
+    medalBoxes.push({ place: place, l: cx - r, t: cy - r * 1.6, r: cx + r, b: cy + r, num: numBox, tile: tile });
+  }
   function myLabel(k) { for (var i = 0; i < MY_EVENTS.length; i++) if (MY_EVENTS[i].k === k) return MY_EVENTS[i].label; return "All-Around"; }
   function drawMyPanel(ctx, P, x, y, w, h) {
     ctx.save(); if (P.light) { ctx.shadowColor = "rgba(255,79,123,.18)"; ctx.shadowBlur = 28; ctx.shadowOffsetY = 10; }
@@ -812,7 +907,7 @@
     rrect(ctx, x, y, w, h, 40); ctx.lineWidth = 4; ctx.strokeStyle = P.panelLine; ctx.stroke();
   }
   function drawMyHero(ctx, P, p, s, x, y, w, h) {
-    var my = myOf(s), lab = myLabel(my.feat), meet = String(my.meet || "").trim(), sc = String(my[my.feat] || "").trim(), note = String(my.note || "").trim();
+    var my = myOf(s), lab = myLabel(my.feat), meet = String(my.meet || "").trim(), sc = String(my[my.feat] || "").trim();
     drawMyPanel(ctx, P, x, y, w, h);
     ctx.fillStyle = P.ink2; ctx.font = "800 27px " + BODY;
     var head = (lab + " \u00b7 " + (meet || "Meet Score")).toUpperCase(), hs = 3.4; while (hs > 1 && spacedWidth(ctx, head, hs) > w - 80) hs -= 0.4;
@@ -821,11 +916,11 @@
     ctx.beginPath(); ctx.moveTo(x + 40, y + 86); ctx.lineTo(x + w - 40, y + 86); ctx.lineWidth = 2; ctx.strokeStyle = P.hair; ctx.stroke();
     var area = h - 86, txt = sc || "\u2014";
     ctx.fillStyle = P.accentText; var rs = fitFont(ctx, txt, 800, DISPLAY, Math.min(200, Math.round(area * 0.78)), 60, 430);
-    ctx.font = "800 " + rs + "px " + DISPLAY; ctx.textAlign = "left"; ctx.fillText(txt, x + 40, y + 86 + (area + rs * 0.72) / 2);
-    var rx = x + 500, cw = x + w - 40 - rx, ph = 54, colH = ph + (note ? 22 + 46 : 0) + (p.gym ? 20 + 30 : 0), ct = y + 86 + (area - colH) / 2;
+    ctx.font = "800 " + rs + "px " + DISPLAY; ctx.textAlign = "left"; var sby = y + 86 + (area + rs * 0.72) / 2; ctx.fillText(txt, x + 40, sby);
+    medalOnTile(ctx, my.medals[my.feat], { l: x, t: y, r: x + w, b: y + h }, sc ? textBoxOf(ctx, txt, x + 40, sby, "left") : null, 46);
+    var rx = x + 500, cw = x + w - 40 - rx, ph = 54, colH = ph + (p.gym ? 20 + 30 : 0), ct = y + 86 + (area - colH) / 2;
     pill(ctx, lab.toUpperCase(), rx, ct, ph, { size: 24, sp: 2.4, padX: 24, fill: P.second, color: P.onSecond });
     var ty = ct + ph;
-    if (note) { ctx.fillStyle = P.ink; ctx.font = "800 " + fitFont(ctx, note, 800, DISPLAY, 46, 26, cw) + "px " + DISPLAY; ctx.textAlign = "left"; ty += 22 + 36; ctx.fillText(note, rx, ty); ty += 10; }
     if (p.gym) { ctx.fillStyle = P.ink2; ctx.font = "700 " + fitFont(ctx, p.gym, 700, BODY, 27, 18, cw) + "px " + BODY; ctx.textAlign = "left"; ty += 20 + 26; ctx.fillText(p.gym, rx, ty); }
   }
   function drawMyChips(ctx, P, s, y, h) {
@@ -835,18 +930,21 @@
       rrect(ctx, x, y, cw, h, 26); ctx.fillStyle = P.cell; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = P.cellLine; ctx.stroke();
       ctx.fillStyle = P.ink2; ctx.font = "800 21px " + BODY; spaced(ctx, e.label.toUpperCase(), x + cw / 2, y + 40, 3, "center");
       var t = v || "\u2014"; ctx.fillStyle = v ? P.ink : P.ink2; fitFont(ctx, t, 800, DISPLAY, 54, 30, cw - 24); ctx.textAlign = "center"; ctx.fillText(t, x + cw / 2, y + h / 2 + 44);
+      if (e.k !== my.feat) medalOnTile(ctx, my.medals[e.k], { l: x, t: y, r: x + cw, b: y + h }, v ? textBoxOf(ctx, t, x + cw / 2, y + h / 2 + 44, "center") : null, 32);
     });
   }
   function drawMyBar(ctx, P, p, s, x, y, w, h) {
-    var my = myOf(s), lab = myLabel(my.feat), meet = String(my.meet || "").trim(), sc = String(my[my.feat] || "").trim(), note = String(my.note || "").trim();
+    var my = myOf(s), lab = myLabel(my.feat), meet = String(my.meet || "").trim(), sc = String(my[my.feat] || "").trim();
     drawMyPanel(ctx, P, x, y, w, h);
     ctx.fillStyle = P.ink2; ctx.font = "800 22px " + BODY; var head = (lab + " \u00b7 " + (meet || "Meet Score")).toUpperCase();
     ctx.font = "800 " + fitFont(ctx, head, 800, BODY, 22, 15, w - 80) + "px " + BODY; spaced(ctx, head, x + 38, y + 44, 2.6, "left");
     var txt = sc || "\u2014"; ctx.fillStyle = P.accentText; fitFont(ctx, txt, 800, DISPLAY, 96, 44, 360); ctx.textAlign = "left"; ctx.fillText(txt, x + 38, y + h - 26);
+    medalOnTile(ctx, my.medals[my.feat], { l: x, t: y, r: x + w, b: y + h }, sc ? textBoxOf(ctx, txt, x + 38, y + h - 26, "left") : null, 36);
     var px = x + 450; pill(ctx, lab.toUpperCase(), px, y + 62, 46, { size: 21, sp: 2, padX: 20, fill: P.second, color: P.onSecond });
-    var sub = note || p.gym; if (sub) { ctx.fillStyle = P.ink; ctx.font = "800 " + fitFont(ctx, sub, 800, BODY, 28, 18, x + w - 38 - px) + "px " + BODY; ctx.textAlign = "left"; ctx.fillText(sub, px, y + 146); }
+    var sub = p.gym; if (sub) { ctx.fillStyle = P.ink; ctx.font = "800 " + fitFont(ctx, sub, 800, BODY, 28, 18, x + w - 38 - px) + "px " + BODY; ctx.textAlign = "left"; ctx.fillText(sub, px, y + 146); }
   }
   function drawPhotoCardCustom(ctx, t, p, logo, photo, s) {
+    medalBoxes = [];
     var L = 76, CW = 928, FY = 1562, P = palette(t, true), lay = s.layout === "top" || s.layout === "minimal" ? s.layout : "bottom";
     if (photo) drawPhoto(ctx, photo, s, t, "photo"); else drawPlaceholder(ctx, t, logo);
     drawHeader(ctx, P, logo, true); drawKicker(ctx, P, seasonLabel(DATA.updated) + "  SEASON");
@@ -871,7 +969,8 @@
     drawFooter(ctx, P, p, FY);
   }
   function drawPhotoCard(ctx, t, p, logo, photo, s) {
-    if (isCustom(p)) { drawPhotoCardCustom(ctx, t, p, logo, photo, s); return; }
+    if (meetScoreMode(s, p)) { drawPhotoCardCustom(ctx, t, p, logo, photo, s); return; } // custom gymnasts, or ranked gymnasts who typed meet scores
+    medalBoxes = [];
     var L = 76, CW = 928, FY = 1562, P = palette(t, true), lay = s.layout === "top" || s.layout === "minimal" ? s.layout : "bottom";
     if (photo) drawPhoto(ctx, photo, s, t, "photo"); else drawPlaceholder(ctx, t, logo);
     drawHeader(ctx, P, logo, true); drawKicker(ctx, P, seasonLabel(DATA.updated) + "  NATIONAL RANKINGS");
@@ -925,17 +1024,17 @@
     ctx.fillStyle = P.accentText; var s2 = fitFont(ctx, l2, 800, DISPLAY, s.status === "S" ? 200 : 158, 80, CW); ctx.fillText(l2, cx, 552 + s2 * 0.86);
     var nm = drawName(ctx, P, p.name, 828, 92, 52, CW, "center", false);
     var cy0 = Math.max(nm.bottom + 26, 856);
-    ctx.fillStyle = P.light ? "#2e9e5b" : P.sub; ctx.font = "800 26px " + BODY;
+    ctx.fillStyle = P.light && !P.solid ? "#2e9e5b" : P.sub; ctx.font = "800 26px " + BODY;
     spaced(ctx, s.status === "S" ? "SIGNED WITH" : "COMMITTED TO", cx, cy0 + 26, 5, "center");
     var py = cy0 + 50, ph = 150;
-    rrect(ctx, L, py, CW, ph, 40); ctx.fillStyle = P.light ? "#ffffff" : "rgba(255,255,255,.10)"; ctx.fill();
+    rrect(ctx, L, py, CW, ph, 40); ctx.fillStyle = P.light ? (P.solid ? "rgba(255,255,255,.55)" : "#ffffff") : "rgba(255,255,255,.10)"; ctx.fill();
     ctx.lineWidth = 5; ctx.strokeStyle = P.accent; ctx.stroke();
     var college = s.collegeCustom ? String(s.college || "").trim() : crestCollege(s), ctext = college || "Your College";
     ctx.fillStyle = P.ink; ctx.globalAlpha = college ? 1 : 0.45; ctx.textAlign = "center";
     var cs = fitFont(ctx, ctext, 800, DISPLAY, 86, 36, CW - 80); ctx.fillText(ctext, cx, py + ph / 2 + cs * 0.36); ctx.globalAlpha = 1;
     var ly = py + ph + 28, lv = levelOf(p).word, cls = "CLASS OF " + s.classYear;
     var w1 = pillWidth(ctx, lv, 25, 3, 26), w2 = s.classYear ? pillWidth(ctx, cls, 25, 3, 26) : -14, sx = cx - (w1 + 14 + w2) / 2;
-    pill(ctx, lv, sx, ly, 54, { size: 25, sp: 3, padX: 26, fill: P.light ? "#edf8f1" : P.chip, stroke: P.light ? "#2e9e5b" : P.chipLine, lw: 3, color: P.light ? "#1f5c3a" : P.chipInk });
+    pill(ctx, lv, sx, ly, 54, { size: 25, sp: 3, padX: 26, fill: P.light && !P.solid ? "#edf8f1" : P.chip, stroke: P.light && !P.solid ? "#2e9e5b" : P.chipLine, lw: 3, color: P.light && !P.solid ? "#1f5c3a" : P.chipInk });
     if (s.classYear) pill(ctx, cls, sx + w1 + 14, ly, 54, { size: 25, sp: 3, padX: 26, fill: P.light ? "#ffffff" : "rgba(255,255,255,.06)", stroke: P.accent, lw: 3.5, color: P.ink });
     var hy = ly + 54 + 34, hh = FY - 40 - hy;
     drawHero(ctx, P, boardRow(p, s.board === "full" ? bestBoard(p) : s.board), L, hy, CW, hh);
@@ -1164,6 +1263,9 @@
     { key: "gold_bb", g: "Achievements", name: "Gold on Beam", t: ["GOLD ON", "BEAM", "1ST PLACE"] },
     { key: "gold_fx", g: "Achievements", name: "Gold on Floor", t: ["GOLD ON", "FLOOR", "1ST PLACE"] },
     { key: "team_champ", g: "Achievements", name: "Team Champions", t: ["", "TEAM", "CHAMPIONS"] },
+    { key: "medal_1", g: "Medals", name: "1st Place Medal", medal: 1, t: ["", "1ST", "PLACE"] },
+    { key: "medal_2", g: "Medals", name: "2nd Place Medal", medal: 2, t: ["", "2ND", "PLACE"] },
+    { key: "medal_3", g: "Medals", name: "3rd Place Medal", medal: 3, t: ["", "3RD", "PLACE"] },
     { key: "pb", g: "Milestones", name: "Personal Best", t: ["PERSONAL", "BEST", ""] },
     { key: "new_skill", g: "Milestones", name: "New Skill", t: ["", "NEW", "SKILL"] },
     { key: "first_meet", g: "Milestones", name: "First Meet", t: ["MY", "FIRST", "MEET"] },
@@ -1177,7 +1279,7 @@
   var STICKER_BY = {}; STICKERS.forEach(function (x) { STICKER_BY[x.key] = x; });
   var STK_MAX = 2, STK_DARK = "#123d27";
   function stkOf(s) { if (!s.stickers) s.stickers = []; return s.stickers; }
-  function stickerOn(s) { return s.type === "photo" || s.type === "score"; }
+  function stickerOn(s) { return s.type === "photo" || s.type === "score" || s.type === "only"; }
   function stickerLines(key, p, s) {
     var d = STICKER_BY[key]; if (!d) return null;
     if (d.t) return d.t;
@@ -1254,6 +1356,34 @@
     ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k); stkText(ctx, [lines[0], main, ""], 0, 0, 240, lines[0] ? 44 : 52, C); ctx.restore();
     ctx.restore();
   }
+  // Standalone medal sticker: the per-event medal design, larger, with a ribbon banner underneath.
+  function drawMedalSticker(ctx, cx, cy, k, place) {
+    var M = MEDAL[place]; if (!M) return;
+    var kk = k * 0.76, r = 84 * kk, my = cy - 16 * kk; // ribbons reach ~1.55r above the disc: keep the whole sticker inside its slot
+    ctx.save(); stkShadow(ctx, true);
+    drawMedal(ctx, cx, my, r, place);
+    stkShadow(ctx, false);
+    var bw = 236 * kk, bh = 62 * kk, by = my + r * 0.62, bx = cx - bw / 2, dk = mix(M.rib, STK_DARK, 0.35);
+    ctx.fillStyle = dk;
+    ctx.beginPath(); ctx.moveTo(bx + 10 * kk, by + 12 * kk); ctx.lineTo(bx - 30 * kk, by + 12 * kk); ctx.lineTo(bx - 16 * kk, by + bh / 2 + 12 * kk); ctx.lineTo(bx - 30 * kk, by + bh + 12 * kk); ctx.lineTo(bx + 10 * kk, by + bh + 12 * kk); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(bx + bw - 10 * kk, by + 12 * kk); ctx.lineTo(bx + bw + 30 * kk, by + 12 * kk); ctx.lineTo(bx + bw + 16 * kk, by + bh / 2 + 12 * kk); ctx.lineTo(bx + bw + 30 * kk, by + bh + 12 * kk); ctx.lineTo(bx + bw - 10 * kk, by + bh + 12 * kk); ctx.closePath(); ctx.fill();
+    rrect(ctx, bx, by, bw, bh, 8 * kk); ctx.fillStyle = stkDeep(ctx, M.rib, by, by + bh); ctx.fill();
+    rrect(ctx, bx + 6 * kk, by + 6 * kk, bw - 12 * kk, bh - 12 * kk, 5 * kk); ctx.lineWidth = 2.5 * kk; ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.font = "800 " + Math.round(34 * kk) + "px " + BODY; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    spaced(ctx, M.t.toUpperCase() + " PLACE", cx, by + bh / 2 + 1, 3 * kk, "center"); ctx.textBaseline = "alphabetic";
+    ctx.restore();
+  }
+  // Photo Only: optional name, remembered per card
+  var poZoneBottom = 1690;
+  function poStickers(s, p) { if (window.D1Score && D1Score.setPhotoOnly) D1Score.setPhotoOnly(true, !!s.poName); }
+  function drawPhotoOnly(ctx, t, p) {
+    var D = window.D1Score; crestBox = null;
+    D.setTheme(scoreTheme(t)); D.setLogo(assets.logo);
+    D.hook.photo = function (c) { return drawScorePhoto(c, t); };
+    if (D.setPhotoOnly) D.setPhotoOnly(true, !!state.studio.poName);
+    D.drawCard(ctx, !exporting);
+    if (!exporting) D.afterDraw();
+  }
   var stickerSlots = []; // last rendered spots (canvas px) for tests
   function stickerZone(s, p) {
     if (s.type === "photo") {
@@ -1261,7 +1391,7 @@
       if (lay === "top") return [topStatsEnd + 34, 1562 - 34];
       return [452, photoStatsTop - 28];
     }
-    if (s.type === "score" && window.D1Score && D1Score.textBox) { var tb = D1Score.textBox; return tb.pos === "top" ? [tb.bottom + 40, 1690] : [290, tb.top - 36]; }
+    if ((s.type === "score" || s.type === "only") && window.D1Score && D1Score.textBox) { var tb = D1Score.textBox; if (s.type === "only") return tb.pos === "top" ? [tb.bottom + 40, poZoneBottom] : [300, tb.bottom - 36]; } return tb.pos === "top" ? [tb.bottom + 40, 1690] : [290, tb.top - 36]; 
     return null;
   }
   function stickerSpots(s, p, style) {
@@ -1275,6 +1405,7 @@
   function drawStickers(ctx, t, p, s) {
     stickerSlots = [];
     if (!p || !stickerOn(s)) return;
+    if (s.type === "only") poStickers(s, p);
     var list = stkOf(s).filter(function (x) { return stickerLines(x.key, p, s); }).slice(0, STK_MAX); if (!list.length) return;
     var used = {};
     list.forEach(function (st) {
@@ -1284,8 +1415,10 @@
       while (j < spots.length) { idx = (i0 + j) % spots.length; var key = Math.round(spots[idx].x / 300) + ":" + Math.round(spots[idx].y); if (!used[key]) { used[key] = 1; break; } j++; }
       if (j >= spots.length) return;
       var sp = spots[idx], C = stkColors(t, s), lines = stickerLines(st.key, p, s);
-      if (style === "ribbon") drawRibbon(ctx, sp.x, sp.y, sp.k, C, lines); else drawStarburst(ctx, sp.x, sp.y, sp.k, C, lines);
+      if (STICKER_BY[st.key] && STICKER_BY[st.key].medal) { drawMedalSticker(ctx, sp.x, sp.y, sp.k, STICKER_BY[st.key].medal); style = "medal"; }
+      else if (style === "ribbon") drawRibbon(ctx, sp.x, sp.y, sp.k, C, lines); else drawStarburst(ctx, sp.x, sp.y, sp.k, C, lines);
       var hw = (style === "ribbon" ? 216 : 124) * sp.k, hh = (style === "ribbon" ? 74 : 124) * sp.k;
+      if (style === "medal") { hh = 124 * sp.k; hw = 150 * sp.k; }
       stickerSlots.push({ key: st.key, style: style, l: sp.x - hw, t: sp.y - hh, r: sp.x + hw, b: sp.y + hh, spots: spots.length });
     });
   }
@@ -1294,7 +1427,8 @@
     var ctx = canvas.getContext("2d"); ctx.textBaseline = "alphabetic"; ctx.clearRect(0, 0, W, H);
     crestBox = null;
     if (!p) { drawBackground(ctx, t); updateCrestHandle(); return; }
-    if (s.type === "score" && window.D1Score) { drawScoreCard(ctx, t, p); drawStickers(ctx, t, p, s); updateCrestHandle(); return; }
+    if (s.type === "score" && window.D1Score) { if (D1Score.setPhotoOnly) D1Score.setPhotoOnly(false); drawScoreCard(ctx, t, p); drawStickers(ctx, t, p, s); updateCrestHandle(); return; }
+    if (s.type === "only" && window.D1Score) { drawPhotoOnly(ctx, t, p); drawStickers(ctx, t, p, s); updateCrestHandle(); return; }
     if (s.type === "photo") drawPhotoCard(ctx, t, p, assets.logo, currentPhoto(), s);
     else if (s.type === "commit") drawCommit(ctx, t, p, assets.logo, currentPhoto(), s);
     else { drawBackground(ctx, t); if (s.type === "single") drawSingle(ctx, t, p, assets.logo, s.board); else drawFull(ctx, t, p, assets.logo); }
@@ -1389,6 +1523,7 @@
   }
   var rafId = 0;
   function scheduleRender() {
+    schedulePrepareSave();
     if (rafId) return;
     rafId = requestAnimationFrame(function () { rafId = 0; if (state.tab === "studio" || window.__ppForceRender) drawStudio($("studio-canvas")); });
   }
@@ -1487,7 +1622,7 @@
   }
   function initGestures() {
     var stage = $("studio-stage"), handle = $("crest-handle"), mode = null, mouse = null, itemKey = null;
-    function scoreHit(cur, pad) { if (state.studio.type !== "score" || !window.D1Score) return null; var p = toCanvas(cur.x, cur.y); return D1Score.hit(p.x, p.y, pad); }
+    function scoreHit(cur, pad) { if ((state.studio.type !== "score" && state.studio.type !== "only") || !window.D1Score) return null; var p = toCanvas(cur.x, cur.y); return D1Score.hit(p.x, p.y, pad); }
     function cssK() { return W / stage.getBoundingClientRect().width; }
     function toCanvas(x, y) { var r = stage.getBoundingClientRect(), k = W / r.width; return { x: (x - r.left) * k, y: (y - r.top) * k }; }
     function nearCrest(cur) {
@@ -1702,7 +1837,7 @@
   }
 
   function revealSwatch(b) {
-    var sw = $("studio-themes"), l = b.offsetLeft - sw.offsetLeft;
+    var sw = b.parentNode && b.parentNode.classList.contains("pp-swatches") ? b.parentNode : $("studio-themes"), l = b.offsetLeft - sw.offsetLeft;
     if (l < sw.scrollLeft || l + b.offsetWidth > sw.scrollLeft + sw.clientWidth) sw.scrollTo({ left: Math.max(0, l - 12), behavior: "smooth" });
   }
 
@@ -1713,9 +1848,10 @@
   function stepOn(k) {
     var t = state.studio.type;
     if (k === "photo") return !$("ctl-photo").hidden;
-    if (k === "score" || k === "badges" || k === "text") return t === "score";
+    if (k === "score" || k === "text") return t === "score" || t === "only";
+    if (k === "badges") return t === "score";
     if (k === "crest") return !$("ctl-crest").hidden;
-    if (k === "myscores") return t === "photo" && isCustom(BY_ID[state.studio.id]);
+    if (k === "myscores") return t === "photo" && !!BY_ID[state.studio.id]; // custom + ranked Photo Overlay
     if (k === "stickers") return stickerOn(state.studio);
     return true;
   }
@@ -1739,7 +1875,7 @@
     var prev = stepKey; stepKey = k;
     if (!stepEls) stepEls = [].slice.call(document.querySelectorAll(".ps-step"));
     stepEls.forEach(function (sec) { sec.hidden = sec.getAttribute("data-step") !== k; });
-    if (state.studio.type === "score" && window.D1Score && D1Score.ready) { D1Score.refresh(k); if (k === "text") D1Score.loadFonts(); }
+    if ((state.studio.type === "score" || state.studio.type === "only") && window.D1Score && D1Score.ready) { D1Score.refresh(k); if (k === "text") D1Score.loadFonts(); }
     navSync(list);
     if (prev !== k) $("ps-body").scrollTop = 0;
     scheduleRender();
@@ -1759,7 +1895,7 @@
       var p = BY_ID[state.studio.id]; if (p) { D1Score.setAthlete(p.name, levelOf(p).label); if (D1Score.setCustom) D1Score.setCustom(isCustom(p)); }
     }
     stepsReady = true; goStep("card"); initViewport();
-    window.__ppSteps = { crestBox: function () { return crestBox; }, stickers: function () { return stickerSlots; }, zone: function () { return stickerZone(state.studio, BY_ID[state.studio.id]); }, go: goStep, key: function () { return stepKey; }, list: function () { return liveSteps().map(function (x) { return x.k; }); }, exportCanvas: exportCanvas, state: state };
+    window.__ppSteps = { crestBox: function () { return crestBox; }, stickers: function () { return stickerSlots; }, medals: function () { return medalBoxes; }, my: function () { return myOf(state.studio); }, zone: function () { return stickerZone(state.studio, BY_ID[state.studio.id]); }, go: goStep, key: function () { return stepKey; }, list: function () { return liveSteps().map(function (x) { return x.k; }); }, exportCanvas: exportCanvas, state: state };
   }
   // Studio mode: fixed full-height app while the unlocked studio is on screen; billing + account move into the Save step.
   function layoutSync() {
@@ -1798,7 +1934,7 @@
   }
 
   // ---------- Studio controls ----------
-  var TYPE_BOARDS = { score: [], photo: ["full", "aa", "vault", "bars", "beam", "floor"], full: [], single: ["aa", "vault", "bars", "beam", "floor"], commit: ["aa", "vault", "bars", "beam", "floor"] };
+  var TYPE_BOARDS = { only: [], score: [], photo: ["full", "aa", "vault", "bars", "beam", "floor"], full: [], single: ["aa", "vault", "bars", "beam", "floor"], commit: ["aa", "vault", "bars", "beam", "floor"] };
   function boardEnabled(p, key) { if (key === "full") return true; var r = boardRow(p, key); return !!(r && r.rank != null); }
   function fixBoard() {
     var s = state.studio, p = BY_ID[s.id], list = TYPE_BOARDS[s.type];
@@ -1809,12 +1945,27 @@
   function cleanScore(v) { return String(v || "").replace(/[^0-9.]/g, "").slice(0, 6); }
   function renderMyUI(p) {
     var my = myOf(state.studio);
-    ["meet", "aa", "vault", "bars", "beam", "floor", "note"].forEach(function (k) { var n = $("my-" + k); if (n && document.activeElement !== n && n.value !== my[k]) n.value = my[k]; });
+    syncAutoAA(my);
+    ["meet", "aa", "vault", "bars", "beam", "floor"].forEach(function (k) { var n = $("my-" + k); if (n && document.activeElement !== n && n.value !== my[k]) n.value = my[k]; });
+    var ah = $("my-aa-auto"); if (ah) ah.hidden = !(my.aaAuto && my.aa);
     document.querySelectorAll("#my-feat button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-feat") === my.feat ? "true" : "false"); });
+    document.querySelectorAll("[data-medal]").forEach(function (b) { b.setAttribute("aria-pressed", String(my.medals[b.getAttribute("data-medal")] === +b.getAttribute("data-place"))); });
+    var rk = $("my-ranked-hint"); if (rk) rk.hidden = isCustom(p);
   }
   function initMyUI() {
-    ["meet", "note"].forEach(function (k) { $("my-" + k).addEventListener("input", function () { myOf(state.studio)[k] = this.value; scheduleRender(); }); });
-    ["aa", "vault", "bars", "beam", "floor"].forEach(function (k) { $("my-" + k).addEventListener("input", function () { this.value = cleanScore(this.value); myOf(state.studio)[k] = this.value; scheduleRender(); }); });
+    ["meet"].forEach(function (k) { $("my-" + k).addEventListener("input", function () { myOf(state.studio)[k] = this.value; scheduleRender(); }); });
+    ["aa", "vault", "bars", "beam", "floor"].forEach(function (k) { $("my-" + k).addEventListener("input", function () {
+      this.value = cleanScore(this.value); var my = myOf(state.studio); my[k] = this.value;
+      if (k === "aa") my.aaAuto = !this.value.trim(); // typing over the All-Around overrides it; clearing it goes back to automatic
+      syncAutoAA(my);
+      if (k !== "aa" || (my.aaAuto && my.aa)) $("my-aa").value = my.aa; // a cleared override shows the automatic sum right away
+      var ah = $("my-aa-auto"); if (ah) ah.hidden = !(my.aaAuto && my.aa);
+      renderStudioControls(); scheduleRender();
+    }); });
+    document.querySelectorAll("[data-medal]").forEach(function (b) { b.addEventListener("click", function () {
+      var my = myOf(state.studio), k = b.getAttribute("data-medal"), v = +b.getAttribute("data-place");
+      my.medals[k] = my.medals[k] === v ? 0 : v; renderStudioControls(); scheduleRender();
+    }); });
     document.querySelectorAll("#my-feat button").forEach(function (b) { b.addEventListener("click", function () { myOf(state.studio).feat = b.getAttribute("data-feat"); renderMyUI(); scheduleRender(); }); });
   }
   function stickerChipName(d, p) {
@@ -1838,7 +1989,7 @@
     var s = state.studio, list = stkOf(s), host = $("stk-groups"); if (!host || !p) return;
     if (host.getAttribute("data-for") !== p.id) {
       host.innerHTML = ""; host.setAttribute("data-for", p.id);
-      ["Level", "Achievements", "Milestones", "Extras"].forEach(function (g) {
+      ["Level", "Medals", "Achievements", "Milestones", "Extras"].forEach(function (g) {
         var lab = el("p", "pp-stk-group", g); host.appendChild(lab);
         var row = el("div", "pp-pills pp-pills-sm pp-stk-row");
         STICKERS.filter(function (d) { return d.g === g; }).forEach(function (d) {
@@ -1878,7 +2029,7 @@
     document.querySelectorAll("#stk-color button").forEach(function (b) { b.addEventListener("click", function () { state.studio.stkColor = b.getAttribute("data-stk-color"); renderStudioControls(); scheduleRender(); }); });
     $("stk-gym").addEventListener("input", function () { state.studio.stkGym = this.value; scheduleRender(); });
   }
-  var CUSTOM_TYPES = ["score", "photo"];
+  var CUSTOM_TYPES = ["score", "photo", "only"];
   function renderStudioControls() {
     var s = state.studio, p = BY_ID[s.id], cust = isCustom(p);
     if (cust && CUSTOM_TYPES.indexOf(s.type) < 0) s.type = "score";
@@ -1899,19 +2050,23 @@
     $("ctl-layout").hidden = s.type !== "photo";
     document.querySelectorAll("#studio-layout button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-layout") === (s.layout || "bottom") ? "true" : "false"); });
     $("ctl-commit").hidden = s.type !== "commit";
-    $("ctl-crest").hidden = s.type === "commit" || s.type === "score" || cust;
+    $("ctl-crest").hidden = s.type === "commit" || s.type === "score" || s.type === "only" || cust;
+    var po = $("po-ctl"); if (po) { po.hidden = s.type !== "only"; $("po-name").checked = !!s.poName; }
+    document.querySelectorAll('[data-step="score"] .sc-subtabs, [data-step="score"] .sub[data-sub="details"]').forEach(function () { });
+    var sd = document.querySelector('[data-step="score"]'); if (sd) sd.classList.toggle("po-mode", s.type === "only");
     $("layout-hint").textContent = cust ? "Pick where her name and scores sit so they never cover the action in her photo." : "Pick where her stats sit so they never cover the action in her photo.";
     renderMyUI(p); renderStickerUI(p);
-    $("sc-border-ctl").hidden = s.type !== "score";
+    $("sc-border-ctl").hidden = s.type !== "score" && s.type !== "only";
     document.querySelectorAll("#crest-status button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-crest") === (s.crest || "off") ? "true" : "false"); });
     $("crest-options").hidden = !s.crest || s.crest === "off";
+    if ($("po-name") && !$("po-name").getAttribute("data-wired")) { $("po-name").setAttribute("data-wired", "1"); $("po-name").addEventListener("change", function () { state.studio.poName = this.checked; scheduleRender(); }); }
     var cc = $("crest-college"), shown = s.collegeCustom ? s.college : crestCollege(s);
     if (document.activeElement !== cc && cc.value !== shown) cc.value = shown;
     var ccl = $("commit-college"); if (document.activeElement !== ccl && ccl.value !== s.college) ccl.value = s.college;
     $("crest-class").value = s.classYear; $("commit-class").value = s.classYear;
     $("crest-hint").textContent = "The crest always sits in the top-right corner of the card, beside the D1 Gym Recruits header.";
     document.querySelectorAll("#commit-status button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-status") === s.status ? "true" : "false"); });
-    var usesPhoto = s.type === "photo" || s.type === "score" || (s.type === "commit" && s.commitPhoto), photo = currentPhoto();
+    var usesPhoto = s.type === "photo" || s.type === "score" || s.type === "only" || (s.type === "commit" && s.commitPhoto), photo = currentPhoto();
     $("ctl-photo").hidden = !usesPhoto;
     $("photo-sample").checked = s.sample;
     $("photo-clear").hidden = !assets.upload;
@@ -1924,10 +2079,10 @@
     var crestOn = !!(s.crest && s.crest !== "off" && s.type !== "commit" && s.type !== "score"), tip = $("frame-tip");
     tip.hidden = !(active || crestOn);
     tip.textContent = "Drag the photo to move it \u00b7 pinch or scroll to zoom";
-    document.querySelectorAll("#studio-themes .pp-swatch").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-theme") === s.theme ? "true" : "false"); });
+    document.querySelectorAll("#studio-themes .pp-swatch, #studio-solids .pp-swatch").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-theme") === s.theme ? "true" : "false"); });
     var sel2 = $("studio-school"); if (sel2 && sel2.value !== (s.school || "")) sel2.value = s.school || "";
     var t2 = THEME_BY_KEY[s.theme];
-    $("school-note").textContent = s.school && t2 ? s.school + " · " + t2.name : t2 ? t2.name : "";
+    $("school-note").textContent = s.school && t2 ? s.school + " · " + t2.name : t2 ? (t2.solid ? "Solid " + t2.name : t2.name) : "";
     stepsSync();
   }
   function setStudioAthlete(p) {
@@ -1938,7 +2093,7 @@
   }
   function studioFile() {
     var s = state.studio, p = BY_ID[s.id];
-    var part = s.type === "score" ? "score-" : s.type === "photo" ? "photo-" + (s.layout === "top" || s.layout === "minimal" ? s.layout + "-" : "") + (s.board === "full" ? "" : s.board + "-") : s.type === "commit" ? (s.status === "S" ? "signed-" : "committed-") : s.type === "single" ? s.board + "-" : "";
+    var part = s.type === "only" ? "photo-only-" : s.type === "score" ? "score-" : s.type === "photo" ? "photo-" + (s.layout === "top" || s.layout === "minimal" ? s.layout + "-" : "") + (s.board === "full" ? "" : s.board + "-") : s.type === "commit" ? (s.status === "S" ? "signed-" : "committed-") : s.type === "single" ? s.board + "-" : "";
     return "d1gymrecruits-pro-" + part + slug(p ? p.name : "athlete") + "-" + s.theme + ".png";
   }
   // Export from a clean offscreen render (no selection frame / handles), then repaint the preview.
@@ -1949,6 +2104,49 @@
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
   }
   function note(msg) { $("studio-note").textContent = msg || ""; }
+
+  // ---------- Save to Camera Roll (Dec 14, 2026, preview) ----------
+  // On phones/tablets that can share image files, Save opens the share sheet (iPhone: "Save Image" puts it in Photos;
+  // Android: Save to device / Photos). The PNG is rendered ahead of time so navigator.share() runs inside the tap itself,
+  // which iOS Safari requires. Desktop and browsers without file sharing keep the normal download.
+  var savePrep = { blob: null, key: "", busy: false, again: false, timer: 0, seq: 0 };
+  function isTouchDevice() {
+    var ua = navigator.userAgent || "";
+    if (/Android|iPhone|iPad|iPod/i.test(ua)) return true;
+    if (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return true; // iPadOS reports itself as a Mac
+    return false;
+  }
+  function canShareFiles() {
+    if (!navigator.share || !navigator.canShare || typeof File !== "function") return false;
+    try { return !!navigator.canShare({ files: [new File([new Blob(["x"], { type: "image/png" })], "x.png", { type: "image/png" })] }); } catch (e) { return false; }
+  }
+  function cameraRollOK() { return isTouchDevice() && canShareFiles(); }
+  function saveStateKey() {
+    var s = state.studio, sc = "";
+    try { if (window.D1Score && D1Score.S) sc = JSON.stringify(D1Score.S); } catch (e) { sc = String(Date.now()); }
+    return [s.id, s.type, s.board, s.theme, s.layout, s.status, s.college, s.classYear, s.commitPhoto, s.crest, s.zoom, s.posx, s.posy, s.ox, s.oy, s.crestAt ? s.crestAt.join(",") : "", s.crestScale, s.sample,
+      assets.uploadUrl, assets.cropFor === sourcePhoto() ? "c" : "", sc, JSON.stringify([s.stickers || [], s.my || null, s.poName || false, s.stickerPos || null])].join("|");
+  }
+  function syncBlob() {
+    // Synchronous PNG encode, used only if the prepared copy is missing or stale when the button is tapped.
+    var c = exportCanvas(), url = c.toDataURL("image/png"), bin = atob(url.split(",")[1]), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: "image/png" });
+  }
+  function prepareSave() {
+    if (!cameraRollOK()) return;
+    if (savePrep.busy) { savePrep.again = true; return; }
+    var key = saveStateKey(); if (savePrep.blob && key === savePrep.key) return;
+    savePrep.busy = true; var seq = ++savePrep.seq;
+    studioBlob().then(function (b) { if (seq === savePrep.seq) { savePrep.blob = b; savePrep.key = key; } })
+      .catch(function () { /* tap will encode synchronously */ })
+      .then(function () { savePrep.busy = false; if (savePrep.again) { savePrep.again = false; schedulePrepareSave(); } });
+  }
+  function schedulePrepareSave() { clearTimeout(savePrep.timer); savePrep.timer = setTimeout(prepareSave, 350); }
+  function saveLabel() {
+    var b = $("studio-save"); if (!b) return;
+    var cr = cameraRollOK(); b.textContent = cr ? "Save to Camera Roll" : "Save Image"; b.classList.toggle("is-camera-roll", cr);
+  }
   function initStudio() {
     initMyUI(); initStickerUI();
     document.querySelectorAll("#studio-type button").forEach(function (b) {
@@ -1990,12 +2188,18 @@
     $("photo-reset").addEventListener("click", resetAndRender);
     $("frame-reset").addEventListener("click", resetAndRender);
     initGestures(); initCrestDrag(); initHowTo(); initCrop(); initSteps();
-    var sw = $("studio-themes");
+    var sw = $("studio-themes"), swSolid = $("studio-solids") || sw;
     THEMES.forEach(function (t) {
       var b = el("button", "pp-swatch"); b.type = "button"; b.setAttribute("data-theme", t.key); b.title = t.name;
       b.innerHTML = '<i><b style="background:' + t.sw[0] + '"></b><b style="background:' + t.sw[1] + '"></b></i>' + esc(t.name);
       b.addEventListener("click", function () { state.studio.theme = t.key; state.studio.school = ""; renderStudioControls(); scheduleRender(); revealSwatch(b); });
       sw.appendChild(b);
+    });
+    SOLIDS.forEach(function (t) {
+      var b = el("button", "pp-swatch pp-swatch-solid"); b.type = "button"; b.setAttribute("data-theme", t.key); b.title = "Solid " + t.name;
+      b.innerHTML = '<i style="background:' + t.bgA + '"></i>' + esc(t.name);
+      b.addEventListener("click", function () { state.studio.theme = t.key; state.studio.school = ""; renderStudioControls(); scheduleRender(); revealSwatch(b); });
+      swSolid.appendChild(b);
     });
     var sel = $("studio-school");
     SCHOOLS.slice().sort(function (a, b) { return a[0].localeCompare(b[0]); }).forEach(function (s) {
@@ -2014,7 +2218,26 @@
       var first = [].filter.call(sel.options, function (o, i) { return i > 0 && !o.hidden; });
       $("school-count").textContent = q ? first.length + (first.length === 1 ? " match" : " matches") : "61 D1 schools";
     });
+    saveLabel();
     $("studio-save").addEventListener("click", function () {
+      var name = studioFile();
+      if (cameraRollOK()) {
+        var blob = null;
+        try { blob = savePrep.blob && savePrep.key === saveStateKey() ? savePrep.blob : syncBlob(); } catch (e) { blob = savePrep.blob; }
+        var file = null;
+        try { file = blob ? new File([blob], name, { type: "image/png" }) : null; } catch (e) { file = null; }
+        if (file && navigator.canShare({ files: [file] })) {
+          // Called straight from the tap (no await before it), so iOS treats it as a user gesture.
+          navigator.share({ files: [file] }).then(function () {
+            note("Done! If you chose Save Image, it's in your camera roll. Add it to your Instagram Story and tag @d1gymrecruits.");
+          }).catch(function (err) {
+            if (err && err.name === "AbortError") { note(""); return; } // closed the share sheet: say nothing
+            download(blob, name); note("Saved! Add it to your Instagram Story and tag @d1gymrecruits.");
+          });
+          return;
+        }
+        if (blob) { download(blob, name); note("Saved! Add it to your Instagram Story and tag @d1gymrecruits."); return; }
+      }
       studioBlob().then(function (b) { download(b, studioFile()); note("Saved! Add it to your Instagram Story and tag @d1gymrecruits."); });
     });
     $("studio-share").addEventListener("click", function () {
@@ -2082,7 +2305,7 @@
     code_ranked_only: "FIRST100 is for gymnasts on our rankings. Your gymnast isn't ranked, so use code MYSTORY100 instead to get PRO free forever.",
     code_custom_only: "MYSTORY100 is for gymnasts who aren't on our rankings. Your gymnast is ranked, so use code FIRST100 instead.",
     custom_invalid: "Check her name, level and gym, then try again.",
-    preview_checkout_disabled: "This is a test preview, so checkout is turned off. To try PRO, use the code box below: MYSTORY100 for a gymnast who isn't ranked, FIRST100 for a ranked one.",
+    preview_checkout_disabled: "This is a test preview, so checkout is turned off. To try PRO, use the code box above: MYSTORY100 for a gymnast who isn't ranked, FIRST100 for a ranked one.",
     server_error: "Something went wrong. Try again.", network: "Couldn't reach D1 Gym Recruits. Check your connection and try again."
   };
   function token() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } }

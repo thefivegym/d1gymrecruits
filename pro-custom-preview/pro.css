@@ -642,6 +642,35 @@ body.ps-mode .ps-home { display: none; }
 @media (max-width: 340px) { .pp-logout-pill { padding: 0 7px; font-size: .62rem; } }
 @media (max-width: 345px) { body.ps-mode .pp-brand-name { font-size: .74rem; } body.ps-mode .pp-brand-name small { display: none; } body.ps-mode .pp-brand img { width: 28px; height: 28px; } body.ps-mode .pp-header-right { gap: 3px; } body.ps-mode .pp-howto-pill { width: 40px; height: 40px; min-height: 40px; } }
 
+/* Meet-score step: medal pickers + All-Around auto note */
+.pp-my-cell{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pp-my-cell .pp-field{margin:0}
+.pp-medal-pick{display:flex;gap:4px}
+.pp-medal-pick button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:44px;padding:0 4px;border:1.5px solid var(--green);border-radius:999px;background:#fff;color:var(--deep);font-weight:800;font-size:.72rem;cursor:pointer}
+.pp-medal-pick button[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#fff}
+.pp-md{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(31,92,58,.35)}
+.pp-md-1{background:radial-gradient(circle at 35% 30%,#fff4c2,#e9bd4a 60%,#b8860b)}
+.pp-md-2{background:radial-gradient(circle at 35% 30%,#ffffff,#cfd6dd 60%,#98a3ad)}
+.pp-md-3{background:radial-gradient(circle at 35% 30%,#f8dcc4,#d9915a 60%,#a5622f)}
+#my-aa-auto{color:var(--pink);font-style:normal;font-weight:700}
+
+/* Per-event medals: optional, collapsed */
+.pp-my-medals{margin:10px 0 4px;border:1.5px dashed #bfe3cd;border-radius:14px;padding:6px 10px;background:#f7fcf9}
+.pp-my-medals summary{cursor:pointer;font-weight:800;color:var(--deep);min-height:40px;display:flex;align-items:center;gap:6px}
+.pp-my-medals summary small{color:var(--pink);font-weight:700}
+.pp-my-medals .pp-my-grid{margin-top:6px}
+.pp-check{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--deep);min-height:44px}
+.pp-check input{width:24px;height:24px;accent-color:#2e9e5b}
+
+.pp-my-mlabel{font-weight:700;color:var(--deep);font-size:.82rem}
+
+/* Solid colors + Save to Camera Roll (from /pro-studio-preview/, Dec 14, 2026) */
+.pp-swatch-group { margin: 8px 0 2px; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #1f5c3a; }
+.pp-swatch-solid i { background-clip: padding-box; }
+.pp-swatch-solid i[style*="#ffffff"] { border-color: #c9dccf; }
+#studio-save.is-camera-roll { padding-left: 8px; padding-right: 8px; font-size: .84rem; white-space: nowrap; }
+@media (max-width: 345px) { #studio-save.is-camera-roll { font-size: .76rem; padding-left: 4px; padding-right: 4px; } }
+
 /* PREVIEW ONLY: test banner */
 .pp-preview-bar { background: #1f5c3a; color: #fff; text-align: center; font-size: .68rem; line-height: 1.2; padding: 4px 8px; letter-spacing: .02em; }
 .pp-preview-bar b { background: #ff4f7b; color: #fff; border-radius: 999px; padding: 1px 7px; margin-right: 4px; letter-spacing: .08em; }

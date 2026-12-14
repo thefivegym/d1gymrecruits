@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/fonts/body-var.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/pro-custom-preview/pro.css?v=20261214custom2p4">
+<link rel="stylesheet" href="/pro-custom-preview/pro.css?v=20261214custom4p1">
 </head>
 <body>
 <header class="pp-header">
@@ -179,6 +179,7 @@
             <button type="button" data-type="single" aria-pressed="false">Single Event</button>
             <button type="button" data-type="commit" aria-pressed="false">Commit / Signing <b>PRO</b></button>
             <button type="button" data-type="score" aria-pressed="false">Photo + Score <b>NEW</b></button>
+            <button type="button" data-type="only" aria-pressed="false">Photo Only <b>NEW</b></button>
           </div>
         </div>
             <div class="pp-ctl" id="ctl-board">
@@ -193,6 +194,11 @@
             <button type="button" data-layout="minimal" aria-selected="false"><svg class="pp-lay-ico" viewBox="0 0 24 40" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="37" rx="4" fill="#ffffff" stroke="#2e9e5b" stroke-width="2"/><rect x="5" y="29" width="14" height="6" rx="2" fill="#ff4f7b"/></svg><span>Minimal</span></button>
           </div>
           <p class="pp-hint" id="layout-hint">Pick where her stats sit so they never cover the action in her photo.</p>
+        </div>
+            <div class="pp-ctl" id="po-ctl" hidden>
+          <p class="pp-ctl-label">Photo Only</p>
+          <p class="pp-hint">Just her photo, the D1 Gym Recruits logo and the footer. Add more only if you want: her name here, a score and text in the next steps, and medals or stickers in the Stickers step.</p>
+          <label class="pp-check"><input type="checkbox" id="po-name"> <span>Show her name</span></label>
         </div>
             <div class="pp-ctl" id="ctl-commit" hidden>
           <p class="pp-ctl-label">Commitment</p>
@@ -326,19 +332,19 @@
             <div class="pp-ctl">
               <p class="pp-ctl-label">Her scores</p>
               <p class="pp-hint">Type her scores from the meet. Only what you type shows on the card.</p>
+              <p class="pp-hint" id="my-ranked-hint" hidden>Optional for ranked gymnasts: once you type a score, her Photo Overlay shows these meet scores instead of the ranking panel. Clear them to bring the rankings back. Medal stickers are PRO, like the other stickers.</p>
               <label class="pp-field"><span>Meet name <i>optional</i></span><input type="text" id="my-meet" maxlength="40" autocomplete="off" placeholder="e.g. Holiday Classic"></label>
               <p class="pp-ctl-label">Big score</p>
               <div class="pp-pills pp-pills-sm" id="my-feat">
                 <button type="button" data-feat="aa">All-Around</button><button type="button" data-feat="vault">Vault</button><button type="button" data-feat="bars">Bars</button><button type="button" data-feat="beam">Beam</button><button type="button" data-feat="floor">Floor</button>
               </div>
-              <div class="pp-grid2 pp-my-grid">
-                <label class="pp-field pp-span2"><span>All-Around</span><input type="text" id="my-aa" inputmode="decimal" autocomplete="off" placeholder="37.450"></label>
-                <label class="pp-field"><span>Vault</span><input type="text" id="my-vault" inputmode="decimal" autocomplete="off" placeholder="9.350"></label>
-                <label class="pp-field"><span>Bars</span><input type="text" id="my-bars" inputmode="decimal" autocomplete="off" placeholder="9.200"></label>
-                <label class="pp-field"><span>Beam</span><input type="text" id="my-beam" inputmode="decimal" autocomplete="off" placeholder="9.475"></label>
-                <label class="pp-field"><span>Floor</span><input type="text" id="my-floor" inputmode="decimal" autocomplete="off" placeholder="9.425"></label>
-              </div>
-              <label class="pp-field"><span>Place or note <i>optional</i></span><input type="text" id="my-note" maxlength="28" autocomplete="off" placeholder="e.g. 1st Place"></label>
+              <div class="pp-grid2 pp-my-grid pp-my-scores"><div class="pp-field pp-span2 pp-my-cell"><label class="pp-field"><span>All-Around <i id="my-aa-auto" hidden>auto: sum of the 4 events</i></span><input type="text" id="my-aa" inputmode="decimal" autocomplete="off" placeholder="37.450"></label></div><div class="pp-field pp-my-cell"><label class="pp-field"><span>Vault</span><input type="text" id="my-vault" inputmode="decimal" autocomplete="off" placeholder="9.350"></label></div><div class="pp-field pp-my-cell"><label class="pp-field"><span>Bars</span><input type="text" id="my-bars" inputmode="decimal" autocomplete="off" placeholder="9.200"></label></div><div class="pp-field pp-my-cell"><label class="pp-field"><span>Beam</span><input type="text" id="my-beam" inputmode="decimal" autocomplete="off" placeholder="9.475"></label></div><div class="pp-field pp-my-cell"><label class="pp-field"><span>Floor</span><input type="text" id="my-floor" inputmode="decimal" autocomplete="off" placeholder="9.425"></label></div></div>
+              <details class="pp-my-medals" id="my-medal-details">
+                <summary>Add a medal to a score <small>optional</small></summary>
+                <p class="pp-hint">Pick 1st, 2nd or 3rd above a score to put a small medal on that score's tile. Tap it again to clear. To drop a medal anywhere on the card, use the 1st, 2nd or 3rd Place Medal in the Stickers step.</p>
+                <div class="pp-grid2 pp-my-grid"><div class="pp-field pp-span2 pp-my-cell"><span class="pp-my-mlabel">All-Around</span><div class="pp-medal-pick" role="group" aria-label="All-Around placement medal"><button type="button" data-medal="aa" data-place="1" aria-pressed="false"><i class="pp-md pp-md-1"></i>1st</button><button type="button" data-medal="aa" data-place="2" aria-pressed="false"><i class="pp-md pp-md-2"></i>2nd</button><button type="button" data-medal="aa" data-place="3" aria-pressed="false"><i class="pp-md pp-md-3"></i>3rd</button></div></div><div class="pp-field pp-my-cell"><span class="pp-my-mlabel">Vault</span><div class="pp-medal-pick" role="group" aria-label="Vault placement medal"><button type="button" data-medal="vault" data-place="1" aria-pressed="false"><i class="pp-md pp-md-1"></i>1st</button><button type="button" data-medal="vault" data-place="2" aria-pressed="false"><i class="pp-md pp-md-2"></i>2nd</button><button type="button" data-medal="vault" data-place="3" aria-pressed="false"><i class="pp-md pp-md-3"></i>3rd</button></div></div><div class="pp-field pp-my-cell"><span class="pp-my-mlabel">Bars</span><div class="pp-medal-pick" role="group" aria-label="Bars placement medal"><button type="button" data-medal="bars" data-place="1" aria-pressed="false"><i class="pp-md pp-md-1"></i>1st</button><button type="button" data-medal="bars" data-place="2" aria-pressed="false"><i class="pp-md pp-md-2"></i>2nd</button><button type="button" data-medal="bars" data-place="3" aria-pressed="false"><i class="pp-md pp-md-3"></i>3rd</button></div></div><div class="pp-field pp-my-cell"><span class="pp-my-mlabel">Beam</span><div class="pp-medal-pick" role="group" aria-label="Beam placement medal"><button type="button" data-medal="beam" data-place="1" aria-pressed="false"><i class="pp-md pp-md-1"></i>1st</button><button type="button" data-medal="beam" data-place="2" aria-pressed="false"><i class="pp-md pp-md-2"></i>2nd</button><button type="button" data-medal="beam" data-place="3" aria-pressed="false"><i class="pp-md pp-md-3"></i>3rd</button></div></div><div class="pp-field pp-my-cell"><span class="pp-my-mlabel">Floor</span><div class="pp-medal-pick" role="group" aria-label="Floor placement medal"><button type="button" data-medal="floor" data-place="1" aria-pressed="false"><i class="pp-md pp-md-1"></i>1st</button><button type="button" data-medal="floor" data-place="2" aria-pressed="false"><i class="pp-md pp-md-2"></i>2nd</button><button type="button" data-medal="floor" data-place="3" aria-pressed="false"><i class="pp-md pp-md-3"></i>3rd</button></div></div>
+                </div>
+              </details>
             </div>
           </section>
 
@@ -392,7 +398,10 @@
               <select id="studio-school"><option value="">Choose a school (A–Z)</option></select></label>
             <p class="pp-school-meta"><span id="school-count">61 D1 schools</span><b id="school-note">D1 Signature</b></p>
           </div>
-          <div class="pp-swatches" id="studio-themes" role="group" aria-label="Color combos"></div>
+          <p class="pp-swatch-group" id="swatch-group-school">D1 school colors</p>
+          <div class="pp-swatches" id="studio-themes" role="group" aria-label="D1 school colors"></div>
+          <p class="pp-swatch-group" id="swatch-group-solid">Solid colors</p>
+          <div class="pp-swatches pp-swatches-solid" id="studio-solids" role="group" aria-label="Solid colors"></div>
         </div>
           </section>
 
@@ -518,7 +527,7 @@
   </div>
 </div>
 
-<script src="/pro-custom-preview/score-card.js?v=20261214custom2p4" defer></script>
-<script src="/pro-custom-preview/pro.js?v=20261214custom2p4" defer></script>
+<script src="/pro-custom-preview/score-card.js?v=20261214custom4p1" defer></script>
+<script src="/pro-custom-preview/pro.js?v=20261214custom4p1" defer></script>
 </body>
 </html>
