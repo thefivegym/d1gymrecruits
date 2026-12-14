@@ -225,10 +225,10 @@
 
     var tp = topPercent(one.rank, one.total);
     var rankLabel = rankingLabel(profile), evLabel = String(one.label);
-    var starSize = 112, starGap = 18, pillH = 66, ofH = 34;
+    var starSize = 112, starGap = 18, pillH = 66;
     var labS = 50, evS = 76;
     var gap1 = 50, gap2 = 34, gap3 = 60, gap4 = 40;
-    var total = starSize + gap1 + labS * 0.74 + gap2 + evS * 0.74 + gap3 + (tp ? pillH + gap4 : 0) + ofH;
+    var total = starSize + gap1 + labS * 0.74 + gap2 + evS * 0.74 + (tp ? gap3 + pillH : 0);
     var top = y0 + 132 + (h - 132 - total) / 2;
     stars(ctx, cxm - (5 * starSize + 4 * starGap) / 2, top, starSize, starGap, one.stars);
     var ly = top + starSize + gap1 + labS * 0.74;
@@ -244,10 +244,7 @@
       ctx.font = "800 30px " + BODY;
       var tw = spacedWidth(ctx, tp.toUpperCase(), 3) + 80;
       pill(ctx, tp.toUpperCase(), cxm - tw / 2, ny, pillH, { size: 30, sp: 3, padX: 40, fill: GREEN, color: "#ffffff" });
-      ny += pillH + gap3;
     }
-    ctx.fillStyle = DEEP; ctx.font = "700 34px " + BODY; ctx.textAlign = "center";
-    ctx.fillText("of " + fmtInt(one.total) + " ranked", cxm, ny + 28);
   }
 
   function drawCard(profile, logo, mode) {
@@ -336,15 +333,28 @@
     var aaRanked = aa.rank != null;
     var rx = L + 486;
     if (aaRanked) {
-      // Left column: stars, ranking label, event (no # rank number).
-      stars(ctx, L + 44, hy + 112, 54, 9, aa.stars);
+      // Stars, ranking label, event (no # rank number, no "of N ranked"). With a Top % pill the stack stays left
+      // and the pill sits on the right, centered vertically; without one the stack is centered in the panel.
       var aaLabel = rankingLabel(profile);
+      var aaTp = topPercent(aa.rank, aa.total);
+      var starW = 5 * 54 + 4 * 9;
+      ctx.font = "800 " + fitFont(ctx, aaLabel, 800, BODY, 30, 22, 420) + "px " + BODY;
+      var labW = ctx.measureText(aaLabel).width;
+      ctx.font = "800 " + fitFont(ctx, "All-Around", 800, DISPLAY, 46, 32, 420) + "px " + DISPLAY;
+      var evW = ctx.measureText("All-Around").width;
+      var stackW = Math.max(starW, labW, evW);
+      var sx = aaTp ? L + 44 : Math.round(L + (CW - stackW) / 2);
+      stars(ctx, aaTp ? sx : Math.round(sx + (stackW - starW) / 2), hy + 112, 54, 9, aa.stars);
       ctx.fillStyle = DEEP2; ctx.textAlign = "left";
       ctx.font = "800 " + fitFont(ctx, aaLabel, 800, BODY, 30, 22, 420) + "px " + BODY;
-      ctx.fillText(aaLabel, L + 44, hy + 214);
+      ctx.fillText(aaLabel, aaTp ? sx : Math.round(sx + (stackW - labW) / 2), hy + 214);
       ctx.fillStyle = PINK;
       ctx.font = "800 " + fitFont(ctx, "All-Around", 800, DISPLAY, 46, 32, 420) + "px " + DISPLAY;
-      ctx.fillText("All-Around", L + 44, hy + 270);
+      ctx.fillText("All-Around", aaTp ? sx : Math.round(sx + (stackW - evW) / 2), hy + 270);
+      if (aaTp) {
+        // vertically centered against the stack (stars top hy+112 to event baseline hy+270)
+        pill(ctx, aaTp.toUpperCase(), rx, Math.round(hy + 191 - 28), 56, { size: 25, sp: 2.4, padX: 24, fill: GREEN, color: "#ffffff" });
+      }
     } else {
       var rankText = "Not Ranked";
       ctx.fillStyle = PINK;
@@ -354,13 +364,6 @@
       ctx.fillStyle = DEEP; ctx.font = "700 27px " + BODY; ctx.textAlign = "left";
       ctx.fillText("Complete a four-event", rx, hy + 160);
       ctx.fillText("all-around to be ranked", rx, hy + 198);
-    }
-    if (aaRanked) {
-      var tp = topPercent(aa.rank, aa.total), ty = hy + 226;
-      var tx = rx;
-      if (tp) tx += 14 + pill(ctx, tp.toUpperCase(), rx, ty, 56, { size: 25, sp: 2.4, padX: 24, fill: GREEN, color: "#ffffff" });
-      ctx.fillStyle = DEEP; ctx.font = "700 24px " + BODY; ctx.textAlign = "left";
-      ctx.fillText("of " + fmtInt(aa.total) + " ranked", tx, ty + 36);
     }
 
     // Event national rankings
@@ -396,18 +399,16 @@
       }
       ctx.textAlign = "left";
       if (has) {
-        // Stars, ranking label, event (no # rank number). Pills and "of N ranked" stay.
-        stars(ctx, x0 + 26, y0 + 80, 34, 6, ev.stars);
+        // Stars, ranking label, event (no # rank number, no "of N ranked"). Pills stay.
+        stars(ctx, x0 + 26, y0 + 88, 34, 6, ev.stars);
         var evRankLabel = rankingLabel(profile);
         ctx.fillStyle = DEEP2; ctx.textAlign = "left";
         ctx.font = "800 " + fitFont(ctx, evRankLabel, 800, BODY, 23, 17, cw - 52) + "px " + BODY;
-        ctx.fillText(evRankLabel, x0 + 26, y0 + 150);
+        ctx.fillText(evRankLabel, x0 + 26, y0 + 158);
         var evName = String(ev.label || "");
         ctx.fillStyle = DEEP;
         ctx.font = "800 " + fitFont(ctx, evName, 800, DISPLAY, 34, 24, cw - 52) + "px " + DISPLAY;
-        ctx.fillText(evName, x0 + 26, y0 + 190);
-        ctx.fillStyle = DEEP; ctx.font = "700 22px " + BODY; ctx.textAlign = "right";
-        ctx.fillText("of " + fmtInt(ev.total) + " ranked", x0 + cw - 26, y0 + ch - 16);
+        ctx.fillText(evName, x0 + 26, y0 + 198);
       } else {
         var text = ev.unknown ? "\u2014" : "NR";
         ctx.fillStyle = PINK;

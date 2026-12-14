@@ -665,16 +665,15 @@
       var has = ev.rank != null, tp = has ? topPercent(ev.rank, ev.total) : null;
       if (tp) { var pw = pillWidth(ctx, tp.toUpperCase(), 21, 1.8, 18); pill(ctx, tp.toUpperCase(), x0 + cw - 26 - pw, y0 + 24, 42, { size: 21, sp: 1.8, padX: 18, fill: P.second, color: P.onSecond }); }
       if (has) {
-        // Stars, ranking label, event (no # rank number). Pills and "of N ranked" stay.
-        drawStars(ctx, x0 + 26, y0 + 80, 34, 6, ev.stars, P);
+        // Stars, ranking label, event (no # rank number, no "of N ranked"). Pills stay.
+        drawStars(ctx, x0 + 26, y0 + 88, 34, 6, ev.stars, P);
         var evRankLabel = rankingLabel(p);
         ctx.fillStyle = P.ink2; ctx.textAlign = "left";
         ctx.font = "800 " + fitFont(ctx, evRankLabel, 800, BODY, 23, 17, cw - 52) + "px " + BODY;
-        ctx.fillText(evRankLabel, x0 + 26, y0 + 150);
+        ctx.fillText(evRankLabel, x0 + 26, y0 + 158);
         ctx.fillStyle = P.ink;
         ctx.font = "800 " + fitFont(ctx, ev.label, 800, DISPLAY, 34, 24, cw - 52) + "px " + DISPLAY;
-        ctx.fillText(ev.label, x0 + 26, y0 + 190);
-        ctx.fillStyle = P.ink; ctx.font = "700 22px " + BODY; ctx.textAlign = "right"; ctx.fillText("of " + fmtInt(ev.total) + " ranked", x0 + cw - 26, y0 + ch - 16);
+        ctx.fillText(ev.label, x0 + 26, y0 + 198);
       } else {
         var t = ev.unknown ? "\u2014" : "NR";
         ctx.fillStyle = P.accentText; ctx.textAlign = "left"; fitFont(ctx, t, 800, DISPLAY, 88, 48, cw - 52); ctx.fillText(t, x0 + 26, y0 + 134);
@@ -704,18 +703,24 @@
       ctx.fillText("Complete a four-event", rx, y + 86 + (h - 86) / 2 - 6); ctx.fillText("all-around to be ranked", rx, y + 86 + (h - 86) / 2 + 32);
       return;
     }
-    drawStars(ctx, x + 44, y + 112, 54, 9, row.stars, P);
-    var lab = rankingLabel(p);
+    // With a Top % pill the stack stays left and the pill sits on the right, centered vertically;
+    // without one the stack is centered in the panel.
+    var tp = topPercent(row.rank, row.total);
+    var lab = rankingLabel(p), starW = 5 * 54 + 4 * 9;
+    ctx.font = "800 " + fitFont(ctx, lab, 800, BODY, 30, 22, 420) + "px " + BODY;
+    var labW = ctx.measureText(lab).width;
+    ctx.font = "800 " + fitFont(ctx, "All-Around", 800, DISPLAY, 46, 32, 420) + "px " + DISPLAY;
+    var evW = ctx.measureText("All-Around").width;
+    var stackW = Math.max(starW, labW, evW);
+    var sx = tp ? x + 44 : Math.round(x + (w - stackW) / 2);
+    drawStars(ctx, tp ? sx : Math.round(sx + (stackW - starW) / 2), y + 112, 54, 9, row.stars, P);
     ctx.fillStyle = P.ink2; ctx.textAlign = "left";
     ctx.font = "800 " + fitFont(ctx, lab, 800, BODY, 30, 22, 420) + "px " + BODY;
-    ctx.fillText(lab, x + 44, y + 214);
+    ctx.fillText(lab, tp ? sx : Math.round(sx + (stackW - labW) / 2), y + 214);
     ctx.fillStyle = P.accentText;
     ctx.font = "800 " + fitFont(ctx, "All-Around", 800, DISPLAY, 46, 32, 420) + "px " + DISPLAY;
-    ctx.fillText("All-Around", x + 44, y + 270);
-    var tp = topPercent(row.rank, row.total), ty = y + 226, tx = rx;
-    if (tp) tx += 14 + pill(ctx, tp.toUpperCase(), rx, ty, 56, { size: 25, sp: 2.4, padX: 24, fill: P.second, color: P.onSecond });
-    ctx.fillStyle = P.ink; ctx.font = "700 24px " + BODY; ctx.textAlign = "left";
-    ctx.fillText("of " + fmtInt(row.total) + " ranked", tx, ty + 36);
+    ctx.fillText("All-Around", tp ? sx : Math.round(sx + (stackW - evW) / 2), y + 270);
+    if (tp) pill(ctx, tp.toUpperCase(), rx, Math.round(y + 191 - 28), 56, { size: 25, sp: 2.4, padX: 24, fill: P.second, color: P.onSecond });
   }
   // Single-event spotlight.
   function drawSingle(ctx, P, p, logo, key) {
@@ -737,7 +742,7 @@
       return;
     }
     var rankLabel = rankingLabel(p), sz = 112, sg = 18, pillH = 66, labS = 50, evS = 76;
-    var tot = sz + 50 + labS * 0.74 + 34 + evS * 0.74 + 60 + (tp ? pillH + 40 : 0) + 34, top = y0 + 132 + (h - 132 - tot) / 2;
+    var tot = sz + 50 + labS * 0.74 + 34 + evS * 0.74 + (tp ? 60 + pillH : 0), top = y0 + 132 + (h - 132 - tot) / 2;
     drawStars(ctx, cx - (5 * sz + 4 * sg) / 2, top, sz, sg, one.stars, P);
     var ly = top + sz + 50 + labS * 0.74;
     ctx.fillStyle = P.ink2; ctx.textAlign = "center";
@@ -748,8 +753,7 @@
     ctx.font = "800 " + fitFont(ctx, one.label, 800, DISPLAY, evS, 44, CW - 120) + "px " + DISPLAY;
     ctx.fillText(one.label, cx, ey);
     var ny = ey + 60;
-    if (tp) { pill(ctx, tp.toUpperCase(), cx, ny, pillH, { size: 30, sp: 3, padX: 40, fill: P.second, color: P.onSecond, align: "center" }); ny += pillH + 40; }
-    ctx.fillStyle = P.ink; ctx.font = "700 34px " + BODY; ctx.textAlign = "center"; ctx.fillText("of " + fmtInt(one.total) + " ranked", cx, ny + 28);
+    if (tp) { pill(ctx, tp.toUpperCase(), cx, ny, pillH, { size: 30, sp: 3, padX: 40, fill: P.second, color: P.onSecond, align: "center" }); }
     drawFooter(ctx, P, p, FY);
   }
   // Pro: Photo Overlay (3 Story Board layouts: Bottom Stats, Top Stats, Minimal).
