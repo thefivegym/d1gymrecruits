@@ -774,73 +774,68 @@ html.sc-modal-open { overflow: hidden; }
   .rk-table td:has(.rk-nr-info) .rk-nr { padding: 3px 6px; font-size: .7rem; }
 }
 
-/* "How we rank" pointer (Dec 14, 2026): small stacked label under the i button by the level tabs,
-   with an arrow pointing up at it. Absolutely positioned inside the 10px gap + right edge of the
-   board tabs bar, so nothing moves. Soft pulse; static when reduced motion is requested. */
-.rk-level-row { position: relative; }
-.hwr-pointer {
-  position: absolute;
-  top: calc(100% + 1px);
-  right: -7px;
-  z-index: 3;
-  box-sizing: border-box;
-  width: 19px;
-  margin: 0;
-  padding: 7px 0 3px;
-  border: 0;
-  background: transparent;
-  color: #1f5c3a;
-  font: inherit;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  -webkit-tap-highlight-color: transparent;
+/* "How we rank" button (Dec 14, 2026): small outlined pill right under the criteria line. Opens the same explainer. */
+.rk-hwr-row { margin: 10px 0 0; }
+.rk-hwr-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  box-sizing: border-box; min-height: 36px; margin: 0; padding: 6px 14px 6px 10px;
+  border: 1.5px solid var(--green); border-radius: 999px; background: #fff; color: var(--deep);
+  font: inherit; font-family: var(--display); font-size: .88rem; font-weight: 800; line-height: 1; letter-spacing: .005em;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-.hwr-pointer-arrow {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 0;
-  height: 0;
-  margin-left: -4px;
-  border-left: 4px solid transparent;
-  border-right: 4px solid transparent;
-  border-bottom: 6px solid #ff4f7b;
+.rk-hwr-btn svg { flex: none; width: 18px; height: 18px; color: var(--green); }
+.rk-hwr-btn:hover { background: #eef8f1; border-color: var(--pink); }
+.rk-hwr-btn:hover svg { color: var(--pink); }
+.rk-hwr-btn:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.rk-hwr-row + .rk-updated { margin-top: 10px; }
+
+/* Site header (Dec 14, 2026).
+   >1000px: one tidy row (logo, five pills, visitor count) in a wider header so nothing is clipped.
+   701-1000px: logo row, then the pills as an even row beneath.
+   <=700px: logo row (counter at right), then compact pink Pro Story Studio + Menu button; the Menu opens a dropdown panel. */
+.nav-mobile, .nav-panel { display: none; }
+.site-header .wrap { position: relative; max-width: 1040px; }
+.site-header .wrap .main-nav { display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: 6px; width: auto; }
+.site-header .wrap .main-nav a { flex: 0 0 auto; padding: 8px 14px; font-size: .86rem; letter-spacing: 0; text-align: center; }
+@media (min-width: 701px) and (max-width: 1000px) {
+  .site-header .wrap { grid-template-columns: minmax(0, 1fr) auto; row-gap: 10px; }
+  .site-header .wrap .view-circle { grid-column: 2; grid-row: 1; }
+  .site-header .wrap .main-nav { grid-column: 1 / -1; grid-row: 2; width: 100%; justify-content: stretch; }
+  .site-header .wrap .main-nav a { flex: 1 1 0; min-width: 0; padding: 8px 6px; font-size: .84rem; }
 }
-.hwr-pointer-text {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  box-sizing: border-box;
-  width: 100%;
-  padding: 3px 0 3px;
-  border: 1.5px solid #ff4f7b;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(255, 79, 123, .25);
-  font-family: var(--display);
-  font-size: 7px;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: .01em;
-  text-align: center;
-  animation: hwr-pointer-pulse 2.4s ease-in-out infinite;
-}
-.hwr-pointer-arrow { animation: hwr-pointer-pulse 2.4s ease-in-out infinite; }
-/* Keep the arrowhead under the middle of the i (the phone label sits slightly right of it). */
-@media (max-width: 520px) { .hwr-pointer-arrow { margin-left: -14px; } }
-@media (max-width: 360px) { .hwr-pointer-arrow { margin-left: -13px; } }
-.hwr-pointer:focus-visible { outline: none; }
-.hwr-pointer:focus-visible .hwr-pointer-text { outline: 2px solid #2e9e5b; outline-offset: 2px; }
-@keyframes hwr-pointer-pulse {
-  0%, 100% { opacity: 1; transform: translateY(0); }
-  50% { opacity: .45; transform: translateY(1px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hwr-pointer-text, .hwr-pointer-arrow { animation: none; opacity: 1; transform: none; }
-}
-@media (min-width: 521px) {
-  .hwr-pointer { width: 26px; right: -4px; }
-  .hwr-pointer-text { font-size: 9px; }
+@media (max-width: 700px) {
+  .site-header .wrap { grid-template-columns: minmax(0, 1fr) auto; row-gap: 10px; }
+  .site-header .wrap .main-nav { display: none; }
+  .site-header .wrap .view-circle { grid-column: 2; grid-row: 1; width: 28px; height: 28px; font-size: .62rem; }
+  .nav-mobile { display: flex; grid-column: 1 / -1; grid-row: 2; gap: 8px; align-items: stretch; }
+  .nav-m-pro, .nav-m-btn {
+    box-sizing: border-box; min-height: 40px; border-radius: 999px; font: inherit; font-family: var(--display);
+    font-size: .92rem; font-weight: 800; letter-spacing: 0; line-height: 1; text-decoration: none; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; -webkit-tap-highlight-color: transparent;
+  }
+  .nav-m-pro { flex: 1 1 auto; min-width: 0; padding: 0 14px; background: var(--pink); border: 1.5px solid var(--pink); color: #fff; }
+  .nav-m-pro:hover { background: #e63966; border-color: #e63966; }
+  .nav-m-btn { flex: 0 0 auto; gap: 8px; padding: 0 16px 0 13px; background: #fff; border: 1.5px solid var(--green); color: var(--deep); }
+  .nav-m-btn svg { width: 18px; height: 18px; flex: none; }
+  .nav-m-btn:hover { border-color: var(--pink); }
+  .nav-m-btn[aria-expanded="true"] { background: var(--deep); border-color: var(--deep); color: #fff; }
+  .nav-m-pro:focus-visible, .nav-m-btn:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+  .nav-panel {
+    position: absolute; z-index: 70; left: 14px; right: 14px; top: calc(100% - 2px);
+    display: block; box-sizing: border-box; padding: 6px; background: #fff;
+    border: 1.5px solid var(--line); border-radius: 16px; box-shadow: 0 14px 32px rgba(31, 92, 58, .22);
+  }
+  .nav-panel[hidden] { display: none; }
+  .nav-panel a {
+    display: flex; align-items: center; justify-content: space-between; min-height: 46px; padding: 0 14px;
+    border-radius: 11px; color: var(--deep); text-decoration: none; font-family: var(--display); font-weight: 800; font-size: 1rem;
+  }
+  .nav-panel a + a { margin-top: 2px; }
+  .nav-panel a:hover { background: #eef8f1; }
+  .nav-panel a:focus-visible { outline: 2px solid var(--pink); outline-offset: -2px; background: #eef8f1; }
+  .nav-panel a[aria-current="page"] { background: var(--deep); color: #fff; }
+  .nav-panel a[aria-current="page"]::after { content: "You are here"; font-family: "DM Sans", system-ui, sans-serif; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #fff; opacity: .85; }
+  .nav-panel a.nav-p-pro, .nav-panel a.nav-p-ad { color: var(--pink); }
+  .nav-panel a.nav-p-sep { margin-top: 6px; position: relative; }
+  .nav-panel a.nav-p-sep::before { content: ""; position: absolute; left: 14px; right: 14px; top: -4px; height: 1px; background: var(--line); }
 }

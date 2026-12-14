@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/style.css?v=20261214hwr1">
+<link rel="stylesheet" href="/style.css?v=20261214nav1">
 <style>
 .tm-toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding: 0; list-style: none; }
 .tm-toc a { display: inline-block; padding: 7px 13px; border-radius: 999px; border: 1.5px solid var(--green); background: #fff; color: var(--deep); font-weight: 700; font-size: .84rem; text-decoration: none; }
@@ -55,6 +55,18 @@
       <a href="/college-camps/">College Camps</a>
       <a href="/college-tickets/">College Tickets</a>
       <a class="nav-pro" href="/pro/">Pro Story Studio</a>
+    </nav>
+    <div class="nav-mobile">
+      <a class="nav-m-pro" href="/pro/">Pro Story Studio</a>
+      <button type="button" class="nav-m-btn" id="nav-menu-btn" aria-expanded="false" aria-controls="nav-menu-panel"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Menu</button>
+    </div>
+    <nav class="nav-panel" id="nav-menu-panel" aria-label="Menu" hidden>
+      <a href="/">Recruit Rankings</a>
+      <a href="/college-camps/">College Camps</a>
+      <a href="/college-tickets/">College Tickets</a>
+      <a href="/?info=1">How We Rank</a>
+      <a class="nav-p-pro nav-p-sep" href="/pro/">Pro Story Studio</a>
+      <a class="nav-p-ad" href="/?advertise=1" data-ad-advertise>Advertise Here</a>
     </nav>
     <span class="view-circle" id="view-circle" role="status" hidden></span>
   </div>
@@ -201,5 +213,6 @@
   </div>
 </footer>
 <script src="/views.js?v=20261211nocount" defer></script>
+<script src="/nav.js?v=20261214nav1" defer></script>
 </body>
 </html>
