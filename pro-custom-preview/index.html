@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/fonts/body-var.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/pro-custom-preview/pro.css?v=20261214custom4p1">
+<link rel="stylesheet" href="/pro-custom-preview/pro.css?v=20261214one1p">
 </head>
 <body>
 <header class="pp-header">
@@ -172,7 +172,17 @@
         <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="master-custom-btn">Custom Gymnast Sample</button>
       </div>
             <div class="pp-ctl">
-          <p class="pp-ctl-label">Card type</p>
+          <p class="pp-ctl-label">Start from her photo</p>
+          <p class="pp-hint">Every card starts as just her photo with the D1 Gym Recruits logo and footer. Add what you want in Add-ons, or tap a quick start.</p>
+          <div class="pp-pills pp-pills-sm pp-presets" id="studio-presets" role="group" aria-label="Quick start">
+            <button type="button" data-preset="plain" aria-pressed="false">Just her photo</button>
+            <button type="button" data-preset="overlay" aria-pressed="false">Photo Overlay</button>
+            <button type="button" data-preset="meet" aria-pressed="false">Meet Scores</button>
+            <button type="button" data-preset="score" aria-pressed="false">Photo + Score</button>
+            <button type="button" data-preset="stats" aria-pressed="false">Star Card</button>
+            <button type="button" data-preset="commit" aria-pressed="false">Committed / Signed</button>
+          </div>
+          <p class="pp-hint pp-preset-hint">Quick starts only switch add-ons on. You can change any of them after.</p>
           <div class="pp-pills" id="studio-type">
             <button type="button" data-type="photo" aria-pressed="true">Photo Overlay <b>PRO</b></button>
             <button type="button" data-type="full" aria-pressed="false">Full Card</button>
@@ -216,6 +226,26 @@
           </section>
 
           <!-- 2 PHOTO -->
+          <section class="ps-step" data-step="addons" hidden>
+            <div class="pp-ctl">
+              <p class="pp-ctl-label">Add to her card</p>
+              <p class="pp-hint">Tap to add or remove. Everything is optional.</p>
+              <div class="pp-addons" id="addons">
+                <label class="pp-addon"><input type="checkbox" data-add="name"><span><b>Her name</b><small id="addon-name-sub"></small></span></label>
+                <label class="pp-addon" id="addon-level-row"><input type="checkbox" data-add="level"><span><b>Her level</b><small id="addon-level-sub"></small></span></label>
+                <div class="pp-addon"><label><input type="checkbox" data-add="scores"><span><b>Meet scores</b><small>All-Around adds itself up · optional medal on each score</small></span></label><button type="button" class="pp-addon-go" id="addon-scores-edit" data-go="myscores">Edit scores ›</button></div>
+                <label class="pp-addon"><input type="checkbox" data-add="top100"><span><b>Top 100 badge</b><small>Your own claim, for example from another ranking</small></span></label>
+                <div class="pp-addon"><span><b>Medals &amp; stickers</b><small>1st, 2nd, 3rd Place medals, Personal Best and more</small></span><button type="button" class="pp-addon-go" data-go="stickers">Open ›</button></div>
+                <div class="pp-addon"><span><b>Your own text</b><small>Add words anywhere on the card</small></span><button type="button" class="pp-addon-go" data-go="text">Open ›</button></div>
+                <div id="addons-ranked">
+                  <p class="pp-addon-group">From the D1 Gym Recruits rankings</p>
+                  <label class="pp-addon"><input type="checkbox" data-add="stars"><span><b>Her star ratings</b><small>All-Around and event stars</small></span></label>
+                  <div class="pp-addon" id="addon-crest-row"><label><input type="checkbox" data-add="crest"><span><b>Committed / Signed crest</b><small id="addon-crest-sub"></small></span></label><button type="button" class="pp-addon-go" id="addon-crest-edit" data-go="crest">School ›</button></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
           <section class="ps-step" data-step="photo" hidden>
             <div class="pp-ctl" id="ctl-photo">
           <p class="pp-ctl-label">Her photo</p>
@@ -527,7 +557,7 @@
   </div>
 </div>
 
-<script src="/pro-custom-preview/score-card.js?v=20261214custom4p1" defer></script>
-<script src="/pro-custom-preview/pro.js?v=20261214custom4p1" defer></script>
+<script src="/pro-custom-preview/score-card.js?v=20261214one1p" defer></script>
+<script src="/pro-custom-preview/pro.js?v=20261214one1p" defer></script>
 </body>
 </html>

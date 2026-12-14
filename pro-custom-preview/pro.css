@@ -671,6 +671,24 @@ body.ps-mode .ps-home { display: none; }
 #studio-save.is-camera-roll { padding-left: 8px; padding-right: 8px; font-size: .84rem; white-space: nowrap; }
 @media (max-width: 345px) { #studio-save.is-camera-roll { font-size: .76rem; padding-left: 4px; padding-right: 4px; } }
 
+/* ONE PRO flow (preview): quick starts + add-ons list */
+.pp-presets button[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#fff}
+.pp-preset-hint{margin-top:6px}
+.pp-addons{display:grid;gap:8px}
+.pp-addon{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border:2px solid #d8efe1;border-radius:16px;background:#fff;cursor:pointer}
+.pp-addon[hidden]{display:none}
+.pp-addon > label{display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;min-height:44px}
+.pp-addon > span{flex:1}
+.pp-addon input[type=checkbox]{width:26px;height:26px;flex:none;accent-color:#2e9e5b}
+.pp-addon b{display:block;color:var(--deep);font-size:.95rem}
+.pp-addon small{display:block;color:#4f7a62;font-size:.76rem;font-weight:600;margin-top:2px}
+.pp-addon:has(input:checked){border-color:var(--green);background:#f3fbf6}
+.pp-addon-go{flex:none;min-height:44px;padding:0 12px;border:2px solid var(--pink);border-radius:999px;background:#fff;color:var(--pink);font-weight:800;font-size:.78rem;cursor:pointer}
+.pp-addon-go[hidden]{display:none}
+.pp-addon-group{margin:10px 0 2px;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--pink)}
+#addons-ranked{display:grid;gap:8px}
+#addons-ranked[hidden]{display:none}
+
 /* PREVIEW ONLY: test banner */
 .pp-preview-bar { background: #1f5c3a; color: #fff; text-align: center; font-size: .68rem; line-height: 1.2; padding: 4px 8px; letter-spacing: .02em; }
 .pp-preview-bar b { background: #ff4f7b; color: #fff; border-radius: 999px; padding: 1px 7px; margin-right: 4px; letter-spacing: .08em; }
