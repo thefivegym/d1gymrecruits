@@ -910,3 +910,7 @@ html.sc-modal-open { overflow: hidden; }
 .sc-pro > .sc-pro-cta { margin-top: 8px; padding-top: 10px; padding-bottom: 10px; }
 @media (max-width: 699px) { .sc-img { max-height: min(40dvh, 520px); } }
 @media (max-height: 700px) and (max-width: 699px) { .sc-img { max-height: min(34dvh, 400px); } }
+
+/* Level 8 has no committed/signed marks: hide the C/S legend while the Level 8 tab is open (Dec 14, 2026). */
+body.rk-level8 .rk-cs-key,
+body.rk-level8 .rk-cs { display: none; }

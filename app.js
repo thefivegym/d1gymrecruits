@@ -210,6 +210,7 @@
   };
 
   function statusBadge(cs) {
+    if (level === "8") return null; // Level 8 has no C/S marks (Dec 14, 2026)
     if (cs !== "C" && cs !== "S") return null;
     var badge = document.createElement("span");
     badge.className = "rk-cs rk-cs-" + cs.toLowerCase();

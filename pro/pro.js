@@ -2029,6 +2029,13 @@
       return;
     }
     var p = BY_ID[s.athlete_id] || findMovedUp(s.athlete_name, levelKeyFromLabel(s.athlete_level)) || findByName(s.athlete_name);
+    // Moved up a level: tell the API, which carries free PRO over to her new-level athlete id (Dec 14, 2026).
+    if (p && !BY_ID[s.athlete_id] && p.name === s.athlete_name && isMoveUp(p.level, levelKeyFromLabel(s.athlete_level)) && p.level !== levelKeyFromLabel(s.athlete_level) && !s._carryTried) {
+      s._carryTried = true;
+      api("POST", "/pro/check-athlete", { athlete_id: p.id, athlete_name: p.name, athlete_level: levelOf(p).label }).then(function (res) {
+        if (res.ok && res.data && res.data.moved_up) { s.athlete_id = res.data.athlete_id; s.athlete_level = res.data.athlete_level; }
+      });
+    }
     $("studio-lockbadge").innerHTML = isFree(s)
       ? "<b>Free PRO for " + esc(s.athlete_name || "your gymnast") + (s.athlete_level ? " (" + esc(s.athlete_level) + ")" : "") + "</b> · " + esc(freeCodeName(s)) + " · free forever, locked to your gymnast"
       : "<b>Pro unlocked for " + esc(s.athlete_name || "your gymnast") + (s.athlete_level ? " (" + esc(s.athlete_level) + ")" : "") + "</b> · 1-athlete lock active";
