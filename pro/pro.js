@@ -1805,6 +1805,7 @@
   function renderAccount() {
     var me = acct.me;
     $("pp-loading").hidden = true;
+    $("hdr-logout").hidden = !(me && me.authenticated);
     if (!me || !me.authenticated) { $("acct-bar").hidden = true; showPanel("signin"); return; }
     $("acct-bar").hidden = false; $("acct-email").textContent = me.user.email;
     var s = me.subscription || {};
@@ -1856,13 +1857,15 @@
         refreshMe().then(function () { toast("Signed in"); });
       });
     });
-    $("acct-signout").addEventListener("click", function () {
-      var btn = this; busy(btn, true, "Signing out…");
+    function doSignOut(btn) {
+      busy(btn, true, "Signing out…");
       api("POST", "/auth/logout", {}).then(function () {
         busy(btn, false); setToken(""); acct.me = null; acct.studioReady = false; state.studio.id = null; flash("");
         renderAccount(); toast("Signed out");
       });
-    });
+    }
+    $("acct-signout").addEventListener("click", function () { doSignOut(this); });
+    $("hdr-logout").addEventListener("click", function () { doSignOut(this); }); // always-visible Log Out in the header (studio mode hides the account bar)
   }
 
   // Subscribe

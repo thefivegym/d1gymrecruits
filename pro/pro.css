@@ -615,3 +615,12 @@ body.ps-mode .pp-drag-hint { max-width: 92%; white-space: nowrap; overflow: hidd
 body.ps-mode .ps-app { align-items: stretch; }
 body.ps-mode .ps-pv .pp-preview { position: relative; top: auto; }
 body.ps-mode .ps-home { display: none; }
+
+/* Always-visible Log Out pill in the header (also in studio mode, where the account bar is tucked away) */
+.pp-logout-pill { border: 2px solid var(--pink); background: #fff; color: var(--pink); border-radius: 999px; padding: 0 12px; min-height: 44px; font-weight: 800; font-size: .78rem; cursor: pointer; line-height: 1; white-space: nowrap; }
+.pp-logout-pill[hidden] { display: none; }
+.pp-logout-pill:hover { background: #fff5f8; }
+.pp-logout-pill:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+@media (max-width: 440px) { .pp-logout-pill { padding: 0 9px; font-size: .68rem; } }
+@media (max-width: 340px) { .pp-logout-pill { padding: 0 7px; font-size: .62rem; } }
+@media (max-width: 345px) { body.ps-mode .pp-brand-name { font-size: .74rem; } body.ps-mode .pp-brand-name small { display: none; } body.ps-mode .pp-brand img { width: 28px; height: 28px; } body.ps-mode .pp-header-right { gap: 3px; } body.ps-mode .pp-howto-pill { width: 40px; height: 40px; min-height: 40px; } }
