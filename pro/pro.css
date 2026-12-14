@@ -624,3 +624,17 @@ body.ps-mode .ps-home { display: none; }
 @media (max-width: 440px) { .pp-logout-pill { padding: 0 9px; font-size: .68rem; } }
 @media (max-width: 340px) { .pp-logout-pill { padding: 0 7px; font-size: .62rem; } }
 @media (max-width: 345px) { body.ps-mode .pp-brand-name { font-size: .74rem; } body.ps-mode .pp-brand-name small { display: none; } body.ps-mode .pp-brand img { width: 28px; height: 28px; } body.ps-mode .pp-header-right { gap: 3px; } body.ps-mode .pp-howto-pill { width: 40px; height: 40px; min-height: 40px; } }
+
+/* Narrow phones: the header "How to use app" pill collapses to the i circle outside studio mode too (as it already does in the studio),
+   so it never covers the brand, signed out or signed in with the Log Out pill showing. The in-page "How to use app" button keeps its label. */
+@media (max-width: 559px) {
+  .pp-header .pp-howto-pill { padding: 0; width: 44px; height: 44px; min-height: 44px; justify-content: center; gap: 0; }
+  .pp-header .pp-howto-pill .pp-howto-txt { display: none; }
+  .pp-header .pp-howto-pill .pp-info-i { width: 28px; height: 28px; font-size: 1rem; }
+}
+/* Very narrow phones, signed in but not in the studio (Log Out pill showing): shrink the brand so it clears the i circle */
+@media (max-width: 370px) {
+  body:not(.ps-mode):has(#hdr-logout:not([hidden])) .pp-header .pp-brand-name { font-size: .7rem; }
+  body:not(.ps-mode):has(#hdr-logout:not([hidden])) .pp-header .pp-brand-name small { display: none; }
+  body:not(.ps-mode):has(#hdr-logout:not([hidden])) .pp-header .pp-brand img { width: 28px; height: 28px; }
+}
