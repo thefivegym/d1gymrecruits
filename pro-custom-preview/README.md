@@ -8,4 +8,3 @@ Differences from the eventual live version (all marked PREVIEW ONLY in pro.js / 
 - API base points at the test Worker; sign-in shows the 6-digit code on screen instead of emailing it.
 - Checkout is off (message explains); use the codes MYSTORY100 / FIRST100 to try PRO.
 - TEST PREVIEW banner, noindex, and a "Reset test account" button.
-- Photo + Score uses the newest score-card design from /pro-score-preview/ (score over photo, font + opacity, tighter name-to-score gap, bigger meet/date text; origin 9170879).

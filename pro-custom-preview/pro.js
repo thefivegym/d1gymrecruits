@@ -1722,6 +1722,7 @@
   function liveSteps() { return STEPS.filter(function (x) { return stepOn(x.k); }); }
   function navSync(list) {
     list = list || liveSteps(); var keys = list.map(function (x) { return x.k; }), i = keys.indexOf(stepKey);
+    if (i < 0) { stepKey = "card"; goStep("card"); return; } // the current step is gone (e.g. signed back in as another kind of gymnast)
     $("ps-title").textContent = (i + 1) + " \u00b7 " + list[i].n;
     $("ps-back").disabled = i <= 0; $("ps-next").disabled = i >= list.length - 1;
     $("ps-next").textContent = keys[i + 1] === "save" ? "Save \u203a" : "Next \u203a";
