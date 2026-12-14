@@ -501,7 +501,7 @@
   function drawPhoto(ctx, img, s, t, mode) {
     var iw = imgW(img), ih = imgH(img), sc = Math.max(W / iw, H / ih) * (s.zoom / 100);
     var dw = iw * sc, dh = ih * sc;
-    var px = (W - dw) * (s.posx / 100), py = (H - dh) * (s.posy / 100);
+    var px = photoLeft(s, dw), py = photoTop(s, dh);
     if (img.__soft || px > 0.5 || py > 0.5 || px + dw < W - 0.5 || py + dh < H - 0.5) drawPhotoBackdrop(ctx, t);
     drawFeathered(ctx, img, px, py, dw, dh, W, H, Math.min(dw, dh) * 0.16);
     var o = t.overlay.join(",");
@@ -1009,51 +1009,19 @@
   function crestYearOn(s) { return !!String(s.classYear == null ? "2028" : s.classYear).trim(); }
   function crestOffB(s) { return crestYearOn(s) ? 380 : 346; }
   var CREST_MIN = 0.55, CREST_MAX = 1.65;
-  function crestScaleMax(s) { return (s.crestStyle === "bar" && s.type === "photo") ? BAR_MAXK : CREST_MAX; }
+  function crestScaleMax(s) { return CREST_MAX; }
   function crestScaleOf(s) { var v = Number(s.crestScale); if (!(v > 0)) v = CREST_SIZES[s.crestSize] || 1; return Math.min(crestScaleMax(s), Math.max(CREST_MIN, v)); }
   function clampBox(x, y, w, h) { return { x: Math.min(1024 - w, Math.max(56, x)), y: Math.min(1760 - h, Math.max(120, y)) }; }
+  // Crest lock (Dec 14, 2026): the Committed / Signed crest is always the shield Badge, fixed in the top-right spot of the
+  // Bottom Stats photo layout (right edge of the ribbon at x = 1016, shield top at y = 440). Same spot for every Story layout
+  // and for Full Card / Single Event. Saved bar style, Left position or a dragged spot (crestAt) are ignored.
+  var CREST_LOCK = { right: 1016, top: 440 };
   function crestPlacement(ctx, t, p, s) {
-    var side = s.crestPos === "right" ? "right" : "left", f = crestScaleOf(s), k, x, y, pl, bar = s.crestStyle === "bar";
-    if (bar) {
-      if (s.type === "photo") {
-        k = Math.min(BAR_MAXK, f); var bw = BAR_W * k, bh = BAR_H * k;
-        x = (W - bw) / 2 + (side === "right" ? 1 : -1) * Math.max(0, (968 - bw) / 2 - 8);
-        y = s.layout === "top" ? 1562 - 34 - bh : photoStatsTop - 30 - bh;
-        if (s.layout === "top") y = Math.max(y, topStatsEnd + 30);
-      } else {
-        // Full Card / Single Event: tucked into the open band above the logo row.
-        k = 0.52 * f; var bw2 = BAR_W * k;
-        x = side === "right" ? 1004 - bw2 : 76; y = 104;
-      }
-      pl = { x: x, y: y, scale: k, bar: true, w: BAR_W * k, h: BAR_H * k, ox: 0, oy: 0 };
-    } else {
-      if (s.type === "photo") {
-        k = f;
-        x = side === "left" ? 64 + CREST_TAIL * k : 1016 - (CREST_W + CREST_TAIL) * k;
-        if (s.layout === "top") { y = 1534 - crestOffB(s) * k; y = Math.max(y, topStatsEnd + 26 + 6 * k); } else y = 440;
-        pl = { x: x, y: y, scale: k };
-      } else {
-        // Full Card / Single Event: no photo, so the crest sits in the open top-right area beside the header,
-        // or (Position = Left) in the open area to the right of her name. Scaled down to fit.
-        k = 0.64 * f; var outerR = W - 70; // keep ribbon tail inside the inner frame (x <= 1024)
-        var xr = outerR - (CREST_W + CREST_TAIL) * k;
-        if (side === "right") pl = { x: xr, y: 76, scale: k };
-        else {
-          var nm = String(p.name || "").trim();
-          ctx.save(); fitFont(ctx, nm, 800, DISPLAY, 108, 66, 928); var nw = ctx.measureText(nm).width; ctx.restore();
-          var twoLine = nw > 928, nameRight = 76 + Math.min(nw, 928);
-          var k2 = 0.5 * f, xl = outerR - (CREST_W + CREST_TAIL) * k2;
-          if (twoLine || xl < nameRight + 22) pl = { x: xr, y: 76, scale: k }; else pl = { x: xl, y: 428, scale: k2 };
-        }
-      }
-      // bounding box relative to the shield top-left: ribbon tails reach CREST_TAIL past each side
-      pl.w = (CREST_W + 2 * CREST_TAIL) * pl.scale; pl.h = (crestOffB(s) + 6) * pl.scale; pl.ox = -CREST_TAIL * pl.scale; pl.oy = -6 * pl.scale;
-    }
+    var k = crestScaleOf(s);
+    var pl = { x: CREST_LOCK.right - (CREST_W + CREST_TAIL) * k, y: CREST_LOCK.top, scale: k };
+    pl.w = (CREST_W + 2 * CREST_TAIL) * k; pl.h = (crestOffB(s) + 6) * k; pl.ox = -CREST_TAIL * k; pl.oy = -6 * k;
     var bx = pl.x + pl.ox, by = pl.y + pl.oy;
-    if (s.crestAt) { bx = s.crestAt.x - pl.w / 2; by = s.crestAt.y - pl.h / 2; } // dragged: stored as the box center, so resizing keeps it in place
-    var c = clampBox(bx, by, pl.w, pl.h);
-    pl.x = c.x - pl.ox; pl.y = c.y - pl.oy;
-    pl.box = { l: c.x, t: c.y, r: c.x + pl.w, b: c.y + pl.h };
+    pl.box = { l: bx, t: by, r: bx + pl.w, b: by + pl.h };
     return pl;
   }
   function drawCrestAddon(ctx, t, p, s) {
@@ -1062,7 +1030,6 @@
     var pl = crestPlacement(ctx, t, p, s);
     var classInk = null;
     crestBox = pl.box;
-    if (pl.bar) { drawCommitBar(ctx, t, { status: s.crest === "S" ? "S" : "C", college: crestCollege(s), classYear: s.classYear, x: pl.x, y: pl.y, scale: pl.scale }); return; }
     if (s.type !== "photo" && t.light && !(pl.y < 400)) classInk = t.key === "d1" ? "#1f5c3a" : t.ink;
     drawCommitCrest(ctx, t, { status: s.crest === "S" ? "S" : "C", college: crestCollege(s), classYear: s.classYear, x: pl.x, y: pl.y, scale: pl.scale, classInk: classInk });
   }
@@ -1076,7 +1043,7 @@
   function drawScorePhoto(ctx, t) {
     var img = currentPhoto(), s = state.studio; if (!img) return false;
     var iw = imgW(img), ih = imgH(img), sc = Math.max(W / iw, H / ih) * (s.zoom / 100), dw = iw * sc, dh = ih * sc;
-    var px = (W - dw) * (s.posx / 100), py = (H - dh) * (s.posy / 100);
+    var px = photoLeft(s, dw), py = photoTop(s, dh);
     if (img.__soft || px > 0.5 || py > 0.5 || px + dw < W - 0.5 || py + dh < H - 0.5) drawPhotoBackdrop(ctx, t);
     ctx.drawImage(img, px, py, dw, dh); return true;
   }
@@ -1102,6 +1069,7 @@
   // Invisible drag handle laid over the crest (hit area = crest box + 24px touch padding). The dashed ring is DOM-only, so exported PNGs stay clean.
   function updateCrestHandle() {
     var h = $("crest-handle"); if (!h) return;
+    h.hidden = true; return; // crest is locked in place: no drag handle
     var b = crestBox; if (!b) { h.hidden = true; return; }
     var pad = 24, l = Math.max(0, b.l - pad), tp = Math.max(0, b.t - pad), r = Math.min(W, b.r + pad), bt = Math.min(H, b.b + pad);
     h.hidden = false;
@@ -1195,41 +1163,43 @@
     var z = state.studio.zoom / 100, iw = imgW(img), ih = imgH(img), cover = Math.max(W / iw, H / ih) * z;
     return { dw: iw * cover, dh: ih * cover };
   }
+  // Photo position: s.ox / s.oy are pixel offsets from the centered position, so the photo can move even when it is exactly
+  // card-sized. Legacy posx / posy (percent of the overflow) are still read for older in-memory state.
+  function photoLeft(s, dw) { var ox = s.ox != null ? s.ox : (Math.abs(W - dw) > 0.5 ? (W - dw) * (s.posx / 100 - 0.5) : 0); return (W - dw) / 2 + ox; }
+  function photoTop(s, dh) { var oy = s.oy != null ? s.oy : (Math.abs(H - dh) > 0.5 ? (H - dh) * (s.posy / 100 - 0.5) : 0); return (H - dh) / 2 + oy; }
+  // Free range (Dec 14, 2026): the photo may be dragged / pinched so far in any direction that only PHOTO_KEEP px of it stays
+  // on the card, so the athlete can be moved clear of the stats in every layout. Exposed areas show the theme backdrop.
+  var PHOTO_KEEP = 170;
   function clampFrame() {
     var s = state.studio, img = currentPhoto();
     s.zoom = Math.min(300, Math.max(50, s.zoom));
-    if (!img) { s.posx = 50; s.posy = 50; return; }
-    var d = photoDims(img);
-    // Photo larger than the card: keep it covering (no blank edges). Photo smaller than the card
-    // (zoom below 100%): keep it fully on the card, free to move anywhere inside it.
-    if (Math.abs(d.dw - W) > 0.5) s.posx = Math.min(100, Math.max(0, s.posx)); else s.posx = 50;
-    if (Math.abs(d.dh - H) > 0.5) s.posy = Math.min(100, Math.max(0, s.posy)); else s.posy = 50;
+    if (!img) { s.ox = 0; s.oy = 0; s.posx = 50; s.posy = 50; return; }
+    var d = photoDims(img), px = photoLeft(s, d.dw), py = photoTop(s, d.dh);
+    var kx = Math.min(PHOTO_KEEP, d.dw), ky = Math.min(PHOTO_KEEP, d.dh);
+    px = Math.min(W - kx, Math.max(kx - d.dw, px)); py = Math.min(H - ky, Math.max(ky - d.dh, py));
+    s.ox = px - (W - d.dw) / 2; s.oy = py - (H - d.dh) / 2;
   }
   function panBy(dxCss, dyCss) {
     var img = currentPhoto(), s = state.studio; if (!img) return;
     var k = W / $("studio-stage").getBoundingClientRect().width, d = photoDims(img);
-    var x = (W - d.dw) * s.posx / 100 + dxCss * k, y = (H - d.dh) * s.posy / 100 + dyCss * k;
-    if (Math.abs(W - d.dw) > 0.5) s.posx = x / (W - d.dw) * 100;
-    if (Math.abs(H - d.dh) > 0.5) s.posy = y / (H - d.dh) * 100;
+    s.ox = photoLeft(s, d.dw) + dxCss * k - (W - d.dw) / 2; s.oy = photoTop(s, d.dh) + dyCss * k - (H - d.dh) / 2;
     clampFrame(); syncZoomUi();
   }
   // Zoom to a new percentage while keeping the photo point under (fx, fy) (canvas px) fixed.
   function zoomAround(fx, fy, newZoom, fx2, fy2) {
     var img = currentPhoto(), s = state.studio; if (!img) return;
-    var d0 = photoDims(img), x0 = (W - d0.dw) * s.posx / 100, y0 = (H - d0.dh) * s.posy / 100;
+    var d0 = photoDims(img), x0 = photoLeft(s, d0.dw), y0 = photoTop(s, d0.dh);
     var u = (fx - x0) / d0.dw, v = (fy - y0) / d0.dh;
     s.zoom = Math.min(300, Math.max(50, newZoom));
     var d1 = photoDims(img), tx = fx2 == null ? fx : fx2, ty = fy2 == null ? fy : fy2;
-    var x1 = tx - u * d1.dw, y1 = ty - v * d1.dh;
-    if (Math.abs(W - d1.dw) > 0.5) s.posx = x1 / (W - d1.dw) * 100;
-    if (Math.abs(H - d1.dh) > 0.5) s.posy = y1 / (H - d1.dh) * 100;
+    s.ox = (tx - u * d1.dw) - (W - d1.dw) / 2; s.oy = (ty - v * d1.dh) - (H - d1.dh) / 2;
     clampFrame(); syncZoomUi();
   }
   function syncZoomUi() {
     var z = Math.round(state.studio.zoom);
     $("photo-zoom").value = z; $("zoom-out").textContent = z + "%"; $("frame-vals").textContent = "Zoom " + z + "%";
   }
-  function resetPhotoFrame() { state.studio.zoom = 100; state.studio.posx = 50; state.studio.posy = 50; }
+  function resetPhotoFrame() { state.studio.zoom = 100; state.studio.posx = 50; state.studio.posy = 50; state.studio.ox = 0; state.studio.oy = 0; }
   function resetAndRender() { var had = !!(assets.cropped && assets.cropFor === sourcePhoto()); assets.cropped = null; assets.cropFor = null; assets.cropState = null; resetPhotoFrame(); renderStudioControls(); scheduleRender(); toast(had ? "Photo reset to the original" : "Photo reset"); }
   function fadeHint() { var h = $("drag-hint"); clearTimeout(hintTimer); hintTimer = setTimeout(function () { h.classList.add("is-faded"); }, 2600); }
   function setGestureActive(on) {
@@ -1285,6 +1255,7 @@
     function cssK() { return W / stage.getBoundingClientRect().width; }
     function toCanvas(x, y) { var r = stage.getBoundingClientRect(), k = W / r.width; return { x: (x - r.left) * k, y: (y - r.top) * k }; }
     function nearCrest(cur) {
+      return false; // crest is locked: touches on it move the photo
       if (!crestBox || handle.hidden) return false;
       var p = toCanvas(cur.x, cur.y), pad = 90;
       return p.x >= crestBox.l - pad && p.x <= crestBox.r + pad && p.y >= crestBox.t - pad && p.y <= crestBox.b + pad;
@@ -1549,7 +1520,7 @@
       var p = BY_ID[state.studio.id]; if (p) D1Score.setAthlete(p.name, levelOf(p).label);
     }
     stepsReady = true; goStep("card"); initViewport();
-    window.__ppSteps = { go: goStep, key: function () { return stepKey; }, list: function () { return liveSteps().map(function (x) { return x.k; }); }, exportCanvas: exportCanvas, state: state };
+    window.__ppSteps = { crestBox: function () { return crestBox; }, go: goStep, key: function () { return stepKey; }, list: function () { return liveSteps().map(function (x) { return x.k; }); }, exportCanvas: exportCanvas, state: state };
   }
   // Studio mode: fixed full-height app while the unlocked studio is on screen; billing + account move into the Save step.
   function layoutSync() {
@@ -1622,12 +1593,10 @@
     if (document.activeElement !== cc && cc.value !== shown) cc.value = shown;
     var ccl = $("commit-college"); if (document.activeElement !== ccl && ccl.value !== s.college) ccl.value = s.college;
     $("crest-class").value = s.classYear; $("commit-class").value = s.classYear;
-    document.querySelectorAll("#crest-pos button[data-pos]").forEach(function (b) { var d = b.getAttribute("data-pos"); b.setAttribute("aria-selected", d !== "reset" && !s.crestAt && d === (s.crestPos || "left") ? "true" : "false"); });
     var csc = crestScaleOf(s);
     document.querySelectorAll("#crest-size button").forEach(function (b) { b.setAttribute("aria-selected", Math.abs(Math.min(crestScaleMax(s), CREST_SIZES[b.getAttribute("data-size")]) - csc) < 0.006 ? "true" : "false"); });
-    document.querySelectorAll("#crest-style button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-style") === (s.crestStyle || "badge") ? "true" : "false"); });
     $("crest-size-val").textContent = Math.round(csc * 100) + "%";
-    $("crest-hint").textContent = "Drag the " + (s.crestStyle === "bar" ? "bar" : "badge") + " anywhere on the card and pinch it to resize (on a computer, scroll over it or drag its corner dot). Small / Medium / Large snap to presets; Reset restores the spot and size.";
+    $("crest-hint").textContent = "The crest always sits in the top-right of the card. Pick Small, Medium or Large to change its size.";
     document.querySelectorAll("#commit-status button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-status") === s.status ? "true" : "false"); });
     var usesPhoto = s.type === "photo" || s.type === "score" || (s.type === "commit" && s.commitPhoto), photo = currentPhoto();
     $("ctl-photo").hidden = !usesPhoto;
@@ -1641,8 +1610,7 @@
     setGestureActive(active);
     var crestOn = !!(s.crest && s.crest !== "off" && s.type !== "commit" && s.type !== "score"), tip = $("frame-tip");
     tip.hidden = !(active || crestOn);
-    var gname = s.crestStyle === "bar" ? "bar" : "crest";
-    tip.textContent = active && crestOn ? "Drag or pinch photo \u00b7 Drag or pinch " + gname : active ? "Drag the photo to move it \u00b7 pinch or scroll to zoom" : "Drag or pinch the " + gname + " to move and resize it";
+    tip.textContent = "Drag the photo to move it \u00b7 pinch or scroll to zoom";
     document.querySelectorAll("#studio-themes .pp-swatch").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-theme") === s.theme ? "true" : "false"); });
     var sel2 = $("studio-school"); if (sel2 && sel2.value !== (s.school || "")) sel2.value = s.school || "";
     var t2 = THEME_BY_KEY[s.theme];
@@ -1677,9 +1645,6 @@
     document.querySelectorAll("#crest-size button").forEach(function (b) {
       b.addEventListener("click", function () { var s = state.studio; s.crestSize = b.getAttribute("data-size"); s.crestScale = Math.min(crestScaleMax(s), CREST_SIZES[s.crestSize] || 1); renderStudioControls(); scheduleRender(); });
     });
-    document.querySelectorAll("#crest-style button").forEach(function (b) {
-      b.addEventListener("click", function () { var s = state.studio; s.crestStyle = b.getAttribute("data-style"); s.crestAt = null; s.crestScale = crestScaleOf(s); renderStudioControls(); scheduleRender(); });
-    });
     document.querySelectorAll("#commit-status button").forEach(function (b) {
       b.addEventListener("click", function () { state.studio.status = b.getAttribute("data-status"); renderStudioControls(); scheduleRender(); });
     });
@@ -1690,9 +1655,6 @@
     });
     $("crest-college").addEventListener("input", function () { state.studio.college = this.value; state.studio.collegeCustom = true; renderStudioControls(); scheduleRender(); });
     $("crest-class").addEventListener("change", function () { state.studio.classYear = this.value; renderStudioControls(); scheduleRender(); });
-    document.querySelectorAll("#crest-pos button").forEach(function (b) {
-      b.addEventListener("click", function () { var d = b.getAttribute("data-pos"); if (d !== "reset") state.studio.crestPos = d; else { state.studio.crestScale = 1; state.studio.crestSize = "m"; } state.studio.crestAt = null; renderStudioControls(); scheduleRender(); });
-    });
     $("commit-photo").addEventListener("change", function () { state.studio.commitPhoto = this.checked; renderStudioControls(); scheduleRender(); });
     $("photo-sample").addEventListener("change", function () { state.studio.sample = this.checked; renderStudioControls(); scheduleRender(); });
     $("photo-upload").addEventListener("change", function () {
