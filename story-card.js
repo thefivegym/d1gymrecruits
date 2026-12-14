@@ -117,11 +117,13 @@
     ctx.font = "800 " + opts.size + "px " + BODY;
     var tw = spacedWidth(ctx, text, opts.sp);
     var w = Math.round(tw + opts.padX * 2);
+    if (opts.align === "center") x = Math.round(x - w / 2);
     rrect(ctx, x, y, w, h, h / 2);
     ctx.fillStyle = opts.fill; ctx.fill();
     if (opts.stroke) { ctx.lineWidth = opts.lw || 3; ctx.strokeStyle = opts.stroke; ctx.stroke(); }
     ctx.fillStyle = opts.color;
     ctx.textBaseline = "alphabetic";
+    if (opts.align === "center") { spaced(ctx, text, x + w / 2, y + h / 2 + opts.size * 0.35, opts.sp, "center"); return w; }
     spaced(ctx, text, x + opts.padX, y + h / 2 + opts.size * 0.35, opts.sp, "left");
     return w;
   }
@@ -433,6 +435,182 @@
     });
   }
 
+
+  // ---- PRO example card (Dec 14, 2026): a Photo Overlay style PRO card for THIS gymnast, shown in the popup's
+  // "Make it PRO" section. Uses the Pro Story Studio sample action photo and a college color theme (Purple & Gold).
+  // Rank boxes follow the Dec 14 rule: stars, "<Level> National Ranking", event. No # rank number, no "of N ranked".
+  var samplePromise = null;
+  function loadSamplePhoto() {
+    if (!samplePromise) {
+      samplePromise = new Promise(function (resolve) {
+        var img = new Image();
+        img.onload = function () { resolve(img); };
+        img.onerror = function () { resolve(null); };
+        img.src = "/pro/sample-photo.jpg";
+      });
+    }
+    return samplePromise;
+  }
+  var PRO = {
+    bgA: "#4f2683", bgB: "#371a5c", overlay: "55,26,92", accent: "#fdd023", onAccent: "#371a5c",
+    ink: "#ffffff", ink2: "rgba(255,255,255,.88)", panel: "rgba(255,255,255,.12)", panelLine: "#fdd023",
+    cell: "rgba(255,255,255,.10)", cellLine: "rgba(255,255,255,.40)", chip: "rgba(255,255,255,.16)",
+    chipLine: "rgba(255,255,255,.36)", hair: "rgba(255,255,255,.32)", starEmpty: "rgba(255,255,255,.14)"
+  };
+
+  function proStars(ctx, x, y, size, gap, value) {
+    var n = starNumber(value);
+    for (var i = 1; i <= 5; i++) {
+      var sx = x + (i - 1) * (size + gap);
+      starPath(ctx, sx, y, size); ctx.fillStyle = PRO.starEmpty; ctx.fill();
+      var f = n !== null && n >= i ? 1 : n !== null && n >= i - 0.5 ? 0.5 : 0;
+      if (f) { ctx.save(); starPath(ctx, sx, y, size); ctx.clip(); ctx.fillStyle = PRO.accent; ctx.fillRect(sx, y, size * f, size); ctx.restore(); }
+      starPath(ctx, sx, y, size); ctx.lineWidth = Math.max(2, size * 0.075); ctx.lineJoin = "round"; ctx.strokeStyle = PRO.accent; ctx.stroke();
+    }
+    return 5 * size + 4 * gap;
+  }
+
+  function proPhoto(ctx, img) {
+    var o = PRO.overlay;
+    if (img) {
+      var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      var sc = Math.max(W / iw, H / ih), dw = iw * sc, dh = ih * sc;
+      ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    } else {
+      var g0 = ctx.createLinearGradient(0, 0, W, H); g0.addColorStop(0, PRO.bgA); g0.addColorStop(1, PRO.bgB);
+      ctx.fillStyle = g0; ctx.fillRect(0, 0, W, H);
+    }
+    var gt = ctx.createLinearGradient(0, 0, 0, 600); gt.addColorStop(0, "rgba(" + o + ",.85)"); gt.addColorStop(1, "rgba(" + o + ",0)");
+    ctx.fillStyle = gt; ctx.fillRect(0, 0, W, 600);
+    var gb = ctx.createLinearGradient(0, 720, 0, H); gb.addColorStop(0, "rgba(" + o + ",0)"); gb.addColorStop(0.35, "rgba(" + o + ",.72)"); gb.addColorStop(1, "rgba(" + o + ",.96)");
+    ctx.fillStyle = gb; ctx.fillRect(0, 720, W, H - 720);
+    rrect(ctx, 44, 44, W - 88, H - 88, 40); ctx.lineWidth = 3; ctx.strokeStyle = PRO.accent; ctx.globalAlpha = 0.7; ctx.stroke();
+    rrect(ctx, 56, 56, W - 112, H - 112, 30); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.globalAlpha = 1; ctx.stroke();
+  }
+
+  // Big ranking panel: stars, ranking label, event (no # rank number, no "of N ranked").
+  function proHero(ctx, profile, row, label, x, y, w, h) {
+    rrect(ctx, x, y, w, h, 40); ctx.fillStyle = PRO.panel; ctx.fill();
+    rrect(ctx, x, y, w, h, 40); ctx.lineWidth = 4; ctx.strokeStyle = PRO.panelLine; ctx.stroke();
+    ctx.fillStyle = PRO.ink2; ctx.font = "800 27px " + BODY;
+    spaced(ctx, String(label).toUpperCase() + " \u00b7 NATIONAL RANKING", x + 40, y + 60, 3.4, "left");
+    ctx.beginPath(); ctx.moveTo(x + 40, y + 86); ctx.lineTo(x + w - 40, y + 86); ctx.lineWidth = 2; ctx.strokeStyle = PRO.hair; ctx.stroke();
+    var has = row && row.rank != null, rx = x + 486;
+    if (!has) {
+      ctx.fillStyle = PRO.accent; ctx.font = "800 84px " + DISPLAY; ctx.textAlign = "left";
+      ctx.fillText("Not Ranked", x + 40, y + 86 + (h - 86) / 2 + 30);
+      return;
+    }
+    var tp = topPercent(row.rank, row.total), lab = rankingLabel(profile);
+    var starW = 5 * 54 + 4 * 9;
+    ctx.font = "800 " + fitFont(ctx, lab, 800, BODY, 30, 22, 420) + "px " + BODY;
+    var labW = ctx.measureText(lab).width;
+    ctx.font = "800 " + fitFont(ctx, label, 800, DISPLAY, 46, 32, 420) + "px " + DISPLAY;
+    var evW = ctx.measureText(label).width;
+    var stackW = Math.max(starW, labW, evW);
+    var sx = tp ? x + 44 : Math.round(x + (w - stackW) / 2);
+    var dy = Math.round((h - 318) / 2); // panel shorter than the free card's: keep the same offsets, shifted
+    proStars(ctx, tp ? sx : Math.round(sx + (stackW - starW) / 2), y + 112 + dy, 54, 9, row.stars);
+    ctx.fillStyle = PRO.ink2; ctx.textAlign = "left";
+    ctx.font = "800 " + fitFont(ctx, lab, 800, BODY, 30, 22, 420) + "px " + BODY;
+    ctx.fillText(lab, tp ? sx : Math.round(sx + (stackW - labW) / 2), y + 214 + dy);
+    ctx.fillStyle = PRO.accent;
+    ctx.font = "800 " + fitFont(ctx, label, 800, DISPLAY, 46, 32, 420) + "px " + DISPLAY;
+    ctx.fillText(label, tp ? sx : Math.round(sx + (stackW - evW) / 2), y + 270 + dy);
+    if (tp) pill(ctx, tp.toUpperCase(), rx, Math.round(y + 191 - 28 + dy), 56, { size: 25, sp: 2.4, padX: 24, fill: PRO.accent, color: PRO.onAccent });
+  }
+
+  function drawProExample(profile, logo, photo, mode) {
+    var canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext("2d");
+    ctx.textBaseline = "alphabetic";
+    var L = 76, R = 1004, CW = R - L, FY = 1562;
+    proPhoto(ctx, photo);
+
+    // Header
+    var cx = L + 55, cy = 270;
+    ctx.beginPath(); ctx.arc(cx, cy, 60, 0, Math.PI * 2); ctx.fillStyle = "#ffffff"; ctx.fill();
+    if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, 55, 0, Math.PI * 2); ctx.closePath(); ctx.clip(); ctx.drawImage(logo, cx - 55, cy - 55, 110, 110); ctx.restore(); }
+    ctx.fillStyle = "#ffffff"; ctx.font = "800 50px " + DISPLAY; ctx.textAlign = "left";
+    ctx.fillText("D1 GYM RECRUITS", L + 135, cy + 2);
+    ctx.fillStyle = PRO.accent; ctx.font = "800 22px " + BODY;
+    spaced(ctx, "WOMEN\u2019S GYMNASTICS RECRUITING", L + 137, cy + 38, 3.2, "left");
+
+    // Kicker
+    var ky = 350, kh = 72;
+    rrect(ctx, L, ky, CW, kh, kh / 2); ctx.fillStyle = PRO.accent; ctx.fill();
+    ctx.fillStyle = PRO.onAccent; ctx.font = "800 33px " + BODY;
+    spaced(ctx, seasonLabel(profile.updated) + "  NATIONAL RANKINGS", L + CW / 2, ky + kh / 2 + 12, 5.5, "center");
+
+    var one = mode && mode !== "full" ? spotlightData(profile, mode) : null;
+    var row, label;
+    if (one) { row = one; label = String(one.label); } else { row = profile.aa || {}; label = "All-Around"; }
+
+    // Bottom stats (Photo Overlay, Bottom Stats layout)
+    var panelTop, heroH;
+    if (one) { heroH = 330; panelTop = FY - 40 - heroH; }
+    else {
+      var chipH = 150, chipY = FY - 34 - chipH;
+      heroH = 270; panelTop = chipY - 24 - heroH;
+      var events = profile.events || [], gap = 16, cw = (CW - gap * 3) / 4;
+      for (var e = 0; e < 4; e++) {
+        var ev = events[e] || {}, x0 = L + e * (cw + gap), has = ev.rank != null;
+        rrect(ctx, x0, chipY, cw, chipH, 26); ctx.fillStyle = PRO.cell; ctx.fill();
+        rrect(ctx, x0, chipY, cw, chipH, 26); ctx.lineWidth = 3; ctx.strokeStyle = PRO.cellLine; ctx.stroke();
+        ctx.fillStyle = PRO.ink2; ctx.font = "800 21px " + BODY;
+        spaced(ctx, String(ev.label || "").toUpperCase(), x0 + cw / 2, chipY + 38, 3, "center");
+        if (has) {
+          var ss = 28, sg = 5;
+          proStars(ctx, x0 + cw / 2 - (5 * ss + 4 * sg) / 2, chipY + 54, ss, sg, ev.stars);
+          var tp2 = topPercent(ev.rank, ev.total);
+          if (tp2) {
+            ctx.font = "800 17px " + BODY;
+            pill(ctx, tp2.toUpperCase(), x0 + cw / 2, chipY + chipH - 48, 32, { size: 17, sp: 1.2, padX: 12, fill: PRO.accent, color: PRO.onAccent, align: "center" });
+          }
+        } else {
+          ctx.fillStyle = PRO.accent; ctx.font = "800 44px " + DISPLAY; ctx.textAlign = "center";
+          ctx.fillText(ev.unknown ? "\u2014" : "NR", x0 + cw / 2, chipY + 100);
+        }
+      }
+    }
+    proHero(ctx, profile, row, label, L, panelTop, CW, heroH);
+
+    // Name + level pills above the stats
+    var name = String(profile.name || "").trim();
+    ctx.fillStyle = PRO.ink; ctx.textAlign = "left";
+    var size = fitFont(ctx, name, 800, DISPLAY, 120, 70, CW), nameTop;
+    ctx.font = "800 " + size + "px " + DISPLAY;
+    if (ctx.measureText(name).width <= CW) {
+      ctx.fillText(name, L, panelTop - 40); nameTop = panelTop - 40 - size * 0.76;
+    } else {
+      var parts = name.split(/\s+/), best = 1, bd = 1e9;
+      for (var i = 1; i < parts.length; i++) {
+        ctx.font = "800 64px " + DISPLAY;
+        var d = Math.abs(ctx.measureText(parts.slice(0, i).join(" ")).width - ctx.measureText(parts.slice(i).join(" ")).width);
+        if (d < bd) { bd = d; best = i; }
+      }
+      var l1 = parts.slice(0, best).join(" "), l2 = parts.slice(best).join(" ");
+      var s2 = Math.min(fitFont(ctx, l1, 800, DISPLAY, 96, 40, CW), fitFont(ctx, l2, 800, DISPLAY, 96, 40, CW));
+      ctx.font = "800 " + s2 + "px " + DISPLAY;
+      var b2 = panelTop - 40, b1 = b2 - s2 * 0.98;
+      ctx.fillText(l1, L, b1); ctx.fillText(l2, L, b2); nameTop = b1 - s2 * 0.76;
+    }
+    var py = Math.round(nameTop - 34 - 54), ph = 54;
+    var lw = pill(ctx, LEVEL_WORDS[profile.level] || "LEVEL 10", L, py, ph, { size: 25, sp: 3, padX: 26, fill: PRO.chip, stroke: PRO.chipLine, lw: 3, color: "#ffffff" });
+    if (profile.cs === "S") pill(ctx, "SIGNED", L + lw + 14, py, ph, { size: 25, sp: 3, padX: 26, fill: PRO.accent, stroke: PRO.accent, color: PRO.onAccent });
+    else if (profile.cs === "C") pill(ctx, "VERBALLY COMMITTED", L + lw + 14, py, ph, { size: 25, sp: 3, padX: 26, fill: "rgba(255,255,255,.06)", stroke: PRO.accent, lw: 3.5, color: "#ffffff" });
+
+    // Footer
+    ctx.lineWidth = 2; ctx.strokeStyle = PRO.hair; ctx.beginPath(); ctx.moveTo(L, FY); ctx.lineTo(R, FY); ctx.stroke();
+    pill(ctx, "D1GYMRECRUITS.COM", L, FY + 26, 60, { size: 30, sp: 2, padX: 32, fill: PRO.accent, color: PRO.onAccent });
+    ctx.fillStyle = PRO.ink; ctx.font = "800 32px " + BODY; ctx.textAlign = "right"; ctx.fillText("@d1gymrecruits", R, FY + 66);
+    ctx.fillStyle = PRO.ink2; ctx.font = "600 24px " + BODY; ctx.textAlign = "center";
+    var lvw = LEVEL_WORDS[profile.level] || "LEVEL 10";
+    ctx.fillText("Updated " + formatDate(profile.updated) + "  \u00b7  " + lvw.charAt(0) + lvw.slice(1).toLowerCase() + " board", L + CW / 2, FY + 124);
+    return canvas;
+  }
+
   function slug(name) {
     return String(name || "athlete").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "athlete";
   }
@@ -477,12 +655,34 @@
           '<button type="button" class="sc-btn sc-btn-save">Save Image</button>' +
         '</div>' +
         '<p class="sc-note" role="status" aria-live="polite"></p>' +
-        '<a class="sc-pro" href="/pro/">' +
-          '<span class="sc-pro-top"><span class="sc-pro-badge">NEW · PRO</span><span class="sc-pro-price">$4.99/mo · $39/yr</span></span>' +
-          '<span class="sc-pro-title">Put Her Own Photo &amp; D1 Colors on This Card</span>' +
-          '<span class="sc-pro-chips"><span>📸 Your Own Photo</span><span>🎨 61 D1 Colors</span><span>🏆 Commit &amp; Signing Cards</span></span>' +
-          '<span class="sc-pro-cta">Unlock Pro Story Studio →</span>' +
-        '</a>' +
+        '<section class="sc-pro" aria-labelledby="sc-pro-title">' +
+          '<div class="sc-pro-row">' +
+            '<button type="button" class="sc-pro-thumb" aria-label="See an example PRO card for this gymnast, larger">' +
+              '<canvas class="sc-pro-thumb-cv" width="270" height="480" aria-hidden="true"></canvas>' +
+              '<span class="sc-pro-thumb-tag" aria-hidden="true">PRO</span>' +
+              '<span class="sc-pro-thumb-zoom" aria-hidden="true">Tap to enlarge</span>' +
+            '</button>' +
+            '<div class="sc-pro-copy">' +
+              '<span class="sc-pro-top"><span class="sc-pro-badge">MAKE IT PRO</span><span class="sc-pro-first">First 100 free: code <b>FIRST100</b></span></span>' +
+              '<span class="sc-pro-title" id="sc-pro-title">Put her own photo &amp; college colors on this card</span>' +
+              '<ul class="sc-pro-list">' +
+                '<li>Add her own action photo</li>' +
+                '<li>61 college color themes</li>' +
+                '<li>Committed &amp; Signed badges</li>' +
+              '</ul>' +
+            '</div>' +
+          '</div>' +
+          '<a class="sc-pro-cta" href="/pro/">Try PRO →</a>' +
+        '</section>' +
+        '<div class="sc-pro-zoom-layer" hidden>' +
+          '<div class="sc-pro-zoom-box" role="dialog" aria-modal="true" aria-labelledby="sc-pro-zoom-title">' +
+            '<div class="sc-pro-zoom-head"><span class="sc-pro-zoom-title" id="sc-pro-zoom-title">Example PRO card</span>' +
+            '<button type="button" class="sc-close sc-pro-zoom-close" aria-label="Close example"><span aria-hidden="true">&times;</span></button></div>' +
+            '<canvas class="sc-pro-zoom-cv" width="1080" height="1920" role="img" aria-label=""></canvas>' +
+            '<p class="sc-pro-zoom-note">Example with the sample photo and a college color theme. With PRO, she adds her own photo.</p>' +
+            '<a class="sc-pro-cta sc-pro-zoom-cta" href="/pro/">Try PRO →</a>' +
+          '</div>' +
+        '</div>' +
       '</div>';
     document.body.appendChild(dialog);
     els.title = dialog.querySelector(".sc-title");
@@ -499,10 +699,19 @@
     });
     els.note = dialog.querySelector(".sc-note");
     els.pro = dialog.querySelector(".sc-pro");
+    els.proThumb = dialog.querySelector(".sc-pro-thumb");
+    els.proThumbCv = dialog.querySelector(".sc-pro-thumb-cv");
+    els.zoom = dialog.querySelector(".sc-pro-zoom-layer");
+    els.zoomCv = dialog.querySelector(".sc-pro-zoom-cv");
+    els.zoomClose = dialog.querySelector(".sc-pro-zoom-close");
+    els.zoomCta = dialog.querySelector(".sc-pro-zoom-cta");
     els.proJump = dialog.querySelector(".sc-pro-jump");
-    els.proCta = dialog.querySelector(".sc-pro-cta");
-    dialog.querySelector(".sc-close").addEventListener("click", close);
-    dialog.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
+    els.proCta = dialog.querySelector(".sc-pro > .sc-pro-cta");
+    dialog.querySelector(".sc-head .sc-close").addEventListener("click", close);
+    els.proThumb.addEventListener("click", openZoom);
+    els.zoomClose.addEventListener("click", closeZoom);
+    els.zoom.addEventListener("click", function (e) { if (e.target === els.zoom) closeZoom(); });
+    dialog.addEventListener("cancel", function (e) { e.preventDefault(); if (zoomOpen()) closeZoom(); else close(); });
     dialog.addEventListener("click", function (e) {
       if (e.target !== dialog) return;
       var r = dialog.getBoundingClientRect();
@@ -513,7 +722,8 @@
       document.documentElement.classList.remove("sc-modal-open");
       if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
       if (opener && typeof opener.focus === "function") opener.focus({ preventScroll: true });
-      opener = null; current = null; session = null; token++;
+      if (els.zoom) els.zoom.hidden = true;
+      opener = null; current = null; session = null; token++; proToken++;
     });
     els.save.addEventListener("click", function () {
       if (!current) return;
@@ -569,6 +779,7 @@
     var mine = ++token;
     session.mode = key;
     var profile = session.profile;
+    renderProExampleFor(profile, key);
     els.sw.querySelectorAll(".sc-pill").forEach(function (b) {
       b.setAttribute("aria-pressed", b.getAttribute("data-mode") === key ? "true" : "false");
     });
@@ -593,6 +804,43 @@
     });
   }
 
+
+  // ---- PRO example in the popup (Dec 14, 2026) ----
+  var proToken = 0, proCanvas = null, proKey = "";
+  function renderProExampleFor(profile, mode) {
+    var key = profile.name + "|" + profile.level + "|" + mode;
+    var mine = ++proToken;
+    if (proCanvas && proKey === key) { paintProThumb(); return; }
+    Promise.all([loadFonts(), loadLogo(), loadSamplePhoto()]).then(function (res) {
+      if (mine !== proToken || !dialog || !dialog.open) return;
+      proCanvas = drawProExample(profile, res[1], res[2], mode);
+      proKey = key;
+      paintProThumb();
+    }).catch(function () { /* the upsell text still works without the example image */ });
+  }
+  function paintProThumb() {
+    if (!proCanvas || !els.proThumbCv) return;
+    var c = els.proThumbCv.getContext("2d");
+    c.clearRect(0, 0, els.proThumbCv.width, els.proThumbCv.height);
+    c.drawImage(proCanvas, 0, 0, els.proThumbCv.width, els.proThumbCv.height);
+    els.proThumb.classList.add("is-ready");
+  }
+  function zoomOpen() { return !!(els.zoom && !els.zoom.hidden); }
+  function openZoom() {
+    if (!proCanvas || !els.zoom) return;
+    var c = els.zoomCv.getContext("2d");
+    c.clearRect(0, 0, W, H); c.drawImage(proCanvas, 0, 0);
+    var p = session && session.profile;
+    els.zoomCv.setAttribute("aria-label", "Example PRO Photo Overlay card" + (p ? " for " + p.name : "") + ", with the sample photo and a college color theme.");
+    els.zoom.hidden = false;
+    els.zoomClose.focus({ preventScroll: true });
+  }
+  function closeZoom() {
+    if (!zoomOpen()) return;
+    els.zoom.hidden = true;
+    if (els.proThumb) els.proThumb.focus({ preventScroll: true });
+  }
+
   // Pro Story Studio links: carry her name (and level) so /pro/ can preselect her.
   function setProLinks(profile) {
     var name = String(profile && profile.name || "").trim();
@@ -601,11 +849,8 @@
       href += "?athlete=" + encodeURIComponent(name);
       if (profile.level) href += "&level=" + encodeURIComponent(profile.level);
     }
-    els.pro.href = href; els.proJump.href = href;
-    var first = name.split(/\s+/)[0] || "";
-    var poss = first ? first + (/s$/i.test(first) ? "'" : "'s") : "";
-    els.proCta.textContent = first ? "Customize " + poss + " Card in Pro →" : "Unlock Pro Story Studio →";
-    els.pro.setAttribute("aria-label", (first ? "Customize " + poss + " card in Pro Story Studio" : "Unlock Pro Story Studio") + ": her own photo, 61 D1 college colors, Commit and Signing Day cards. $4.99 a month or $39 a year.");
+    els.proCta.href = href; els.proJump.href = href; els.zoomCta.href = href;
+    els.proCta.setAttribute("aria-label", "Try PRO" + (name ? " with " + name + " preselected" : "") + ": Pro Story Studio, her own photo, 61 college color themes, Committed and Signed badges. $4.99 a month or $39 a year.");
   }
 
   function open(profile, from) {
@@ -613,6 +858,10 @@
     opener = from || document.activeElement;
     var start = profile.defaultMode && modeAvailable(profile, profile.defaultMode) ? profile.defaultMode : "full";
     session = { profile: profile, mode: start, cache: {} };
+    proCanvas = null; proKey = "";
+    if (els.proThumb) els.proThumb.classList.remove("is-ready");
+    if (els.proThumbCv) els.proThumbCv.getContext("2d").clearRect(0, 0, 270, 480);
+    if (els.zoom) els.zoom.hidden = true;
     els.title.textContent = profile.name;
     setProLinks(profile);
     els.sw.querySelectorAll(".sc-pill").forEach(function (b) {

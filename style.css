@@ -839,3 +839,66 @@ html.sc-modal-open { overflow: hidden; }
   .nav-panel a.nav-p-sep { margin-top: 6px; position: relative; }
   .nav-panel a.nav-p-sep::before { content: ""; position: absolute; left: 14px; right: 14px; top: -4px; height: 1px; background: var(--line); }
 }
+
+/* Story card popup: "Make it PRO" section with an example PRO card for this gymnast (Dec 14, 2026) */
+.sc-pro-row { display: flex; align-items: stretch; gap: 12px; text-align: left; }
+.sc-pro-thumb {
+  position: relative; flex: none; width: 84px; aspect-ratio: 9 / 16; padding: 0; border: 2px solid #ff4f7b; border-radius: 10px;
+  background: #3b1d63; cursor: pointer; overflow: hidden; -webkit-tap-highlight-color: transparent;
+}
+.sc-pro-thumb-cv { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .2s ease; }
+.sc-pro-thumb.is-ready .sc-pro-thumb-cv { opacity: 1; }
+.sc-pro-thumb-tag {
+  position: absolute; top: 4px; right: 4px; background: #ff4f7b; color: #fff; font-weight: 800; font-size: .58rem;
+  letter-spacing: .05em; padding: 2px 5px; border-radius: 999px; line-height: 1.2;
+}
+.sc-pro-thumb-zoom {
+  position: absolute; left: 0; right: 0; bottom: 0; background: rgba(31, 92, 58, .82); color: #fff; font-weight: 800;
+  font-size: .56rem; line-height: 1.2; padding: 3px 2px; text-align: center;
+}
+.sc-pro-thumb:hover { border-color: #fff; }
+.sc-pro-thumb:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.sc-pro-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.sc-pro-copy .sc-pro-top { margin: 0 0 6px; flex-wrap: wrap; row-gap: 4px; }
+.sc-pro-copy .sc-pro-badge, .sc-pro-copy .sc-pro-price { white-space: nowrap; }
+.sc-pro-copy .sc-pro-title { font-size: .95rem; margin: 0 0 6px; text-align: left; }
+.sc-pro-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.sc-pro-list li { position: relative; padding-left: 18px; color: #fff; font-weight: 700; font-size: .78rem; line-height: 1.3; }
+.sc-pro-list li::before {
+  content: "✓"; position: absolute; left: 0; top: 0; color: #ffd6e1; font-weight: 800;
+}
+.sc-pro > .sc-pro-cta { display: block; margin-top: 10px; text-align: center; text-decoration: none; }
+.sc-pro-cta:hover, .sc-pro-cta:focus-visible { background: #e63966; }
+.sc-pro-cta:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.sc-pro-zoom-layer {
+  position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 10px;
+  background: rgba(31, 92, 58, .72); border-radius: 16px;
+}
+.sc-pro-zoom-layer[hidden] { display: none; }
+.sc-pro-zoom-box {
+  box-sizing: border-box; width: min(420px, 100%); max-height: 100%; display: flex; flex-direction: column; align-items: center;
+  background: #fff; border: 2px solid #ff4f7b; border-radius: 16px; padding: 8px 12px 12px;
+}
+.sc-pro-zoom-head { flex: none; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 6px; }
+.sc-pro-zoom-title { font-family: var(--display); font-weight: 800; font-size: 1.05rem; color: #ff4f7b; }
+.sc-pro-zoom-cv {
+  display: block; width: auto; height: auto; max-width: 100%; min-height: 0; flex: 1 1 auto;
+  max-height: calc(100dvh - 230px); aspect-ratio: 9 / 16; border-radius: 8px; box-shadow: 0 4px 18px rgba(79, 38, 131, .3);
+}
+.sc-pro-zoom-note { flex: none; margin: 8px 2px 8px; font-size: .78rem; line-height: 1.35; color: var(--muted); text-align: center; }
+.sc-pro-zoom-cta { flex: none; display: block; width: 100%; box-sizing: border-box; text-align: center; text-decoration: none; }
+@media (max-width: 360px) {
+  .sc-pro-row { gap: 9px; }
+  .sc-pro-thumb { width: 74px; }
+  .sc-pro-copy .sc-pro-title { font-size: .88rem; }
+  .sc-pro-list li { font-size: .72rem; }
+  .sc-pro-copy .sc-pro-price { font-size: .66rem; padding: 3px 6px; }
+}
+.sc-pro-first { display: block; margin: 0 0 6px; text-align: left !important; text-align: center; color: #fff; font-weight: 700; font-size: .78rem; line-height: 1.3; }
+.sc-pro-first b { color: #fff; font-weight: 800; background: #ff4f7b; padding: 2px 7px; border-radius: 999px; letter-spacing: .03em; }
+@media (max-width: 360px) { .sc-pro-first { font-size: .72rem; } }
+/* Keep the whole Make it PRO section, Try PRO included, in view on phones */
+.sc-pro { padding: 9px 10px; }
+.sc-pro > .sc-pro-cta { margin-top: 8px; padding-top: 10px; padding-bottom: 10px; }
+@media (max-width: 699px) { .sc-img { max-height: min(40dvh, 520px); } }
+@media (max-height: 700px) and (max-width: 699px) { .sc-img { max-height: min(34dvh, 400px); } }
