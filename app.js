@@ -15,11 +15,24 @@
   // Dec 9, 2026: four tabs, left to right Sr Elite, Jr Elite, Level 10, Level 9.
   // ?level=sr, ?level=jr, ?level=10, ?level=9; no ?level= opens Level 10 (the main board).
   var level = "10";
-  var LEVEL_LABELS = { sr: "Senior Elite", jr: "Junior Elite", "10": "Level 10", "9": "Level 9" };
+  var LEVEL_LABELS = { sr: "Senior Elite", jr: "Junior Elite", "10": "Level 10", "9": "Level 9", "8": "Level 8" };
+  // Level 8 (Dec 14, 2026): its own file, rankings-l8.json, loaded only when the Level 8 tab is opened.
+  var level8 = null;
+  var level8Loading = null;
+  function loadLevel8() {
+    if (level8) return Promise.resolve(level8);
+    if (level8Loading) return level8Loading;
+    var v = (data && data.updated) ? "?v=" + encodeURIComponent(data.updated) : "";
+    level8Loading = fetch("/rankings-l8.json" + v, { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then(function (json) { level8 = json; return json; })
+      .catch(function (e) { level8Loading = null; throw e; });
+    return level8Loading;
+  }
 
   function cleanLevel(value) {
     value = String(value || "").toLowerCase();
-    return value === "9" || value === "sr" || value === "jr" ? value : "10";
+    return value === "9" || value === "8" || value === "sr" || value === "jr" ? value : "10";
   }
 
   function levelFromUrl() {
@@ -33,6 +46,7 @@
   function section() {
     var empty = { athletes: [], event_boards: {} };
     if (level === "9") return (data && data.level9) || empty;
+    if (level === "8") return level8 || empty;
     if (level === "sr") return (data && data.senior_elite) || empty;
     if (level === "jr") return (data && data.junior_elite) || empty;
     return data || empty;
@@ -43,6 +57,7 @@
       btn.setAttribute("aria-pressed", btn.getAttribute("data-level") === level ? "true" : "false");
     });
     document.body.classList.toggle("rk-level9", level === "9");
+    document.body.classList.toggle("rk-level8", level === "8");
     document.body.classList.toggle("rk-senior", level === "sr");
     document.body.classList.toggle("rk-junior", level === "jr");
   }
@@ -57,6 +72,19 @@
     }
     paintLevels();
     renderTable();
+    if (level === "8" && !level8 && data) showLevel8();
+  }
+
+  function showLevel8() {
+    var countEl = document.getElementById("rk-count");
+    if (countEl) { countEl.hidden = false; countEl.textContent = "Loading Level 8\u2026"; }
+    loadLevel8().then(function () {
+      if (level === "8") { renderTable(); renderMethod(); }
+    }).catch(function () {
+      var btn = document.querySelector('#rk-level-tabs button[data-level="8"]');
+      if (btn) btn.hidden = true;
+      if (level === "8") selectLevel("10", true);
+    });
   }
 
   function boardFromUrl() {
@@ -484,6 +512,7 @@
     level = levelFromUrl();
     paintLevels();
     if (data) selectBoard(boardFromUrl(), false);
+    if (data && level === "8" && !level8) showLevel8();
   });
   level = levelFromUrl();
   paintLevels();
@@ -505,7 +534,8 @@
         "10": true,
         "9": !!(data.level9 && data.level9.athletes && data.level9.athletes.length),
         sr: !!(data.senior_elite && data.senior_elite.athletes && data.senior_elite.athletes.length),
-        jr: !!(data.junior_elite && data.junior_elite.athletes && data.junior_elite.athletes.length)
+        jr: !!(data.junior_elite && data.junior_elite.athletes && data.junior_elite.athletes.length),
+        "8": true
       };
       var count = 0;
       document.querySelectorAll("#rk-level-tabs button").forEach(function (btn) {
@@ -517,10 +547,12 @@
         switcher.hidden = count < 2;
         switcher.style.gridTemplateColumns = "repeat(" + Math.max(count, 1) + ", 1fr)";
         switcher.classList.toggle("rk-level-tabs-4", count >= 4);
+        switcher.classList.toggle("rk-level-tabs-5", count >= 5);
       }
       if (!present[level]) { level = "10"; paintLevels(); }
       renderTable();
       renderMethod();
+      if (level === "8") showLevel8();
     })
     .catch(function () {
       var countEl = document.getElementById("rk-count"); if (countEl) { countEl.hidden = false; countEl.textContent = "The rankings could not be loaded."; }

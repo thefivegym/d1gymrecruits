@@ -9,7 +9,7 @@
   var DISPLAY = '"Bricolage Grotesque", "DM Sans", system-ui, sans-serif';
   var BODY = '"DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   var STAR_PTS = [[12, 1.8], [14.94, 8.26], [21.82, 9.27], [16.86, 14.06], [18.04, 20.91], [12, 17.7], [5.96, 20.91], [7.14, 14.06], [2.18, 9.27], [9.06, 8.26]];
-  var LEVEL_WORDS = { sr: "SENIOR ELITE", jr: "JUNIOR ELITE", "10": "LEVEL 10", "9": "LEVEL 9" };
+  var LEVEL_WORDS = { sr: "SENIOR ELITE", jr: "JUNIOR ELITE", "10": "LEVEL 10", "9": "LEVEL 9", "8": "LEVEL 8" };
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
   var logoPromise = null;
