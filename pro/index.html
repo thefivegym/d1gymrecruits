@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pro Story Studio — D1 Gym Recruits</title>
 <meta name="description" content="Make custom Instagram Story cards for your gymnast: photo overlays, 61 D1 college color themes and Commit / Signing cards, all with her live national rankings. $4.99/month or $39/year.">
 <link rel="canonical" href="https://d1gymrecruits.com/pro/">
@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/fonts/body-var.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/pro/pro.css?v=20261214first100">
+<link rel="stylesheet" href="/pro/pro.css?v=20261214steps1">
 </head>
 <body>
 <header class="pp-header">
@@ -121,38 +121,51 @@
     <p class="pp-free-note">Every other gymnast on the rankings still gets the free standard Story card from her rankings page.</p>
   </section>
 
-  <!-- PRO STORY STUDIO (unlocked) -->
+  <!-- PRO STORY STUDIO (unlocked) · step-by-step editor: pinned preview, steps with Back / Next -->
   <section class="pp-panel" id="panel-studio" hidden>
-    <div class="pp-intro">
-      <h1 class="pp-h1">Pro Story Studio <button type="button" class="pp-howto-pill pp-howto-h1" data-howto aria-label="How to use Pro Story Studio" aria-haspopup="dialog" aria-controls="howto-modal"><span class="pp-info-i" aria-hidden="true">i</span><span class="pp-howto-txt">How to use app</span></button></h1>
-      <p class="pp-lockbadge" id="studio-lockbadge"></p>
+    <div class="pp-intro ps-missing-intro">
       <p class="pp-error" id="studio-missing" hidden></p>
-      <div class="pp-master" id="master-switch" hidden style="margin-top:12px;max-width:640px">
+    </div>
+
+    <div class="pp-studio ps-app" id="ps-app">
+      <div class="ps-pv" id="ps-pv">
+        <div class="pp-preview">
+        <div class="pp-canvas-wrap" id="studio-stage"><canvas id="studio-canvas" width="1080" height="1920" aria-label="Story card preview"></canvas><div class="pp-crest-handle" id="crest-handle" role="button" tabindex="0" aria-label="Move the Commit / Signed crest. Drag, or use arrow keys." hidden><span class="pp-crest-ring" id="crest-ring"><span class="pp-crest-grip" id="crest-grip" title="Drag to resize" aria-hidden="true"></span></span></div><span class="pp-drag-hint" id="drag-hint" hidden aria-hidden="true">Drag to move · Pinch to zoom</span></div>
+        <div class="pp-frame-bar" id="frame-bar" hidden>
+          <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="frame-reset">Reset Photo</button>
+          <button type="button" class="pp-btn pp-btn-deep pp-btn-sm" id="frame-crop">Crop Photo</button>
+          <span class="pp-frame-vals" id="frame-vals">Zoom 100%</span>
+        </div>
+        <p class="pp-frame-tip" id="frame-tip" hidden>Drag the photo on the card to move it · pinch or scroll to zoom</p>
+        </div>
+      </div>
+      <div class="ps-panel" id="ps-panel">
+        <div class="ps-body" id="ps-body">
+
+          <!-- 1 CARD -->
+          <section class="ps-step" data-step="card">
+            <p class="pp-lockbadge" id="studio-lockbadge"></p>
+            <div class="pp-master" id="master-switch" hidden style="margin-top:12px;max-width:640px">
         <p class="pp-ctl-label">Switch Gymnast <span style="font-weight:600;opacity:.75">(master preview only)</span></p>
         <div class="pp-picker" id="master-picker"></div>
         <p class="pp-hint" id="master-current" style="margin:0 0 6px"></p>
         <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="master-sample-btn" hidden>Back to Sample · Maya Collins</button>
       </div>
-    </div>
-
-    <div class="pp-studio">
-      <div class="pp-controls">
-        <div class="pp-ctl">
+            <div class="pp-ctl">
           <p class="pp-ctl-label">Card type</p>
           <div class="pp-pills" id="studio-type">
             <button type="button" data-type="photo" aria-pressed="true">Photo Overlay <b>PRO</b></button>
             <button type="button" data-type="full" aria-pressed="false">Full Card</button>
             <button type="button" data-type="single" aria-pressed="false">Single Event</button>
             <button type="button" data-type="commit" aria-pressed="false">Commit / Signing <b>PRO</b></button>
+            <button type="button" data-type="score" aria-pressed="false">Photo + Score <b>NEW</b></button>
           </div>
         </div>
-
-        <div class="pp-ctl" id="ctl-board">
+            <div class="pp-ctl" id="ctl-board">
           <p class="pp-ctl-label" id="ctl-board-label">Ranking shown</p>
           <div class="pp-pills pp-pills-sm" id="studio-board"></div>
         </div>
-
-        <div class="pp-ctl" id="ctl-layout">
+            <div class="pp-ctl" id="ctl-layout">
           <p class="pp-ctl-label">Story Layout <b class="pp-new">NEW</b></p>
           <div class="pp-seg pp-seg-lay" id="studio-layout" role="group" aria-label="Story layout">
             <button type="button" data-layout="bottom" aria-selected="true"><svg class="pp-lay-ico" viewBox="0 0 24 40" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="37" rx="4" fill="#ffffff" stroke="#2e9e5b" stroke-width="2"/><rect x="5" y="25" width="14" height="10" rx="2" fill="#ff4f7b"/></svg><span>Bottom Stats</span></button>
@@ -161,8 +174,7 @@
           </div>
           <p class="pp-hint" id="layout-hint">Pick where her stats sit so they never cover the action in her photo.</p>
         </div>
-
-        <div class="pp-ctl" id="ctl-commit" hidden>
+            <div class="pp-ctl" id="ctl-commit" hidden>
           <p class="pp-ctl-label">Commitment</p>
           <div class="pp-seg pp-seg-2" id="commit-status">
             <button type="button" data-status="C" aria-selected="true">Verbally Committed</button>
@@ -175,8 +187,105 @@
             <label class="pp-check pp-check-inline"><input type="checkbox" id="commit-photo"><span>Photo background</span></label>
           </div>
         </div>
+          </section>
 
-        <div class="pp-ctl pp-ctl-crest" id="ctl-crest">
+          <!-- 2 PHOTO -->
+          <section class="ps-step" data-step="photo" hidden>
+            <div class="pp-ctl" id="ctl-photo">
+          <p class="pp-ctl-label">Her photo</p>
+          <div class="pp-photo-btns">
+            <label class="pp-check pp-check-inline"><input type="checkbox" id="photo-sample" checked><span>Use sample photo</span></label>
+            <label class="pp-btn pp-btn-pink pp-btn-sm pp-file-btn">Upload Your Photo<input type="file" id="photo-upload" accept="image/*"></label>
+            <button type="button" class="pp-btn pp-btn-text pp-btn-sm" id="photo-clear" hidden>Remove photo</button>
+          </div>
+          <p class="pp-hint" id="photo-hint" hidden>No photo yet — upload her action shot to see it behind her ranking.</p>
+          <label class="pp-range"><span>Photo zoom <output id="zoom-out">100%</output></span>
+            <input type="range" id="photo-zoom" min="50" max="300" step="1" value="100"></label>
+          <div class="pp-fine pp-fine-crop"><button type="button" class="pp-btn pp-btn-deep pp-btn-sm" id="photo-crop">Crop Photo</button><button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="photo-reset">Reset Photo</button></div>
+          <p class="pp-hint pp-photo-tip">Crop Photo frames her in the 9:16 Story with your layout's stats shown. Or drag and pinch right on the card.</p>
+        </div>
+          </section>
+
+          <!-- PHOTO + SCORE: score (all typed by you) -->
+          <section class="ps-step sc" data-step="score" hidden>
+            <div class="sc-subtabs subtabs" data-subgroup="score"><button type="button" data-sub="score" aria-pressed="true">Score</button><button type="button" data-sub="details" aria-pressed="false">Meet &amp; Date</button></div>
+            <div class="sub" data-subgroup="score" data-sub="score">
+              <p class="sc-who">Gymnast: <b id="sc-name">Your gymnast</b></p>
+              <p class="lbl">Event</p>
+              <div class="seg seg5" id="sc-event-pick"></div>
+              <div class="grid2">
+                <label class="field"><span>Score</span><input type="text" id="sc-score" inputmode="decimal" placeholder="9.950" autocomplete="off"></label>
+                <label class="field"><span>Level <i>optional</i></span><select id="sc-level"></select></label>
+              </div>
+              <p class="suggest" id="sc-suggest" hidden></p>
+              <p class="hint">Type her score from the meet. Nothing is pulled from other sites.</p>
+            </div>
+            <div class="sub" data-subgroup="score" data-sub="details" hidden>
+              <label class="field"><span>Meet name <i>optional</i></span><input type="text" id="sc-meet" maxlength="40" autocomplete="off" placeholder="e.g. Holiday Classic"></label>
+              <label class="field"><span>Date <i>optional</i></span><input type="date" id="sc-date"></label>
+              <p class="lbl">Text position</p>
+              <div class="seg seg2"><button type="button" data-sc-pos="bottom" aria-pressed="true"><span>Bottom</span></button><button type="button" data-sc-pos="top" aria-pressed="false"><span>Top</span></button></div>
+            </div>
+          </section>
+
+          <!-- PHOTO + SCORE: badges -->
+          <section class="ps-step sc" data-step="badges" hidden>
+            <div class="chips" id="sc-badge-toggles"></div>
+            <span class="pp-sr-only" id="sc-edit-title">Top 100</span>
+            <div class="editing" id="sc-editing" hidden><span>Editing</span><div class="hrow epills" id="sc-edit-pills"></div></div>
+            <div class="sc-subtabs subtabs" data-subgroup="badge"><button type="button" data-sub="size" aria-pressed="true">Size</button><button type="button" data-sub="design" aria-pressed="false">Design</button><button type="button" data-sub="color" aria-pressed="false">Colors</button><button type="button" data-sub="label" aria-pressed="false">Subline</button></div>
+            <div class="sub" data-subgroup="badge" data-sub="size">
+              <div class="sel-bar" id="sc-sel-bar" hidden>
+                <div class="sel-top"><b id="sc-sel-name">Badge</b><span class="sel-size"><span id="sc-sel-size-lbl">Badge size</span> <output id="sc-size-val">100%</output></span></div>
+                <div class="sel-row">
+                  <button type="button" class="ib" id="sc-size-minus" aria-label="Smaller">&minus;</button>
+                  <input type="range" id="sc-size-range" min="30" max="220" step="1" value="80" aria-label="Badge size">
+                  <button type="button" class="ib" id="sc-size-plus" aria-label="Bigger">+</button>
+                </div>
+                <div class="sel-row sel-links"><button type="button" class="tb" id="sc-size-reset">Reset badge</button><button type="button" class="tb" id="sc-size-hide">Remove badge</button></div>
+              </div>
+              <p class="hint" id="sc-badge-hint">Tap a badge above to add it. Drag it on the card, pinch to resize.</p>
+            </div>
+            <div class="sub" data-subgroup="badge" data-sub="design" hidden><div class="hrow designs" id="sc-design-pick"></div></div>
+            <div class="sub" data-subgroup="badge" data-sub="color" hidden>
+              <div class="rowline"><select class="school" id="sc-badge-school" aria-label="Match my college"></select><span class="cname"><b id="sc-badge-combo-name"></b></span></div>
+              <div class="hrow swatches" id="sc-badge-swatches" role="group" aria-label="Badge color combos"></div>
+              <div class="row"><button type="button" class="tb" id="sc-badge-all">Use on all badges</button><button type="button" class="tb" id="sc-badge-match-border">Match card colors</button></div>
+            </div>
+            <div class="sub" data-subgroup="badge" data-sub="label" hidden>
+              <label class="field"><span id="sc-sub-label">Subline</span><input type="text" id="sc-badge-sub" maxlength="40" autocomplete="off"></label>
+              <label class="check"><input type="checkbox" id="sc-badge-showsub" checked><span>Show subline</span></label>
+            </div>
+            <p class="hint">Badges are what you choose and type. Only add the ones she has earned.</p>
+          </section>
+
+          <!-- PHOTO + SCORE: free text -->
+          <section class="ps-step sc" data-step="text" hidden>
+            <div class="trow"><div class="hrow tl" id="sc-text-list"></div><button type="button" class="pp-btn pp-btn-pink pp-btn-sm" id="sc-text-add">+ Add Text</button></div>
+            <p class="hint" id="sc-text-empty">Add your own words on the photo. Drag to move, pinch or use the slider to resize.</p>
+            <div id="sc-text-editor" hidden>
+              <div class="sc-subtabs subtabs st5" data-subgroup="text"><button type="button" data-sub="text" aria-pressed="false">Text</button><button type="button" data-sub="size" aria-pressed="true">Size</button><button type="button" data-sub="font" aria-pressed="false">Font</button><button type="button" data-sub="color" aria-pressed="false">Color</button><button type="button" data-sub="effect" aria-pressed="false">Effect</button></div>
+              <div class="sub" data-subgroup="text" data-sub="text" hidden>
+                <label class="field"><span class="pp-sr-only">Text</span><textarea id="sc-text-input" rows="2" maxlength="80" placeholder="Type anything"></textarea></label>
+                <button type="button" class="tb danger" id="sc-text-delete">Delete this text</button>
+              </div>
+              <div class="sub" data-subgroup="text" data-sub="size">
+                <div class="tsize">
+                  <p class="lbl">Text size <output id="sc-text-size-val">100%</output></p>
+                  <div class="sel-row"><button type="button" class="ib" id="sc-text-minus" aria-label="Smaller text">A&minus;</button>
+                    <input type="range" id="sc-text-size" min="30" max="400" step="1" value="100" aria-label="Text size">
+                    <button type="button" class="ib" id="sc-text-plus" aria-label="Bigger text">A+</button></div>
+                </div>
+              </div>
+              <div class="sub" data-subgroup="text" data-sub="font" hidden><div class="hrow fonts" id="sc-font-pick"></div></div>
+              <div class="sub" data-subgroup="text" data-sub="color" hidden><div class="hrow swatches sw-sm" id="sc-text-colors" role="group" aria-label="Text color"></div></div>
+              <div class="sub" data-subgroup="text" data-sub="effect" hidden><div class="seg seg4b" id="sc-text-effect"></div></div>
+            </div>
+          </section>
+
+          <!-- CREST -->
+          <section class="ps-step" data-step="crest" hidden>
+            <div class="pp-ctl pp-ctl-crest" id="ctl-crest">
           <p class="pp-ctl-label">Commit / Signed Graphic <b class="pp-new">NEW</b></p>
           <div class="pp-seg pp-seg-3" id="crest-status" role="group" aria-label="Commit or signed graphic">
             <button type="button" data-crest="off" aria-selected="true">Off</button>
@@ -212,22 +321,15 @@
             <p class="pp-hint" id="crest-hint">Drag the crest right on the card to place it anywhere, or tap Left / Right.</p>
           </div>
         </div>
+          </section>
 
-        <div class="pp-ctl" id="ctl-photo">
-          <p class="pp-ctl-label">Her photo</p>
-          <div class="pp-photo-btns">
-            <label class="pp-check pp-check-inline"><input type="checkbox" id="photo-sample" checked><span>Use sample photo</span></label>
-            <label class="pp-btn pp-btn-pink pp-btn-sm pp-file-btn">Upload Your Photo<input type="file" id="photo-upload" accept="image/*"></label>
-            <button type="button" class="pp-btn pp-btn-text pp-btn-sm" id="photo-clear" hidden>Remove photo</button>
-          </div>
-          <p class="pp-hint" id="photo-hint" hidden>No photo yet — upload her action shot to see it behind her ranking.</p>
-          <label class="pp-range"><span>Photo zoom <output id="zoom-out">100%</output></span>
-            <input type="range" id="photo-zoom" min="50" max="300" step="1" value="100"></label>
-          <div class="pp-fine pp-fine-crop"><button type="button" class="pp-btn pp-btn-deep pp-btn-sm" id="photo-crop">Crop Photo</button><button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="photo-reset">Reset Photo</button></div>
-          <p class="pp-hint pp-photo-tip">Crop Photo frames her in the 9:16 Story with your layout's stats shown. Or drag and pinch right on the card.</p>
-        </div>
-
-        <div class="pp-ctl">
+          <!-- COLORS -->
+          <section class="ps-step" data-step="colors" hidden>
+            <div class="pp-ctl sc" id="sc-border-ctl" hidden>
+              <p class="pp-ctl-label">Border</p>
+              <div class="seg seg4b" id="sc-border-pick"></div>
+            </div>
+            <div class="pp-ctl">
           <p class="pp-ctl-label">Color theme</p>
           <div class="pp-school">
             <label class="pp-field"><span>Match a D1 School</span>
@@ -238,24 +340,27 @@
           </div>
           <div class="pp-swatches" id="studio-themes" role="group" aria-label="Color combos"></div>
         </div>
-      </div>
+          </section>
 
-      <div class="pp-preview">
-        <div class="pp-canvas-wrap" id="studio-stage"><canvas id="studio-canvas" width="1080" height="1920" aria-label="Story card preview"></canvas><div class="pp-crest-handle" id="crest-handle" role="button" tabindex="0" aria-label="Move the Commit / Signed crest. Drag, or use arrow keys." hidden><span class="pp-crest-ring" id="crest-ring"><span class="pp-crest-grip" id="crest-grip" title="Drag to resize" aria-hidden="true"></span></span></div><span class="pp-drag-hint" id="drag-hint" hidden aria-hidden="true">Drag to move · Pinch to zoom</span></div>
-        <div class="pp-frame-bar" id="frame-bar" hidden>
-          <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="frame-reset">Reset Photo</button>
-          <button type="button" class="pp-btn pp-btn-deep pp-btn-sm" id="frame-crop">Crop Photo</button>
-          <span class="pp-frame-vals" id="frame-vals">Zoom 100%</span>
+          <!-- SAVE -->
+          <section class="ps-step" data-step="save" hidden>
+            <div class="pp-actions">
+              <button type="button" class="pp-btn pp-btn-pink" id="studio-share">Share to IG Story</button>
+              <button type="button" class="pp-btn pp-btn-ghost" id="studio-save">Save Image</button>
+            </div>
+            <p class="pp-note" id="studio-note" role="status" aria-live="polite"></p>
+            <div class="ps-account" id="ps-account"></div>
+          </section>
         </div>
-        <p class="pp-frame-tip" id="frame-tip" hidden>Drag the photo on the card to move it · pinch or scroll to zoom</p>
-        <div class="pp-actions">
-          <button type="button" class="pp-btn pp-btn-pink" id="studio-share">Share to IG Story</button>
-          <button type="button" class="pp-btn pp-btn-ghost" id="studio-save">Save Image</button>
-        </div>
-        <p class="pp-note" id="studio-note" role="status" aria-live="polite"></p>
+        <nav class="ps-nav" id="ps-nav" aria-label="Studio steps">
+          <button type="button" class="pp-btn pp-btn-ghost ps-nb" id="ps-back">&lsaquo; Back</button>
+          <div class="ps-mid"><b class="ps-title" id="ps-title">1 &middot; Card</b><div class="ps-dots" id="ps-dots"></div></div>
+          <button type="button" class="pp-btn pp-btn-pink ps-nb" id="ps-next">Next &rsaquo;</button>
+        </nav>
       </div>
     </div>
 
+    <div class="ps-home" id="ps-billing-home">
     <div class="pp-billing" id="billing">
       <div id="billing-master" hidden>
         <h2 class="pp-h2">Master Preview · Free</h2>
@@ -302,6 +407,7 @@
       </div>
     </div>
     <p class="pp-free-note" id="studio-free-note">Pro is locked to one gymnast. Any other gymnast on the rankings still gets the free standard Story card from her rankings page.</p>
+    </div>
   </section>
 </main>
 
@@ -358,6 +464,7 @@
   </div>
 </div>
 
-<script src="/pro/pro.js?v=20261214first100" defer></script>
+<script src="/pro/score-card.js?v=20261214steps1" defer></script>
+<script src="/pro/pro.js?v=20261214steps1" defer></script>
 </body>
 </html>

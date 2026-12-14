@@ -1058,7 +1058,7 @@
   }
   function drawCrestAddon(ctx, t, p, s) {
     crestBox = null;
-    if (!s.crest || s.crest === "off" || s.type === "commit") return;
+    if (!s.crest || s.crest === "off" || s.type === "commit" || s.type === "score") return;
     var pl = crestPlacement(ctx, t, p, s);
     var classInk = null;
     crestBox = pl.box;
@@ -1070,11 +1070,29 @@
   var assets = { logo: null, sample: null, upload: null, uploadUrl: "", cropped: null, cropFor: null, cropState: null };
   function sourcePhoto() { var s = state.studio; return assets.upload || (s.sample ? assets.sample : null); }
   function currentPhoto() { var src = sourcePhoto(); return src && assets.cropped && assets.cropFor === src ? assets.cropped : src; }
+  // Photo + Score card: drawn by score-card.js (user-typed score, badges, free text). Photo uses this studio's drag / pinch / crop frame.
+  var exporting = false;
+  function scoreTheme(t) { return { name: t.name, p: (t.sw && t.sw[0]) || "#ff4f7b", s: (t.sw && t.sw[1]) || "#2e9e5b", group: t.key === "d1" ? "D1" : "" }; }
+  function drawScorePhoto(ctx, t) {
+    var img = currentPhoto(), s = state.studio; if (!img) return false;
+    var iw = imgW(img), ih = imgH(img), sc = Math.max(W / iw, H / ih) * (s.zoom / 100), dw = iw * sc, dh = ih * sc;
+    var px = (W - dw) * (s.posx / 100), py = (H - dh) * (s.posy / 100);
+    if (img.__soft || px > 0.5 || py > 0.5 || px + dw < W - 0.5 || py + dh < H - 0.5) drawPhotoBackdrop(ctx, t);
+    ctx.drawImage(img, px, py, dw, dh); return true;
+  }
+  function drawScoreCard(ctx, t, p) {
+    var D = window.D1Score; crestBox = null;
+    D.setTheme(scoreTheme(t)); D.setLogo(assets.logo);
+    D.hook.photo = function (c) { return drawScorePhoto(c, t); };
+    D.drawCard(ctx, !exporting);
+    if (!exporting) D.afterDraw();
+  }
   function drawStudio(canvas) {
     var p = BY_ID[state.studio.id], s = state.studio, t = THEME_BY_KEY[s.theme] || THEMES[0];
     var ctx = canvas.getContext("2d"); ctx.textBaseline = "alphabetic"; ctx.clearRect(0, 0, W, H);
     crestBox = null;
     if (!p) { drawBackground(ctx, t); updateCrestHandle(); return; }
+    if (s.type === "score" && window.D1Score) { drawScoreCard(ctx, t, p); updateCrestHandle(); return; }
     if (s.type === "photo") drawPhotoCard(ctx, t, p, assets.logo, currentPhoto(), s);
     else if (s.type === "commit") drawCommit(ctx, t, p, assets.logo, currentPhoto(), s);
     else { drawBackground(ctx, t); if (s.type === "single") drawSingle(ctx, t, p, assets.logo, s.board); else drawFull(ctx, t, p, assets.logo); }
@@ -1225,42 +1243,45 @@
   }
   // Shared iOS-safe touch gestures: non-passive touch listeners that preventDefault, 1-finger pan, 2-finger pinch
   // around the midpoint. Every finger change re-baselines, so going from 2 fingers to 1 never jumps.
+  // Pointer Events gestures (touch + pen): 1 pointer = pan, 2 = pinch around the midpoint. Every pointer change re-baselines,
+  // so going from 2 fingers to 1 never jumps. Mouse uses the separate pointer handlers below. One input model, no touch events.
   function bindTouch(el, h) {
-    var active = false, last = null;
-    function pts(e) { return [].filter.call(e.touches, function (t) { return el.contains(t.target); }); }
-    function snap(l) {
-      if (!l.length) return null;
-      if (l.length === 1) return { n: 1, x: l[0].clientX, y: l[0].clientY, d: 0 };
-      var a = l[0], b = l[1];
-      return { n: 2, x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1 };
+    var ptrs = {}, active = false, last = null;
+    function snap() {
+      var ids = Object.keys(ptrs); if (!ids.length) return null; var a = ptrs[ids[0]];
+      if (ids.length === 1) return { n: 1, x: a.x, y: a.y, d: 0 };
+      var b = ptrs[ids[1]]; return { n: 2, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 };
     }
-    el.addEventListener("touchstart", function (e) {
-      var cur = snap(pts(e)); if (!cur) return;
+    el.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse") return;
+      if (Object.keys(ptrs).length >= 2) return;
+      ptrs[e.pointerId] = { x: e.clientX, y: e.clientY }; var cur = snap();
       if (!active) { if (!h.start(e, cur)) return; active = true; } else if (h.more) h.more(e, cur);
-      e.preventDefault(); last = cur;
-    }, { passive: false });
-    el.addEventListener("touchmove", function (e) {
-      if (!active) return;
-      e.preventDefault();
-      var cur = snap(pts(e)); if (!cur) return;
+      e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
+      last = cur;
+    });
+    el.addEventListener("pointermove", function (e) {
+      if (!ptrs[e.pointerId]) return; ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (!active) return; e.preventDefault();
+      var cur = snap(); if (!cur) return;
       if (!last || cur.n !== last.n) { last = cur; return; }
       if (cur.n === 1) h.pan(cur.x - last.x, cur.y - last.y, cur); else h.pinch(cur.d / last.d, last, cur);
       last = cur;
-    }, { passive: false });
-    function end(e) {
-      if (!active) return;
-      if (e.cancelable) e.preventDefault();
-      var cur = snap(pts(e));
-      if (!cur) { active = false; last = null; if (h.end) h.end(); } else last = cur;
-    }
-    el.addEventListener("touchend", end, { passive: false });
-    el.addEventListener("touchcancel", end, { passive: false });
-    ["gesturestart", "gesturechange", "gestureend"].forEach(function (n) {
-      el.addEventListener(n, function (e) { if (active || (h.block && h.block())) e.preventDefault(); }, { passive: false });
     });
+    function end(e) {
+      if (!ptrs[e.pointerId]) return; delete ptrs[e.pointerId];
+      var cur = snap();
+      if (!cur) { var was = active; active = false; last = null; if (was && h.end) h.end(); } else last = cur;
+    }
+    el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end); el.addEventListener("lostpointercapture", end);
+    ["gesturestart", "gesturechange", "gestureend"].forEach(function (n) {
+      el.addEventListener(n, function (e) { if (active || (h.block && h.block())) e.preventDefault(); });
+    });
+    el.addEventListener("contextmenu", function (e) { if (active) e.preventDefault(); });
   }
   function initGestures() {
-    var stage = $("studio-stage"), handle = $("crest-handle"), mode = null, mouse = null;
+    var stage = $("studio-stage"), handle = $("crest-handle"), mode = null, mouse = null, itemKey = null;
+    function scoreHit(cur, pad) { if (state.studio.type !== "score" || !window.D1Score) return null; var p = toCanvas(cur.x, cur.y); return D1Score.hit(p.x, p.y, pad); }
     function cssK() { return W / stage.getBoundingClientRect().width; }
     function toCanvas(x, y) { var r = stage.getBoundingClientRect(), k = W / r.width; return { x: (x - r.left) * k, y: (y - r.top) * k }; }
     function nearCrest(cur) {
@@ -1275,14 +1296,17 @@
     }
     bindTouch(stage, {
       start: function (e, cur) {
+        var k = scoreHit(cur, 60);
+        if (k) { mode = "item"; itemKey = k; D1Score.pick(k); stage.classList.add("is-grabbing"); return true; }
         var onHandle = !!(crestBox && !handle.hidden && handle.contains(e.target));
         if (onHandle || (cur.n === 2 && nearCrest(cur))) mode = "crest"; else if (gestureActive) mode = "photo"; else return false;
         begin(); return true;
       },
-      more: function (e, cur) { if (mode === "photo" && cur.n === 2 && (nearCrest(cur) || handle.contains(e.target))) { mode = "crest"; begin(); } },
-      pan: function (dx, dy) { if (mode === "photo") panBy(dx, dy); else { var k = cssK(); moveCrestBy(dx * k, dy * k); } scheduleRender(); },
+      more: function (e, cur) { var k2 = mode === "photo" ? scoreHit(cur, 60) : null; if (k2) { mode = "item"; itemKey = k2; D1Score.pick(k2); return; } if (mode === "photo" && cur.n === 2 && (nearCrest(cur) || handle.contains(e.target))) { mode = "crest"; begin(); } },
+      pan: function (dx, dy) { if (mode === "item") { var kk = cssK(); D1Score.moveBy(itemKey, dx * kk, dy * kk); } else if (mode === "photo") panBy(dx, dy); else { var k = cssK(); moveCrestBy(dx * k, dy * k); } scheduleRender(); },
       pinch: function (r, a, b) {
-        if (mode === "photo") { var p0 = toCanvas(a.x, a.y), p1 = toCanvas(b.x, b.y); zoomAround(p0.x, p0.y, state.studio.zoom * r, p1.x, p1.y); }
+        if (mode === "item") { var ki = cssK(); D1Score.moveBy(itemKey, (b.x - a.x) * ki, (b.y - a.y) * ki); D1Score.scaleBy(itemKey, r); }
+        else if (mode === "photo") { var p0 = toCanvas(a.x, a.y), p1 = toCanvas(b.x, b.y); zoomAround(p0.x, p0.y, state.studio.zoom * r, p1.x, p1.y); }
         else { var k = cssK(); scaleCrestBy(r, (b.x - a.x) * k, (b.y - a.y) * k); }
         scheduleRender();
       },
@@ -1295,6 +1319,10 @@
     });
     // Mouse: drag to pan (touch is handled above).
     stage.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" && e.button === 0 && !(e.target.closest && e.target.closest("#crest-handle"))) {
+        var mk = scoreHit({ x: e.clientX, y: e.clientY }, 20);
+        if (mk) { e.preventDefault(); try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } D1Score.pick(mk); mouse = { id: e.pointerId, x: e.clientX, y: e.clientY, item: mk }; stage.classList.add("is-grabbing"); return; }
+      }
       if (!gestureActive || e.pointerType !== "mouse" || e.button !== 0) return;
       e.preventDefault();
       try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
@@ -1305,11 +1333,14 @@
       if (!mouse || e.pointerId !== mouse.id) return;
       e.preventDefault();
       var dx = e.clientX - mouse.x, dy = e.clientY - mouse.y; mouse.x = e.clientX; mouse.y = e.clientY;
+      if (mouse.item) { var mkk = cssK(); D1Score.moveBy(mouse.item, dx * mkk, dy * mkk); scheduleRender(); return; }
       panBy(dx, dy); scheduleRender();
     });
     function mend(e) { if (!mouse || e.pointerId !== mouse.id) return; mouse = null; stage.classList.remove("is-grabbing"); }
     stage.addEventListener("pointerup", mend); stage.addEventListener("pointercancel", mend); stage.addEventListener("lostpointercapture", mend);
     stage.addEventListener("wheel", function (e) {
+      var wk = scoreHit({ x: e.clientX, y: e.clientY }, 20);
+      if (wk) { e.preventDefault(); D1Score.pick(wk); D1Score.scaleBy(wk, Math.exp(-(e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY) * 0.0015)); scheduleRender(); return; }
       if (!gestureActive) return;
       e.preventDefault();
       var c = toCanvas(e.clientX, e.clientY);
@@ -1468,8 +1499,96 @@
     if (l < sw.scrollLeft || l + b.offsetWidth > sw.scrollLeft + sw.clientWidth) sw.scrollTo({ left: Math.max(0, l - 12), behavior: "smooth" });
   }
 
+
+  // ---------- Step-by-step editor: pinned preview on top, one step at a time, Back / Next + dots ----------
+  var STEPS = [{ k: "card", n: "Card" }, { k: "photo", n: "Photo" }, { k: "score", n: "Score" }, { k: "badges", n: "Badges" }, { k: "text", n: "Text" }, { k: "crest", n: "Crest" }, { k: "colors", n: "Colors" }, { k: "save", n: "Save" }];
+  var stepKey = "card", stepsReady = false, stepEls = null;
+  function stepOn(k) {
+    var t = state.studio.type;
+    if (k === "photo") return !$("ctl-photo").hidden;
+    if (k === "score" || k === "badges" || k === "text") return t === "score";
+    if (k === "crest") return !$("ctl-crest").hidden;
+    return true;
+  }
+  function liveSteps() { return STEPS.filter(function (x) { return stepOn(x.k); }); }
+  function navSync(list) {
+    list = list || liveSteps(); var keys = list.map(function (x) { return x.k; }), i = keys.indexOf(stepKey);
+    $("ps-title").textContent = (i + 1) + " \u00b7 " + list[i].n;
+    $("ps-back").disabled = i <= 0; $("ps-next").disabled = i >= list.length - 1;
+    $("ps-next").textContent = keys[i + 1] === "save" ? "Save \u203a" : "Next \u203a";
+    var dh = $("ps-dots");
+    if (dh.getAttribute("data-keys") !== keys.join(",")) {
+      dh.innerHTML = ""; dh.setAttribute("data-keys", keys.join(","));
+      list.forEach(function (st) { var d = el("button", "ps-dot"); d.type = "button"; d.setAttribute("data-step", st.k); d.setAttribute("aria-label", "Step: " + st.n); d.addEventListener("click", function () { goStep(st.k); }); dh.appendChild(d); });
+    }
+    [].forEach.call(dh.children, function (d, j) { if (j === i) d.setAttribute("aria-current", "step"); else d.removeAttribute("aria-current"); d.classList.toggle("done", j < i); });
+  }
+  function goStep(k) {
+    var list = liveSteps(), keys = list.map(function (x) { return x.k; });
+    if (keys.indexOf(k) < 0) k = keys.indexOf(stepKey) >= 0 ? stepKey : "card";
+    var prev = stepKey; stepKey = k;
+    if (!stepEls) stepEls = [].slice.call(document.querySelectorAll(".ps-step"));
+    stepEls.forEach(function (sec) { sec.hidden = sec.getAttribute("data-step") !== k; });
+    if (state.studio.type === "score" && window.D1Score && D1Score.ready) { D1Score.refresh(k); if (k === "text") D1Score.loadFonts(); }
+    navSync(list);
+    if (prev !== k) $("ps-body").scrollTop = 0;
+    scheduleRender();
+  }
+  function stepBy(d) { var keys = liveSteps().map(function (x) { return x.k; }), i = keys.indexOf(stepKey); goStep(keys[Math.max(0, Math.min(keys.length - 1, i + d))]); }
+  function stepsSync() { if (!stepsReady) return; if (liveSteps().map(function (x) { return x.k; }).indexOf(stepKey) < 0) goStep(stepKey); else navSync(); }
+  function initSteps() {
+    $("ps-back").addEventListener("click", function () { stepBy(-1); });
+    $("ps-next").addEventListener("click", function () { stepBy(1); });
+    $("pp-flash").addEventListener("click", function () { if (document.body.classList.contains("ps-mode")) this.hidden = true; });
+    if (window.D1Score) {
+      var H0 = D1Score.hook;
+      H0.render = scheduleRender; H0.note = note; H0.jump = function (k) { goStep(k); };
+      H0.stepKey = function () { return stepKey; };
+      H0.frameOn = function () { return !exporting && (stepKey === "badges" || stepKey === "text"); };
+      D1Score.init();
+      var p = BY_ID[state.studio.id]; if (p) D1Score.setAthlete(p.name, levelOf(p).label);
+    }
+    stepsReady = true; goStep("card"); initViewport();
+    window.__ppSteps = { go: goStep, key: function () { return stepKey; }, list: function () { return liveSteps().map(function (x) { return x.k; }); }, exportCanvas: exportCanvas, state: state };
+  }
+  // Studio mode: fixed full-height app while the unlocked studio is on screen; billing + account move into the Save step.
+  function layoutSync() {
+    var on = !$("panel-studio").hidden && !$("ps-app").hidden;
+    document.documentElement.classList.toggle("ps-mode", on); document.body.classList.toggle("ps-mode", on);
+    var acc = $("ps-account"), home = $("ps-billing-home"), bill = $("billing"), fn = $("studio-free-note"), bar = $("acct-bar");
+    if (on && bill.parentNode !== acc) { acc.appendChild(bar); acc.appendChild(bill); acc.appendChild(fn); }
+    else if (!on && bill.parentNode === acc) { home.appendChild(bill); home.appendChild(fn); document.querySelector(".pp-header").appendChild(bar); }
+    if (on && stepsReady) { navSync(); vpApply(); }
+  }
+  // Viewport: body is position:fixed (top/bottom 0) in studio mode; if the visual viewport disagrees (keyboard, in-app browser bars)
+  // it is pinned into the visible band. Document scrolling is locked.
+  var vpApply = function () { };
+  function isTextField(t) { return !!t && (t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && /^(text|search|email|tel|url|number)$/i.test(t.type || "text"))); }
+  function initViewport() {
+    var root = document.documentElement, body = document.body, v = window.visualViewport, kb = false, pend = 0;
+    function lock() { if (!root.classList.contains("ps-mode")) return; if (window.scrollY || window.scrollX) window.scrollTo(0, 0); if (document.scrollingElement && document.scrollingElement.scrollTop) document.scrollingElement.scrollTop = 0; }
+    function apply() {
+      pend = 0; if (!root.classList.contains("ps-mode")) { body.style.removeProperty("--app-top"); body.style.removeProperty("--app-bottom"); root.classList.remove("kb"); return; }
+      lock();
+      var layoutH = window.innerHeight, vh = v ? v.height : layoutH, vt = v ? v.offsetTop : 0, scale = v ? v.scale : 1;
+      var want = isTextField(document.activeElement) && scale < 1.05 && layoutH - vh > 120;
+      if (want !== kb) { kb = want; root.classList.toggle("kb", kb); }
+      var top = 0, bottom = 0;
+      if (v && scale < 1.05 && (kb || layoutH - vh > 8 || vt > 24)) { top = Math.max(0, vt); bottom = Math.max(0, layoutH - (vt + vh)); }
+      body.style.setProperty("--app-top", top + "px"); body.style.setProperty("--app-bottom", bottom + "px");
+    }
+    vpApply = apply;
+    function soon() { if (!pend) pend = requestAnimationFrame(apply); }
+    ["resize", "orientationchange", "pageshow", "scroll"].forEach(function (n) { window.addEventListener(n, function () { lock(); soon(); if (n === "orientationchange" || n === "pageshow") setTimeout(apply, 300); }); });
+    if (v) { v.addEventListener("resize", soon); v.addEventListener("scroll", soon); }
+    document.addEventListener("focusin", function (e) { if (!isTextField(e.target) || !root.classList.contains("ps-mode")) return; var t = e.target; setTimeout(function () { apply(); try { t.scrollIntoView({ block: "nearest" }); } catch (x) { /* ignore */ } lock(); }, 320); });
+    document.addEventListener("focusout", function (e) { if (isTextField(e.target)) { lock(); setTimeout(function () { apply(); lock(); }, 60); } });
+    [100, 400, 1000, 2500].forEach(function (ms) { setTimeout(apply, ms); });
+    apply();
+  }
+
   // ---------- Studio controls ----------
-  var TYPE_BOARDS = { photo: ["full", "aa", "vault", "bars", "beam", "floor"], full: [], single: ["aa", "vault", "bars", "beam", "floor"], commit: ["aa", "vault", "bars", "beam", "floor"] };
+  var TYPE_BOARDS = { score: [], photo: ["full", "aa", "vault", "bars", "beam", "floor"], full: [], single: ["aa", "vault", "bars", "beam", "floor"], commit: ["aa", "vault", "bars", "beam", "floor"] };
   function boardEnabled(p, key) { if (key === "full") return true; var r = boardRow(p, key); return !!(r && r.rank != null); }
   function fixBoard() {
     var s = state.studio, p = BY_ID[s.id], list = TYPE_BOARDS[s.type];
@@ -1495,7 +1614,8 @@
     $("ctl-layout").hidden = s.type !== "photo";
     document.querySelectorAll("#studio-layout button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-layout") === (s.layout || "bottom") ? "true" : "false"); });
     $("ctl-commit").hidden = s.type !== "commit";
-    $("ctl-crest").hidden = s.type === "commit";
+    $("ctl-crest").hidden = s.type === "commit" || s.type === "score";
+    $("sc-border-ctl").hidden = s.type !== "score";
     document.querySelectorAll("#crest-status button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-crest") === (s.crest || "off") ? "true" : "false"); });
     $("crest-options").hidden = !s.crest || s.crest === "off";
     var cc = $("crest-college"), shown = s.collegeCustom ? s.college : crestCollege(s);
@@ -1509,7 +1629,7 @@
     $("crest-size-val").textContent = Math.round(csc * 100) + "%";
     $("crest-hint").textContent = "Drag the " + (s.crestStyle === "bar" ? "bar" : "badge") + " anywhere on the card and pinch it to resize (on a computer, scroll over it or drag its corner dot). Small / Medium / Large snap to presets; Reset restores the spot and size.";
     document.querySelectorAll("#commit-status button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-status") === s.status ? "true" : "false"); });
-    var usesPhoto = s.type === "photo" || (s.type === "commit" && s.commitPhoto), photo = currentPhoto();
+    var usesPhoto = s.type === "photo" || s.type === "score" || (s.type === "commit" && s.commitPhoto), photo = currentPhoto();
     $("ctl-photo").hidden = !usesPhoto;
     $("photo-sample").checked = s.sample;
     $("photo-clear").hidden = !assets.upload;
@@ -1519,7 +1639,7 @@
     $("photo-reset").disabled = !active; $("photo-crop").disabled = !active; $("frame-crop").disabled = !active;
     $("photo-zoom").value = Math.round(s.zoom); $("zoom-out").textContent = Math.round(s.zoom) + "%";
     setGestureActive(active);
-    var crestOn = !!(s.crest && s.crest !== "off" && s.type !== "commit"), tip = $("frame-tip");
+    var crestOn = !!(s.crest && s.crest !== "off" && s.type !== "commit" && s.type !== "score"), tip = $("frame-tip");
     tip.hidden = !(active || crestOn);
     var gname = s.crestStyle === "bar" ? "bar" : "crest";
     tip.textContent = active && crestOn ? "Drag or pinch photo \u00b7 Drag or pinch " + gname : active ? "Drag the photo to move it \u00b7 pinch or scroll to zoom" : "Drag or pinch the " + gname + " to move and resize it";
@@ -1527,17 +1647,21 @@
     var sel2 = $("studio-school"); if (sel2 && sel2.value !== (s.school || "")) sel2.value = s.school || "";
     var t2 = THEME_BY_KEY[s.theme];
     $("school-note").textContent = s.school && t2 ? s.school + " · " + t2.name : t2 ? t2.name : "";
+    stepsSync();
   }
   function setStudioAthlete(p) {
     state.studio.id = p.id; state.studio.status = p.cs === "S" ? "S" : "C";
+    if (window.D1Score && D1Score.ready) D1Score.setAthlete(p.name, levelOf(p).label); // name is always the locked gymnast; not editable
     renderStudioControls(); scheduleRender();
   }
   function studioFile() {
     var s = state.studio, p = BY_ID[s.id];
-    var part = s.type === "photo" ? "photo-" + (s.layout === "top" || s.layout === "minimal" ? s.layout + "-" : "") + (s.board === "full" ? "" : s.board + "-") : s.type === "commit" ? (s.status === "S" ? "signed-" : "committed-") : s.type === "single" ? s.board + "-" : "";
+    var part = s.type === "score" ? "score-" : s.type === "photo" ? "photo-" + (s.layout === "top" || s.layout === "minimal" ? s.layout + "-" : "") + (s.board === "full" ? "" : s.board + "-") : s.type === "commit" ? (s.status === "S" ? "signed-" : "committed-") : s.type === "single" ? s.board + "-" : "";
     return "d1gymrecruits-pro-" + part + slug(p ? p.name : "athlete") + "-" + s.theme + ".png";
   }
-  function studioBlob() { return new Promise(function (res, rej) { $("studio-canvas").toBlob(function (b) { b ? res(b) : rej(new Error("toBlob failed")); }, "image/png"); }); }
+  // Export from a clean offscreen render (no selection frame / handles), then repaint the preview.
+  function exportCanvas() { var c = el("canvas"); c.width = W; c.height = H; exporting = true; try { drawStudio(c); } finally { exporting = false; } scheduleRender(); return c; }
+  function studioBlob() { var c = exportCanvas(); return new Promise(function (res, rej) { c.toBlob(function (b) { b ? res(b) : rej(new Error("toBlob failed")); }, "image/png"); }); }
   function download(blob, name) {
     var url = URL.createObjectURL(blob), a = el("a"); a.href = url; a.download = name; a.rel = "noopener";
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
@@ -1591,7 +1715,7 @@
     $("photo-zoom").addEventListener("input", function () { zoomAround(W / 2, H / 2, Number(this.value)); scheduleRender(); });
     $("photo-reset").addEventListener("click", resetAndRender);
     $("frame-reset").addEventListener("click", resetAndRender);
-    initGestures(); initCrestDrag(); initHowTo(); initCrop();
+    initGestures(); initCrestDrag(); initHowTo(); initCrop(); initSteps();
     var sw = $("studio-themes");
     THEMES.forEach(function (t) {
       var b = el("button", "pp-swatch"); b.type = "button"; b.setAttribute("data-theme", t.key); b.title = t.name;
@@ -1709,6 +1833,7 @@
   }
   function showPanel(name) {
     ["signin", "subscribe", "studio"].forEach(function (k) { $("panel-" + k).hidden = k !== name; });
+    layoutSync();
   }
 
   function refreshMe() {
@@ -1906,7 +2031,7 @@
   function masterPick(p) {
     BY_ID[p.id] = p;
     acct.studioReady = true;
-    $("studio-missing").hidden = true; $("panel-studio").querySelector(".pp-studio").hidden = false;
+    $("studio-missing").hidden = true; $("panel-studio").querySelector(".pp-studio").hidden = false; layoutSync();
     $("master-current").textContent = p.masterSample ? "Showing the fictional sample gymnast Maya Collins." : "Testing " + p.name + " (" + levelOf(p).label + ").";
     $("master-sample-btn").hidden = !!p.masterSample;
     setStudioAthlete(p);
@@ -1936,10 +2061,10 @@
     var miss = $("studio-missing");
     if (!p) {
       miss.hidden = false; miss.textContent = (s.athlete_name || "Your gymnast") + " isn't on this week's rankings yet, so her stat cards can't load. Her Pro access is still active.";
-      $("panel-studio").querySelector(".pp-studio").hidden = true;
+      $("panel-studio").querySelector(".pp-studio").hidden = true; layoutSync();
       return;
     }
-    miss.hidden = true; $("panel-studio").querySelector(".pp-studio").hidden = false;
+    miss.hidden = true; $("panel-studio").querySelector(".pp-studio").hidden = false; layoutSync();
     if (state.studio.id !== p.id || !acct.studioReady) { acct.studioReady = true; setStudioAthlete(p); }
     else { renderStudioControls(); scheduleRender(); }
   }
