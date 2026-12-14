@@ -639,6 +639,10 @@
       else { ctx.fillStyle = P.ink2; ctx.font = "700 19px " + BODY; ctx.textAlign = "center"; ctx.fillText(has ? "of " + fmtInt(e.total) : e.unknown ? "Not available" : "No score", x + cw / 2, y + h - 20); }
     });
   }
+  // Rank square text (Dec 14, 2026): on the standard Full Card and Single Event cards the # rank number is
+  // replaced by stars, the ranking label and the event.
+  function rankingLabel(p) { return levelOf(p).label + " National Ranking"; }
+
   // Full card (live v2 rules): All-Around hero + four event cells.
   function drawFull(ctx, P, p, logo) {
     var L = 76, R = 1004, CW = 928;
@@ -646,7 +650,7 @@
     drawLevelPills(ctx, P, p, L, 450);
     var nm = drawName(ctx, P, p.name, 610, 108, 66, CW, "left", false);
     var hy = Math.max(648, nm.bottom + 38), hh = 318 - (hy - 648);
-    drawHero(ctx, P, boardRow(p, "aa"), L, hy, CW, hh);
+    drawFullHero(ctx, P, p, L, hy, CW, hh);
     var sy = hy + hh + 52, label = "EVENT NATIONAL RANKINGS";
     ctx.fillStyle = P.light ? "#2e9e5b" : P.accentText; ctx.font = "800 26px " + BODY;
     var lw = spacedWidth(ctx, label, 4); spaced(ctx, label, L + CW / 2, sy, 4, "center");
@@ -660,14 +664,58 @@
       pill(ctx, ev.label.toUpperCase(), x0 + 26, y0 + 24, 42, { size: 21, sp: 3, padX: 20, fill: P.chip, stroke: P.chipLine, lw: 2, color: P.chipInk });
       var has = ev.rank != null, tp = has ? topPercent(ev.rank, ev.total) : null;
       if (tp) { var pw = pillWidth(ctx, tp.toUpperCase(), 21, 1.8, 18); pill(ctx, tp.toUpperCase(), x0 + cw - 26 - pw, y0 + 24, 42, { size: 21, sp: 1.8, padX: 18, fill: P.second, color: P.onSecond }); }
-      var t = has ? "#" + ev.rank : ev.unknown ? "\u2014" : "NR";
-      ctx.fillStyle = has ? P.ink : P.accentText; ctx.textAlign = "left"; fitFont(ctx, t, 800, DISPLAY, 88, 48, cw - 52); ctx.fillText(t, x0 + 26, y0 + 134);
       if (has) {
-        drawStars(ctx, x0 + 26, y0 + 160, 38, 7, ev.stars, P);
-        ctx.fillStyle = P.ink; ctx.font = "700 22px " + BODY; ctx.textAlign = "right"; ctx.fillText("of " + fmtInt(ev.total) + " ranked", x0 + cw - 26, y0 + 187);
-      } else { ctx.fillStyle = P.ink; ctx.font = "700 24px " + BODY; ctx.textAlign = "left"; ctx.fillText(ev.unknown ? "Not available" : "No score", x0 + 26, y0 + 192); }
+        // Stars, ranking label, event (no # rank number). Pills and "of N ranked" stay.
+        drawStars(ctx, x0 + 26, y0 + 80, 34, 6, ev.stars, P);
+        var evRankLabel = rankingLabel(p);
+        ctx.fillStyle = P.ink2; ctx.textAlign = "left";
+        ctx.font = "800 " + fitFont(ctx, evRankLabel, 800, BODY, 23, 17, cw - 52) + "px " + BODY;
+        ctx.fillText(evRankLabel, x0 + 26, y0 + 150);
+        ctx.fillStyle = P.ink;
+        ctx.font = "800 " + fitFont(ctx, ev.label, 800, DISPLAY, 34, 24, cw - 52) + "px " + DISPLAY;
+        ctx.fillText(ev.label, x0 + 26, y0 + 190);
+        ctx.fillStyle = P.ink; ctx.font = "700 22px " + BODY; ctx.textAlign = "right"; ctx.fillText("of " + fmtInt(ev.total) + " ranked", x0 + cw - 26, y0 + ch - 16);
+      } else {
+        var t = ev.unknown ? "\u2014" : "NR";
+        ctx.fillStyle = P.accentText; ctx.textAlign = "left"; fitFont(ctx, t, 800, DISPLAY, 88, 48, cw - 52); ctx.fillText(t, x0 + 26, y0 + 134);
+        ctx.fillStyle = P.ink; ctx.font = "700 24px " + BODY; ctx.textAlign = "left"; ctx.fillText(ev.unknown ? "Not available" : "No score", x0 + 26, y0 + 192);
+      }
     });
     drawFooter(ctx, P, p, top + 2 * ch + gy + 34);
+  }
+  // Full card All-Around panel: header stays; stars, ranking label and event replace the # rank (no rank number).
+  function drawFullHero(ctx, P, p, x, y, w, h) {
+    var row = boardRow(p, "aa");
+    ctx.save(); if (P.light) { ctx.shadowColor = "rgba(255,79,123,.18)"; ctx.shadowBlur = 28; ctx.shadowOffsetY = 10; }
+    rrect(ctx, x, y, w, h, 40); ctx.fillStyle = P.panel; ctx.fill(); ctx.restore();
+    rrect(ctx, x, y, w, h, 40); ctx.lineWidth = 4; ctx.strokeStyle = P.panelLine; ctx.stroke();
+    ctx.fillStyle = P.ink2; ctx.font = "800 27px " + BODY;
+    spaced(ctx, "ALL-AROUND \u00b7 NATIONAL RANKING", x + 40, y + 60, 3.4, "left");
+    ctx.beginPath(); ctx.moveTo(x + 40, y + 86); ctx.lineTo(x + w - 40, y + 86); ctx.lineWidth = 2; ctx.strokeStyle = P.hair; ctx.stroke();
+    var has = row.rank != null, rx = x + 486;
+    if (!has) {
+      // Unranked All-Around: same "Not Ranked" panel as before.
+      var txt = "Not Ranked";
+      ctx.fillStyle = P.accentText;
+      var rs = fitFont(ctx, txt, 800, DISPLAY, 92, 60, 410);
+      ctx.font = "800 " + rs + "px " + DISPLAY; ctx.textAlign = "left";
+      ctx.fillText(txt, x + 40, y + 86 + (h - 86 + rs * 0.72) / 2);
+      ctx.fillStyle = P.ink; ctx.font = "700 27px " + BODY;
+      ctx.fillText("Complete a four-event", rx, y + 86 + (h - 86) / 2 - 6); ctx.fillText("all-around to be ranked", rx, y + 86 + (h - 86) / 2 + 32);
+      return;
+    }
+    drawStars(ctx, x + 44, y + 112, 54, 9, row.stars, P);
+    var lab = rankingLabel(p);
+    ctx.fillStyle = P.ink2; ctx.textAlign = "left";
+    ctx.font = "800 " + fitFont(ctx, lab, 800, BODY, 30, 22, 420) + "px " + BODY;
+    ctx.fillText(lab, x + 44, y + 214);
+    ctx.fillStyle = P.accentText;
+    ctx.font = "800 " + fitFont(ctx, "All-Around", 800, DISPLAY, 46, 32, 420) + "px " + DISPLAY;
+    ctx.fillText("All-Around", x + 44, y + 270);
+    var tp = topPercent(row.rank, row.total), ty = y + 226, tx = rx;
+    if (tp) tx += 14 + pill(ctx, tp.toUpperCase(), rx, ty, 56, { size: 25, sp: 2.4, padX: 24, fill: P.second, color: P.onSecond });
+    ctx.fillStyle = P.ink; ctx.font = "700 24px " + BODY; ctx.textAlign = "left";
+    ctx.fillText("of " + fmtInt(row.total) + " ranked", tx, ty + 36);
   }
   // Single-event spotlight.
   function drawSingle(ctx, P, p, logo, key) {
@@ -682,12 +730,24 @@
     rrect(ctx, L + 14, y0 + 14, CW - 28, h - 28, 36); ctx.lineWidth = 2; ctx.strokeStyle = P.hair; ctx.stroke();
     ctx.fillStyle = P.ink2; ctx.font = "800 33px " + BODY; spaced(ctx, one.label.toUpperCase() + " \u00b7 NATIONAL RANKING", cx, y0 + 96, 4.2, "center");
     ctx.beginPath(); ctx.moveTo(L + 70, y0 + 132); ctx.lineTo(R - 70, y0 + 132); ctx.lineWidth = 2; ctx.strokeStyle = P.hair; ctx.stroke();
-    var tp = topPercent(one.rank, one.total), txt = "#" + one.rank;
-    var rs = fitFont(ctx, txt, 800, DISPLAY, 340, 150, CW - 120), cap = rs * 0.72, sz = 112, sg = 18, pillH = 66;
-    var tot = cap + 62 + sz + 56 + (tp ? pillH + 40 : 0) + 34, top = y0 + 132 + (h - 132 - tot) / 2;
-    ctx.fillStyle = P.accentText; ctx.textAlign = "center"; ctx.font = "800 " + rs + "px " + DISPLAY; ctx.fillText(txt, cx, top + cap);
-    var sy = top + cap + 62; drawStars(ctx, cx - (5 * sz + 4 * sg) / 2, sy, sz, sg, one.stars, P);
-    var ny = sy + sz + 56;
+    var tp = topPercent(one.rank, one.total);
+    if (one.rank == null) {
+      ctx.fillStyle = P.accentText; ctx.textAlign = "center"; ctx.font = "800 120px " + DISPLAY; ctx.fillText("Not Ranked", cx, y0 + 132 + (h - 132) / 2 + 40);
+      drawFooter(ctx, P, p, FY);
+      return;
+    }
+    var rankLabel = rankingLabel(p), sz = 112, sg = 18, pillH = 66, labS = 50, evS = 76;
+    var tot = sz + 50 + labS * 0.74 + 34 + evS * 0.74 + 60 + (tp ? pillH + 40 : 0) + 34, top = y0 + 132 + (h - 132 - tot) / 2;
+    drawStars(ctx, cx - (5 * sz + 4 * sg) / 2, top, sz, sg, one.stars, P);
+    var ly = top + sz + 50 + labS * 0.74;
+    ctx.fillStyle = P.ink2; ctx.textAlign = "center";
+    ctx.font = "800 " + fitFont(ctx, rankLabel, 800, BODY, labS, 32, CW - 120) + "px " + BODY;
+    ctx.fillText(rankLabel, cx, ly);
+    var ey = ly + 34 + evS * 0.74;
+    ctx.fillStyle = P.accentText;
+    ctx.font = "800 " + fitFont(ctx, one.label, 800, DISPLAY, evS, 44, CW - 120) + "px " + DISPLAY;
+    ctx.fillText(one.label, cx, ey);
+    var ny = ey + 60;
     if (tp) { pill(ctx, tp.toUpperCase(), cx, ny, pillH, { size: 30, sp: 3, padX: 40, fill: P.second, color: P.onSecond, align: "center" }); ny += pillH + 40; }
     ctx.fillStyle = P.ink; ctx.font = "700 34px " + BODY; ctx.textAlign = "center"; ctx.fillText("of " + fmtInt(one.total) + " ranked", cx, ny + 28);
     drawFooter(ctx, P, p, FY);

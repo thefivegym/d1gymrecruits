@@ -195,6 +195,12 @@
     ctx.fillText("Updated " + formatDate(profile.updated) + "  \u00b7  " + (LEVEL_WORDS[profile.level] ? LEVEL_WORDS[profile.level].charAt(0) + LEVEL_WORDS[profile.level].slice(1).toLowerCase() : "") + " board", L + CW / 2, fy + 124);
   }
 
+  // Rank square text (Dec 14, 2026): the # rank number is replaced by stars, the ranking label and the event.
+  function rankingLabel(profile) {
+    var w = LEVEL_WORDS[profile.level] || "LEVEL 10";
+    return w.toLowerCase().replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }) + " National Ranking";
+  }
+
   function spotlightData(profile, mode) {
     var row = null;
     if (mode === "aa") row = { label: "All-Around", rank: profile.aa && profile.aa.rank, stars: profile.aa && profile.aa.stars, total: profile.aa && profile.aa.total };
@@ -218,18 +224,22 @@
     ctx.lineWidth = 2; ctx.strokeStyle = PINK_LINE; ctx.stroke();
 
     var tp = topPercent(one.rank, one.total);
-    var rankTxt = "#" + one.rank;
-    ctx.font = "800 100px " + DISPLAY;
-    var rs = fitFont(ctx, rankTxt, 800, DISPLAY, 340, 150, CW - 120);
-    var cap = rs * 0.72, starSize = 112, starGap = 18, pillH = 66, ofH = 34;
-    var gap1 = 62, gap2 = 56, gap3 = 40;
-    var total = cap + gap1 + starSize + gap2 + (tp ? pillH + gap3 : 0) + ofH;
+    var rankLabel = rankingLabel(profile), evLabel = String(one.label);
+    var starSize = 112, starGap = 18, pillH = 66, ofH = 34;
+    var labS = 50, evS = 76;
+    var gap1 = 50, gap2 = 34, gap3 = 60, gap4 = 40;
+    var total = starSize + gap1 + labS * 0.74 + gap2 + evS * 0.74 + gap3 + (tp ? pillH + gap4 : 0) + ofH;
     var top = y0 + 132 + (h - 132 - total) / 2;
-    ctx.fillStyle = PINK; ctx.textAlign = "center"; ctx.font = "800 " + rs + "px " + DISPLAY;
-    ctx.fillText(rankTxt, cxm, top + cap);
-    var sy2 = top + cap + gap1;
-    stars(ctx, cxm - (5 * starSize + 4 * starGap) / 2, sy2, starSize, starGap, one.stars);
-    var ny = sy2 + starSize + gap2;
+    stars(ctx, cxm - (5 * starSize + 4 * starGap) / 2, top, starSize, starGap, one.stars);
+    var ly = top + starSize + gap1 + labS * 0.74;
+    ctx.fillStyle = DEEP2; ctx.textAlign = "center";
+    ctx.font = "800 " + fitFont(ctx, rankLabel, 800, BODY, labS, 32, CW - 120) + "px " + BODY;
+    ctx.fillText(rankLabel, cxm, ly);
+    var ey = ly + gap2 + evS * 0.74;
+    ctx.fillStyle = PINK;
+    ctx.font = "800 " + fitFont(ctx, evLabel, 800, DISPLAY, evS, 44, CW - 120) + "px " + DISPLAY;
+    ctx.fillText(evLabel, cxm, ey);
+    var ny = ey + gap3;
     if (tp) {
       ctx.font = "800 30px " + BODY;
       var tw = spacedWidth(ctx, tp.toUpperCase(), 3) + 80;
@@ -324,16 +334,23 @@
 
     var aa = profile.aa || {};
     var aaRanked = aa.rank != null;
-    var rankText = aaRanked ? "#" + aa.rank : "Not Ranked";
-    ctx.fillStyle = PINK;
-    var rs = fitFont(ctx, rankText, 800, DISPLAY, aaRanked ? 190 : 100, 70, 410);
-    ctx.font = "800 " + rs + "px " + DISPLAY; ctx.textAlign = "left";
-    ctx.fillText(rankText, L + 44, hy + (aaRanked ? 262 : 232));
-
     var rx = L + 486;
-    if (starNumber(aa.stars) !== null) {
-      stars(ctx, rx, hy + 124, 70, 11, aa.stars);
-    } else if (!aaRanked) {
+    if (aaRanked) {
+      // Left column: stars, ranking label, event (no # rank number).
+      stars(ctx, L + 44, hy + 112, 54, 9, aa.stars);
+      var aaLabel = rankingLabel(profile);
+      ctx.fillStyle = DEEP2; ctx.textAlign = "left";
+      ctx.font = "800 " + fitFont(ctx, aaLabel, 800, BODY, 30, 22, 420) + "px " + BODY;
+      ctx.fillText(aaLabel, L + 44, hy + 214);
+      ctx.fillStyle = PINK;
+      ctx.font = "800 " + fitFont(ctx, "All-Around", 800, DISPLAY, 46, 32, 420) + "px " + DISPLAY;
+      ctx.fillText("All-Around", L + 44, hy + 270);
+    } else {
+      var rankText = "Not Ranked";
+      ctx.fillStyle = PINK;
+      var rs = fitFont(ctx, rankText, 800, DISPLAY, 100, 70, 410);
+      ctx.font = "800 " + rs + "px " + DISPLAY; ctx.textAlign = "left";
+      ctx.fillText(rankText, L + 44, hy + 232);
       ctx.fillStyle = DEEP; ctx.font = "700 27px " + BODY; ctx.textAlign = "left";
       ctx.fillText("Complete a four-event", rx, hy + 160);
       ctx.fillText("all-around to be ranked", rx, hy + 198);
@@ -378,16 +395,25 @@
         pill(ctx, tp2.toUpperCase(), x0 + cw - 26 - pw, y0 + 24, 42, { size: 21, sp: 1.8, padX: 18, fill: GREEN, color: "#ffffff" });
       }
       ctx.textAlign = "left";
-      var text = has ? "#" + ev.rank : (ev.unknown ? "\u2014" : "NR");
-      ctx.fillStyle = has ? DEEP : PINK;
-      var fs = fitFont(ctx, text, 800, DISPLAY, 88, 48, cw - 52);
-      ctx.font = "800 " + fs + "px " + DISPLAY;
-      ctx.fillText(text, x0 + 26, y0 + 134);
       if (has) {
-        stars(ctx, x0 + 26, y0 + 160, 38, 7, ev.stars);
+        // Stars, ranking label, event (no # rank number). Pills and "of N ranked" stay.
+        stars(ctx, x0 + 26, y0 + 80, 34, 6, ev.stars);
+        var evRankLabel = rankingLabel(profile);
+        ctx.fillStyle = DEEP2; ctx.textAlign = "left";
+        ctx.font = "800 " + fitFont(ctx, evRankLabel, 800, BODY, 23, 17, cw - 52) + "px " + BODY;
+        ctx.fillText(evRankLabel, x0 + 26, y0 + 150);
+        var evName = String(ev.label || "");
+        ctx.fillStyle = DEEP;
+        ctx.font = "800 " + fitFont(ctx, evName, 800, DISPLAY, 34, 24, cw - 52) + "px " + DISPLAY;
+        ctx.fillText(evName, x0 + 26, y0 + 190);
         ctx.fillStyle = DEEP; ctx.font = "700 22px " + BODY; ctx.textAlign = "right";
-        ctx.fillText("of " + fmtInt(ev.total) + " ranked", x0 + cw - 26, y0 + 160 + 27);
+        ctx.fillText("of " + fmtInt(ev.total) + " ranked", x0 + cw - 26, y0 + ch - 16);
       } else {
+        var text = ev.unknown ? "\u2014" : "NR";
+        ctx.fillStyle = PINK;
+        var fs = fitFont(ctx, text, 800, DISPLAY, 88, 48, cw - 52);
+        ctx.font = "800 " + fs + "px " + DISPLAY;
+        ctx.fillText(text, x0 + 26, y0 + 134);
         ctx.fillStyle = DEEP; ctx.font = "700 24px " + BODY; ctx.textAlign = "left";
         ctx.fillText(ev.unknown ? "Not available" : "No score", x0 + 26, y0 + 192);
       }
