@@ -410,7 +410,8 @@
     if (!top) {
       var metaY = fy - 38, sb = meta ? metaY - 62 : fy - 50;
       if (meta) { ctx.fillStyle = rgba(WHITE, 0.92); ctx.font = "800 31px " + BODY; spaced(ctx, meta, L, metaY, 3, "left"); }
-      var nm = drawName(ctx, S.name, autoScore ? sb - blockH - 40 : sb - 8, 112, 64, CW, true);
+      // ghost score (preview only, no score typed yet) has no "EVENT SCORE" line, so drop the name by that line's space
+      var nm = drawName(ctx, S.name, autoScore ? sb - blockH - 40 + (ghost ? 62 : 0) : sb - 8, 112, 64, CW, true);
       kicker(nm.top - 34);
       S.sc.auto = { left: L - 4, base: sb };
     } else {
@@ -418,7 +419,7 @@
       var nlim = nameLimit();
       var nm2 = nlim ? drawNameTop(ctx, S.name, ky + 120, nlim) : drawName(ctx, S.name, ky + 120, 112, 64, CW, false);
       // caption top is ~64px above the score baseline minus cap; put it CAP_GAP below the name
-      var sb2 = ghost ? nm2.bottom + 64 + m.cap : autoScore ? nm2.bottom + 50 + 64 + m.cap : nm2.bottom + m.cap;
+      var sb2 = ghost ? nm2.bottom + 50 + m.cap : autoScore ? nm2.bottom + 50 + 64 + m.cap : nm2.bottom + m.cap;
       S.sc.auto = { left: L - 4, base: sb2 };
       if (meta) { ctx.fillStyle = rgba(WHITE, 0.92); ctx.font = "800 31px " + BODY; spaced(ctx, meta, L, (autoScore ? sb2 : nm2.bottom - 4) + 66, 3, "left"); }
     }
