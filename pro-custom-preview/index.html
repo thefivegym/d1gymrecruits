@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/fonts/body-var.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/pro-custom-preview/pro.css?v=20261214stk2p">
+<link rel="stylesheet" href="/pro-custom-preview/pro.css?v=20261215ms1p">
 </head>
 <body>
 <header class="pp-header">
@@ -180,15 +180,14 @@
           <p class="pp-hint">Every card starts as just her photo with the D1 Gym Recruits logo and footer. Add what you want in Add-ons, or tap a quick start.</p>
           <div class="pp-pills pp-pills-sm pp-presets" id="studio-presets" role="group" aria-label="Quick start">
             <button type="button" data-preset="plain" aria-pressed="false">Just her photo</button>
-            <button type="button" data-preset="overlay" aria-pressed="false">Photo Overlay</button>
-            <button type="button" data-preset="meet" aria-pressed="false">Meet Scores</button>
+            <button type="button" data-preset="overlay" aria-pressed="false">Star Card</button>
+            <button type="button" data-preset="meet" aria-pressed="false">Meet Score</button>
             <button type="button" data-preset="score" aria-pressed="false">Photo + Score</button>
-            <button type="button" data-preset="stats" aria-pressed="false">Star Card</button>
             <button type="button" data-preset="commit" aria-pressed="false">Committed / Signed</button>
           </div>
           <p class="pp-hint pp-preset-hint">Quick starts only switch add-ons on. You can change any of them after.</p>
           <div class="pp-pills" id="studio-type">
-            <button type="button" data-type="photo" aria-pressed="true">Photo Overlay <b>PRO</b></button>
+            <button type="button" data-type="photo" aria-pressed="true">Star Card <b>PRO</b></button>
             <button type="button" data-type="full" aria-pressed="false">Full Card</button>
             <button type="button" data-type="single" aria-pressed="false">Single Event</button>
             <button type="button" data-type="commit" aria-pressed="false">Commit / Signing <b>PRO</b></button>
@@ -238,7 +237,7 @@
                 <label class="pp-addon"><input type="checkbox" data-add="name"><span><b>Her name</b><small id="addon-name-sub"></small></span></label>
                 <label class="pp-addon" id="addon-level-row"><input type="checkbox" data-add="level"><span><b>Her level</b><small id="addon-level-sub"></small></span></label>
                 <label class="pp-addon" id="addon-gym-row" hidden><input type="checkbox" data-add="gym"><span><b>Her gym</b><small id="addon-gym-sub"></small></span></label>
-                <div class="pp-addon"><label><input type="checkbox" data-add="scores"><span><b>Meet scores</b><small>All-Around adds itself up · optional medal on each score</small></span></label></div>
+                <div class="pp-addon"><label><input type="checkbox" data-add="scores"><span><b>Meet score</b><small>All-Around adds itself up · optional medal on each score</small></span></label></div>
                 <label class="pp-addon"><input type="checkbox" data-add="top100"><span><b>Top 100 badge</b><small>Your own claim, for example from another ranking</small></span></label>
                 <div class="pp-addon"><span><b>Medals &amp; stickers</b><small>1st, 2nd, 3rd Place medals, Personal Best and more · pick them on the Stickers step (tap Next)</small></span></div>
                 <div class="pp-addon"><span><b>Your own text</b><small>Add words anywhere on the card · on the Text step (tap Next)</small></span></div>
@@ -368,7 +367,7 @@
             <div class="pp-ctl">
               <p class="pp-ctl-label">Her scores</p>
               <p class="pp-hint">Type her scores from the meet. Only what you type shows on the card.</p>
-              <p class="pp-hint" id="my-ranked-hint" hidden>Optional for ranked gymnasts: once you type a score, her Photo Overlay shows these meet scores instead of the ranking panel. Clear them to bring the rankings back. Medal stickers are PRO, like the other stickers.</p>
+              <p class="pp-hint" id="my-ranked-hint" hidden>Optional for ranked gymnasts: once you type a score, her Star Card shows these meet scores instead of the ranking panel. Clear them to bring the rankings back. Medal stickers are PRO, like the other stickers.</p>
               <label class="pp-field"><span>Meet name <i>optional</i></span><input type="text" id="my-meet" maxlength="40" autocomplete="off" placeholder="e.g. Holiday Classic"></label>
               <p class="pp-ctl-label">Big score</p>
               <div class="pp-pills pp-pills-sm" id="my-feat">
@@ -563,7 +562,7 @@
   </div>
 </div>
 
-<script src="/pro-custom-preview/score-card.js?v=20261214stk2p" defer></script>
-<script src="/pro-custom-preview/pro.js?v=20261214stk2p" defer></script>
+<script src="/pro-custom-preview/score-card.js?v=20261215ms1p" defer></script>
+<script src="/pro-custom-preview/pro.js?v=20261215ms1p" defer></script>
 </body>
 </html>

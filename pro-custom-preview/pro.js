@@ -883,6 +883,19 @@
   function syncAutoAA(my) { if (my.aaAuto || !String(my.aa || "").trim()) { my.aa = aaAutoValue(my); my.aaAuto = true; } }
   function myHasContent(s) { var my = myOf(s); return ["meet", "aa", "vault", "bars", "beam", "floor"].some(function (k) { return String(my[k] || "").trim(); }) || Object.keys(my.medals).some(function (k) { return my.medals[k]; }); }
   function meetScoreMode(s, p) { return !!p && (isCustom(p) || (s.type === "photo" && myHasContent(s))); }
+  // Meet Score quick start, preview only: until she types any score, the preview shows a clearly fictional sample of entered meet scores.
+  // Never drawn while exporting, so the sample is never in a saved image (empty score panels still never appear there).
+  var SAMPLE_MY = { meet: "Sample Meet", feat: "aa", aa: "38.000", vault: "9.500", bars: "9.500", beam: "9.500", floor: "9.500", note: "", medals: {}, aaAuto: false };
+  function sampleScoresOn(s) {
+    if (exporting || s.type !== "only" || s.preset !== "meet" || !addOf(s).scores) return false;
+    var my = myOf(s);
+    return !MY_EVENTS.some(function (e) { return String(my[e.k] || "").trim(); }) && !Object.keys(my.medals).some(function (k) { return my.medals[k]; });
+  }
+  function drawSampleTag(ctx, x, y, w) { // small pink "SAMPLE" pill at the top-right of the sample panel
+    var tw = 150, th = 46, tx = x + w - 24 - tw, ty = y + 24;
+    rrect(ctx, tx, ty, tw, th, 23); ctx.fillStyle = "#ff4f7b"; ctx.fill();
+    ctx.fillStyle = "#ffffff"; ctx.font = "800 24px " + BODY; ctx.textBaseline = "middle"; spaced(ctx, "SAMPLE", tx + tw / 2, ty + th / 2 + 1, 3, "center"); ctx.textBaseline = "alphabetic";
+  }
   // ---------- Medal stickers (1st gold, 2nd silver, 3rd bronze) on the meet-score tiles ----------
   var MEDAL = { 1: { t: "1st", hi: "#fff4c2", mid: "#e9bd4a", lo: "#b8860b", edge: "#8a6410", ink: "#6b4a08", rib: "#ff4f7b" },
     2: { t: "2nd", hi: "#ffffff", mid: "#cfd6dd", lo: "#98a3ad", edge: "#6f7a84", ink: "#3f4a54", rib: "#2e9e5b" },
@@ -1478,6 +1491,8 @@
   function builderPlan(s, p) {
     var A = addOf(s), cust = isCustom(p), h = 0, items = [];
     var my = myOf(s), typed = MY_EVENTS.filter(function (e) { return String(my[e.k] || "").trim(); }).map(function (e) { return e.k; });
+    var sample = sampleScoresOn(s);
+    if (sample) typed = ["aa", "vault", "bars", "beam", "floor"];
     var evs = typed.filter(function (k) { return k !== "aa"; });
     var showScores = A.scores && (typed.length > 0 || !exporting);
     if (showScores) { items.push("scores"); h += (evs.length || !typed.length ? 140 + 20 : 0) + 230 + 26; }
@@ -1486,7 +1501,7 @@
     var gymInRow = A.level && levelOf(p).word;
     if (gymInRow) { items.push("level"); h += 54 + 26; }
     if (A.gym && p.gym && !gymInRow && !A.name) { items.push("gym"); h += 40 + 20; }
-    return { items: items, h: h, evs: evs, typed: typed, showScores: showScores };
+    return { items: items, h: h, evs: evs, typed: typed, showScores: showScores, sample: sample };
   }
   var scoreHintBox = null; // editor-only "Tap to add scores" hint; tapping it opens the Scores step
   function drawBuilder(ctx, t, p, s) {
@@ -1500,8 +1515,14 @@
     if (pl.showScores) {
       if (!pl.typed.length) { drawScoreHint(ctx, P, L, y - 160, CW, 160); scoreHintBox = exporting ? null : { l: L, t: y - 160, r: L + CW, b: y }; y -= 160 + 26; }
       else {
-        if (pl.evs.length) { drawMyChipsClean(ctx, P, s, y - 140, 140, pl.evs); y -= 140 + 20; }
-        drawMyHeroClean(ctx, P, p, s, L, y - 230, CW, 230); y -= 230 + 26;
+        var sd = s;
+        if (pl.sample) { // draw the sample values without touching her real (empty) entries
+          var realMeet = String(myOf(s).meet || "").trim(); sd = { my: Object.assign({}, SAMPLE_MY, { meet: realMeet || SAMPLE_MY.meet }) };
+        }
+        var blockTop = y;
+        if (pl.evs.length) { drawMyChipsClean(ctx, P, sd, y - 140, 140, pl.evs); y -= 140 + 20; }
+        drawMyHeroClean(ctx, P, p, sd, L, y - 230, CW, 230); y -= 230 + 26;
+        if (pl.sample) { drawSampleTag(ctx, L, y + 26, CW); scoreHintBox = { l: L, t: y + 26, r: L + CW, b: blockTop }; } // tapping the sample opens Meet Score, like the hint
       }
     }
     if (A.stars && !isCustom(p)) { drawStarPanel(ctx, P, p, L, y - 250, CW, 250); y -= 250 + 26; }
@@ -2032,7 +2053,7 @@
 
 
   // ---------- Step-by-step editor: pinned preview on top, one step at a time, Back / Next + dots ----------
-  var STEPS = [{ k: "card", n: "Start" }, { k: "photo", n: "Photo" }, { k: "addons", n: "Add-ons" }, { k: "score", n: "Score" }, { k: "badges", n: "Badges" }, { k: "text", n: "Text" }, { k: "myscores", n: "Scores" }, { k: "crest", n: "Crest" }, { k: "stickers", n: "Stickers" }, { k: "colors", n: "Colors" }, { k: "save", n: "Save" }];
+  var STEPS = [{ k: "card", n: "Start" }, { k: "photo", n: "Photo" }, { k: "addons", n: "Add-ons" }, { k: "score", n: "Score" }, { k: "badges", n: "Badges" }, { k: "text", n: "Text" }, { k: "myscores", n: "Meet Score" }, { k: "crest", n: "Crest" }, { k: "stickers", n: "Stickers" }, { k: "colors", n: "Colors" }, { k: "save", n: "Save" }];
   var stepKey = "card", stepsReady = false, stepEls = null;
   function stepOn(k) {
     var t = state.studio.type;
@@ -2200,7 +2221,7 @@
     var cn = $("addon-crest-note"); if (cn) cn.hidden = csOK(p);
     $("addon-crest-sub").textContent = p.cs === "S" ? "Signed · starts in the top-right corner, drag and pinch to move or resize" : "Verbally Committed · starts in the top-right corner, drag and pinch to move or resize";
     document.querySelectorAll("#studio-presets [data-preset]").forEach(function (b) {
-      var k = b.getAttribute("data-preset"); b.hidden = (k === "commit" && !csOK(p)) || (k === "stats" && cust);
+      var k = b.getAttribute("data-preset"); b.hidden = (k === "commit" && !csOK(p));
       b.setAttribute("aria-pressed", String(s.preset === k && (k === "score" ? s.type === "score" : s.type === "only")));
     });
   }
