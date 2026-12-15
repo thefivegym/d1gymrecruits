@@ -332,7 +332,7 @@
   }
   function pill(ctx, text, x, y, h, size, sp, fill, color, align) {
     ctx.font = "800 " + size + "px " + BODY; var w = Math.round(spacedWidth(ctx, text, sp) + h * 0.9);
-    if (align === "right") x -= w;
+    if (align === "right") x -= w; else if (align === "center") x -= w / 2;
     rrect(ctx, x, y, w, h, h / 2); ctx.fillStyle = fill; ctx.fill();
     ctx.fillStyle = color; spaced(ctx, text, x + h * 0.45, y + h / 2 + size * 0.36, sp, "left"); return w;
   }
@@ -393,16 +393,13 @@
     if (PO) { y0 = 1560; gz = ctx.createLinearGradient(0, y0, 0, H); gz.addColorStop(0, rgba(o, 0)); gz.addColorStop(1, rgba(o, 0.7)); }
     ctx.fillStyle = gz; ctx.fillRect(0, y0, W, H - y0);
     // header
-    var hx0 = L + 50, hy = 176;
-    ctx.beginPath(); ctx.arc(hx0, hy, 54, 0, Math.PI * 2); ctx.fillStyle = WHITE; ctx.fill();
-    if (LOGO) { ctx.save(); ctx.beginPath(); ctx.arc(hx0, hy, 50, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(LOGO, hx0 - 50, hy - 50, 100, 100); ctx.restore(); }
-    ctx.fillStyle = WHITE; ctx.font = "800 44px " + DISPLAY; ctx.textAlign = "left"; ctx.fillText("D1 GYM RECRUITS", L + 124, hy + 4);
-    ctx.fillStyle = rgba(WHITE, 0.86); ctx.font = "800 20px " + BODY; if (!PO) spaced(ctx, "MEET SCORE SPOTLIGHT", L + 126, hy + 38, 3.4, "left");
+    // PRO cards carry no D1 logo / wordmark header (Dec 14, 2026); the Photo + Score card keeps a small top label only.
+    var hy = 176;
+    ctx.fillStyle = rgba(WHITE, 0.86); ctx.font = "800 22px " + BODY; if (!PO) spaced(ctx, "MEET SCORE SPOTLIGHT", L, hy, 3.6, "left");
     // footer
     var fy = 1716;
     ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,255,255,.32)"; ctx.beginPath(); ctx.moveTo(L, fy); ctx.lineTo(R, fy); ctx.stroke();
-    pill(ctx, "D1GYMRECRUITS.COM", L, fy + 26, 58, 28, 2, P.acc, P.onAcc);
-    ctx.fillStyle = WHITE; ctx.font = "800 30px " + BODY; ctx.textAlign = "right"; ctx.fillText("@d1gymrecruits", R, fy + 66);
+    pill(ctx, "D1GYMRECRUITS.COM", L + CW / 2, fy + 26, 58, 28, 2, P.acc, P.onAcc, "center"); // no @handle on PRO cards (Dec 14, 2026)
     // info block. The score is NOT part of the block: it is drawn straight over the photo (see drawScoreItem).
     var txt = String(S.score || "").trim(), ghost = !txt && preview && !PO;
     var meta = [S.level, fmtDate(S.date)].filter(Boolean).join("  \u00b7  ").toUpperCase(), meet = String(S.meet || "").trim().toUpperCase();

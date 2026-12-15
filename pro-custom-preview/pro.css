@@ -704,6 +704,11 @@ body.ps-mode .ps-pv { flex-direction: column; }
 body.ps-mode .ps-pv .pp-preview { flex: 1 1 0; min-height: 0; height: auto; }
 body.ps-mode .ps-pv .pp-mov-hint { display: block; flex: none; padding: 3px 8px 0; }
 
+/* Free code box sits above the plans (Dec 14, 2026) so codes never go to the Stripe page */
+.pp-free-code { margin: 6px 0 22px; }
+.pp-free-code .pp-promo-row { margin-top: 0; }
+.pp-free-code .pp-promo-row .pp-btn-text { font-weight: 800; }
+
 /* PREVIEW ONLY: test banner */
 .pp-preview-bar { background: #1f5c3a; color: #fff; text-align: center; font-size: .68rem; line-height: 1.2; padding: 4px 8px; letter-spacing: .02em; }
 .pp-preview-bar b { background: #ff4f7b; color: #fff; border-radius: 999px; padding: 1px 7px; margin-right: 4px; letter-spacing: .08em; }

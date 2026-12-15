@@ -642,12 +642,9 @@
     frame(ctx, { light: false, accent: t.light ? "#ff4f7b" : t.accent });
   }
   function drawHeader(ctx, P, logo, onDark) {
-    var L = 76, cx = L + 55, cy = 270;
-    if (onDark) { ctx.beginPath(); ctx.arc(cx, cy, 60, 0, Math.PI * 2); ctx.fillStyle = "#ffffff"; ctx.fill(); }
-    if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, 55, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(logo, cx - 55, cy - 55, 110, 110); ctx.restore(); }
-    else { ctx.beginPath(); ctx.arc(cx, cy, 55, 0, Math.PI * 2); ctx.fillStyle = P.accent; ctx.fill(); }
-    ctx.fillStyle = P.wordmark; ctx.font = "800 50px " + DISPLAY; ctx.textAlign = "left"; ctx.fillText("D1 GYM RECRUITS", L + 135, cy + 2);
-    ctx.fillStyle = P.sub; ctx.font = "800 22px " + BODY; spaced(ctx, "WOMEN\u2019S GYMNASTICS RECRUITING", L + 137, cy + 38, 3.2, "left");
+    // PRO cards carry no D1 logo / "D1 GYM RECRUITS" wordmark header (Dec 14, 2026): only a small label above the kicker.
+    var L = 76;
+    ctx.fillStyle = P.sub; ctx.font = "800 22px " + BODY; spaced(ctx, "WOMEN\u2019S GYMNASTICS RECRUITING", L, 300, 3.2, "left");
   }
   function drawKicker(ctx, P, text) {
     var L = 76, CW = 928, ky = 350, kh = 72;
@@ -689,8 +686,9 @@
   function drawFooter(ctx, P, p, fy) {
     var L = 76, R = 1004, CW = 928;
     ctx.lineWidth = 2; ctx.strokeStyle = P.hair; ctx.beginPath(); ctx.moveTo(L, fy); ctx.lineTo(R, fy); ctx.stroke();
-    pill(ctx, "D1GYMRECRUITS.COM", L, fy + 26, 60, { size: 30, sp: 2, padX: 32, fill: P.accent, color: P.onAccent });
-    ctx.fillStyle = P.ink; ctx.font = "800 32px " + BODY; ctx.textAlign = "right"; ctx.fillText("@d1gymrecruits", R, fy + 66);
+    // No @handle on PRO cards (Dec 14, 2026): the site pill sits centred.
+    var pw = pillWidth(ctx, "D1GYMRECRUITS.COM", 30, 2, 32);
+    pill(ctx, "D1GYMRECRUITS.COM", L + (CW - pw) / 2, fy + 26, 60, { size: 30, sp: 2, padX: 32, fill: P.accent, color: P.onAccent });
     ctx.fillStyle = P.ink2; ctx.font = "600 24px " + BODY; ctx.textAlign = "center";
     var lv = levelOf(p).label;
     if (isCustom(p)) { var ln = [p.gym, lv].filter(Boolean).join("  \u00b7  "); if (ln) ctx.fillText(ln, L + CW / 2, fy + 124); return; }
@@ -1529,7 +1527,7 @@
       if (lay === "top") return [topStatsEnd + 34, 1562 - 34];
       return [452, photoStatsTop - 28];
     }
-    if (s.type === "only") { var zt = Math.max(300, crestBox && !movOf(s).crest ? crestBox.b + 20 : 0); return [zt, builderTop - 24]; }
+    if (s.type === "only") { var zt = Math.max(150, crestBox && !movOf(s).crest ? crestBox.b + 20 : 0); return [zt, builderTop - 24]; }
     if ((s.type === "score" || s.type === "only") && window.D1Score && D1Score.textBox) { var tb = D1Score.textBox; } return tb.pos === "top" ? [tb.bottom + 40, 1690] : [290, tb.top - 36]; 
     return null;
   }
@@ -2505,13 +2503,13 @@
     invalid_plan: "Choose Monthly or Annual.", athlete_required: "Choose your gymnast first.", invalid_return_url: "Something went wrong with the return link.",
     subscription_exists: "You already have a Pro subscription on this account.", no_billing_account: "No billing account yet.",
     no_active_subscription: "No active subscription found.", invalid_months: "Choose 1, 2 or 3 months.", cancel_scheduled: "Your cancellation is scheduled, so a pause isn't available. Tap Keep My Subscription first.", billing_error: "Stripe had a problem. Try again in a moment.",
-    invalid_promo_code: "That code isn't valid. Check the spelling and try again.",
+    invalid_promo_code: "That code isn't valid. Check the spelling (FIRST100 ends in one-zero-zero). Free codes work only in this box, not on the Stripe payment page.",
     promo_sold_out: "All 100 free spots are claimed. You can still get PRO for $4.99/mo or $39/yr: choose a plan above and continue to Stripe Checkout.",
-    already_redeemed: "This account has already used the FIRST100 code.", already_pro: "This account already has PRO, so it can't also use a free code.",
+    already_redeemed: "This account has already used that free code.", already_pro: "This account already has PRO, so it can't also use a free code.",
     athlete_claimed: "That gymnast has already been claimed with a free code. Each gymnast can be claimed once. If she's your gymnast, DM us on Instagram @d1gymrecruits.",
     athlete_not_found: "We couldn't find that gymnast on this week's rankings. Choose her from the search list in step 1.",
     rankings_unavailable: "The rankings didn't load. Try again in a moment.",
-    code_ranked_only: "FIRST100 is for gymnasts on our rankings. Your gymnast isn't ranked, so use code MYSTORY100 instead to get PRO free forever.",
+    code_ranked_only: "That code is only for gymnasts on our rankings. Use code FIRST100 instead.",
     code_custom_only: "MYSTORY100 is for gymnasts who aren't on our rankings. Your gymnast is ranked, so use code FIRST100 instead.",
     custom_invalid: "Check her name, level and gym, then try again.",
     server_error: "Something went wrong. Try again.", network: "Couldn't reach D1 Gym Recruits. Check your connection and try again."
@@ -2631,8 +2629,8 @@
   function promoLeftText(st) { if (!(st && st.ok && st.active)) return ""; return st.remaining <= 0 ? "All " + st.cap + " free spots are claimed" : st.remaining + " of " + st.cap + (st.remaining === 1 ? " free spot left" : " free spots left"); }
   function renderPromoStatus() {
     var st = promo.status, st2 = promo.status2, pickC = isCustom(acct.pick);
-    document.querySelectorAll("[data-promo-left2]").forEach(function (n) { n.textContent = promoLeftText(st2); });
-    var inl = document.querySelector(".pp-promo-left-inline"); if (inl) { inl.removeAttribute("data-promo-left"); inl.textContent = pickC ? (promoLeftText(st2) ? "MYSTORY100: " + promoLeftText(st2) : "") : (promoLeftText(st) ? "FIRST100: " + promoLeftText(st) : ""); }
+    document.querySelectorAll("[data-promo-left2]").forEach(function (n) { n.textContent = ""; }); // MYSTORY100 count no longer shown: FIRST100 covers everyone
+    var inl = document.querySelector(".pp-promo-left-inline"); if (inl) { inl.removeAttribute("data-promo-left"); inl.textContent = promoLeftText(st) ? "FIRST100: " + promoLeftText(st) : ""; }
     var text = "", sold = false;
     if (st && st.ok && st.active) { sold = st.remaining <= 0; text = sold ? "All " + st.cap + " free spots are claimed" : st.remaining + " of " + st.cap + (st.remaining === 1 ? " free spot left" : " free spots left"); }
     document.querySelectorAll("[data-promo-left]").forEach(function (n) { n.textContent = text; n.classList.toggle("pp-promo-soldout", sold); });
@@ -2652,7 +2650,7 @@
   function resetPromoConfirm() {
     promo.confirmFor = null;
     var n = $("promo-lock-note"); n.classList.remove("is-confirm");
-    n.textContent = "Free PRO from a code is locked to the one gymnast you choose in step 1, forever. It covers only your own gymnast. FIRST100 is for ranked gymnasts; MYSTORY100 is for gymnasts who aren't ranked.";
+    n.textContent = "Free PRO from a code is locked to the one gymnast you choose in step 1, forever. It covers only your own gymnast. FIRST100 works for ranked gymnasts and for gymnasts who aren't ranked.";
     $("promo-redeem").textContent = "Redeem Free PRO"; $("promo-cancel").hidden = true;
   }
   function initPromo() {
@@ -2668,7 +2666,6 @@
       showErr("promo-error", "");
       if (!code) { showErr("promo-error", "Enter your code."); return; }
       if (!p) { showErr("promo-error", "Choose your gymnast in step 1 first. Free PRO locks to her."); try { document.querySelector('[data-picker="subscribe"] input').focus(); } catch (e) { /* ignore */ } return; }
-      if (code === "FIRST100" && isCustom(p)) { showErr("promo-error", ERRORS.code_ranked_only); return; }
       if (code === "MYSTORY100" && !isCustom(p)) { showErr("promo-error", ERRORS.code_custom_only); return; }
       if (promo.confirmFor !== p.id + "|" + code) {
         promo.confirmFor = p.id + "|" + code;
@@ -2762,6 +2759,8 @@
     $("sub-checkout").addEventListener("click", function () {
       var p = acct.pick; showErr("sub-error", "");
       if (!p) { showErr("sub-error", ERRORS.athlete_required); return; }
+      // A free code typed (or brought in with ?code=) skips Stripe entirely: redeem it on the site instead.
+      if ($("promo-code").value.trim()) { openPromo(false); try { $("free-code-block").scrollIntoView({ block: "center" }); } catch (e) { /* ignore */ } $("promo-redeem").click(); return; }
       var btn = this; busy(btn, true, "Opening Stripe Checkout…");
       api("POST", "/checkout", { plan: acct.plan, athlete_id: p.id, athlete_name: p.name, athlete_level: apiLevel(p), athlete_gym: p.gym || undefined, custom: isCustom(p) || undefined,
         success_url: SITE + "?checkout=success", cancel_url: SITE + "?checkout=canceled" }).then(function (res) {

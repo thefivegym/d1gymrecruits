@@ -704,6 +704,11 @@ body.ps-mode .ps-pv { flex-direction: column; }
 body.ps-mode .ps-pv .pp-preview { flex: 1 1 0; min-height: 0; height: auto; }
 body.ps-mode .ps-pv .pp-mov-hint { display: block; flex: none; padding: 3px 8px 0; }
 
+/* Free code box sits above the plans (Dec 14, 2026) so codes never go to the Stripe page */
+.pp-free-code { margin: 6px 0 22px; }
+.pp-free-code .pp-promo-row { margin-top: 0; }
+.pp-free-code .pp-promo-row .pp-btn-text { font-weight: 800; }
+
 /* Narrow phones: the header "How to use app" pill collapses to the i circle outside studio mode too (as it already does in the studio),
    so it never covers the brand, signed out or signed in with the Log Out pill showing. The in-page "How to use app" button keeps its label. */
 @media (max-width: 559px) {

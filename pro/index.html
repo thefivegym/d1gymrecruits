@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/fonts/body-var.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/pro/pro.css?v=20261214golive1">
+<link rel="stylesheet" href="/pro/pro.css?v=20261214golive2">
 </head>
 <body>
 <header class="pp-header">
@@ -56,9 +56,9 @@
 
     <div class="pp-promo" id="promo-banner-signin" data-promo-banner hidden>
       <p class="pp-promo-kicker">Launch offer · New on D1 Gym Recruits</p>
-      <p class="pp-promo-text">The first 100 people to use code <b class="pp-promo-code">FIRST100</b> get PRO free forever for their own gymnast. No card needed. Sign in, choose your gymnast, then tap <b>Have a code?</b></p>
+      <p class="pp-promo-text">The first 100 people to use code <b class="pp-promo-code">FIRST100</b> get PRO free forever for their own gymnast, ranked or not. No card needed. Sign in, choose your gymnast, then enter it in the free code box above the plans (not on the Stripe payment page).</p>
       <p class="pp-promo-left" data-promo-left></p>
-      <p class="pp-promo-text pp-promo-text2">Gymnast not ranked? Tap <b>My gymnast isn't ranked</b> in step 1 and use code <b class="pp-promo-code">MYSTORY100</b>.</p>
+      <p class="pp-promo-text pp-promo-text2">Gymnast not ranked? Tap <b>My gymnast isn't ranked</b> in step 1, then use the same code <b class="pp-promo-code">FIRST100</b>.</p>
       <p class="pp-promo-left" data-promo-left2></p>
     </div>
     <form class="pp-card-box" id="signin-form" novalidate>
@@ -86,9 +86,9 @@
 
     <div class="pp-promo" id="promo-banner-sub" data-promo-banner hidden>
       <p class="pp-promo-kicker">Launch offer</p>
-      <p class="pp-promo-text">Have code <b class="pp-promo-code">FIRST100</b>? Choose your gymnast in step 1, then tap <b>Have a code?</b> under Checkout to get PRO free forever. No card needed.</p>
+      <p class="pp-promo-text">Have code <b class="pp-promo-code">FIRST100</b>? Choose your gymnast in step 1, then enter it in the free code box above the plans to get PRO free forever, ranked or not. No card needed.</p>
       <p class="pp-promo-left" data-promo-left></p>
-      <p class="pp-promo-text pp-promo-text2">Gymnast not ranked? Tap <b>My gymnast isn't ranked</b> in step 1 and use code <b class="pp-promo-code">MYSTORY100</b>.</p>
+      <p class="pp-promo-text pp-promo-text2">Gymnast not ranked? Tap <b>My gymnast isn't ranked</b> in step 1, then use the same code <b class="pp-promo-code">FIRST100</b>.</p>
       <p class="pp-promo-left" data-promo-left2></p>
     </div>
     <div class="pp-step">
@@ -104,10 +104,21 @@
           <label class="pp-field"><span>Gym</span><input type="text" id="custom-gym" maxlength="60" autocomplete="off" placeholder="Her gym's name"></label>
           <button type="button" class="pp-btn pp-btn-deep pp-btn-block" id="custom-use">Use This Gymnast</button>
           <p class="pp-error" id="custom-error" role="alert" hidden></p>
-          <p class="pp-hint pp-custom-code">Free for the first 100: code <b>MYSTORY100</b> gives PRO free forever for a gymnast who isn't ranked. Enter it under Checkout.</p>
+          <p class="pp-hint pp-custom-code">Free for the first 100: code <b>FIRST100</b> gives PRO free forever, ranked or not. Enter it in the free code box above the plans.</p>
         </div>
       </div>
       <p class="pp-lock-note">Your Pro subscription locks to this one gymnast so you can make unlimited Pro Story cards for her all season.</p>
+    </div>
+    <div class="pp-free-code" id="free-code-block">
+      <div class="pp-promo-row"><button type="button" class="pp-btn pp-btn-text" id="promo-toggle" aria-expanded="true" aria-controls="promo-box">Have a free code? Enter it here</button><span class="pp-promo-left-inline" data-promo-left></span></div>
+      <div class="pp-promo-box" id="promo-box">
+        <label class="pp-field"><span>Free code (FIRST100)</span>
+          <input type="text" id="promo-code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="FIRST100" maxlength="40"></label>
+        <p class="pp-promo-lock" id="promo-lock-note">Free PRO from a code is locked to the one gymnast you choose in step 1, forever. It covers only your own gymnast.</p>
+        <button type="button" class="pp-btn pp-btn-deep pp-btn-block" id="promo-redeem">Redeem Free PRO</button>
+        <button type="button" class="pp-btn pp-btn-text" id="promo-cancel" hidden>Go back</button>
+        <p class="pp-error" id="promo-error" role="alert" hidden></p>
+      </div>
     </div>
     <div class="pp-step">
       <div class="pp-step-head"><span class="pp-step-num">2</span><h2>Choose Plan</h2></div>
@@ -123,15 +134,7 @@
       <div class="pp-step-head"><span class="pp-step-num">3</span><h2>Checkout</h2></div>
       <button type="button" class="pp-btn pp-btn-pink pp-btn-block" id="sub-checkout" disabled>Continue to Stripe Checkout</button>
 
-      <div class="pp-promo-row"><button type="button" class="pp-btn pp-btn-text" id="promo-toggle" aria-expanded="false" aria-controls="promo-box">Have a code?</button><span class="pp-promo-left-inline" data-promo-left></span></div>
-      <div class="pp-promo-box" id="promo-box" hidden>
-        <label class="pp-field"><span>Promo code</span>
-          <input type="text" id="promo-code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="FIRST100 or MYSTORY100" maxlength="40"></label>
-        <p class="pp-promo-lock" id="promo-lock-note">Free PRO from a code is locked to the one gymnast you choose in step 1, forever. It covers only your own gymnast.</p>
-        <button type="button" class="pp-btn pp-btn-deep pp-btn-block" id="promo-redeem">Redeem Free PRO</button>
-        <button type="button" class="pp-btn pp-btn-text" id="promo-cancel" hidden>Go back</button>
-        <p class="pp-error" id="promo-error" role="alert" hidden></p>
-      </div>
+      <p class="pp-hint pp-code-where">Have a free code like FIRST100? Enter it in the free code box above the plans. It won't work on the Stripe payment page.</p>
       <p class="pp-hint">Secure checkout by Stripe. Renews automatically until you cancel or pause. Cancel anytime; Pro stays on through the end of the period you paid for. By subscribing you agree to the <a href="/terms/">Terms, Privacy &amp; Refund Policy</a>.</p>
       <p class="pp-error" id="sub-error" role="alert" hidden></p>
     </div>
@@ -558,7 +561,7 @@
   </div>
 </div>
 
-<script src="/pro/score-card.js?v=20261214golive1" defer></script>
-<script src="/pro/pro.js?v=20261214golive1" defer></script>
+<script src="/pro/score-card.js?v=20261214golive2" defer></script>
+<script src="/pro/pro.js?v=20261214golive2" defer></script>
 </body>
 </html>
