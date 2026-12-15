@@ -1490,6 +1490,21 @@
     ctx.save(); ctx.setLineDash([18, 14]); rrect(ctx, x, y, w, h, 40); ctx.lineWidth = 4; ctx.strokeStyle = P.panelLine; ctx.globalAlpha = 0.7; ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = P.ink2; ctx.globalAlpha = 0.8; ctx.font = "800 36px " + BODY; ctx.textAlign = "center"; ctx.fillText("Tap to add scores", x + w / 2, y + h / 2 + 12); ctx.restore();
   }
+  // Star data (Dec 15, 2026 preview fix): a gymnast saved as "My gymnast isn't ranked" (custom id) can still be on this week's rankings,
+  // e.g. a Level 8 who claimed FIRST100 before Level 8 was ranked. Match her by name + level and use her real stars.
+  var SAMPLE_STARS = { aa: { stars: 4.5 }, events: [{ label: "Vault", stars: 4 }, { label: "Bars", stars: 4.5 }, { label: "Beam", stars: 5 }, { label: "Floor", stars: 4.5 }] };
+  function rankedMatch(p) {
+    if (!p || !isCustom(p)) return null;
+    var key = levelKeyFromLabel(p.lv && p.lv.apiLabel), hits = ALL.filter(function (a) { return a.n === p.n && (!key || a.level === key); });
+    if (hits.length !== 1 && key) return null;
+    if (hits.length !== 1) { hits = ALL.filter(function (a) { return a.n === p.n; }); if (hits.length !== 1) return null; }
+    return hits[0];
+  }
+  function starGymnast(p) { return isCustom(p) ? rankedMatch(p) : p; }
+  function hasStarData(q) { return !!q && (starNumber(q.aa && q.aa.stars) !== null || (q.events || []).some(function (e) { return starNumber(e.stars) !== null; })); }
+  // Returns the gymnast whose stars to draw, or null when the preview should show the sample (never while exporting).
+  function starPanelSource(p) { var q = starGymnast(p); return hasStarData(q) ? q : null; }
+  function starsShown(s, p) { if (!addOf(s).stars) return false; if (starPanelSource(p)) return true; return !exporting && s.preset === "overlay"; }
   function builderPlan(s, p) {
     var A = addOf(s), cust = isCustom(p), h = 0, items = [];
     var my = myOf(s), typed = MY_EVENTS.filter(function (e) { return String(my[e.k] || "").trim(); }).map(function (e) { return e.k; });
@@ -1498,7 +1513,7 @@
     var evs = typed.filter(function (k) { return k !== "aa"; });
     var showScores = A.scores && (typed.length > 0 || !exporting);
     if (showScores) { items.push("scores"); h += (evs.length || !typed.length ? 140 + 20 : 0) + 230 + 26; }
-    if (A.stars && !cust) { items.push("stars"); h += 250 + 26; }
+    if (starsShown(s, p)) { items.push("stars"); h += 250 + 26; }
     if (A.name) { items.push("name"); h += 128; }
     var gymInRow = A.level && levelOf(p).word;
     if (gymInRow) { items.push("level"); h += 54 + 26; }
@@ -1543,7 +1558,7 @@
         if (pl.sample) { drawSampleTag(ctx, L, y + 26, CW); scoreHintBox = { l: L, t: y + 26, r: L + CW, b: blockTop }; } // tapping the sample opens Meet Score, like the hint
       }
     }
-    if (A.stars && !isCustom(p)) { drawStarPanel(ctx, P, p, L, y - 250, CW, 250); y -= 250 + 26; }
+    if (starsShown(s, p)) { var sp1 = starPanelSource(p); drawStarPanel(ctx, P, sp1 || SAMPLE_STARS, L, y - 250, CW, 250); if (!sp1) drawSampleTag(ctx, L, y - 250, CW); y -= 250 + 26; }
     if (A.name) { var nm = drawName(ctx, P, p.name, y - 14, 112, 64, CW, "left", true); y = nm.top - 30; }
     if (A.level && levelOf(p).word) { var lw = drawLevelPills(ctx, P, p, L, y - 54, { cs: "" }) || 0; if (A.gym && p.gym) drawGymText(ctx, P, p.gym, L + lw + 22, y - 54 + 36, 1004 - (L + lw + 22)); y -= 54 + 26; }
     else if (A.gym && p.gym && !A.name) { drawGymText(ctx, P, p.gym, L, y - 6, CW); y -= 40 + 20; }
@@ -1613,7 +1628,7 @@
     if (A.level && levelOf(p).word) { sep(); drawLevelPills(ctx, P, p, x0, y, { cs: "" }); y += 54; if (A.gym && p.gym) { drawGymText(ctx, P, p.gym, x0, y + 38, w); y += 48; } }
     else if (A.gym && p.gym && !A.name) { sep(); drawGymText(ctx, P, p.gym, x0, y + 30, w); y += 40; }
     if (A.name) { sep(); y += nameStackV(ctx, P, p.name, x0, y, w, true); }
-    if (A.stars && !isCustom(p)) { sep(); y += drawStarPanelV(ctx, P, p, x0, y, w); }
+    if (starsShown(s, p)) { sep(); var sp2 = starPanelSource(p), sh = drawStarPanelV(ctx, P, sp2 || SAMPLE_STARS, x0, y, w); if (!sp2) drawSampleTagV(ctx, x0, y, w); y += sh; }
     if (pl.showScores) {
       sep();
       if (!pl.typed.length) { drawScoreHintV(ctx, P, x0, y, w, 150); scoreHintBox = exporting ? null : { l: x0, t: y, r: x0 + w, b: y + 150 }; y += 150; }
@@ -2413,7 +2428,7 @@
     if (window.D1Score && D1Score.clearBadges) D1Score.clearBadges(); // quick starts switch badges off too
     if (k === "score") { s.type = "score"; renderStudioControls(); scheduleRender(); return; } // quick starts never change the step
     s.type = "only";
-    var on = { plain: [], overlay: cust ? ["name", "level", "gym"] : ["name", "level", "gym", "stars"], meet: ["name", "level", "scores"], stats: ["name", "level", "gym", "stars", "top100"], commit: ["name", "level", "stars", "crest"] }[k] || [];
+    var on = { plain: [], overlay: ["name", "level", "gym", "stars"], meet: ["name", "level", "scores"], stats: ["name", "level", "gym", "stars", "top100"], commit: ["name", "level", "stars", "crest"] }[k] || [];
     on.forEach(function (x) { A[x] = true; });
     if (A.crest && csOK(p)) s.crest = p.cs === "S" ? "S" : "C"; else { A.crest = false; s.crest = "off"; }
     renderStudioControls(); scheduleRender();
