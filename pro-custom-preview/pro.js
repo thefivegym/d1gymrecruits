@@ -1259,7 +1259,7 @@
     var D = window.D1Score; crestBox = null;
     D.setTheme(scoreTheme(t)); D.setLogo(assets.logo);
     D.hook.photo = function (c) { return drawScorePhoto(c, t); };
-    if (D.setPlace) { var pcs = plc(state.studio); D.setPlace(pcs.v ? "v" : "h", pcs.place); }
+    if (D.setPlace) { var pcs = plc(state.studio); D.setPlace(pcs.v ? "v" : "h", pcs.place, pcs.vy); }
     D.drawCard(ctx, !exporting);
     if (!exporting) D.afterDraw();
   }
@@ -1510,7 +1510,20 @@
   // Vertical: the same info is restacked into a tall, narrow column on the Left or Right side of the photo.
   var COLW = 330, builderBot = 0, builderSide = null;
   function hasPanel(s) { if (s.type === "score") return true; if (s.type !== "only") return false; var A = addOf(s); return !!(A.name || A.level || A.gym || A.stars || A.scores); }
-  function plc(s) { var v = s.orient === "v"; return { v: v, place: v ? (s.pV === "right" ? "right" : "left") : (s.pH === "top" || s.pH === "middle" ? s.pH : "bottom") }; }
+  function plc(s) { var v = s.orient === "v"; return { v: v, place: v ? (s.pV === "right" ? "right" : "left") : (s.pH === "top" || s.pH === "middle" ? s.pH : "bottom"), vy: s.pVY === "top" || s.pVY === "bottom" ? s.pVY : "middle" }; }
+  // Vertical column top edge: Middle = centred (the original vertical look), Top = pinned near the top (below the crest / Top 100 row when the column is on the right), Bottom = pinned near the bottom, above the footer pill.
+  function vColTop(s, ch, right) {
+    var vy = plc(s).vy, lo = vy === "top" ? vTopMin(s, right) : 300, hi = 1690;
+    if (vy === "top") return Math.min(lo, Math.max(300, hi - ch));
+    if (vy === "bottom") return Math.max(300, hi - ch);
+    return Math.max(300, Math.min(hi - ch, Math.round(960 - ch / 2)));
+  }
+  function vTopMin(s, right) {
+    if (!right) return 300;
+    var A = addOf(s), crest = s.type === "only" && A.crest && csOK(BY_ID[s.id]);
+    if (crest) { var o = movOf(s).crest; if (o) return 300; return 318; } // crest default bottom ~265
+    return A.top100 && !movOf(s).top100 ? 312 : 300;
+  }
   var scratchC = null; function scratchCtx() { if (!scratchC) scratchC = document.createElement("canvas").getContext("2d"); return scratchC; }
   function clipText(ctx, text, maxW) { if (ctx.measureText(text).width <= maxW) return text; var t = text; while (t.length > 1 && ctx.measureText(t + "\u2026").width > maxW) t = t.slice(0, -1); return t.replace(/\s+$/, "") + "\u2026"; }
   // Horizontal stack, drawn upward from yStart (its bottom edge). Returns the new top edge.
@@ -1624,7 +1637,7 @@
     if (pl.h && pc.v) {
       var cx0 = pc.place === "right" ? 1004 - COLW : 76, ch = colStack(scratchCtx(), P, p, s, A, pl, cx0, 0);
       medalBoxes = []; scoreHintBox = null; // measuring pass only
-      var ct = Math.max(300, Math.min(1690 - ch, Math.round(960 - ch / 2))), right = pc.place === "right";
+      var right = pc.place === "right", ct = vColTop(s, ch, right);
       var gs = ctx.createLinearGradient(right ? W : 0, 0, right ? W - 580 : 580, 0);
       gs.addColorStop(0, rgbaArr(t.overlay, 0.84)); gs.addColorStop(0.62, rgbaArr(t.overlay, 0.66)); gs.addColorStop(1, rgbaArr(t.overlay, 0));
       ctx.fillStyle = gs; ctx.fillRect(right ? W - 580 : 0, 0, 580, H);
@@ -1668,7 +1681,7 @@
     var D = window.D1Score; crestBox = null;
     D.setTheme(scoreTheme(t)); D.setLogo(assets.logo);
     D.hook.photo = function (c) { return drawScorePhoto(c, t); };
-    if (D.setPlace) D.setPlace("h", "bottom");
+    if (D.setPlace) D.setPlace("h", "bottom", "middle");
     if (D.setPhotoOnly) D.setPhotoOnly(true, false); // name and scores are drawn by the add-ons below
     var keepScore = D.S ? D.S.score : null; if (D.S) D.S.score = "";
     try { D.drawCard(ctx, !exporting); } finally { if (D.S) D.S.score = keepScore; }
@@ -1720,10 +1733,11 @@
     }
     return null;
   }
+  function vStickerPos(s) { return plc(s).vy; }
   function stickerSide(s) { if (s.type === "only") return builderSide; if (s.type === "score" && window.D1Score && D1Score.textBox && (D1Score.textBox.pos === "left" || D1Score.textBox.pos === "right")) return D1Score.textBox.pos; return null; }
   function stickerSpots(s, p, style) {
     var side = stickerSide(s);
-    if (side) { var vx = side === "left" ? 705 : 375; return [700, 1250, 975].map(function (yy) { return { x: vx, y: yy, k: 1 }; }); } // vertical: the open half of the photo
+    if (side) { var vx = side === "left" ? 705 : 375, vy0 = vStickerPos(s); return (vy0 === "top" ? [1300, 760, 1030] : vy0 === "bottom" ? [660, 1200, 930] : [700, 1250, 975]).map(function (yy) { return { x: vx, y: yy, k: 1 }; }); } // vertical: the open half of the photo
     var z = stickerZone(s, p); if (!z || !(z[1] - z[0] >= 110)) z = [560, 1120]; // always a spot: stickers can be dragged anywhere anyway
     var bh = style === "ribbon" ? 150 : 250, xs = style === "ribbon" ? [298, 782] : [244, 836], y0 = z[0], y1 = z[1], span = y1 - y0, k = 1;
     if (span < bh) { k = Math.max(0.6, span / bh); }
@@ -2364,7 +2378,7 @@
   }
   function applyPreset(k) {
     var s = state.studio, p = BY_ID[s.id], cust = isCustom(p), A = addOf(s);
-    s.preset = k; s.crestAt = null; s.orient = "h"; s.pH = "bottom"; s.pV = "left"; // every quick start returns to the original horizontal / bottom look
+    s.preset = k; s.crestAt = null; s.orient = "h"; s.pH = "bottom"; s.pV = "left"; s.pVY = "middle"; // every quick start returns to the original horizontal / bottom look
     // Each quick start sets a complete, distinct add-on set: everything it doesn't use is switched off (stickers and added text too).
     s.add = { name: false, level: false, gym: false, scores: false, top100: false, stars: false, crest: false }; A = s.add;
     s.crest = "off"; stkOf(s).length = 0; s.mov = {}; movSel = null;
@@ -2443,7 +2457,17 @@
       b.addEventListener("click", function () { var st = state.studio; if (pc.v) st.pV = o[0]; else st.pH = o[0]; renderStudioControls(); scheduleRender(); }); // picking never changes the step
       host.appendChild(b);
     });
-    $("place-hint").textContent = pc.v ? "Pick which side of her photo the tall info column sits on." : "Pick where her info sits so it never covers the action in her photo.";
+    var vh = $("studio-vpos");
+    if (vh) {
+      $("vpos-wrap").hidden = !pc.v; vh.innerHTML = "";
+      PLACE_H.forEach(function (o) {
+        var b = el("button", null, o[1]); b.type = "button"; b.setAttribute("data-vpos", o[0]); b.setAttribute("aria-pressed", pc.vy === o[0] ? "true" : "false");
+        b.addEventListener("click", function () { state.studio.pVY = o[0]; renderStudioControls(); scheduleRender(); }); // picking never changes the step
+        vh.appendChild(b);
+      });
+    }
+    $("place-hint").textContent = pc.v ? "Pick which side of her photo the tall info column sits on, and how high it sits." : "Pick where her info sits so it never covers the action in her photo.";
+    if ($("place-label")) $("place-label").textContent = pc.v ? "Side" : "Position";
   }
   function initPlaceUI() {
     document.querySelectorAll("[data-orient]").forEach(function (b) { b.addEventListener("click", function () { state.studio.orient = b.getAttribute("data-orient") === "v" ? "v" : "h"; renderStudioControls(); scheduleRender(); }); });

@@ -133,7 +133,7 @@
 
   var S = {
     sc: { font: "bricolage", a: 1, s: 1, color: "#ffffff", effect: "shadow", placed: false, x: 540, y: 1500, auto: { left: 72, base: 1616 } },
-    name: "", event: "BB", score: "", level: "", meet: "", date: "", textPos: "bottom", orient: "h", vSide: "left",
+    name: "", event: "BB", score: "", level: "", meet: "", date: "", textPos: "bottom", orient: "h", vSide: "left", vPos: "middle",
     border: "classic", borderCombo: "theme", step: 0, sample: true, photo: null, zoom: 1, ox: 0, oy: 0, sel: "top100",
     badges: {}, texts: []
   };
@@ -441,7 +441,7 @@
     } else if (vert) {
       var vx = vleft ? 76 : 1004 - VCOL, lvl = String(S.level || "").trim().toUpperCase(), dt = fmtDate(S.date).toUpperCase(), mls = [lvl, dt].filter(Boolean);
       var nH = nameStackV(ctx, S.name, vx, 0, VCOL, false), ml = meet ? meetLinesV(ctx, meet) : [], kH = ml.length ? 44 + (ml.length - 1) * 32 + 20 : 0, sH = (autoScore || ghost) ? (ghost ? 0 : 64) + m.cap + 36 : 0, mH = mls.length ? mls.length * 44 + 4 : 0;
-      var totH = kH + nH + 34 + sH + mH, vy = Math.max(330, Math.min(1690 - totH, Math.round(960 - totH / 2))), vtop = vy;
+      var totH = kH + nH + 34 + sH + mH, vy = S.vPos === "top" ? 320 : S.vPos === "bottom" ? Math.max(320, 1690 - totH) : Math.max(330, Math.min(1690 - totH, Math.round(960 - totH / 2))), vtop = vy;
       if (ml.length) { ctx.fillStyle = P.acc; ctx.fillRect(vx, vy + 4, 52, 9); ctx.font = "800 24px " + BODY; ctx.fillStyle = WHITE; ml.forEach(function (ln, i) { spaced(ctx, ln, vx, vy + 44 + i * 32, 2.8, "left"); }); vy += kH; }
       ctx.fillStyle = WHITE; vy += 0; nameStackV(ctx, S.name, vx, vy, VCOL, true); vy += nH + 34;
       S.sc.auto = { left: vx - 4, base: vy + ((autoScore && !ghost) ? 64 : 0) + m.cap }; vy += sH;
@@ -633,7 +633,8 @@
   var TOP_S = 0.6, TOP_SPOTS = [[856, 335], [826, 1080], [262, 1080], [544, 1430]];
   function isDefaultSpot(k) { var b = S.badges[k]; return !!b.auto; }
   var MID_SPOTS = [[856, 335], [830, 1400], [250, 1400], [540, 1470]], V_SPOTS = [[810, 430], [560, 430], [810, 1500], [560, 1500]];
-  function vSpot(i) { var q = V_SPOTS[Math.min(i, V_SPOTS.length - 1)]; return S.vSide === "right" ? [W - q[0], q[1]] : q; }
+  function vSpotsNow() { return S.vPos === "top" ? [[810, 420], [560, 420], [810, 970], [560, 970]] : S.vPos === "bottom" ? [[810, 960], [560, 960], [810, 430], [560, 430]] : V_SPOTS; }
+  function vSpot(i) { var q = vSpotsNow()[Math.min(i, V_SPOTS.length - 1)]; return S.vSide === "right" ? [W - q[0], q[1]] : q; }
   function defaultSpot(k) { var bd = BADGE[k]; return isVert() ? vSpot(0) : isTopPos() ? TOP_SPOTS[0] : bd.slot; }
   function placeDefaults() {
     // Slot = order among all badges that are on, so a badge the user dragged away keeps its slot reserved
@@ -746,7 +747,7 @@
   API.refresh = function (stepKey) { if (stepKey === "score") { buildScoreUI(); API.loadFonts(); } if (stepKey === "badges") buildBadgeUI(); else if (stepKey === "text") buildTextUI(); else if (stepKey === "colors") buildBorderUI(); else if (stepKey === "score") buildEventUI(); };
   API.addText = function (o) { var t = newText(); for (var k in o) t[k] = o[k]; S.texts.push(t); S.sel = t.id; buildAll(); render(); return t.id; };
   API.toggleBadge = function (k) { toggleBadge(k); };
-  API.setPlace = function (orient, place) { var o = orient === "v" ? "v" : "h", ch = false; if (S.orient !== o) { S.orient = o; ch = true; } if (o === "v") { var v = place === "right" ? "right" : "left"; if (S.vSide !== v) { S.vSide = v; ch = true; } } else { var t = place === "top" || place === "middle" ? place : "bottom"; if (S.textPos !== t) { S.textPos = t; ch = true; } } if (ch) placeDefaults(); };
+  API.setPlace = function (orient, place, vpos) { var vp = vpos === "top" || vpos === "bottom" ? vpos : "middle"; if (S.vPos !== vp) { S.vPos = vp; placeDefaults(); } var o = orient === "v" ? "v" : "h", ch = false; if (S.orient !== o) { S.orient = o; ch = true; } if (o === "v") { var v = place === "right" ? "right" : "left"; if (S.vSide !== v) { S.vSide = v; ch = true; } } else { var t = place === "top" || place === "middle" ? place : "bottom"; if (S.textPos !== t) { S.textPos = t; ch = true; } } if (ch) placeDefaults(); };
   API.setPhotoOnly = function (on, showName) { S.photoOnly = !!on; S.poName = !!showName; if (S.photoOnly && S.sel && !isText(S.sel) && S.sel !== "t0") S.sel = null; render(); };
   API.setCustom = function (on) {
     S.custom = !!on;

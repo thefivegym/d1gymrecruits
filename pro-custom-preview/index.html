@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/fonts/body-var.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/pro-custom-preview/pro.css?v=20261215pl1p">
+<link rel="stylesheet" href="/pro-custom-preview/pro.css?v=20261215pl2p">
 </head>
 <body>
 <header class="pp-header">
@@ -246,8 +246,12 @@
                 <button type="button" data-orient="h" aria-pressed="true">Horizontal</button>
                 <button type="button" data-orient="v" aria-pressed="false">Vertical</button>
               </div>
-              <p class="pp-ctl-label" style="margin-top:14px">Placement</p>
+              <p class="pp-ctl-label" id="place-label" style="margin-top:14px">Position</p>
               <div class="pp-pills pp-pills-sm" id="studio-place" role="group" aria-label="Placement"></div>
+              <div id="vpos-wrap" hidden>
+                <p class="pp-ctl-label" style="margin-top:14px">Position</p>
+                <div class="pp-pills pp-pills-sm" id="studio-vpos" role="group" aria-label="Vertical position"></div>
+              </div>
               <p class="pp-hint" id="place-hint"></p>
             </div>
           </section>
@@ -583,7 +587,7 @@
   </div>
 </div>
 
-<script src="/pro-custom-preview/score-card.js?v=20261215pl1p" defer></script>
-<script src="/pro-custom-preview/pro.js?v=20261215pl1p" defer></script>
+<script src="/pro-custom-preview/score-card.js?v=20261215pl2p" defer></script>
+<script src="/pro-custom-preview/pro.js?v=20261215pl2p" defer></script>
 </body>
 </html>
