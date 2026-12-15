@@ -1293,7 +1293,12 @@
     { key: "season", g: "Extras", name: "Season Tag" }
   ];
   var STICKER_BY = {}; STICKERS.forEach(function (x) { STICKER_BY[x.key] = x; });
-  var STK_MAX = 2, STK_DARK = "#123d27";
+  var STK_MAX = 3, STK_DARK = "#123d27";
+  // Per-sticker style (Dec 15, 2026 preview): each sticker stores its own style; older state with only the global s.stkStyle applies that style to every sticker.
+  function editKey(list) { if (stkEdit && list.some(function (x) { return x.key === stkEdit; })) return stkEdit; for (var i = list.length - 1; i >= 0; i--) if (stkStyleable(list[i].key)) return list[i].key; return list.length ? list[list.length - 1].key : null; }
+  function stkStyleOf(st, s) { var v = st.style || s.stkStyle; return v === "ribbon" ? "ribbon" : "burst"; }
+  function stkStyleable(key) { return key !== "gym" && !(STICKER_BY[key] && STICKER_BY[key].medal); }
+  var stkEdit = null; // sticker key whose style the Style buttons change
   function stkOf(s) { if (!s.stickers) s.stickers = []; return s.stickers; }
   function stickerOn(s) { return s.type === "photo" || s.type === "score" || s.type === "only"; }
   // Variable stickers (Dec 14, 2026): gym, season, Moving Up and Her Level carry text the parent can edit.
@@ -1752,23 +1757,62 @@
   }
   function vStickerPos(s) { return plc(s).vy; }
   function stickerSide(s) { if (s.type === "only") return builderSide; if (s.type === "score" && window.D1Score && D1Score.textBox && (D1Score.textBox.pos === "left" || D1Score.textBox.pos === "right")) return D1Score.textBox.pos; return null; }
+  // Badges on: search for 3 default sticker spots. Each spot reserves room for the widest (ribbon) and tallest (starburst) sticker,
+  // so mixed styles never overlap. Uses the largest scale (down to 0.5) where 3 spots fit, preferring the usual sticker area.
+  function badgeStickerSpots(s, side) {
+    var obs = [];
+    movBoxes.forEach(function (m) { if (m.id.indexOf("stk:") !== 0) obs.push(m); });
+    if (window.D1Score && D1Score.badgeBoxes) D1Score.badgeBoxes().forEach(function (b) { obs.push(b); });
+    if (builderSide) obs.push({ l: builderSide === "left" ? 56 : 654, r: builderSide === "left" ? 426 : 1024, t: builderTop - 12, b: builderBot + 12 });
+    else obs.push({ l: 0, r: W, t: builderTop - 12, b: (builderBot || 1690) + 12 });
+    obs.push({ l: 0, r: W, t: 1700, b: H });
+    var pad = 8, pc = plc(s), pref;
+    if (side) { var vx = side === "left" ? 705 : 375; pref = [{ x: vx, y: 1300 }, { x: vx, y: 1560 }, { x: vx, y: 1040 }]; }
+    else if (pc.place === "bottom") pref = [{ x: 244, y: 905 }, { x: 836, y: 905 }, { x: 540, y: 905 }];
+    else if (pc.place === "middle") pref = [{ x: 244, y: 1440 }, { x: 836, y: 1440 }, { x: 540, y: 1440 }];
+    else pref = [{ x: 244, y: 1470 }, { x: 836, y: 1470 }, { x: 540, y: 1470 }];
+    var hit = function (a, b) { return a.l < b.r + pad && a.r > b.l - pad && a.t < b.b + pad && a.b > b.t - pad; };
+    for (var k = 1; k >= 0.49; k -= 0.05) {
+      var hw = 216 * k, hh = 124 * k, cands = [];
+      for (var y = 110 + hh; y <= 1690 - hh; y += 20) for (var x = 16 + hw; x <= W - 16 - hw; x += 20) {
+        var bx = { l: x - hw, r: x + hw, t: y - hh, b: y + hh }, ok = true;
+        for (var i = 0; i < obs.length; i++) if (hit(bx, obs[i])) { ok = false; break; }
+        if (!ok) continue;
+        var d = 1e9; pref.forEach(function (q) { d = Math.min(d, Math.hypot(x - q.x, y - q.y)); });
+        cands.push({ x: x, y: y, d: d });
+      }
+      cands.sort(function (a, b) { return a.d - b.d; });
+      var pick = [];
+      for (var c = 0; c < cands.length && pick.length < 3; c++) {
+        var q = cands[c], good = true;
+        for (var j = 0; j < pick.length; j++) if (Math.abs(q.x - pick[j].x) < 2 * hw + pad && Math.abs(q.y - pick[j].y) < 2 * hh + pad) { good = false; break; }
+        if (good) pick.push(q);
+      }
+      if (pick.length === 3) return pick.map(function (q) { return { x: q.x, y: q.y, k: Math.round(k * 100) / 100 }; });
+    }
+    return null;
+  }
   function stickerSpots(s, p, style) {
     var side = stickerSide(s), nb = badgesFlow(s) && window.D1Score && D1Score.badgeBoxes ? D1Score.badgeBoxes().length : 0;
-    if (nb) { // badges on the card: stickers start in the open space the badges leave
-      var pc2 = plc(s), out2;
-      if (side) { var vx2 = side === "left" ? 705 : 375; out2 = (pc2.vy === "middle" && nb <= 2) || (pc2.vy !== "middle" && nb <= 3) ? [[1360], [1560], [1160]] : [[1480], [1240], [1560]]; out2 = out2.map(function (q) { return { x: vx2, y: q[0], k: 0.8 }; }); return out2; }
-      if (pc2.place === "bottom") return [{ x: 244, y: 905, k: 1 }, { x: 836, y: 905, k: 1 }, { x: 540, y: 905, k: 1 }];
-      if (pc2.place === "top") return [{ x: 244, y: 1470, k: 1 }, { x: 836, y: 1470, k: 1 }, { x: 540, y: 1470, k: 1 }];
-      return [{ x: 244, y: 1440, k: 0.8 }, { x: 836, y: 1440, k: 0.8 }, { x: 540, y: 330, k: 0.8 }];
+    if (nb) { // badges on the card: find 3 spots clear of the badges, info panel, crest, Top 100, pill and each other (Dec 15, 2026)
+      var dyn = badgeStickerSpots(s, side); if (dyn) return dyn;
     }
-    if (side) { var vx = side === "left" ? 705 : 375, vy0 = vStickerPos(s); return (vy0 === "top" ? [1300, 760, 1030] : vy0 === "bottom" ? [660, 1200, 930] : [700, 1250, 975]).map(function (yy) { return { x: vx, y: yy, k: 1 }; }); } // vertical: the open half of the photo
+    // Spots are the same for every style, so mixed starburst / ribbon stickers never land on each other (Dec 15, 2026).
+    if (side) { var vx = side === "left" ? 705 : 375, vy0 = vStickerPos(s), ys = vy0 === "top" ? [1300, 760, 1030] : vy0 === "bottom" ? [660, 1200, 930] : [700, 1250, 975]; return [[vx, ys[0], 1], [vx, ys[1], 1], [vx, ys[2], 0.8]].map(function (q) { return { x: q[0], y: q[1], k: q[2] }; }); } // vertical: the open half of the photo
     var z = stickerZone(s, p); if (!z || !(z[1] - z[0] >= 110)) z = [560, 1120]; // always a spot: stickers can be dragged anywhere anyway
-    var bh = style === "ribbon" ? 150 : 250, xs = style === "ribbon" ? [298, 782] : [244, 836], y0 = z[0], y1 = z[1], span = y1 - y0, k = 1;
-    if (span < bh) { k = Math.max(0.6, span / bh); }
-    var rows = [y0 + bh * k / 2]; if (span - bh * k >= bh * k) rows.push(y1 - bh * k / 2);
-    var out = []; rows.forEach(function (y) { xs.forEach(function (x) { out.push({ x: x, y: y, k: k }); }); });
+    var y0 = z[0], y1 = z[1], span = y1 - y0, k1 = Math.min(1, Math.max(0.6, span / 250)), out = [];
+    if (span >= 480) { // two rows at full size: left + right on top, one centred below
+      out = [{ x: 244, y: y0 + 125, k: 1 }, { x: 836, y: y0 + 125, k: 1 }, { x: 540, y: y1 - 125, k: 1 }];
+    } else if (span >= 400) { // two rows, slightly smaller
+      var k2 = Math.min(1, span / 500);
+      out = [{ x: 244, y: y0 + 125 * k2, k: k2 }, { x: 836, y: y0 + 125 * k2, k: k2 }, { x: 540, y: y1 - 125 * k2, k: k2 }];
+    } else { // one row: three smaller stickers side by side
+      var k3 = Math.min(0.68, k1);
+      out = [{ x: 190, y: y0 + span / 2, k: k3 }, { x: 540, y: y0 + span / 2, k: k3 }, { x: 890, y: y0 + span / 2, k: k3 }];
+    }
     return out;
   }
+
   function drawStickers(ctx, t, p, s) {
     stickerSlots = [];
     if (!p || !stickerOn(s)) return;
@@ -1776,7 +1820,7 @@
     var list = stkOf(s).filter(function (x) { return stickerLines(x.key, p, s); }).slice(0, STK_MAX); if (!list.length) return;
     var used = {}, mv = movOf(s);
     list.forEach(function (st) {
-      var style = st.key === "gym" ? "ribbon" : (s.stkStyle === "ribbon" ? "ribbon" : "burst"), isMedal = !!(STICKER_BY[st.key] && STICKER_BY[st.key].medal), kind = isMedal ? "medal" : style;
+      var style = st.key === "gym" ? "ribbon" : stkStyleOf(st, s), isMedal = !!(STICKER_BY[st.key] && STICKER_BY[st.key].medal), kind = isMedal ? "medal" : style;
       var id = "stk:" + st.key, ov = mv[id], cx, cy, k, nsp = 0;
       if (ov) { movClamp(kind, ov); cx = ov.fx * W; cy = ov.fy * H; k = ov.k; }
       else {
@@ -2393,12 +2437,13 @@
   function toggleSticker(key) {
     var s = state.studio, list = stkOf(s), i = -1;
     list.forEach(function (x, j) { if (x.key === key) i = j; });
-    if (i >= 0) { list.splice(i, 1); delete movOf(s)["stk:" + key]; }
+    if (i >= 0) { list.splice(i, 1); delete movOf(s)["stk:" + key]; if (stkEdit === key) stkEdit = null; }
     else {
-      if (list.length >= STK_MAX) { toast("Pick up to 2 stickers. Tap one to remove it first."); return; }
+      if (list.length >= STK_MAX) { toast("Up to 3 stickers \u2014 remove one to add another."); return; }
       stkFocus = STK_VARS[key] ? key : null;
       var taken = list.map(function (x) { return x.spot || 0; }), sp = 0; while (taken.indexOf(sp) >= 0) sp++;
-      list.push({ key: key, spot: sp });
+      list.push({ key: key, spot: sp, style: s.stkLastStyle === "ribbon" ? "ribbon" : (s.stkLastStyle === "burst" ? "burst" : (s.stkStyle === "ribbon" ? "ribbon" : "burst")) });
+      stkEdit = key;
     }
     renderStudioControls(); scheduleRender();
   }
@@ -2457,7 +2502,8 @@
     if (!list.length) ch.appendChild(el("p", "pp-hint pp-stk-empty", "No stickers yet. Tap one below."));
     list.forEach(function (x) {
       var d = STICKER_BY[x.key], row = el("div", "pp-stk-pick");
-      row.appendChild(el("b", null, stickerChipName(d, p)));
+      var nm = el("button", "pp-btn pp-btn-text pp-stk-name", stickerChipName(d, p)); nm.type = "button"; nm.setAttribute("data-stk-edit", x.key); nm.setAttribute("aria-pressed", String(editKey(list) === x.key));
+      nm.addEventListener("click", function () { stkEdit = x.key; renderStudioControls(); }); row.appendChild(nm); // picking which sticker to style never changes the step
       var mv = el("button", "pp-btn pp-btn-ghost pp-btn-sm", "Next spot"); mv.type = "button"; mv.setAttribute("data-stk-move", x.key);
       mv.addEventListener("click", function () { delete movOf(state.studio)["stk:" + x.key]; x.spot = (x.spot || 0) + 1; scheduleRender(); });
       var rm = el("button", "pp-btn pp-btn-text pp-btn-sm", "Remove"); rm.type = "button"; rm.setAttribute("data-stk-remove", x.key);
@@ -2474,7 +2520,10 @@
       ch.appendChild(row);
     });
     if (stkFocus) { var fi = ch.querySelector('input[data-stk-var="' + stkFocus + '"]'); stkFocus = null; if (fi) setTimeout(function () { try { fi.scrollIntoView({ block: "center" }); if (!fi.value) fi.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }, 60); }
-    document.querySelectorAll("#stk-style button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-stk-style") === (s.stkStyle || "burst") ? "true" : "false"); });
+    var ek = editKey(list), es = ek ? list.filter(function (x) { return x.key === ek; })[0] : null;
+    document.querySelectorAll("#stk-style button").forEach(function (b) { b.setAttribute("aria-pressed", es && stkStyleable(ek) ? (b.getAttribute("data-stk-style") === stkStyleOf(es, s) ? "true" : "false") : "false"); });
+    var sl = $("stk-style-for"); if (sl) sl.textContent = !list.length ? "Style (add a sticker first)" : !es ? "Style" : !stkStyleable(ek) ? stickerChipName(STICKER_BY[ek], p) + " has its own design" : "Style for " + stickerChipName(STICKER_BY[ek], p);
+    var lf = $("stk-limit"); if (lf) { lf.hidden = list.length < STK_MAX; lf.textContent = "Up to 3 stickers \u2014 remove one to add another."; }
     document.querySelectorAll("#stk-color button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-stk-color") === (s.stkColor || "theme") ? "true" : "false"); });
     var gymOn = !!on.gym; $("stk-gym-wrap").hidden = true; // replaced by the inline input in the chosen-sticker row
     var gi = $("stk-gym"), gv = s.stkGym != null ? s.stkGym : (p.gym || ""); if (document.activeElement !== gi && gi.value !== gv) gi.value = gv;
@@ -2485,7 +2534,13 @@
     nt.textContent = "Type her gym's name in the Gym name box. Until then the ribbon says YOUR GYM.";
   }
   function initStickerUI() {
-    document.querySelectorAll("#stk-style button").forEach(function (b) { b.addEventListener("click", function () { state.studio.stkStyle = b.getAttribute("data-stk-style"); renderStudioControls(); scheduleRender(); }); });
+    document.querySelectorAll("#stk-style button").forEach(function (b) { b.addEventListener("click", function () {
+        var st = state.studio, l = stkOf(st), k = editKey(l), v = b.getAttribute("data-stk-style") === "ribbon" ? "ribbon" : "burst";
+        if (!l.length) { toast("Add a sticker first, then pick its style."); return; }
+        if (!stkStyleable(k)) { toast(stickerChipName(STICKER_BY[k], BY_ID[st.id]) + " has its own design. Tap another sticker's name above to change its style."); return; }
+        l.forEach(function (x) { if (x.key === k) x.style = v; }); st.stkLastStyle = v; // only this sticker changes
+        renderStudioControls(); scheduleRender();
+      }); });
     document.querySelectorAll("#stk-color button").forEach(function (b) { b.addEventListener("click", function () { state.studio.stkColor = b.getAttribute("data-stk-color"); renderStudioControls(); scheduleRender(); }); });
     $("stk-gym").addEventListener("input", function () { state.studio.stkGym = this.value; scheduleRender(); });
   }
