@@ -930,7 +930,7 @@
     spaced(ctx, head, x + 40, y + 60, hs, "left");
     ctx.beginPath(); ctx.moveTo(x + 40, y + 86); ctx.lineTo(x + w - 40, y + 86); ctx.lineWidth = 2; ctx.strokeStyle = P.hair; ctx.stroke();
     var area = h - 86, txt = sc || "\u2014";
-    ctx.fillStyle = s.myColor || P.accentText; var rs = fitFont(ctx, txt, 800, DISPLAY, Math.min(200, Math.round(area * 0.78)), 60, 430);
+    ctx.fillStyle = "#ffffff"; var rs = fitFont(ctx, txt, 800, DISPLAY, Math.min(200, Math.round(area * 0.78)), 60, 430);
     ctx.font = "800 " + rs + "px " + DISPLAY; ctx.textAlign = "left"; var sby = y + 86 + (area + rs * 0.72) / 2; ctx.fillText(txt, x + 40, sby);
     medalOnTile(ctx, my.medals[my.feat], { l: x, t: y, r: x + w, b: y + h }, sc ? textBoxOf(ctx, txt, x + 40, sby, "left") : null, 46);
     var rx = x + 500, cw = x + w - 40 - rx, ph = 54, colH = ph + (p.gym ? 20 + 30 : 0), ct = y + 86 + (area - colH) / 2;
@@ -944,7 +944,7 @@
       var x = L + i * (cw + gap), v = String(my[e.k] || "").trim();
       rrect(ctx, x, y, cw, h, 26); ctx.fillStyle = P.cell; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = P.cellLine; ctx.stroke();
       ctx.fillStyle = P.ink2; ctx.font = "800 21px " + BODY; spaced(ctx, e.label.toUpperCase(), x + cw / 2, y + 40, 3, "center");
-      var t = v || "\u2014"; ctx.fillStyle = v ? (s.myColor || P.ink) : P.ink2; fitFont(ctx, t, 800, DISPLAY, 54, 30, cw - 24); ctx.textAlign = "center"; ctx.fillText(t, x + cw / 2, y + h / 2 + 44);
+      var t = v || "\u2014"; ctx.fillStyle = v ? ("#ffffff") : P.ink2; fitFont(ctx, t, 800, DISPLAY, 54, 30, cw - 24); ctx.textAlign = "center"; ctx.fillText(t, x + cw / 2, y + h / 2 + 44);
       if (e.k !== my.feat) medalOnTile(ctx, my.medals[e.k], { l: x, t: y, r: x + cw, b: y + h }, v ? textBoxOf(ctx, t, x + cw / 2, y + h / 2 + 44, "center") : null, 32);
     });
   }
@@ -953,7 +953,7 @@
     drawMyPanel(ctx, P, x, y, w, h);
     ctx.fillStyle = P.ink2; ctx.font = "800 22px " + BODY; var head = (lab + " \u00b7 " + (meet || "Meet Score")).toUpperCase();
     ctx.font = "800 " + fitFont(ctx, head, 800, BODY, 22, 15, w - 80) + "px " + BODY; spaced(ctx, head, x + 38, y + 44, 2.6, "left");
-    var txt = sc || "\u2014"; ctx.fillStyle = s.myColor || P.accentText; fitFont(ctx, txt, 800, DISPLAY, 96, 44, 360); ctx.textAlign = "left"; ctx.fillText(txt, x + 38, y + h - 26);
+    var txt = sc || "\u2014"; ctx.fillStyle = "#ffffff"; fitFont(ctx, txt, 800, DISPLAY, 96, 44, 360); ctx.textAlign = "left"; ctx.fillText(txt, x + 38, y + h - 26);
     medalOnTile(ctx, my.medals[my.feat], { l: x, t: y, r: x + w, b: y + h }, sc ? textBoxOf(ctx, txt, x + 38, y + h - 26, "left") : null, 36);
     var px = x + 450; pill(ctx, lab.toUpperCase(), px, y + 62, 46, { size: 21, sp: 2, padX: 20, fill: P.second, color: P.onSecond });
     var sub = p.gym; if (sub) { ctx.fillStyle = P.ink; ctx.font = "800 " + fitFont(ctx, sub, 800, BODY, 28, 18, x + w - 38 - px) + "px " + BODY; ctx.textAlign = "left"; ctx.fillText(sub, px, y + 146); }
@@ -1422,7 +1422,7 @@
       if (!exporting) { ctx.fillStyle = P.ink2; ctx.globalAlpha = 0.75; ctx.font = "700 34px " + BODY; ctx.textAlign = "left"; ctx.fillText("Tap to add scores", x + 40, y + 86 + area / 2 + 12); ctx.globalAlpha = 1; }
       return;
     }
-    ctx.fillStyle = s.myColor || P.accentText; var rs = fitFont(ctx, sc, 800, DISPLAY, Math.min(200, Math.round(area * 0.78)), 60, w - 80);
+    ctx.fillStyle = "#ffffff"; var rs = fitFont(ctx, sc, 800, DISPLAY, Math.min(200, Math.round(area * 0.78)), 60, w - 80);
     ctx.font = "800 " + rs + "px " + DISPLAY; ctx.textAlign = "left"; var sby = y + 86 + (area + rs * 0.72) / 2; ctx.fillText(sc, x + 40, sby);
     medalOnTile(ctx, my.medals[k], { l: x, t: y, r: x + w, b: y + h }, textBoxOf(ctx, sc, x + 40, sby, "left"), 46);
   }
@@ -1434,7 +1434,7 @@
       var x = L + i * (cw + gap), v = String(my[k] || "").trim();
       rrect(ctx, x, y, cw, h, 26); ctx.fillStyle = P.cell; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = P.cellLine; ctx.stroke();
       ctx.fillStyle = P.ink2; ctx.font = "800 21px " + BODY; spaced(ctx, myLabel(k).toUpperCase(), x + cw / 2, y + 40, 3, "center");
-      ctx.fillStyle = s.myColor || P.ink; fitFont(ctx, v, 800, DISPLAY, 54, 30, cw - 24); ctx.textAlign = "center"; ctx.fillText(v, x + cw / 2, y + h / 2 + 44);
+      ctx.fillStyle = "#ffffff"; fitFont(ctx, v, 800, DISPLAY, 54, 30, cw - 24); ctx.textAlign = "center"; ctx.fillText(v, x + cw / 2, y + h / 2 + 44);
       if (k !== hk) medalOnTile(ctx, my.medals[k], { l: x, t: y, r: x + cw, b: y + h }, textBoxOf(ctx, v, x + cw / 2, y + h / 2 + 44, "center"), 32);
     });
   }
@@ -2112,30 +2112,8 @@
     if (!boardEnabled(p, s.board)) s.board = list[0];
   }
   function cleanScore(v) { return String(v || "").replace(/[^0-9.]/g, "").slice(0, 6); }
-  var MY_COLORS = [["White", "#ffffff"], ["Pink", "#ff4f7b"], ["Green", "#2e9e5b"], ["Navy", "#13294b"], ["Royal Blue", "#1d4ed8"], ["Red", "#c8102e"], ["Purple", "#5b2a86"], ["Orange", "#f28c28"], ["Gold", "#d4a93a"], ["Maroon", "#7a1f3d"], ["Teal", "#0e7c7b"], ["Gray", "#5f6873"]];
-  // School colors for the score text: only when a school is picked on the Colors step; near-black school colors are left out (never black).
-  function mySchoolColors(s) {
-    var nm = String(s.school || "").trim(), out = []; if (!nm) return out;
-    SCHOOLS.forEach(function (e) { if (e[0] === nm) { var t = THEME_BY_KEY[e[1]]; if (t && t.sw) t.sw.forEach(function (c, i) { if (/^#[0-9a-f]{6}$/i.test(c) && contrast(c, "#000000") >= 2.2 && !out.some(function (o) { return o[1].toLowerCase() === c.toLowerCase(); })) out.push([nm + (i ? " accent" : " main"), c]); }); } });
-    return out;
-  }
-  function buildMyColors() {
-    var host = $("my-color"); if (!host) return;
-    var s = state.studio, sc = mySchoolColors(s), sig = sc.map(function (c) { return c[1]; }).join();
-    if (!host.children.length || host.getAttribute("data-sig") !== sig) {
-      host.innerHTML = ""; host.setAttribute("data-sig", sig);
-      [["Default", ""]].concat(MY_COLORS, sc).forEach(function (c) {
-        var b = el("button", "pp-swatch pp-swatch-solid"); b.type = "button"; b.setAttribute("data-c", c[1]); b.title = c[0] + (c[1] ? "" : " (as it is now)");
-        b.innerHTML = c[1] ? '<i style="background:' + c[1] + '"></i>' + esc(c[0]) : '<i style="background:linear-gradient(135deg,#ff4f7b 0 50%,#ffffff 50% 100%)"></i>Default';
-        b.addEventListener("click", function () { state.studio.myColor = c[1]; renderMyUI(BY_ID[state.studio.id]); scheduleRender(); });
-        host.appendChild(b);
-      });
-    }
-    host.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String((b.getAttribute("data-c") || "") === (s.myColor || ""))); });
-  }
   function renderMyUI(p) {
     var my = myOf(state.studio);
-    buildMyColors();
     syncAutoAA(my);
     ["meet", "aa", "vault", "bars", "beam", "floor"].forEach(function (k) { var n = $("my-" + k); if (n && document.activeElement !== n && n.value !== my[k]) n.value = my[k]; });
     var ah = $("my-aa-auto"); if (ah) ah.hidden = !(my.aaAuto && my.aa);
@@ -2197,7 +2175,7 @@
     s.preset = k; s.crestAt = null;
     // Each quick start sets a complete, distinct add-on set: everything it doesn't use is switched off (stickers and added text too).
     s.add = { name: false, level: false, gym: false, scores: false, top100: false, stars: false, crest: false }; A = s.add;
-    s.crest = "off"; stkOf(s).length = 0; s.mov = {}; movSel = null; s.myColor = "";
+    s.crest = "off"; stkOf(s).length = 0; s.mov = {}; movSel = null;
     if (window.D1Score && D1Score.S && Array.isArray(D1Score.S.texts)) D1Score.S.texts.length = 0;
     if (k === "score") { s.type = "score"; renderStudioControls(); scheduleRender(); return; } // quick starts never change the step
     s.type = "only";
