@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/fonts/body-var.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/pro/pro.css?v=20261214stk2">
+<link rel="stylesheet" href="/pro/pro.css?v=20261215live1">
 </head>
 <body>
 <header class="pp-header">
@@ -53,6 +53,19 @@
       <h1 class="pp-h1">Pro Story Studio <button type="button" class="pp-howto-pill pp-howto-h1" data-howto aria-label="How to use Pro Story Studio" aria-haspopup="dialog" aria-controls="howto-modal"><span class="pp-info-i" aria-hidden="true">i</span><span class="pp-howto-txt">How to use app</span></button></h1>
       <p class="pp-lede">Photo Story cards, 61 D1 college color themes and Commit / Signing cards for your gymnast, built from her live national rankings. <b>$4.99/month or $39/year.</b> Sign in with your email to subscribe or open your studio.</p>
     </div>
+
+    <!-- Signed-out examples (Dec 15, 2026 preview): real story cards rendered with the studio from the fictional Maya Collins sample and AI-generated photos of a fictional gymnast -->
+    <section class="pp-examples" id="signin-examples" aria-labelledby="examples-h">
+      <h2 class="pp-examples-h" id="examples-h">Post straight to your IG Stories</h2>
+      <p class="pp-examples-sub">Make her story card in minutes, save it to your camera roll, and share it to your Instagram Story.</p>
+      <div class="pp-examples-row" role="list" aria-label="Example story cards, swipe to see more">
+        <figure class="pp-example" role="listitem"><img src="/pro/examples/star-card.webp?v=20261215live1" width="540" height="960" loading="lazy" decoding="async" alt="Star Card example: Maya Collins sample on beam with level and star ratings"><figcaption>Star Card</figcaption></figure>
+        <figure class="pp-example" role="listitem"><img src="/pro/examples/meet-score-badges.webp?v=20261215live1" width="540" height="960" loading="lazy" decoding="async" alt="Meet Score example: Maya Collins sample on the podium with meet scores and a Perfect 10 badge"><figcaption>Meet Score + Badges</figcaption></figure>
+        <figure class="pp-example" role="listitem"><img src="/pro/examples/vertical-star-card.webp?v=20261215live1" width="540" height="960" loading="lazy" decoding="async" alt="Vertical Star Card example: Maya Collins sample saluting, with her info in a tall column on the right"><figcaption>Vertical Star Card</figcaption></figure>
+        <figure class="pp-example" role="listitem"><img src="/pro/examples/committed-signed.webp?v=20261215live1" width="540" height="960" loading="lazy" decoding="async" alt="Vertical Committed / Signed example: Maya Collins sample celebrating with a medal, with a committed crest"><figcaption>Committed / Signed</figcaption></figure>
+      </div>
+      <p class="pp-examples-note">Swipe to see more &middot; Sample gymnast shown</p>
+    </section>
 
     <div class="pp-promo" id="promo-banner-signin" data-promo-banner hidden>
       <p class="pp-promo-kicker">Launch offer · New on D1 Gym Recruits</p>
@@ -178,15 +191,23 @@
           <p class="pp-hint">Every card starts as just her photo with the D1 Gym Recruits logo and footer. Add what you want in Add-ons, or tap a quick start.</p>
           <div class="pp-pills pp-pills-sm pp-presets" id="studio-presets" role="group" aria-label="Quick start">
             <button type="button" data-preset="plain" aria-pressed="false">Just her photo</button>
-            <button type="button" data-preset="overlay" aria-pressed="false">Photo Overlay</button>
-            <button type="button" data-preset="meet" aria-pressed="false">Meet Scores</button>
+            <button type="button" data-preset="overlay" aria-pressed="false">Star Card</button>
+            <button type="button" data-preset="meet" aria-pressed="false">Meet Score</button>
             <button type="button" data-preset="score" aria-pressed="false">Photo + Score</button>
-            <button type="button" data-preset="stats" aria-pressed="false">Star Card</button>
             <button type="button" data-preset="commit" aria-pressed="false">Committed / Signed</button>
           </div>
           <p class="pp-hint pp-preset-hint">Quick starts only switch add-ons on. You can change any of them after.</p>
+          <div id="orient-start">
+            <p class="pp-ctl-label" style="margin-top:14px">Direction</p>
+            <div class="pp-pills pp-pills-sm" role="group" aria-label="Direction">
+              <button type="button" data-orient="h" aria-pressed="true">Horizontal</button>
+              <button type="button" data-orient="v" aria-pressed="false">Vertical</button>
+            </div>
+            <p class="pp-hint">Horizontal is a wide panel across the photo. Vertical is a tall, narrow column on one side. You pick top, middle, bottom, left or right in the next step.</p>
+          </div>
+          <p class="pp-hint" id="orient-none" hidden style="margin-top:12px">Just her photo has no info panel, so there is no direction or placement to pick. Turn on her name, level, stars or scores in Add-ons to unlock them.</p>
           <div class="pp-pills" id="studio-type">
-            <button type="button" data-type="photo" aria-pressed="true">Photo Overlay <b>PRO</b></button>
+            <button type="button" data-type="photo" aria-pressed="true">Star Card <b>PRO</b></button>
             <button type="button" data-type="full" aria-pressed="false">Full Card</button>
             <button type="button" data-type="single" aria-pressed="false">Single Event</button>
             <button type="button" data-type="commit" aria-pressed="false">Commit / Signing <b>PRO</b></button>
@@ -228,6 +249,24 @@
           </section>
 
           <!-- 2 PHOTO -->
+          <!-- PLACEMENT (after the quick start; skipped when there is no info panel) -->
+          <section class="ps-step" data-step="place" hidden>
+            <div class="pp-ctl">
+              <p class="pp-ctl-label">Direction</p>
+              <div class="pp-pills pp-pills-sm" role="group" aria-label="Direction">
+                <button type="button" data-orient="h" aria-pressed="true">Horizontal</button>
+                <button type="button" data-orient="v" aria-pressed="false">Vertical</button>
+              </div>
+              <p class="pp-ctl-label" id="place-label" style="margin-top:14px">Position</p>
+              <div class="pp-pills pp-pills-sm" id="studio-place" role="group" aria-label="Placement"></div>
+              <div id="vpos-wrap" hidden>
+                <p class="pp-ctl-label" style="margin-top:14px">Position</p>
+                <div class="pp-pills pp-pills-sm" id="studio-vpos" role="group" aria-label="Vertical position"></div>
+              </div>
+              <p class="pp-hint" id="place-hint"></p>
+            </div>
+          </section>
+
           <section class="ps-step" data-step="addons" hidden>
             <div class="pp-ctl">
               <p class="pp-ctl-label">Add to her card</p>
@@ -236,7 +275,7 @@
                 <label class="pp-addon"><input type="checkbox" data-add="name"><span><b>Her name</b><small id="addon-name-sub"></small></span></label>
                 <label class="pp-addon" id="addon-level-row"><input type="checkbox" data-add="level"><span><b>Her level</b><small id="addon-level-sub"></small></span></label>
                 <label class="pp-addon" id="addon-gym-row" hidden><input type="checkbox" data-add="gym"><span><b>Her gym</b><small id="addon-gym-sub"></small></span></label>
-                <div class="pp-addon"><label><input type="checkbox" data-add="scores"><span><b>Meet scores</b><small>All-Around adds itself up · optional medal on each score</small></span></label></div>
+                <div class="pp-addon"><label><input type="checkbox" data-add="scores"><span><b>Meet score</b><small>All-Around adds itself up · optional medal on each score</small></span></label></div>
                 <label class="pp-addon"><input type="checkbox" data-add="top100"><span><b>Top 100 badge</b><small>Your own claim, for example from another ranking</small></span></label>
                 <div class="pp-addon"><span><b>Medals &amp; stickers</b><small>1st, 2nd, 3rd Place medals, Personal Best and more · pick them on the Stickers step (tap Next)</small></span></div>
                 <div class="pp-addon"><span><b>Your own text</b><small>Add words anywhere on the card · on the Text step (tap Next)</small></span></div>
@@ -300,8 +339,6 @@
             <div class="sub" data-subgroup="score" data-sub="details" hidden>
               <label class="field"><span>Meet name <i>optional</i></span><input type="text" id="sc-meet" maxlength="40" autocomplete="off" placeholder="e.g. Holiday Classic"></label>
               <label class="field"><span>Date <i>optional</i></span><input type="date" id="sc-date"></label>
-              <p class="lbl">Text position</p>
-              <div class="seg seg2"><button type="button" data-sc-pos="bottom" aria-pressed="true"><span>Bottom</span></button><button type="button" data-sc-pos="top" aria-pressed="false"><span>Top</span></button></div>
             </div>
           </section>
 
@@ -366,7 +403,7 @@
             <div class="pp-ctl">
               <p class="pp-ctl-label">Her scores</p>
               <p class="pp-hint">Type her scores from the meet. Only what you type shows on the card.</p>
-              <p class="pp-hint" id="my-ranked-hint" hidden>Optional for ranked gymnasts: once you type a score, her Photo Overlay shows these meet scores instead of the ranking panel. Clear them to bring the rankings back. Medal stickers are PRO, like the other stickers.</p>
+              <p class="pp-hint" id="my-ranked-hint" hidden>Optional for ranked gymnasts: once you type a score, her Star Card shows these meet scores instead of the ranking panel. Clear them to bring the rankings back. Medal stickers are PRO, like the other stickers.</p>
               <label class="pp-field"><span>Meet name <i>optional</i></span><input type="text" id="my-meet" maxlength="40" autocomplete="off" placeholder="e.g. Holiday Classic"></label>
               <p class="pp-ctl-label">Big score</p>
               <div class="pp-pills pp-pills-sm" id="my-feat">
@@ -406,10 +443,11 @@
           <section class="ps-step" data-step="stickers" hidden>
             <div class="pp-ctl">
               <p class="pp-ctl-label">Stickers <b class="pp-new">NEW</b></p>
-              <p class="pp-hint">Pick 1 or 2. They snap into open spots on the card. Drag any sticker to move it, pinch to resize, or tap Next spot.</p>
+              <p class="pp-hint">Pick up to 3. They snap into open spots on the card. Drag any sticker to move it, pinch to resize, or tap Next spot.</p>
               <div class="pp-stk-chosen" id="stk-chosen"></div>
+              <p class="pp-hint" id="stk-limit" hidden></p>
               <div class="pp-stk-two">
-                <div><p class="pp-ctl-label">Style</p><div class="pp-pills pp-pills-sm" id="stk-style"><button type="button" data-stk-style="burst">Starburst</button><button type="button" data-stk-style="ribbon">Ribbon</button></div></div>
+                <div><p class="pp-ctl-label" id="stk-style-for">Style</p><div class="pp-pills pp-pills-sm" id="stk-style"><button type="button" data-stk-style="burst">Starburst</button><button type="button" data-stk-style="ribbon">Ribbon</button></div></div>
                 <div><p class="pp-ctl-label">Colors</p><div class="pp-pills pp-pills-sm" id="stk-color"><button type="button" data-stk-color="theme">Card colors</button><button type="button" data-stk-color="pink">D1 Pink</button><button type="button" data-stk-color="green">D1 Green</button></div></div>
               </div>
               <label class="pp-field" id="stk-gym-wrap" hidden><span>Gym name on the ribbon</span><input type="text" id="stk-gym" maxlength="40" autocomplete="off" placeholder="Her gym's name"></label>
@@ -561,7 +599,7 @@
   </div>
 </div>
 
-<script src="/pro/score-card.js?v=20261214stk2" defer></script>
-<script src="/pro/pro.js?v=20261214stk2" defer></script>
+<script src="/pro/score-card.js?v=20261215live1" defer></script>
+<script src="/pro/pro.js?v=20261215live1" defer></script>
 </body>
 </html>
