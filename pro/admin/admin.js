@@ -32,7 +32,7 @@
     $("pa-login").hidden = true; $("pa-dash").hidden = false;
     $("pa-codes").innerHTML = (data.codes || []).map(function (c) {
       var pct = c.max_redemptions ? Math.round(100 * c.claimed / c.max_redemptions) : 0;
-      return '<div class="pa-code"><b>' + esc(c.code) + '</b><p>' + c.claimed + " of " + c.max_redemptions + " claimed · " + c.remaining + (c.remaining === 1 ? " free spot left" : " free spots left") + (c.active ? "" : " · code turned off") + '</p><div class="pa-bar"><span style="width:' + pct + '%"></span></div></div>';
+      return '<div class="pa-code"><b>' + esc(c.code) + '</b><p>' + c.claimed + (c.limited ? " claimed (spots were limited to " + c.max_redemptions + " total) · " : " of " + c.max_redemptions + " claimed · ") + c.remaining + (c.remaining === 1 ? " free spot left" : " free spots left") + (c.active ? "" : " · code turned off") + '</p><div class="pa-bar"><span style="width:' + pct + '%"></span></div></div>';
     }).join("");
     var showRev = $("pa-show-revoked").checked;
     var rows = (data.redemptions || []).filter(function (r) { return showRev || r.status === "active"; });

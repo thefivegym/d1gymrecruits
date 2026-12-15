@@ -663,7 +663,7 @@
               '<span class="sc-pro-thumb-zoom" aria-hidden="true">Tap to enlarge</span>' +
             '</button>' +
             '<div class="sc-pro-copy">' +
-              '<span class="sc-pro-top"><span class="sc-pro-badge">MAKE IT PRO</span><span class="sc-pro-first">First 100 free: code <b>FIRST100</b></span></span>' +
+              '<span class="sc-pro-top"><span class="sc-pro-badge">MAKE IT PRO</span><span class="sc-pro-first">Limited free spots: code <b>FIRST100</b></span></span>' +
               '<span class="sc-pro-title" id="sc-pro-title">Put her own photo &amp; college colors on this card</span>' +
               '<ul class="sc-pro-list">' +
                 '<li>Add her own action photo</li>' +
