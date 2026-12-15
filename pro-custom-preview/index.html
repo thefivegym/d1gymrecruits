@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/fonts/body-var.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/pro-custom-preview/pro.css?v=20261215ms1p">
+<link rel="stylesheet" href="/pro-custom-preview/pro.css?v=20261215pl1p">
 </head>
 <body>
 <header class="pp-header">
@@ -186,6 +186,15 @@
             <button type="button" data-preset="commit" aria-pressed="false">Committed / Signed</button>
           </div>
           <p class="pp-hint pp-preset-hint">Quick starts only switch add-ons on. You can change any of them after.</p>
+          <div id="orient-start">
+            <p class="pp-ctl-label" style="margin-top:14px">Direction</p>
+            <div class="pp-pills pp-pills-sm" role="group" aria-label="Direction">
+              <button type="button" data-orient="h" aria-pressed="true">Horizontal</button>
+              <button type="button" data-orient="v" aria-pressed="false">Vertical</button>
+            </div>
+            <p class="pp-hint">Horizontal is a wide panel across the photo. Vertical is a tall, narrow column on one side. You pick top, middle, bottom, left or right in the next step.</p>
+          </div>
+          <p class="pp-hint" id="orient-none" hidden style="margin-top:12px">Just her photo has no info panel, so there is no direction or placement to pick. Turn on her name, level, stars or scores in Add-ons to unlock them.</p>
           <div class="pp-pills" id="studio-type">
             <button type="button" data-type="photo" aria-pressed="true">Star Card <b>PRO</b></button>
             <button type="button" data-type="full" aria-pressed="false">Full Card</button>
@@ -229,6 +238,20 @@
           </section>
 
           <!-- 2 PHOTO -->
+          <!-- PLACEMENT (after the quick start; skipped when there is no info panel) -->
+          <section class="ps-step" data-step="place" hidden>
+            <div class="pp-ctl">
+              <p class="pp-ctl-label">Direction</p>
+              <div class="pp-pills pp-pills-sm" role="group" aria-label="Direction">
+                <button type="button" data-orient="h" aria-pressed="true">Horizontal</button>
+                <button type="button" data-orient="v" aria-pressed="false">Vertical</button>
+              </div>
+              <p class="pp-ctl-label" style="margin-top:14px">Placement</p>
+              <div class="pp-pills pp-pills-sm" id="studio-place" role="group" aria-label="Placement"></div>
+              <p class="pp-hint" id="place-hint"></p>
+            </div>
+          </section>
+
           <section class="ps-step" data-step="addons" hidden>
             <div class="pp-ctl">
               <p class="pp-ctl-label">Add to her card</p>
@@ -301,8 +324,6 @@
             <div class="sub" data-subgroup="score" data-sub="details" hidden>
               <label class="field"><span>Meet name <i>optional</i></span><input type="text" id="sc-meet" maxlength="40" autocomplete="off" placeholder="e.g. Holiday Classic"></label>
               <label class="field"><span>Date <i>optional</i></span><input type="date" id="sc-date"></label>
-              <p class="lbl">Text position</p>
-              <div class="seg seg2"><button type="button" data-sc-pos="bottom" aria-pressed="true"><span>Bottom</span></button><button type="button" data-sc-pos="top" aria-pressed="false"><span>Top</span></button></div>
             </div>
           </section>
 
@@ -562,7 +583,7 @@
   </div>
 </div>
 
-<script src="/pro-custom-preview/score-card.js?v=20261215ms1p" defer></script>
-<script src="/pro-custom-preview/pro.js?v=20261215ms1p" defer></script>
+<script src="/pro-custom-preview/score-card.js?v=20261215pl1p" defer></script>
+<script src="/pro-custom-preview/pro.js?v=20261215pl1p" defer></script>
 </body>
 </html>

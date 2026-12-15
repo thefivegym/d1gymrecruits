@@ -133,7 +133,7 @@
 
   var S = {
     sc: { font: "bricolage", a: 1, s: 1, color: "#ffffff", effect: "shadow", placed: false, x: 540, y: 1500, auto: { left: 72, base: 1616 } },
-    name: "", event: "BB", score: "", level: "", meet: "", date: "", textPos: "bottom",
+    name: "", event: "BB", score: "", level: "", meet: "", date: "", textPos: "bottom", orient: "h", vSide: "left",
     border: "classic", borderCombo: "theme", step: 0, sample: true, photo: null, zoom: 1, ox: 0, oy: 0, sel: "top100",
     badges: {}, texts: []
   };
@@ -349,8 +349,28 @@
     ctx.fillText(l1, L, b1); ctx.fillText(l2, L, b2); return { top: b1 - s2 * 0.76, bottom: b2 };
   }
   // Top layout with a default badge in the top-right: keep the name left of the badge. Shrink a little first, then wrap to two lines.
+  // Placement (Dec 15, 2026 preview): horizontal = top / middle / bottom (S.textPos), vertical = a tall column on the left or right (S.vSide).
+  function isVert() { return S.orient === "v" && !S.photoOnly; }
+  function isTopPos() { return !isVert() && S.textPos === "top"; }
+  var VCOL = 330;
+  function nameStackV(ctx, name, x, y, w, draw) {
+    name = String(name || "").trim() || "Her Name"; var parts = name.split(/\s+/).filter(Boolean), lines = parts.length <= 3 ? parts : [parts[0], parts.slice(1, -1).join(" "), parts[parts.length - 1]], size = 100;
+    lines.forEach(function (l) { size = Math.min(size, fitFont(ctx, l, 800, DISPLAY, 100, 36, w)); });
+    ctx.font = "800 " + size + "px " + DISPLAY; ctx.fillStyle = WHITE; ctx.textAlign = "left";
+    var lh = Math.round(size * 0.98), base = y + size * 0.76;
+    if (draw) lines.forEach(function (l, i) { ctx.fillText(l, x, base + i * lh); });
+    return Math.round(size * 0.76 + (lines.length - 1) * lh + size * 0.22);
+  }
+  function meetLinesV(ctx, meet) { // meet name wrapped to at most 2 lines inside the column
+    ctx.font = "800 24px " + BODY; var words = String(meet).split(/\s+/), lines = [], cur = "";
+    words.forEach(function (w) { var t = cur ? cur + " " + w : w; if (cur && spacedWidth(ctx, t, 2.8) > VCOL) { lines.push(cur); cur = w; } else cur = t; });
+    if (cur) lines.push(cur);
+    if (lines.length > 2) { lines = [lines[0], lines.slice(1).join(" ")]; }
+    if (lines.length === 2) { while (lines[1].length > 1 && spacedWidth(ctx, lines[1], 2.8) > VCOL) lines[1] = lines[1].slice(0, -1).replace(/\s+$/, "") + "\u2026"; lines[1] = lines[1].replace(/\u2026\u2026/g, "\u2026"); }
+    return lines;
+  }
   function nameLimit() {
-    if (S.textPos !== "top") return 0;
+    if (!isTopPos()) return 0;
     var lim = 0;
     BADGES.forEach(function (bd) { var b = S.badges[bd.key]; if (b.on && b.auto && b.slotIdx === 0) { var d = DESIGN[b.design] || DESIGN.seal; var left = b.x - d.w * b.s / 2 - 26; lim = lim ? Math.min(lim, left) : left; } });
     return lim ? lim - 76 : 0;
@@ -382,7 +402,7 @@
     if (HOOK.photo && HOOK.photo(ctx)) { /* photo drawn by the studio (its own drag / pinch / crop frame) */ }
     else { var gb = ctx.createLinearGradient(0, 0, W * 0.4, H); gb.addColorStop(0, mix(P.c.p, WHITE, 0.1)); gb.addColorStop(1, o); ctx.fillStyle = gb; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.font = "700 34px " + BODY; ctx.textAlign = "center"; ctx.fillText("Upload her photo", W / 2, H * 0.36); }
-    var top = S.textPos === "top", PO = !!S.photoOnly;
+    var PO = !!S.photoOnly, vert = isVert(), vleft = vert && S.vSide !== "right", top = PO ? S.textPos === "top" : isTopPos(), mid = !PO && !vert && S.textPos === "middle";
     var ga = ctx.createLinearGradient(0, 0, 0, top ? 1220 : 440);
     if (top) { ga.addColorStop(0, rgba(o, 0.9)); ga.addColorStop(0.55, rgba(o, 0.72)); ga.addColorStop(1, rgba(o, 0)); }
     else { ga.addColorStop(0, rgba(o, 0.62)); ga.addColorStop(1, rgba(o, 0)); }
@@ -391,7 +411,11 @@
     if (top) { gz.addColorStop(0, rgba(o, 0)); gz.addColorStop(1, rgba(o, 0.85)); }
     else { gz.addColorStop(0, rgba(o, 0)); gz.addColorStop(0.42, rgba(o, 0.66)); gz.addColorStop(1, rgba(o, 0.95)); }
     if (PO) { y0 = 1560; gz = ctx.createLinearGradient(0, y0, 0, H); gz.addColorStop(0, rgba(o, 0)); gz.addColorStop(1, rgba(o, 0.7)); }
-    ctx.fillStyle = gz; ctx.fillRect(0, y0, W, H - y0);
+    if (vert) { y0 = 1560; gz = ctx.createLinearGradient(0, y0, 0, H); gz.addColorStop(0, rgba(o, 0)); gz.addColorStop(1, rgba(o, 0.7)); }
+    if (mid) { y0 = 380; gz = ctx.createLinearGradient(0, y0, 0, 1330); gz.addColorStop(0, rgba(o, 0)); gz.addColorStop(0.2, rgba(o, 0.6)); gz.addColorStop(0.55, rgba(o, 0.74)); gz.addColorStop(0.85, rgba(o, 0.6)); gz.addColorStop(1, rgba(o, 0)); }
+    ctx.fillStyle = gz; ctx.fillRect(0, y0, W, (mid ? 1330 : H) - y0);
+    if (mid) { var gf = ctx.createLinearGradient(0, 1560, 0, H); gf.addColorStop(0, rgba(o, 0)); gf.addColorStop(1, rgba(o, 0.7)); ctx.fillStyle = gf; ctx.fillRect(0, 1560, W, H - 1560); }
+    if (vert) { var gs = ctx.createLinearGradient(vleft ? 0 : W, 0, vleft ? 580 : W - 580, 0); gs.addColorStop(0, rgba(o, 0.88)); gs.addColorStop(0.6, rgba(o, 0.66)); gs.addColorStop(1, rgba(o, 0)); ctx.fillStyle = gs; ctx.fillRect(vleft ? 0 : W - 580, 0, 580, H); }
     // header
     // PRO cards carry no D1 logo / wordmark header (Dec 14, 2026); the Photo + Score card keeps a small top label only.
     var hy = 176;
@@ -414,13 +438,22 @@
       if (top) S.sc.auto = { left: L - 4, base: 330 + 64 + m.cap };
       API.textBox = top ? { pos: "top", top: 300, bottom: 330 + 64 + m.cap + 30 } : { pos: "bottom", top: 1690, bottom: poBottom };
       if (top && S.poName) { }
+    } else if (vert) {
+      var vx = vleft ? 76 : 1004 - VCOL, lvl = String(S.level || "").trim().toUpperCase(), dt = fmtDate(S.date).toUpperCase(), mls = [lvl, dt].filter(Boolean);
+      var nH = nameStackV(ctx, S.name, vx, 0, VCOL, false), ml = meet ? meetLinesV(ctx, meet) : [], kH = ml.length ? 44 + (ml.length - 1) * 32 + 20 : 0, sH = (autoScore || ghost) ? (ghost ? 0 : 64) + m.cap + 36 : 0, mH = mls.length ? mls.length * 44 + 4 : 0;
+      var totH = kH + nH + 34 + sH + mH, vy = Math.max(330, Math.min(1690 - totH, Math.round(960 - totH / 2))), vtop = vy;
+      if (ml.length) { ctx.fillStyle = P.acc; ctx.fillRect(vx, vy + 4, 52, 9); ctx.font = "800 24px " + BODY; ctx.fillStyle = WHITE; ml.forEach(function (ln, i) { spaced(ctx, ln, vx, vy + 44 + i * 32, 2.8, "left"); }); vy += kH; }
+      ctx.fillStyle = WHITE; vy += 0; nameStackV(ctx, S.name, vx, vy, VCOL, true); vy += nH + 34;
+      S.sc.auto = { left: vx - 4, base: vy + ((autoScore && !ghost) ? 64 : 0) + m.cap }; vy += sH;
+      ctx.fillStyle = rgba(WHITE, 0.92); ctx.font = "800 27px " + BODY; mls.forEach(function (ln, i) { spaced(ctx, ln, vx, vy + 30 + i * 44, 3, "left"); });
+      API.textBox = { pos: vleft ? "left" : "right", top: vtop, bottom: vy + mH, l: vx, r: vx + VCOL };
     } else if (!top) {
-      var metaY = fy - 38, sb = meta ? metaY - 62 : fy - 50;
+      var bb = mid ? 1150 : fy, metaY = bb - 38, sb = meta ? metaY - 62 : bb - 50;
       if (meta) { ctx.fillStyle = rgba(WHITE, 0.92); ctx.font = "800 31px " + BODY; spaced(ctx, meta, L, metaY, 3, "left"); }
       // ghost score (preview only, no score typed yet) has no "EVENT SCORE" line, so drop the name by that line's space
       var nm = drawName(ctx, S.name, autoScore ? sb - blockH - 40 + (ghost ? 62 : 0) : sb - 8, 112, 64, CW, true);
       kicker(nm.top - 34);
-      API.textBox = { pos: "bottom", top: meet ? nm.top - 34 - 34 : nm.top, bottom: fy };
+      API.textBox = { pos: mid ? "middle" : "bottom", top: meet ? nm.top - 34 - 34 : nm.top, bottom: bb };
       S.sc.auto = { left: L - 4, base: sb };
     } else {
       var ky = 330; if (meet) kicker(ky + 8); else ky = 280;
@@ -469,7 +502,8 @@
   function scoreMetrics(txt) {
     var sf = SFONT[S.sc.font] || SFONTS[0], f = FONT[sf.key], px = Math.round(SC_BASE * sf.k * S.sc.s);
     mctx.font = fontCss(f, px); var w = mctx.measureText(txt).width;
-    if (!S.sc.placed && w > 928) { px = Math.floor(px * 928 / w); mctx.font = fontCss(f, px); w = mctx.measureText(txt).width; }
+    var fw = isVert() ? VCOL : 928;
+    if (!S.sc.placed && w > fw) { px = Math.floor(px * fw / w); mctx.font = fontCss(f, px); w = mctx.measureText(txt).width; }
     var cap = mctx.measureText("0").actualBoundingBoxAscent || px * 0.72;
     return { f: f, px: px, w: w, cap: cap, txt: txt };
   }
@@ -598,15 +632,19 @@
   // Slots 1-3: lower photo area (below the text block), so extra default badges never stack on the same spot.
   var TOP_S = 0.6, TOP_SPOTS = [[856, 335], [826, 1080], [262, 1080], [544, 1430]];
   function isDefaultSpot(k) { var b = S.badges[k]; return !!b.auto; }
-  function defaultSpot(k) { var bd = BADGE[k]; return S.textPos === "top" ? TOP_SPOTS[0] : bd.slot; }
+  var MID_SPOTS = [[856, 335], [830, 1400], [250, 1400], [540, 1470]], V_SPOTS = [[810, 430], [560, 430], [810, 1500], [560, 1500]];
+  function vSpot(i) { var q = V_SPOTS[Math.min(i, V_SPOTS.length - 1)]; return S.vSide === "right" ? [W - q[0], q[1]] : q; }
+  function defaultSpot(k) { var bd = BADGE[k]; return isVert() ? vSpot(0) : isTopPos() ? TOP_SPOTS[0] : bd.slot; }
   function placeDefaults() {
     // Slot = order among all badges that are on, so a badge the user dragged away keeps its slot reserved
     // and the other default badges stay put; Reset then returns it to its own slot without stacking.
-    var top = S.textPos === "top", i = 0;
+    var top = isTopPos(), vt = isVert(), md = !vt && S.textPos === "middle" && !S.photoOnly, i = 0;
     BADGES.forEach(function (bd) {
       var b = S.badges[bd.key]; if (!b.on) return;
       if (!b.auto) { b.slotIdx = -1; i++; return; }
-      if (top) { var p = TOP_SPOTS[Math.min(i, TOP_SPOTS.length - 1)]; b.x = p[0]; b.y = p[1]; if (i === 0 && b.design === "banner") b.x = p[0] - 18; b.slotIdx = i; if (!b.sUser) b.s = TOP_S; i++; }
+      if (vt) { var vp = vSpot(i); b.x = vp[0]; b.y = vp[1]; b.slotIdx = i; if (!b.sUser) b.s = TOP_S; i++; }
+      else if (md) { var mp = MID_SPOTS[Math.min(i, MID_SPOTS.length - 1)]; b.x = mp[0]; b.y = mp[1]; b.slotIdx = i; if (!b.sUser) b.s = TOP_S; i++; }
+      else if (top) { var p = TOP_SPOTS[Math.min(i, TOP_SPOTS.length - 1)]; b.x = p[0]; b.y = p[1]; if (i === 0 && b.design === "banner") b.x = p[0] - 18; b.slotIdx = i; if (!b.sUser) b.s = TOP_S; i++; }
       else { b.x = bd.slot[0]; b.y = bd.slot[1]; b.slotIdx = -1; if (!b.sUser) b.s = 0.8; }
     });
   }
@@ -708,6 +746,7 @@
   API.refresh = function (stepKey) { if (stepKey === "score") { buildScoreUI(); API.loadFonts(); } if (stepKey === "badges") buildBadgeUI(); else if (stepKey === "text") buildTextUI(); else if (stepKey === "colors") buildBorderUI(); else if (stepKey === "score") buildEventUI(); };
   API.addText = function (o) { var t = newText(); for (var k in o) t[k] = o[k]; S.texts.push(t); S.sel = t.id; buildAll(); render(); return t.id; };
   API.toggleBadge = function (k) { toggleBadge(k); };
+  API.setPlace = function (orient, place) { var o = orient === "v" ? "v" : "h", ch = false; if (S.orient !== o) { S.orient = o; ch = true; } if (o === "v") { var v = place === "right" ? "right" : "left"; if (S.vSide !== v) { S.vSide = v; ch = true; } } else { var t = place === "top" || place === "middle" ? place : "bottom"; if (S.textPos !== t) { S.textPos = t; ch = true; } } if (ch) placeDefaults(); };
   API.setPhotoOnly = function (on, showName) { S.photoOnly = !!on; S.poName = !!showName; if (S.photoOnly && S.sel && !isText(S.sel) && S.sel !== "t0") S.sel = null; render(); };
   API.setCustom = function (on) {
     S.custom = !!on;

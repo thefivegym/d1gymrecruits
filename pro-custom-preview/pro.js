@@ -1259,6 +1259,7 @@
     var D = window.D1Score; crestBox = null;
     D.setTheme(scoreTheme(t)); D.setLogo(assets.logo);
     D.hook.photo = function (c) { return drawScorePhoto(c, t); };
+    if (D.setPlace) { var pcs = plc(state.studio); D.setPlace(pcs.v ? "v" : "h", pcs.place); }
     D.drawCard(ctx, !exporting);
     if (!exporting) D.afterDraw();
   }
@@ -1504,14 +1505,17 @@
     return { items: items, h: h, evs: evs, typed: typed, showScores: showScores, sample: sample };
   }
   var scoreHintBox = null; // editor-only "Tap to add scores" hint; tapping it opens the Scores step
-  function drawBuilder(ctx, t, p, s) {
-    var A = addOf(s), P = palette(t, true), L = 76, CW = 928, pl = builderPlan(s, p), y = 1690;
-    medalBoxes = []; top100Box = null; scoreHintBox = null;
-    if (pl.h) {
-      var g0 = Math.max(240, y - pl.h - 220), g = ctx.createLinearGradient(0, g0, 0, 1712);
-      g.addColorStop(0, rgbaArr(t.overlay, 0)); g.addColorStop(0.4, rgbaArr(t.overlay, 0.6)); g.addColorStop(0.82, rgbaArr(t.overlay, 0.78)); g.addColorStop(1, rgbaArr(t.overlay, 0.3));
-      ctx.fillStyle = g; ctx.fillRect(0, g0, W, 1712 - g0);
-    }
+  // ---------- Direction + Placement (Dec 15, 2026 preview) ----------
+  // Horizontal: the info panel is a full-width stack at the Top, Middle or Bottom (Bottom = the original look).
+  // Vertical: the same info is restacked into a tall, narrow column on the Left or Right side of the photo.
+  var COLW = 330, builderBot = 0, builderSide = null;
+  function hasPanel(s) { if (s.type === "score") return true; if (s.type !== "only") return false; var A = addOf(s); return !!(A.name || A.level || A.gym || A.stars || A.scores); }
+  function plc(s) { var v = s.orient === "v"; return { v: v, place: v ? (s.pV === "right" ? "right" : "left") : (s.pH === "top" || s.pH === "middle" ? s.pH : "bottom") }; }
+  var scratchC = null; function scratchCtx() { if (!scratchC) scratchC = document.createElement("canvas").getContext("2d"); return scratchC; }
+  function clipText(ctx, text, maxW) { if (ctx.measureText(text).width <= maxW) return text; var t = text; while (t.length > 1 && ctx.measureText(t + "\u2026").width > maxW) t = t.slice(0, -1); return t.replace(/\s+$/, "") + "\u2026"; }
+  // Horizontal stack, drawn upward from yStart (its bottom edge). Returns the new top edge.
+  function stackH(ctx, P, p, s, A, pl, yStart) {
+    var L = 76, CW = 928, y = yStart;
     if (pl.showScores) {
       if (!pl.typed.length) { drawScoreHint(ctx, P, L, y - 160, CW, 160); scoreHintBox = exporting ? null : { l: L, t: y - 160, r: L + CW, b: y }; y -= 160 + 26; }
       else {
@@ -1529,6 +1533,124 @@
     if (A.name) { var nm = drawName(ctx, P, p.name, y - 14, 112, 64, CW, "left", true); y = nm.top - 30; }
     if (A.level && levelOf(p).word) { var lw = drawLevelPills(ctx, P, p, L, y - 54, { cs: "" }) || 0; if (A.gym && p.gym) drawGymText(ctx, P, p.gym, L + lw + 22, y - 54 + 36, 1004 - (L + lw + 22)); y -= 54 + 26; }
     else if (A.gym && p.gym && !A.name) { drawGymText(ctx, P, p.gym, L, y - 6, CW); y -= 40 + 20; }
+    return y;
+  }
+  // ----- vertical column pieces (330 px wide) -----
+  function nameStackV(ctx, P, name, x, y, w, draw) {
+    name = String(name || "").trim(); var parts = name.split(/\s+/).filter(Boolean); if (!parts.length) return 0;
+    var lines = parts.length <= 3 ? parts : [parts[0], parts.slice(1, -1).join(" "), parts[parts.length - 1]], size = 100;
+    lines.forEach(function (l) { size = Math.min(size, fitFont(ctx, l, 800, DISPLAY, 100, 36, w)); });
+    ctx.font = "800 " + size + "px " + DISPLAY; ctx.fillStyle = P.ink; ctx.textAlign = "left";
+    var lh = Math.round(size * 0.98), base = y + size * 0.76;
+    if (draw) lines.forEach(function (l, i) { ctx.fillText(l, x, base + i * lh); });
+    return Math.round(size * 0.76 + (lines.length - 1) * lh + size * 0.22);
+  }
+  function drawStarPanelV(ctx, P, p, x, y, w) {
+    var evs = p.events || [], rows = Math.ceil(evs.length / 2), h = 196 + (rows ? rows * 76 + 2 : 0);
+    drawMyPanel(ctx, P, x, y, w, h);
+    ctx.fillStyle = P.ink2; ctx.font = "800 22px " + BODY; spaced(ctx, "STAR RATING", x + 28, y + 48, 3, "left");
+    ctx.beginPath(); ctx.moveTo(x + 28, y + 66); ctx.lineTo(x + w - 28, y + 66); ctx.lineWidth = 2; ctx.strokeStyle = P.hair; ctx.stroke();
+    var aa = p.aa || {}, has = starNumber(aa.stars) !== null;
+    ctx.fillStyle = P.ink; ctx.font = "800 26px " + DISPLAY; ctx.textAlign = "left"; ctx.fillText("ALL-AROUND", x + 28, y + 106);
+    if (has) drawStars(ctx, x + 28, y + 122, 46, 8, aa.stars, P, true); else { ctx.fillStyle = P.ink2; ctx.font = "700 22px " + BODY; ctx.fillText("No rating yet", x + 28, y + 156); }
+    evs.forEach(function (e, i) {
+      var cx = x + 28 + (i % 2) * 139, cy = y + 222 + Math.floor(i / 2) * 76;
+      ctx.fillStyle = P.ink2; ctx.font = "800 18px " + BODY; spaced(ctx, String(e.label).toUpperCase(), cx, cy, 2, "left");
+      if (starNumber(e.stars) !== null) drawStars(ctx, cx, cy + 12, 20, 3, e.stars, P, true); else { ctx.fillStyle = P.ink2; ctx.font = "700 20px " + BODY; ctx.fillText("\u2014", cx, cy + 32); }
+    });
+    return h;
+  }
+  function drawMyHeroV(ctx, P, p, s, x, y, w, h) {
+    var my = myOf(s), k = heroKey(my), lab = myLabel(k), meet = String(my.meet || "").trim(), sc = String(my[k] || "").trim();
+    drawMyPanel(ctx, P, x, y, w, h);
+    ctx.fillStyle = P.ink2; ctx.textAlign = "left"; ctx.font = "800 21px " + BODY; spaced(ctx, lab.toUpperCase(), x + 28, y + 46, 3, "left");
+    var ms = (meet || "Meet Score").toUpperCase(), mw = w - 56 - (my.medals[k] ? 70 : 0);
+    ctx.font = "800 " + fitFont(ctx, ms, 800, BODY, 21, 15, mw) + "px " + BODY; ctx.fillText(clipText(ctx, ms, mw), x + 28, y + 76);
+    ctx.beginPath(); ctx.moveTo(x + 28, y + 94); ctx.lineTo(x + w - 28, y + 94); ctx.lineWidth = 2; ctx.strokeStyle = P.hair; ctx.stroke();
+    var area = h - 94;
+    if (!sc) {
+      if (!exporting) { ctx.fillStyle = P.ink2; ctx.globalAlpha = 0.8; ctx.font = "700 28px " + BODY; ctx.fillText("Tap to add", x + 28, y + 94 + area / 2 - 4); ctx.fillText("scores", x + 28, y + 94 + area / 2 + 32); ctx.globalAlpha = 1; }
+      return;
+    }
+    ctx.fillStyle = "#ffffff"; var rs = fitFont(ctx, sc, 800, DISPLAY, Math.min(130, Math.round(area * 0.8)), 44, w - 56);
+    ctx.font = "800 " + rs + "px " + DISPLAY; ctx.textAlign = "left"; var sby = y + 94 + (area + rs * 0.72) / 2; ctx.fillText(sc, x + 28, sby);
+    medalOnTile(ctx, my.medals[k], { l: x, t: y, r: x + w, b: y + h }, textBoxOf(ctx, sc, x + 28, sby, "left"), 34);
+  }
+  function drawMyChipsV(ctx, P, s, x, y, w, keys) {
+    var gap = 14, th = 104, my = myOf(s), hk = heroKey(my), cw = (w - gap) / 2;
+    keys.forEach(function (k, i) {
+      var last = i === keys.length - 1 && keys.length % 2 === 1, tw = last ? w : cw, tx = x + (last ? 0 : (i % 2) * (cw + gap)), ty = y + Math.floor(i / 2) * (th + gap), v = String(my[k] || "").trim();
+      rrect(ctx, tx, ty, tw, th, 24); ctx.fillStyle = P.cell; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = P.cellLine; ctx.stroke();
+      var hasMedal = k !== hk && !!my.medals[k]; // a medal sits top-right, so that tile's label moves left
+      ctx.fillStyle = P.ink2; ctx.font = "800 19px " + BODY; if (hasMedal) spaced(ctx, myLabel(k).toUpperCase(), tx + 18, ty + 34, 2.4, "left"); else spaced(ctx, myLabel(k).toUpperCase(), tx + tw / 2, ty + 34, 2.4, "center");
+      ctx.fillStyle = "#ffffff"; fitFont(ctx, v, 800, DISPLAY, 50, 28, tw - 24); ctx.textAlign = "center"; ctx.fillText(v, tx + tw / 2, ty + th - 22);
+      if (k !== hk) medalOnTile(ctx, my.medals[k], { l: tx, t: ty, r: tx + tw, b: ty + th }, textBoxOf(ctx, v, tx + tw / 2, ty + th - 22, "center"), 24);
+    });
+    return Math.ceil(keys.length / 2) * (th + gap) - gap;
+  }
+  function drawScoreHintV(ctx, P, x, y, w, h) {
+    ctx.save(); ctx.setLineDash([16, 12]); rrect(ctx, x, y, w, h, 36); ctx.lineWidth = 4; ctx.strokeStyle = P.panelLine; ctx.globalAlpha = 0.7; ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = P.ink2; ctx.globalAlpha = 0.85; ctx.font = "800 30px " + BODY; ctx.textAlign = "center"; ctx.fillText("Tap to add", x + w / 2, y + h / 2 - 2); ctx.fillText("scores", x + w / 2, y + h / 2 + 36); ctx.restore();
+  }
+  // Vertical stack, drawn downward from y0 at column x0. Returns its height.
+  function colStack(ctx, P, p, s, A, pl, x0, y0) {
+    var w = COLW, y = y0, gap = 26, wrote = false;
+    function sep() { if (wrote) y += gap; wrote = true; }
+    if (A.level && levelOf(p).word) { sep(); drawLevelPills(ctx, P, p, x0, y, { cs: "" }); y += 54; if (A.gym && p.gym) { drawGymText(ctx, P, p.gym, x0, y + 38, w); y += 48; } }
+    else if (A.gym && p.gym && !A.name) { sep(); drawGymText(ctx, P, p.gym, x0, y + 30, w); y += 40; }
+    if (A.name) { sep(); y += nameStackV(ctx, P, p.name, x0, y, w, true); }
+    if (A.stars && !isCustom(p)) { sep(); y += drawStarPanelV(ctx, P, p, x0, y, w); }
+    if (pl.showScores) {
+      sep();
+      if (!pl.typed.length) { drawScoreHintV(ctx, P, x0, y, w, 150); scoreHintBox = exporting ? null : { l: x0, t: y, r: x0 + w, b: y + 150 }; y += 150; }
+      else {
+        var sd = s, top0 = y;
+        if (pl.sample) { var realMeet = String(myOf(s).meet || "").trim(); sd = { my: Object.assign({}, SAMPLE_MY, { meet: realMeet || SAMPLE_MY.meet }) }; }
+        drawMyHeroV(ctx, P, p, sd, x0, y, w, 190); y += 190;
+        if (pl.evs.length) { y += 14; y += drawMyChipsV(ctx, P, sd, x0, y, w, pl.evs); }
+        if (pl.sample) { drawSampleTagV(ctx, x0, top0, w); scoreHintBox = { l: x0, t: top0, r: x0 + w, b: y }; }
+      }
+    }
+    return y - y0;
+  }
+  function drawSampleTagV(ctx, x, y, w) { // small pink "SAMPLE" pill on the top edge of the sample panel
+    var tw = 124, th = 38, tx = x + w - 18 - tw, ty = y - th / 2;
+    rrect(ctx, tx, ty, tw, th, th / 2); ctx.fillStyle = "#ff4f7b"; ctx.fill();
+    ctx.fillStyle = "#ffffff"; ctx.font = "800 20px " + BODY; ctx.textBaseline = "middle"; spaced(ctx, "SAMPLE", tx + tw / 2, ty + th / 2 + 1, 2.6, "center"); ctx.textBaseline = "alphabetic";
+  }
+  function drawBuilder(ctx, t, p, s) {
+    var A = addOf(s), P = palette(t, true), pl = builderPlan(s, p), pc = plc(s), y = 1690;
+    medalBoxes = []; top100Box = null; scoreHintBox = null; builderBot = 0; builderSide = null;
+    if (pl.h && pc.v) {
+      var cx0 = pc.place === "right" ? 1004 - COLW : 76, ch = colStack(scratchCtx(), P, p, s, A, pl, cx0, 0);
+      medalBoxes = []; scoreHintBox = null; // measuring pass only
+      var ct = Math.max(300, Math.min(1690 - ch, Math.round(960 - ch / 2))), right = pc.place === "right";
+      var gs = ctx.createLinearGradient(right ? W : 0, 0, right ? W - 580 : 580, 0);
+      gs.addColorStop(0, rgbaArr(t.overlay, 0.84)); gs.addColorStop(0.62, rgbaArr(t.overlay, 0.66)); gs.addColorStop(1, rgbaArr(t.overlay, 0));
+      ctx.fillStyle = gs; ctx.fillRect(right ? W - 580 : 0, 0, 580, H);
+      colStack(ctx, P, p, s, A, pl, cx0, ct);
+      y = ct; builderBot = ct + ch; builderSide = pc.place;
+    } else if (pl.h && pc.place !== "bottom") {
+      var tp0 = stackH(scratchCtx(), P, p, s, A, pl, 1690), hh = 1690 - tp0; medalBoxes = []; scoreHintBox = null; // measuring pass only
+      var ys, g;
+      if (pc.place === "top") {
+        ys = 274 + hh; var tt = 274, bt = ys, gEnd = bt + 260;
+        g = ctx.createLinearGradient(0, 0, 0, gEnd); g.addColorStop(0, rgbaArr(t.overlay, 0.5)); g.addColorStop(Math.min(0.9, (tt + 20) / gEnd), rgbaArr(t.overlay, 0.74)); g.addColorStop(Math.min(0.97, (bt - 20) / gEnd), rgbaArr(t.overlay, 0.7)); g.addColorStop(1, rgbaArr(t.overlay, 0));
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, gEnd);
+      } else {
+        ys = Math.min(1690, Math.round(960 + hh / 2 - 26)); var mt = ys - hh, g0 = Math.max(0, mt - 260), g1 = Math.min(1712, ys + 260), T = g1 - g0;
+        g = ctx.createLinearGradient(0, g0, 0, g1); g.addColorStop(0, rgbaArr(t.overlay, 0)); g.addColorStop((mt - g0 + 20) / T, rgbaArr(t.overlay, 0.72)); g.addColorStop((ys - g0 - 10) / T, rgbaArr(t.overlay, 0.72)); g.addColorStop(1, rgbaArr(t.overlay, 0));
+        ctx.fillStyle = g; ctx.fillRect(0, g0, W, T);
+      }
+      y = stackH(ctx, P, p, s, A, pl, ys); builderBot = ys;
+    } else {
+      if (pl.h) {
+        var g0b = Math.max(240, y - pl.h - 220), gb = ctx.createLinearGradient(0, g0b, 0, 1712);
+        gb.addColorStop(0, rgbaArr(t.overlay, 0)); gb.addColorStop(0.4, rgbaArr(t.overlay, 0.6)); gb.addColorStop(0.82, rgbaArr(t.overlay, 0.78)); gb.addColorStop(1, rgbaArr(t.overlay, 0.3));
+        ctx.fillStyle = gb; ctx.fillRect(0, g0b, W, 1712 - g0b);
+      }
+      y = stackH(ctx, P, p, s, A, pl, y);
+    }
     builderTop = y;
     // Committed / Signed crest: ranked + committed/signed only, locked top-right at its fixed size
     s.crest = A.crest && csOK(p) ? (s.crest === "S" || s.crest === "C" ? s.crest : p.cs) : "off";
@@ -1546,6 +1668,7 @@
     var D = window.D1Score; crestBox = null;
     D.setTheme(scoreTheme(t)); D.setLogo(assets.logo);
     D.hook.photo = function (c) { return drawScorePhoto(c, t); };
+    if (D.setPlace) D.setPlace("h", "bottom");
     if (D.setPhotoOnly) D.setPhotoOnly(true, false); // name and scores are drawn by the add-ons below
     var keepScore = D.S ? D.S.score : null; if (D.S) D.S.score = "";
     try { D.drawCard(ctx, !exporting); } finally { if (D.S) D.S.score = keepScore; }
@@ -1583,11 +1706,24 @@
       if (lay === "top") return [topStatsEnd + 34, 1562 - 34];
       return [452, photoStatsTop - 28];
     }
-    if (s.type === "only") { var zt = Math.max(300, crestBox && !movOf(s).crest ? crestBox.b + 20 : 0); return [zt, builderTop - 24]; }
-    if ((s.type === "score" || s.type === "only") && window.D1Score && D1Score.textBox) { var tb = D1Score.textBox; } return tb.pos === "top" ? [tb.bottom + 40, 1690] : [290, tb.top - 36]; 
+    if (s.type === "only") {
+      var zt = Math.max(300, crestBox && !movOf(s).crest ? crestBox.b + 20 : 0);
+      if (builderSide) return [zt, 1690];
+      if (builderBot) { var up = [zt, builderTop - 24], dn = [builderBot + 24, 1690]; return up[1] - up[0] >= dn[1] - dn[0] ? up : dn; } // Top / Middle: the larger open band
+      return [zt, builderTop - 24];
+    }
+    if (s.type === "score" && window.D1Score && D1Score.textBox) {
+      var tb = D1Score.textBox;
+      if (tb.pos === "left" || tb.pos === "right") return [300, 1690];
+      if (tb.pos === "middle") { var up2 = [290, tb.top - 36], dn2 = [tb.bottom + 40, 1690]; return up2[1] - up2[0] >= dn2[1] - dn2[0] ? up2 : dn2; }
+      return tb.pos === "top" ? [tb.bottom + 40, 1690] : [290, tb.top - 36];
+    }
     return null;
   }
+  function stickerSide(s) { if (s.type === "only") return builderSide; if (s.type === "score" && window.D1Score && D1Score.textBox && (D1Score.textBox.pos === "left" || D1Score.textBox.pos === "right")) return D1Score.textBox.pos; return null; }
   function stickerSpots(s, p, style) {
+    var side = stickerSide(s);
+    if (side) { var vx = side === "left" ? 705 : 375; return [700, 1250, 975].map(function (yy) { return { x: vx, y: yy, k: 1 }; }); } // vertical: the open half of the photo
     var z = stickerZone(s, p); if (!z || !(z[1] - z[0] >= 110)) z = [560, 1120]; // always a spot: stickers can be dragged anywhere anyway
     var bh = style === "ribbon" ? 150 : 250, xs = style === "ribbon" ? [298, 782] : [244, 836], y0 = z[0], y1 = z[1], span = y1 - y0, k = 1;
     if (span < bh) { k = Math.max(0.6, span / bh); }
@@ -2053,11 +2189,12 @@
 
 
   // ---------- Step-by-step editor: pinned preview on top, one step at a time, Back / Next + dots ----------
-  var STEPS = [{ k: "card", n: "Start" }, { k: "photo", n: "Photo" }, { k: "addons", n: "Add-ons" }, { k: "score", n: "Score" }, { k: "badges", n: "Badges" }, { k: "text", n: "Text" }, { k: "myscores", n: "Meet Score" }, { k: "crest", n: "Crest" }, { k: "stickers", n: "Stickers" }, { k: "colors", n: "Colors" }, { k: "save", n: "Save" }];
+  var STEPS = [{ k: "card", n: "Start" }, { k: "place", n: "Placement" }, { k: "photo", n: "Photo" }, { k: "addons", n: "Add-ons" }, { k: "score", n: "Score" }, { k: "badges", n: "Badges" }, { k: "text", n: "Text" }, { k: "myscores", n: "Meet Score" }, { k: "crest", n: "Crest" }, { k: "stickers", n: "Stickers" }, { k: "colors", n: "Colors" }, { k: "save", n: "Save" }];
   var stepKey = "card", stepsReady = false, stepEls = null;
   function stepOn(k) {
     var t = state.studio.type;
     if (k === "photo") return !$("ctl-photo").hidden;
+    if (k === "place") return hasPanel(state.studio); // Just her photo has no info panel to place, so the step is skipped
     if (k === "addons") return t === "only";
     if (k === "score") return t === "score";
     if (k === "text") return t === "score" || t === "only";
@@ -2118,7 +2255,7 @@
       var p = BY_ID[state.studio.id]; if (p) { D1Score.setAthlete(p.name, levelOf(p).label); if (D1Score.setCustom) D1Score.setCustom(isCustom(p)); }
     }
     stepsReady = true; goStep("card"); initViewport();
-    window.__ppSteps = { crestBox: function () { return crestBox; }, stickers: function () { return stickerSlots; }, mov: function () { return movBoxes; }, movSel: function () { return movSel; }, medals: function () { return medalBoxes; }, add: function () { return addOf(state.studio); }, top100: function () { return top100Box; }, builderTop: function () { return builderTop; }, my: function () { return myOf(state.studio); }, zone: function () { return stickerZone(state.studio, BY_ID[state.studio.id]); }, go: goStep, key: function () { return stepKey; }, list: function () { return liveSteps().map(function (x) { return x.k; }); }, exportCanvas: exportCanvas, state: state };
+    window.__ppSteps = { builder: function () { return { top: builderTop, bot: builderBot, side: builderSide }; }, place: function () { return plc(state.studio); }, crestBox: function () { return crestBox; }, stickers: function () { return stickerSlots; }, mov: function () { return movBoxes; }, movSel: function () { return movSel; }, medals: function () { return medalBoxes; }, add: function () { return addOf(state.studio); }, top100: function () { return top100Box; }, builderTop: function () { return builderTop; }, my: function () { return myOf(state.studio); }, zone: function () { return stickerZone(state.studio, BY_ID[state.studio.id]); }, go: goStep, key: function () { return stepKey; }, list: function () { return liveSteps().map(function (x) { return x.k; }); }, exportCanvas: exportCanvas, state: state };
   }
   // Studio mode: fixed full-height app while the unlocked studio is on screen; billing + account move into the Save step.
   function layoutSync() {
@@ -2227,7 +2364,7 @@
   }
   function applyPreset(k) {
     var s = state.studio, p = BY_ID[s.id], cust = isCustom(p), A = addOf(s);
-    s.preset = k; s.crestAt = null;
+    s.preset = k; s.crestAt = null; s.orient = "h"; s.pH = "bottom"; s.pV = "left"; // every quick start returns to the original horizontal / bottom look
     // Each quick start sets a complete, distinct add-on set: everything it doesn't use is switched off (stickers and added text too).
     s.add = { name: false, level: false, gym: false, scores: false, top100: false, stars: false, crest: false }; A = s.add;
     s.crest = "off"; stkOf(s).length = 0; s.mov = {}; movSel = null;
@@ -2295,6 +2432,22 @@
     document.querySelectorAll("#stk-color button").forEach(function (b) { b.addEventListener("click", function () { state.studio.stkColor = b.getAttribute("data-stk-color"); renderStudioControls(); scheduleRender(); }); });
     $("stk-gym").addEventListener("input", function () { state.studio.stkGym = this.value; scheduleRender(); });
   }
+  var PLACE_H = [["top", "Top"], ["middle", "Middle"], ["bottom", "Bottom"]], PLACE_V = [["left", "Left"], ["right", "Right"]];
+  function renderPlaceUI(s) {
+    var on = hasPanel(s), pc = plc(s), host = $("studio-place"); if (!host) return;
+    document.querySelectorAll("[data-orient]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-orient") === (pc.v ? "v" : "h") ? "true" : "false"); });
+    $("orient-start").hidden = !on; $("orient-none").hidden = on;
+    host.innerHTML = "";
+    (pc.v ? PLACE_V : PLACE_H).forEach(function (o) {
+      var b = el("button", null, o[1]); b.type = "button"; b.setAttribute("data-place", o[0]); b.setAttribute("aria-pressed", pc.place === o[0] ? "true" : "false");
+      b.addEventListener("click", function () { var st = state.studio; if (pc.v) st.pV = o[0]; else st.pH = o[0]; renderStudioControls(); scheduleRender(); }); // picking never changes the step
+      host.appendChild(b);
+    });
+    $("place-hint").textContent = pc.v ? "Pick which side of her photo the tall info column sits on." : "Pick where her info sits so it never covers the action in her photo.";
+  }
+  function initPlaceUI() {
+    document.querySelectorAll("[data-orient]").forEach(function (b) { b.addEventListener("click", function () { state.studio.orient = b.getAttribute("data-orient") === "v" ? "v" : "h"; renderStudioControls(); scheduleRender(); }); });
+  }
   var CUSTOM_TYPES = ["score", "photo", "only"];
   function renderStudioControls() {
     var s = state.studio, p = BY_ID[s.id], cust = isCustom(p);
@@ -2322,7 +2475,7 @@
     document.querySelectorAll('[data-step="score"] .sc-subtabs, [data-step="score"] .sub[data-sub="details"]').forEach(function () { });
     var sd = document.querySelector('[data-step="score"]'); if (sd) sd.classList.toggle("po-mode", s.type === "only");
     $("layout-hint").textContent = cust ? "Pick where her name and scores sit so they never cover the action in her photo." : "Pick where her stats sit so they never cover the action in her photo.";
-    renderMyUI(p); renderStickerUI(p);
+    renderMyUI(p); renderStickerUI(p); renderPlaceUI(s);
     $("sc-border-ctl").hidden = s.type !== "score" && s.type !== "only";
     document.querySelectorAll("#crest-status button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-crest") === (s.crest || "off") ? "true" : "false"); });
     $("crest-options").hidden = !s.crest || s.crest === "off";
@@ -2416,7 +2569,7 @@
     var cr = cameraRollOK(); b.textContent = cr ? "Save to Camera Roll" : "Save Image"; b.classList.toggle("is-camera-roll", cr);
   }
   function initStudio() {
-    initMyUI(); initStickerUI();
+    initMyUI(); initStickerUI(); initPlaceUI();
     document.querySelectorAll("#studio-type button").forEach(function (b) {
       b.addEventListener("click", function () { state.studio.type = b.getAttribute("data-type"); state.studio.crestAt = null; renderStudioControls(); scheduleRender(); });
     });
