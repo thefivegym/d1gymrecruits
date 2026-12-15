@@ -894,7 +894,7 @@
       ctx.restore();
     }
     drawHeader(ctx, P, logo, !P.light);
-    drawKicker(ctx, P, (s.status === "S" ? "SIGNING DAY" : "COMMITMENT") + (s.classYear ? "  \u00b7  CLASS OF " + s.classYear : ""));
+    drawKicker(ctx, P, (s.status === "S" ? "SIGNING DAY" : "COMMITMENT"));
     var l1 = s.status === "S" ? "OFFICIALLY" : "VERBALLY", l2 = s.status === "S" ? "SIGNED" : "COMMITTED";
     ctx.textAlign = "center"; ctx.fillStyle = P.ink; fitFont(ctx, l1, 800, DISPLAY, 104, 60, CW); ctx.fillText(l1, cx, 552);
     ctx.fillStyle = P.accentText; var s2 = fitFont(ctx, l2, 800, DISPLAY, s.status === "S" ? 200 : 158, 80, CW); ctx.fillText(l2, cx, 552 + s2 * 0.86);
@@ -908,10 +908,9 @@
     var college = s.collegeCustom ? String(s.college || "").trim() : crestCollege(s), ctext = college || "Your College";
     ctx.fillStyle = P.ink; ctx.globalAlpha = college ? 1 : 0.45; ctx.textAlign = "center";
     var cs = fitFont(ctx, ctext, 800, DISPLAY, 86, 36, CW - 80); ctx.fillText(ctext, cx, py + ph / 2 + cs * 0.36); ctx.globalAlpha = 1;
-    var ly = py + ph + 28, lv = levelOf(p).word, cls = "CLASS OF " + s.classYear;
-    var w1 = pillWidth(ctx, lv, 25, 3, 26), w2 = s.classYear ? pillWidth(ctx, cls, 25, 3, 26) : -14, sx = cx - (w1 + 14 + w2) / 2;
+    var ly = py + ph + 28, lv = levelOf(p).word;
+    var w1 = pillWidth(ctx, lv, 25, 3, 26), sx = cx - w1 / 2;
     pill(ctx, lv, sx, ly, 54, { size: 25, sp: 3, padX: 26, fill: P.light && !P.solid ? "#edf8f1" : P.chip, stroke: P.light && !P.solid ? "#2e9e5b" : P.chipLine, lw: 3, color: P.light && !P.solid ? "#1f5c3a" : P.chipInk });
-    if (s.classYear) pill(ctx, cls, sx + w1 + 14, ly, 54, { size: 25, sp: 3, padX: 26, fill: P.light ? "#ffffff" : "rgba(255,255,255,.06)", stroke: P.accent, lw: 3.5, color: P.ink });
     var hy = ly + 54 + 34, hh = FY - 40 - hy;
     drawHero(ctx, P, boardRow(p, s.board === "full" ? bestBoard(p) : s.board), L, hy, CW, hh);
     drawFooter(ctx, P, p, FY);
@@ -1059,24 +1058,13 @@
     var cs = fitFont(ctx, ctext, 800, DISPLAY, 50, 22, bw - 48);
     ctx.textAlign = "center"; ctx.fillText(ctext, cx, by + bh / 2 + cs * 0.35); ctx.globalAlpha = 1;
 
-    // class of (optional)
-    var yr = String(o.classYear == null ? "2028" : o.classYear).trim();
-    if (yr) {
-      var label = "CLASS OF " + yr;
-      ctx.fillStyle = o.classInk || "rgba(255,255,255,.92)"; ctx.font = "800 26px " + BODY;
-      spaced(ctx, label, cx, by + bh + 50, 5, "center");
-      var cw = spacedWidth(ctx, label, 5);
-      crestStar(ctx, cx - cw / 2 - 22, by + bh + 41, 9, 4); ctx.fillStyle = o.classInk ? accentTxt : accentTxt; ctx.fill();
-      crestStar(ctx, cx + cw / 2 + 22, by + bh + 41, 9, 4); ctx.fill();
-    }
     ctx.restore();
   }
   // Where the crest goes on each card type. Returns the shield's top-left in design units + scale.
   // Crest bounding box, relative to the shield top-left (x, y), at scale k: ribbon tails reach 44px past each side.
   var CREST_SIZES = { s: 0.78, m: 1, l: 1.18 };
   var crestBox = null; // last rendered crest bounding box in canvas px {l,t,r,b}; null when the crest is off
-  function crestYearOn(s) { return !!String(s.classYear == null ? "2028" : s.classYear).trim(); }
-  function crestOffB(s) { return crestYearOn(s) ? 380 : 346; }
+  function crestOffB(s) { return 346; } // no class year line under the crest
   var CREST_MIN = 0.55, CREST_MAX = 1.65;
   function crestScaleMax(s) { return CREST_MAX; }
   function crestScaleOf(s) { var v = Number(s.crestScale); if (!(v > 0)) v = CREST_SIZES[s.crestSize] || 1; return Math.min(crestScaleMax(s), Math.max(CREST_MIN, v)); }
