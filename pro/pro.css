@@ -629,6 +629,9 @@ body.ps-mode .ps-home { display: none; }
 .pp-stk-chosen{display:grid;gap:8px;margin:6px 0 10px}
 .pp-stk-pick{display:flex;align-items:center;gap:8px;padding:8px 10px;border:2px solid #ffd1dc;border-radius:14px;background:#fff5f8}
 .pp-stk-pick b{flex:1;color:#1f5c3a}
+.pp-stk-pick{flex-wrap:wrap}
+.pp-stk-var{flex:1 0 100%;margin:4px 0 0}
+.pp-stk-var input{width:100%}
 .pp-stk-empty{margin:0}
 .pp-stk-two{display:grid;gap:4px}
 .pp-my-grid{margin-top:8px}

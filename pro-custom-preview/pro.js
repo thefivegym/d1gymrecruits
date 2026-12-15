@@ -485,14 +485,15 @@
     for (var i = 0; i < STAR_PTS.length; i++) { var px = x + STAR_PTS[i][0] * k, py = y + STAR_PTS[i][1] * k; if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
     ctx.closePath();
   }
-  function drawStars(ctx, x, y, size, gap, value, P) {
-    var n = starNumber(value);
+  // white = PRO star panel (Dec 14, 2026): filled stars solid white, unfilled part / empty stars faint white (30%).
+  function drawStars(ctx, x, y, size, gap, value, P, white) {
+    var n = starNumber(value), on = white ? "#ffffff" : P.accentText, off = white ? "rgba(255,255,255,.3)" : P.starEmpty;
     for (var i = 1; i <= 5; i++) {
       var sx = x + (i - 1) * (size + gap);
-      starPath(ctx, sx, y, size); ctx.fillStyle = P.starEmpty; ctx.fill();
+      starPath(ctx, sx, y, size); ctx.fillStyle = off; ctx.fill();
       var f = n !== null && n >= i ? 1 : n !== null && n >= i - 0.5 ? 0.5 : 0;
-      if (f) { ctx.save(); starPath(ctx, sx, y, size); ctx.clip(); ctx.fillStyle = P.accentText; ctx.fillRect(sx, y, size * f, size); ctx.restore(); }
-      starPath(ctx, sx, y, size); ctx.lineWidth = Math.max(2, size * 0.075); ctx.lineJoin = "round"; ctx.strokeStyle = P.accentText; ctx.stroke();
+      if (f) { ctx.save(); starPath(ctx, sx, y, size); ctx.clip(); ctx.fillStyle = on; ctx.fillRect(sx, y, size * f, size); ctx.restore(); }
+      starPath(ctx, sx, y, size); ctx.lineWidth = Math.max(2, size * 0.075); ctx.lineJoin = "round"; ctx.strokeStyle = white ? (f ? "#ffffff" : "rgba(255,255,255,.3)") : P.accentText; ctx.stroke();
     }
     return 5 * size + 4 * gap;
   }
@@ -1280,8 +1281,42 @@
   var STK_MAX = 2, STK_DARK = "#123d27";
   function stkOf(s) { if (!s.stickers) s.stickers = []; return s.stickers; }
   function stickerOn(s) { return s.type === "photo" || s.type === "score" || s.type === "only"; }
+  // Variable stickers (Dec 14, 2026): gym, season, Moving Up and Her Level carry text the parent can edit.
+  // The sticker always draws: typed text first, then what we know, then a sensible default.
+  var STK_VARS = {
+    gym: { label: "Gym name", max: 40, ph: "Her gym's name" },
+    season: { label: "Season", max: 14, ph: "2026\u201327" },
+    moving_up: { label: "Moving up to", max: 16, ph: "Level 9" },
+    level: { label: "Level on the sticker", max: 16, ph: "Level 8" }
+  };
+  function stkVarTyped(s, key) { return s && s.stkVar && s.stkVar[key] != null ? String(s.stkVar[key]).trim() : null; }
+  function stkVarDefault(key, p) {
+    if (key === "gym") return String((p && p.gym) || "").trim();
+    if (key === "season") return seasonLabel(DATA.updated);
+    if (key === "moving_up") { var w = nextLevelWord(p); return w === "NEXT LEVEL" ? "" : w.replace(/\b(\w)(\w*)/g, function (m, a, b) { return a + b.toLowerCase(); }); }
+    if (key === "level") return (p && levelOf(p).label) || "";
+    return "";
+  }
+  function stkVarValue(key, p, s) { var t = stkVarTyped(s, key); if (t) return t; if (key === "gym" && s && s.stkGym) return String(s.stkGym).trim(); return stkVarDefault(key, p); }
+  function levelLines(txt) {
+    var l = String(txt || "").trim(), m = /^(?:level\s*)?(\d+)$/i.exec(l);
+    if (m) return ["LEVEL", m[1], ""];
+    if (/^senior\s*elite$/i.test(l)) return ["SENIOR", "ELITE", ""];
+    if (/^junior\s*elite$/i.test(l)) return ["JUNIOR", "ELITE", ""];
+    if (/^elite$/i.test(l)) return ["", "ELITE", ""];
+    var parts = l.toUpperCase().split(/\s+/);
+    if (parts.length === 2) return [parts[0], parts[1], ""];
+    return ["", l.toUpperCase(), ""];
+  }
   function stickerLines(key, p, s) {
     var d = STICKER_BY[key]; if (!d) return null;
+    if (STK_VARS[key]) {
+      var v = stkVarValue(key, p, s);
+      if (key === "gym") return ["", (v || "YOUR GYM").toUpperCase(), ""];
+      if (key === "season") { var sm = /^(\d{4})\s*[\u2013\u2014-]\s*(\d{2,4})$/.exec(v); return sm ? ["", sm[1] + "\u2013" + sm[2].slice(-2), "SEASON"] : (v ? ["", v.toUpperCase(), "SEASON"] : ["", seasonLabel(DATA.updated), "SEASON"]); }
+      if (key === "moving_up") return ["MOVING UP", (v || "NEXT LEVEL").toUpperCase(), ""];
+      if (key === "level") return levelLines(v || "LEVEL");
+    }
     if (d.t) return d.t;
     if (key === "level") {
       var l = levelOf(p).label || "", m = /^Level (\d+)$/.exec(l);
@@ -1388,12 +1423,12 @@
     ctx.beginPath(); ctx.moveTo(x + 40, y + 76); ctx.lineTo(x + w - 40, y + 76); ctx.lineWidth = 2; ctx.strokeStyle = P.hair; ctx.stroke();
     var aa = p.aa || {}, has = starNumber(aa.stars) !== null;
     ctx.fillStyle = P.ink; ctx.font = "800 30px " + DISPLAY; ctx.textAlign = "left"; ctx.fillText("ALL-AROUND", x + 40, y + 124);
-    if (has) drawStars(ctx, x + 40, y + 142, 60, 10, aa.stars, P); else { ctx.fillStyle = P.ink2; ctx.font = "700 26px " + BODY; ctx.fillText("No all-around rating yet", x + 40, y + 182); }
+    if (has) drawStars(ctx, x + 40, y + 142, 60, 10, aa.stars, P, true); else { ctx.fillStyle = P.ink2; ctx.font = "700 26px " + BODY; ctx.fillText("No all-around rating yet", x + 40, y + 182); }
     var gx = x + 470, cw = (x + w - 40 - gx) / 2;
     (p.events || []).forEach(function (e, i) {
       var cx = gx + (i % 2) * cw, cy = y + 112 + Math.floor(i / 2) * 76;
       ctx.fillStyle = P.ink2; ctx.font = "800 20px " + BODY; spaced(ctx, String(e.label).toUpperCase(), cx, cy, 2.4, "left");
-      if (starNumber(e.stars) !== null) drawStars(ctx, cx, cy + 12, 28, 5, e.stars, P); else { ctx.fillStyle = P.ink2; ctx.font = "700 22px " + BODY; ctx.fillText("—", cx, cy + 36); }
+      if (starNumber(e.stars) !== null) drawStars(ctx, cx, cy + 12, 28, 5, e.stars, P, true); else { ctx.fillStyle = P.ink2; ctx.font = "700 22px " + BODY; ctx.fillText("—", cx, cy + 36); }
     });
   }
   function drawGymText(ctx, P, gym, x, baseline, maxW) {
@@ -1532,9 +1567,9 @@
     return null;
   }
   function stickerSpots(s, p, style) {
-    var z = stickerZone(s, p); if (!z) return [];
+    var z = stickerZone(s, p); if (!z || !(z[1] - z[0] >= 110)) z = [560, 1120]; // always a spot: stickers can be dragged anywhere anyway
     var bh = style === "ribbon" ? 150 : 250, xs = style === "ribbon" ? [298, 782] : [244, 836], y0 = z[0], y1 = z[1], span = y1 - y0, k = 1;
-    if (span < bh) { k = span / bh; if (k < 0.72) return []; }
+    if (span < bh) { k = Math.max(0.6, span / bh); }
     var rows = [y0 + bh * k / 2]; if (span - bh * k >= bh * k) rows.push(y1 - bh * k / 2);
     var out = []; rows.forEach(function (y) { xs.forEach(function (x) { out.push({ x: x, y: y, k: k }); }); });
     return out;
@@ -1551,10 +1586,10 @@
       if (ov) { movClamp(kind, ov); cx = ov.fx * W; cy = ov.fy * H; k = ov.k; }
       else {
         var spots = stickerSpots(s, p, style); nsp = spots.length;
-        if (!spots.length) return;
+        if (!spots.length) spots = [{ x: style === "ribbon" ? 298 : 244, y: 700, k: 1 }];
         var i0 = (st.spot || 0) % spots.length, j = 0, idx = i0;
         while (j < spots.length) { idx = (i0 + j) % spots.length; var key = Math.round(spots[idx].x / 300) + ":" + Math.round(spots[idx].y); if (!used[key]) { used[key] = 1; break; } j++; }
-        if (j >= spots.length) return;
+        if (j >= spots.length) idx = i0; // every spot taken by another sticker: share the spot (drag to separate)
         cx = spots[idx].x; cy = spots[idx].y; k = spots[idx].k;
       }
       var C = stkColors(t, s), lines = stickerLines(st.key, p, s);
@@ -2147,6 +2182,7 @@
     if (i >= 0) { list.splice(i, 1); delete movOf(s)["stk:" + key]; }
     else {
       if (list.length >= STK_MAX) { toast("Pick up to 2 stickers. Tap one to remove it first."); return; }
+      stkFocus = STK_VARS[key] ? key : null;
       var taken = list.map(function (x) { return x.spot || 0; }), sp = 0; while (taken.indexOf(sp) >= 0) sp++;
       list.push({ key: key, spot: sp });
     }
@@ -2182,6 +2218,7 @@
     if (A.crest && csOK(p)) s.crest = p.cs === "S" ? "S" : "C"; else { A.crest = false; s.crest = "off"; }
     renderStudioControls(); scheduleRender();
   }
+  var stkFocus = null;
   function renderStickerUI(p) {
     var s = state.studio, list = stkOf(s), host = $("stk-groups"); if (!host || !p) return;
     if (host.getAttribute("data-for") !== p.id) {
@@ -2198,9 +2235,8 @@
     }
     var on = {}; list.forEach(function (x) { on[x.key] = 1; });
     host.querySelectorAll("button[data-stk]").forEach(function (b) {
-      var k = b.getAttribute("data-stk"), avail = k === "gym" || !!stickerLines(k, p, s);
-      b.setAttribute("aria-pressed", on[k] ? "true" : "false"); b.disabled = !avail && !on[k];
-      b.title = avail ? "" : "Not available for this gymnast";
+      var k = b.getAttribute("data-stk");
+      b.setAttribute("aria-pressed", on[k] ? "true" : "false"); b.disabled = false; b.title = "";
     });
     var ch = $("stk-chosen"); ch.innerHTML = "";
     if (!list.length) ch.appendChild(el("p", "pp-hint pp-stk-empty", "No stickers yet. Tap one below."));
@@ -2211,15 +2247,27 @@
       mv.addEventListener("click", function () { delete movOf(state.studio)["stk:" + x.key]; x.spot = (x.spot || 0) + 1; scheduleRender(); });
       var rm = el("button", "pp-btn pp-btn-text pp-btn-sm", "Remove"); rm.type = "button"; rm.setAttribute("data-stk-remove", x.key);
       rm.addEventListener("click", function () { toggleSticker(x.key); });
-      row.appendChild(mv); row.appendChild(rm); ch.appendChild(row);
+      row.appendChild(mv); row.appendChild(rm);
+      var V = STK_VARS[x.key];
+      if (V) {
+        var wrap = el("label", "pp-field pp-stk-var"); wrap.appendChild(el("span", null, V.label));
+        var inp = el("input"); inp.type = "text"; inp.maxLength = V.max; inp.autocomplete = "off"; inp.placeholder = V.ph; inp.setAttribute("data-stk-var", x.key);
+        var tv = stkVarTyped(s, x.key); inp.value = tv != null ? s.stkVar[x.key] : (x.key === "gym" && s.stkGym ? s.stkGym : stkVarDefault(x.key, p));
+        inp.addEventListener("input", function () { var st = state.studio; if (!st.stkVar) st.stkVar = {}; st.stkVar[x.key] = this.value; if (x.key === "gym") st.stkGym = this.value; scheduleRender(); });
+        wrap.appendChild(inp); row.appendChild(wrap);
+      }
+      ch.appendChild(row);
     });
+    if (stkFocus) { var fi = ch.querySelector('input[data-stk-var="' + stkFocus + '"]'); stkFocus = null; if (fi) setTimeout(function () { try { fi.scrollIntoView({ block: "center" }); if (!fi.value) fi.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }, 60); }
     document.querySelectorAll("#stk-style button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-stk-style") === (s.stkStyle || "burst") ? "true" : "false"); });
     document.querySelectorAll("#stk-color button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-stk-color") === (s.stkColor || "theme") ? "true" : "false"); });
-    var gymOn = !!on.gym; $("stk-gym-wrap").hidden = !gymOn;
+    var gymOn = !!on.gym; $("stk-gym-wrap").hidden = true; // replaced by the inline input in the chosen-sticker row
     var gi = $("stk-gym"), gv = s.stkGym != null ? s.stkGym : (p.gym || ""); if (document.activeElement !== gi && gi.value !== gv) gi.value = gv;
     var noRoom = list.length && stickerOn(s) && !stickerSpots(s, p, s.stkStyle === "ribbon" ? "ribbon" : "burst").length && !stickerSpots(s, p, "ribbon").length;
-    var nt = $("stk-note"); nt.hidden = !(noRoom || (gymOn && !String(gv).trim()));
-    nt.textContent = noRoom ? "There's no open spot on this layout right now. Try another Story layout or move the text." : "Type her gym's name for the ribbon.";
+    var nt = $("stk-note");
+    var gymMissing = gymOn && !stkVarValue("gym", p, s);
+    nt.hidden = !gymMissing;
+    nt.textContent = "Type her gym's name in the Gym name box. Until then the ribbon says YOUR GYM.";
   }
   function initStickerUI() {
     document.querySelectorAll("#stk-style button").forEach(function (b) { b.addEventListener("click", function () { state.studio.stkStyle = b.getAttribute("data-stk-style"); renderStudioControls(); scheduleRender(); }); });
@@ -2512,7 +2560,7 @@
     code_ranked_only: "That code is only for gymnasts on our rankings. Use code FIRST100 instead.",
     code_custom_only: "MYSTORY100 is for gymnasts who aren't on our rankings. Your gymnast is ranked, so use code FIRST100 instead.",
     custom_invalid: "Check her name, level and gym, then try again.",
-    preview_checkout_disabled: "This is a test preview, so checkout is turned off. To try PRO, use the code box above: FIRST100 works for ranked gymnasts and gymnasts who aren't ranked.",
+    preview_checkout_disabled: "This is a test preview, so checkout is turned off. To try PRO, use the code box above: MYSTORY100 for a gymnast who isn't ranked, FIRST100 for a ranked one.",
     server_error: "Something went wrong. Try again.", network: "Couldn't reach D1 Gym Recruits. Check your connection and try again."
   };
   function token() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } }
