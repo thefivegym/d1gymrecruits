@@ -382,37 +382,48 @@
     if (HOOK.photo && HOOK.photo(ctx)) { /* photo drawn by the studio (its own drag / pinch / crop frame) */ }
     else { var gb = ctx.createLinearGradient(0, 0, W * 0.4, H); gb.addColorStop(0, mix(P.c.p, WHITE, 0.1)); gb.addColorStop(1, o); ctx.fillStyle = gb; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.font = "700 34px " + BODY; ctx.textAlign = "center"; ctx.fillText("Upload her photo", W / 2, H * 0.36); }
-    var top = S.textPos === "top";
+    var top = S.textPos === "top", PO = !!S.photoOnly;
     var ga = ctx.createLinearGradient(0, 0, 0, top ? 1220 : 440);
     if (top) { ga.addColorStop(0, rgba(o, 0.9)); ga.addColorStop(0.55, rgba(o, 0.72)); ga.addColorStop(1, rgba(o, 0)); }
     else { ga.addColorStop(0, rgba(o, 0.62)); ga.addColorStop(1, rgba(o, 0)); }
-    ctx.fillStyle = ga; ctx.fillRect(0, 0, W, top ? 1220 : 440);
+    ctx.fillStyle = ga; ctx.fillRect(0, 0, W, PO ? 330 : top ? 1220 : 440);
     var y0 = top ? 1500 : 960, gz = ctx.createLinearGradient(0, y0, 0, H);
     if (top) { gz.addColorStop(0, rgba(o, 0)); gz.addColorStop(1, rgba(o, 0.85)); }
     else { gz.addColorStop(0, rgba(o, 0)); gz.addColorStop(0.42, rgba(o, 0.66)); gz.addColorStop(1, rgba(o, 0.95)); }
+    if (PO) { y0 = 1560; gz = ctx.createLinearGradient(0, y0, 0, H); gz.addColorStop(0, rgba(o, 0)); gz.addColorStop(1, rgba(o, 0.7)); }
     ctx.fillStyle = gz; ctx.fillRect(0, y0, W, H - y0);
     // header
     var hx0 = L + 50, hy = 176;
     ctx.beginPath(); ctx.arc(hx0, hy, 54, 0, Math.PI * 2); ctx.fillStyle = WHITE; ctx.fill();
     if (LOGO) { ctx.save(); ctx.beginPath(); ctx.arc(hx0, hy, 50, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(LOGO, hx0 - 50, hy - 50, 100, 100); ctx.restore(); }
     ctx.fillStyle = WHITE; ctx.font = "800 44px " + DISPLAY; ctx.textAlign = "left"; ctx.fillText("D1 GYM RECRUITS", L + 124, hy + 4);
-    ctx.fillStyle = rgba(WHITE, 0.86); ctx.font = "800 20px " + BODY; spaced(ctx, "MEET SCORE SPOTLIGHT", L + 126, hy + 38, 3.4, "left");
+    ctx.fillStyle = rgba(WHITE, 0.86); ctx.font = "800 20px " + BODY; if (!PO) spaced(ctx, "MEET SCORE SPOTLIGHT", L + 126, hy + 38, 3.4, "left");
     // footer
     var fy = 1716;
     ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,255,255,.32)"; ctx.beginPath(); ctx.moveTo(L, fy); ctx.lineTo(R, fy); ctx.stroke();
     pill(ctx, "D1GYMRECRUITS.COM", L, fy + 26, 58, 28, 2, P.acc, P.onAcc);
     ctx.fillStyle = WHITE; ctx.font = "800 30px " + BODY; ctx.textAlign = "right"; ctx.fillText("@d1gymrecruits", R, fy + 66);
     // info block. The score is NOT part of the block: it is drawn straight over the photo (see drawScoreItem).
-    var txt = String(S.score || "").trim(), ghost = !txt && preview;
+    var txt = String(S.score || "").trim(), ghost = !txt && preview && !PO;
     var meta = [S.level, fmtDate(S.date)].filter(Boolean).join("  \u00b7  ").toUpperCase(), meet = String(S.meet || "").trim().toUpperCase();
     var m = scoreMetrics(txt || "9.950"), autoScore = (!!txt || ghost) && !S.sc.placed, blockH = autoScore ? m.cap + 70 : 0;
     function kicker(y) { if (!meet) return; ctx.fillStyle = P.acc; ctx.fillRect(L, y - 25, 52, 9); ctx.font = "800 34px " + BODY; ctx.fillStyle = WHITE; var sz = fitSpaced(ctx, meet, 800, 34, 18, 4, CW - 70); ctx.font = "800 " + sz + "px " + BODY; spaced(ctx, meet, L + 70, y - 8, 4 * sz / 34, "left"); }
-    if (!top) {
+    if (PO) {
+      // Photo Only: photo, logo header and footer; name and score only when the parent turns them on
+      var poBottom = 1690;
+      if (S.poName) { var pn = drawName(ctx, S.name, 1600, 104, 60, CW, true); poBottom = pn.top - 16; }
+      if (meta && S.poName) { }
+      S.sc.auto = { left: L - 4, base: S.poName ? poBottom - 70 : 1600 };
+      if (top) S.sc.auto = { left: L - 4, base: 330 + 64 + m.cap };
+      API.textBox = top ? { pos: "top", top: 300, bottom: 330 + 64 + m.cap + 30 } : { pos: "bottom", top: 1690, bottom: poBottom };
+      if (top && S.poName) { }
+    } else if (!top) {
       var metaY = fy - 38, sb = meta ? metaY - 62 : fy - 50;
       if (meta) { ctx.fillStyle = rgba(WHITE, 0.92); ctx.font = "800 31px " + BODY; spaced(ctx, meta, L, metaY, 3, "left"); }
       // ghost score (preview only, no score typed yet) has no "EVENT SCORE" line, so drop the name by that line's space
       var nm = drawName(ctx, S.name, autoScore ? sb - blockH - 40 + (ghost ? 62 : 0) : sb - 8, 112, 64, CW, true);
       kicker(nm.top - 34);
+      API.textBox = { pos: "bottom", top: meet ? nm.top - 34 - 34 : nm.top, bottom: fy };
       S.sc.auto = { left: L - 4, base: sb };
     } else {
       var ky = 330; if (meet) kicker(ky + 8); else ky = 280;
@@ -422,10 +433,11 @@
       var sb2 = ghost ? nm2.bottom + 50 + m.cap : autoScore ? nm2.bottom + 50 + 64 + m.cap : nm2.bottom + m.cap;
       S.sc.auto = { left: L - 4, base: sb2 };
       if (meta) { ctx.fillStyle = rgba(WHITE, 0.92); ctx.font = "800 31px " + BODY; spaced(ctx, meta, L, (autoScore ? sb2 : nm2.bottom - 4) + 66, 3, "left"); }
+      API.textBox = { pos: "top", top: ky - 40, bottom: meta ? (autoScore ? sb2 : nm2.bottom - 4) + 66 + 14 : autoScore ? sb2 + 16 : nm2.bottom + 10 };
     }
     if (ghost) drawScoreItem(ctx, true);
     drawBorder(ctx);
-    order().forEach(function (k) { if (k === "t0") { drawScoreItem(ctx, false); return; } if (isText(k)) { drawText(ctx, item(k)); return; } var b = S.badges[k]; ctx.save(); ctx.translate(b.x, b.y); ctx.scale(b.s, b.s); drawBadge(ctx, k); ctx.restore(); });
+    order().forEach(function (k) { if (k === "t0") { drawScoreItem(ctx, false); return; } if (PO && !isText(k)) return; if (isText(k)) { drawText(ctx, item(k)); return; } var b = S.badges[k]; ctx.save(); ctx.translate(b.x, b.y); ctx.scale(b.s, b.s); drawBadge(ctx, k); ctx.restore(); });
     if (preview && HOOK.frameOn && HOOK.frameOn() && S.sel && itemOn(S.sel)) {
       var bx = box(S.sel); ctx.save(); ctx.setLineDash([16, 12]); ctx.lineWidth = 5; ctx.strokeStyle = WHITE; ctx.shadowColor = "rgba(14,40,26,.6)"; ctx.shadowBlur = 8;
       rrect(ctx, bx.l, bx.t, bx.r - bx.l, bx.b - bx.t, 18); ctx.stroke(); ctx.setLineDash([]);
@@ -483,7 +495,7 @@
   function scoreDetach() { if (S.sc.placed) return; var m = scoreMetrics(scoreTxt() || "9.950"), ps = scorePos(m); S.sc.x = ps.left + m.w / 2; S.sc.y = ps.base - m.cap / 2; S.sc.placed = true; }
   function item(k) { if (k === "t0") return S.sc; if (isText(k)) { for (var i = 0; i < S.texts.length; i++) if (S.texts[i].id === k) return S.texts[i]; return null; } return S.badges[k] || null; }
   function itemOn(k) { if (k === "t0") return !!scoreTxt(); var it = item(k); return !!it && (isText(k) || it.on); }
-  function order() { var on = (scoreTxt() ? ["t0"] : []).concat(BADGES.map(function (b) { return b.key; }).filter(function (k) { return S.badges[k].on; })).concat(S.texts.map(function (t) { return t.id; })); if (S.sel && on.indexOf(S.sel) >= 0) { on.splice(on.indexOf(S.sel), 1); on.push(S.sel); } return on; }
+  function order() { var on = (scoreTxt() ? ["t0"] : []).concat(BADGES.map(function (b) { return b.key; }).filter(function (k) { return S.badges[k].on && !(S.custom && k === "top100"); })).concat(S.texts.map(function (t) { return t.id; })); if (S.sel && on.indexOf(S.sel) >= 0) { on.splice(on.indexOf(S.sel), 1); on.push(S.sel); } return on; }
   var mctx = document.createElement("canvas").getContext("2d");
   function textLines(t) { var l = String(t.text || "").split(/\n/).map(function (x) { return x.trim(); }).filter(Boolean); return l.length ? l : [" "]; }
   function textMetrics(t) { var px = 100 * t.s, f = FONT[t.font] || FONTS[0], lines = textLines(t); mctx.font = fontCss(f, px); var w = 0; lines.forEach(function (l) { w = Math.max(w, mctx.measureText(l).width); }); return { px: px, f: f, lines: lines, w: Math.max(w, px * 0.6), lh: px * 1.12, h: lines.length * px * 1.12 }; }
@@ -553,6 +565,7 @@
   function buildBadgeUI() {
     var host = $("sc-badge-toggles"); host.innerHTML = "";
     BADGES.forEach(function (bd) {
+      if (S.custom && bd.key === "top100") return; // custom (unranked) gymnasts: no national ranking badge
       var b = S.badges[bd.key], chip = el("button", "bchip" + (b.on ? " on" : "") + (b.on && S.sel === bd.key ? " is-sel" : "")); chip.type = "button";
       chip.innerHTML = "<span>" + bd.name + "</span><em>" + (b.on ? "\u2713 On" : "+ Add") + "</em>";
       chip.setAttribute("aria-pressed", String(b.on)); chip.setAttribute("data-badge", bd.key);
@@ -563,7 +576,7 @@
     var onKeys = BADGES.filter(function (x) { return S.badges[x.key].on; }), ep = $("sc-edit-pills");
     ep.innerHTML = ""; $("sc-editing").hidden = onKeys.length < 2;
     onKeys.forEach(function (x) { var pb = el("button", "epill", x.name); pb.type = "button"; pb.setAttribute("aria-pressed", String(S.sel === x.key)); pb.addEventListener("click", function () { S.sel = x.key; buildBadgeUI(); render(); }); ep.appendChild(pb); });
-    if (!isText(S.sel) && S.sel !== "t0") lastBadge = S.sel; var k = lastBadge, b = S.badges[k];
+    if (S.sel && !isText(S.sel) && S.sel !== "t0") lastBadge = S.sel; if (!lastBadge || !BADGE[lastBadge]) lastBadge = "top100"; var k = lastBadge, b = S.badges[k];
     $("sc-edit-title").textContent = BADGE[k].name + (b.on ? "" : " (off)");
     $("sc-badge-hint").textContent = b.on ? "Drag it on the card, pinch to resize. Tap the chip again or Remove to take it off." : "Tap " + BADGE[k].name + " above to add it.";
     var dh = $("sc-design-pick"); dh.innerHTML = "";
@@ -678,8 +691,8 @@
 
   // ---------- wiring (Pro Story Studio DOM, ids prefixed sc-) ----------
   function jumpFor(k) {
-    if (k === "t0") { if (HOOK.jump) HOOK.jump("score"); if (SUBS.score !== "font" && SUBS.score !== "style") setSub("score", "style"); return; }
-    if (HOOK.jump) HOOK.jump(isText(k) ? "text" : "badges"); setSub(isText(k) ? "text" : "badge", "size");
+    if (k === "t0") { if (SUBS.score !== "font" && SUBS.score !== "style") setSub("score", "style"); return; }
+    setSub(isText(k) ? "text" : "badge", "size");
   }
   API.S = S; API.W = W; API.H = H; API.BADGES = BADGES; API.COMBOS = COMBOS; API.FONTS = FONTS; API.isText = isText; API.item = item; API.itemOn = itemOn; API.box = box;
   API.drawCard = drawCard; API.drawBadge = drawBadge; API.afterDraw = function () { syncSize(); };
@@ -698,6 +711,12 @@
   API.refresh = function (stepKey) { if (stepKey === "score") { buildScoreUI(); API.loadFonts(); } if (stepKey === "badges") buildBadgeUI(); else if (stepKey === "text") buildTextUI(); else if (stepKey === "colors") buildBorderUI(); else if (stepKey === "score") buildEventUI(); };
   API.addText = function (o) { var t = newText(); for (var k in o) t[k] = o[k]; S.texts.push(t); S.sel = t.id; buildAll(); render(); return t.id; };
   API.toggleBadge = function (k) { toggleBadge(k); };
+  API.setPhotoOnly = function (on, showName) { S.photoOnly = !!on; S.poName = !!showName; if (S.photoOnly && S.sel && !isText(S.sel) && S.sel !== "t0") S.sel = null; render(); };
+  API.setCustom = function (on) {
+    S.custom = !!on;
+    if (S.custom) { S.badges.top100.on = false; if (S.sel === "top100") S.sel = "perfect10"; }
+    if (API.ready) buildBadgeUI(); render();
+  };
   var fontsAsked = false;
   API.loadFonts = function () {
     if (fontsAsked || !document.fonts || !document.fonts.load) return; fontsAsked = true;

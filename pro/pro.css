@@ -616,6 +616,23 @@ body.ps-mode .ps-app { align-items: stretch; }
 body.ps-mode .ps-pv .pp-preview { position: relative; top: auto; }
 body.ps-mode .ps-home { display: none; }
 
+/* Custom (unranked) gymnasts + stickers (preview, Dec 14, 2026) */
+.pp-custom{margin-top:12px}
+.pp-custom-toggle{border-style:dashed}
+.pp-custom-form{margin-top:12px;padding:16px;border:2px solid #bfe3cd;border-radius:18px;background:#f4fbf7;display:grid;gap:10px}
+.pp-custom-lede{margin:0;color:#1f5c3a;font-weight:600;line-height:1.45}
+.pp-custom-code{margin:0}
+.pp-promo-text2{margin-top:8px}
+.pp-stk-group{margin:14px 0 6px;font-weight:800;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:#2e9e5b}
+.pp-stk-row button[aria-pressed="true"]{background:#ff4f7b;border-color:#ff4f7b;color:#ffffff}
+.pp-stk-row button:disabled{opacity:.45}
+.pp-stk-chosen{display:grid;gap:8px;margin:6px 0 10px}
+.pp-stk-pick{display:flex;align-items:center;gap:8px;padding:8px 10px;border:2px solid #ffd1dc;border-radius:14px;background:#fff5f8}
+.pp-stk-pick b{flex:1;color:#1f5c3a}
+.pp-stk-empty{margin:0}
+.pp-stk-two{display:grid;gap:4px}
+.pp-my-grid{margin-top:8px}
+
 /* Always-visible Log Out pill in the header (also in studio mode, where the account bar is tucked away) */
 .pp-logout-pill { border: 2px solid var(--pink); background: #fff; color: var(--pink); border-radius: 999px; padding: 0 12px; min-height: 44px; font-weight: 800; font-size: .78rem; cursor: pointer; line-height: 1; white-space: nowrap; }
 .pp-logout-pill[hidden] { display: none; }
@@ -624,6 +641,68 @@ body.ps-mode .ps-home { display: none; }
 @media (max-width: 440px) { .pp-logout-pill { padding: 0 9px; font-size: .68rem; } }
 @media (max-width: 340px) { .pp-logout-pill { padding: 0 7px; font-size: .62rem; } }
 @media (max-width: 345px) { body.ps-mode .pp-brand-name { font-size: .74rem; } body.ps-mode .pp-brand-name small { display: none; } body.ps-mode .pp-brand img { width: 28px; height: 28px; } body.ps-mode .pp-header-right { gap: 3px; } body.ps-mode .pp-howto-pill { width: 40px; height: 40px; min-height: 40px; } }
+
+/* Meet-score step: medal pickers + All-Around auto note */
+.pp-my-cell{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pp-my-cell .pp-field{margin:0}
+.pp-medal-pick{display:flex;gap:4px}
+.pp-medal-pick button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:44px;padding:0 4px;border:1.5px solid var(--green);border-radius:999px;background:#fff;color:var(--deep);font-weight:800;font-size:.72rem;cursor:pointer}
+.pp-medal-pick button[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#fff}
+.pp-md{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(31,92,58,.35)}
+.pp-md-1{background:radial-gradient(circle at 35% 30%,#fff4c2,#e9bd4a 60%,#b8860b)}
+.pp-md-2{background:radial-gradient(circle at 35% 30%,#ffffff,#cfd6dd 60%,#98a3ad)}
+.pp-md-3{background:radial-gradient(circle at 35% 30%,#f8dcc4,#d9915a 60%,#a5622f)}
+#my-aa-auto{color:var(--pink);font-style:normal;font-weight:700}
+
+/* Per-event medals: optional, collapsed */
+.pp-my-medals{margin:10px 0 4px;border:1.5px dashed #bfe3cd;border-radius:14px;padding:6px 10px;background:#f7fcf9}
+.pp-my-medals summary{cursor:pointer;font-weight:800;color:var(--deep);min-height:40px;display:flex;align-items:center;gap:6px}
+.pp-my-medals summary small{color:var(--pink);font-weight:700}
+.pp-my-medals .pp-my-grid{margin-top:6px}
+.pp-check{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--deep);min-height:44px}
+.pp-check input{width:24px;height:24px;accent-color:#2e9e5b}
+
+.pp-my-mlabel{font-weight:700;color:var(--deep);font-size:.82rem}
+
+/* Solid colors + Save to Camera Roll (from /pro-studio-preview/, Dec 14, 2026) */
+.pp-swatch-group { margin: 8px 0 2px; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #1f5c3a; }
+.pp-swatch-solid i { background-clip: padding-box; }
+.pp-swatch-solid i[style*="#ffffff"] { border-color: #c9dccf; }
+#studio-save.is-camera-roll { padding-left: 8px; padding-right: 8px; font-size: .84rem; white-space: nowrap; }
+@media (max-width: 345px) { #studio-save.is-camera-roll { font-size: .76rem; padding-left: 4px; padding-right: 4px; } }
+
+/* ONE PRO flow (preview): quick starts + add-ons list */
+.pp-presets button[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#fff}
+.pp-preset-hint{margin-top:6px}
+.pp-addons{display:grid;gap:8px}
+.pp-addon{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border:2px solid #d8efe1;border-radius:16px;background:#fff;cursor:pointer}
+.pp-addon[hidden]{display:none}
+.pp-addon > label{display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;min-height:44px}
+.pp-addon > span{flex:1}
+.pp-addon input[type=checkbox]{width:26px;height:26px;flex:none;accent-color:#2e9e5b}
+.pp-addon b{display:block;color:var(--deep);font-size:.95rem}
+.pp-addon small{display:block;color:#4f7a62;font-size:.76rem;font-weight:600;margin-top:2px}
+.pp-addon:has(input:checked){border-color:var(--green);background:#f3fbf6}
+.pp-addon-go{flex:none;min-height:44px;padding:0 12px;border:2px solid var(--pink);border-radius:999px;background:#fff;color:var(--pink);font-weight:800;font-size:.78rem;cursor:pointer}
+.pp-addon-go[hidden]{display:none}
+.pp-addon-group{margin:10px 0 2px;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--pink)}
+#addons-ranked{display:grid;gap:8px}
+#addons-ranked[hidden]{display:none}
+
+/* Header on phones (Dec 14, 2026 preview): if the wordmark and the i / Log Out / PRO pills can't fit on one row, the pills move to a second row, so nothing overlaps. */
+@media (max-width: 430px) {
+  .pp-header .pp-header-row { flex-wrap: wrap; row-gap: 6px; }
+  .pp-header .pp-brand { flex: 0 0 auto; }
+  .pp-header .pp-header-right { margin-left: auto; }
+}
+
+/* movable stickers and badges (editor only; never drawn into the saved image) */
+.pp-mov-sel { position: absolute; z-index: 2; pointer-events: none; border: 2px dashed rgba(255,255,255,.95); border-radius: 14px; box-shadow: 0 0 0 1.5px rgba(255,79,123,.9); }
+.pp-mov-sel[hidden] { display: none; }
+.pp-mov-hint { display: none; margin: 0; text-align: center; font-size: .7rem; font-weight: 700; color: #3f7a5a; line-height: 1.2; }
+body.ps-mode .ps-pv { flex-direction: column; }
+body.ps-mode .ps-pv .pp-preview { flex: 1 1 0; min-height: 0; height: auto; }
+body.ps-mode .ps-pv .pp-mov-hint { display: block; flex: none; padding: 3px 8px 0; }
 
 /* Narrow phones: the header "How to use app" pill collapses to the i circle outside studio mode too (as it already does in the studio),
    so it never covers the brand, signed out or signed in with the Log Out pill showing. The in-page "How to use app" button keeps its label. */
@@ -638,10 +717,3 @@ body.ps-mode .ps-home { display: none; }
   body:not(.ps-mode):has(#hdr-logout:not([hidden])) .pp-header .pp-brand-name small { display: none; }
   body:not(.ps-mode):has(#hdr-logout:not([hidden])) .pp-header .pp-brand img { width: 28px; height: 28px; }
 }
-
-/* Solid colors + Save to Camera Roll (Dec 14, 2026, approved) */
-.pp-swatch-group { margin: 8px 0 2px; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #1f5c3a; }
-.pp-swatch-solid i { background-clip: padding-box; }
-.pp-swatch-solid i[style*="#ffffff"] { border-color: #c9dccf; }
-#studio-save.is-camera-roll { padding-left: 8px; padding-right: 8px; font-size: .84rem; white-space: nowrap; }
-@media (max-width: 345px) { #studio-save.is-camera-roll { font-size: .76rem; padding-left: 4px; padding-right: 4px; } }
