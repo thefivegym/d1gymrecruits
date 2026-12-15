@@ -1527,7 +1527,7 @@
       if (lay === "top") return [topStatsEnd + 34, 1562 - 34];
       return [452, photoStatsTop - 28];
     }
-    if (s.type === "only") { var zt = Math.max(150, crestBox && !movOf(s).crest ? crestBox.b + 20 : 0); return [zt, builderTop - 24]; }
+    if (s.type === "only") { var zt = Math.max(300, crestBox && !movOf(s).crest ? crestBox.b + 20 : 0); return [zt, builderTop - 24]; }
     if ((s.type === "score" || s.type === "only") && window.D1Score && D1Score.textBox) { var tb = D1Score.textBox; } return tb.pos === "top" ? [tb.bottom + 40, 1690] : [290, tb.top - 36]; 
     return null;
   }
