@@ -665,6 +665,7 @@
     var cs = o.cs != null ? o.cs : p.cs;
     if (cs === "S") pill(ctx, "SIGNED", px, y, ph, { size: 25, sp: 3, padX: 26, fill: P.light ? "#1f5c3a" : P.accent, stroke: P.light ? "#1f5c3a" : P.accent, color: P.light ? "#ffffff" : P.onAccent });
     else if (cs === "C") pill(ctx, "VERBALLY COMMITTED", px, y, ph, { size: 25, sp: 3, padX: 26, fill: P.light ? "#ffffff" : "rgba(255,255,255,.06)", stroke: P.accent, lw: 3.5, color: P.light ? "#1f5c3a" : P.ink });
+    return (cs === "S" || cs === "C") ? px + pillWidth(ctx, cs === "S" ? "SIGNED" : "VERBALLY COMMITTED", 25, 3, 26) - x : w;
   }
   // Name, auto-fit; splits to two lines when needed. Returns { top, bottom } baselines.
   function drawName(ctx, P, name, baseline, max, min, CW, align, anchorBottom) {
@@ -1391,7 +1392,7 @@
   var poZoneBottom = 1690;
   function poStickers(s, p) { }
   // ---------- ONE PRO flow (Dec 14, 2026 preview): start from her photo, add things as you go ----------
-  function addOf(s) { if (!s.add) s.add = { name: false, level: false, scores: false, top100: false, stars: false, crest: false }; return s.add; }
+  function addOf(s) { if (!s.add) s.add = { name: false, level: false, gym: false, scores: false, top100: false, stars: false, crest: false }; return s.add; }
   function csOK(p) { return !!p && !isCustom(p) && (p.cs === "C" || p.cs === "S"); }
   var builderTop = 1690, top100Box = null;
   function rgbaArr(o, a) { o = o || [20, 60, 40]; return "rgba(" + o[0] + "," + o[1] + "," + o[2] + "," + a + ")"; }
@@ -1410,13 +1411,62 @@
       if (starNumber(e.stars) !== null) drawStars(ctx, cx, cy + 12, 28, 5, e.stars, P); else { ctx.fillStyle = P.ink2; ctx.font = "700 22px " + BODY; ctx.fillText("—", cx, cy + 36); }
     });
   }
+  function drawGymText(ctx, P, gym, x, baseline, maxW) {
+    ctx.save(); ctx.fillStyle = P.ink2; ctx.font = "800 " + fitFont(ctx, gym, 800, BODY, 30, 18, maxW) + "px " + BODY; ctx.textAlign = "left"; ctx.fillText(gym, x, baseline); ctx.restore();
+  }
+  // Meet-score panel without placeholders: big number = All-Around when typed, otherwise the featured event if typed, otherwise the first typed event. No pill, no dash.
+  function heroKey(my) {
+    var has = function (k) { return !!String(my[k] || "").trim(); };
+    if (has("aa")) return "aa";
+    if (has(my.feat)) return my.feat;
+    for (var i = 1; i < MY_EVENTS.length; i++) if (has(MY_EVENTS[i].k)) return MY_EVENTS[i].k;
+    return "aa";
+  }
+  function drawMyHeroClean(ctx, P, p, s, x, y, w, h) {
+    var my = myOf(s), k = heroKey(my), lab = myLabel(k), meet = String(my.meet || "").trim(), sc = String(my[k] || "").trim();
+    drawMyPanel(ctx, P, x, y, w, h);
+    ctx.fillStyle = P.ink2; ctx.font = "800 27px " + BODY;
+    var head = (lab + " \u00b7 " + (meet || "Meet Score")).toUpperCase(), hs = 3.4; while (hs > 1 && spacedWidth(ctx, head, hs) > w - 80) hs -= 0.4;
+    if (spacedWidth(ctx, head, hs) > w - 80) { ctx.font = "800 " + fitFont(ctx, head, 800, BODY, 27, 18, w - 80) + "px " + BODY; }
+    spaced(ctx, head, x + 40, y + 60, hs, "left");
+    ctx.beginPath(); ctx.moveTo(x + 40, y + 86); ctx.lineTo(x + w - 40, y + 86); ctx.lineWidth = 2; ctx.strokeStyle = P.hair; ctx.stroke();
+    var area = h - 86;
+    if (!sc) { // only a meet name typed: editor-only hint
+      if (!exporting) { ctx.fillStyle = P.ink2; ctx.globalAlpha = 0.75; ctx.font = "700 34px " + BODY; ctx.textAlign = "left"; ctx.fillText("Tap to add scores", x + 40, y + 86 + area / 2 + 12); ctx.globalAlpha = 1; }
+      return;
+    }
+    ctx.fillStyle = P.accentText; var rs = fitFont(ctx, sc, 800, DISPLAY, Math.min(200, Math.round(area * 0.78)), 60, w - 80);
+    ctx.font = "800 " + rs + "px " + DISPLAY; ctx.textAlign = "left"; var sby = y + 86 + (area + rs * 0.72) / 2; ctx.fillText(sc, x + 40, sby);
+    medalOnTile(ctx, my.medals[k], { l: x, t: y, r: x + w, b: y + h }, textBoxOf(ctx, sc, x + 40, sby, "left"), 46);
+  }
+  // Only events that have a score get a tile; tiles share the row width.
+  function drawMyChipsClean(ctx, P, s, y, h, keys) {
+    var L = 76, CW = 928, gap = 16, n = keys.length, cw = n === 1 ? 440 : (CW - gap * (n - 1)) / n, my = myOf(s);
+    var hk = heroKey(my);
+    keys.forEach(function (k, i) {
+      var x = L + i * (cw + gap), v = String(my[k] || "").trim();
+      rrect(ctx, x, y, cw, h, 26); ctx.fillStyle = P.cell; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = P.cellLine; ctx.stroke();
+      ctx.fillStyle = P.ink2; ctx.font = "800 21px " + BODY; spaced(ctx, myLabel(k).toUpperCase(), x + cw / 2, y + 40, 3, "center");
+      ctx.fillStyle = P.ink; fitFont(ctx, v, 800, DISPLAY, 54, 30, cw - 24); ctx.textAlign = "center"; ctx.fillText(v, x + cw / 2, y + h / 2 + 44);
+      if (k !== hk) medalOnTile(ctx, my.medals[k], { l: x, t: y, r: x + cw, b: y + h }, textBoxOf(ctx, v, x + cw / 2, y + h / 2 + 44, "center"), 32);
+    });
+  }
+  function drawScoreHint(ctx, P, x, y, w, h) {
+    ctx.save(); ctx.setLineDash([18, 14]); rrect(ctx, x, y, w, h, 40); ctx.lineWidth = 4; ctx.strokeStyle = P.panelLine; ctx.globalAlpha = 0.7; ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = P.ink2; ctx.globalAlpha = 0.8; ctx.font = "800 36px " + BODY; ctx.textAlign = "center"; ctx.fillText("Tap to add scores", x + w / 2, y + h / 2 + 12); ctx.restore();
+  }
   function builderPlan(s, p) {
     var A = addOf(s), cust = isCustom(p), h = 0, items = [];
-    if (A.scores) { items.push("scores"); h += 140 + 20 + 230 + 26; }
+    var my = myOf(s), typed = MY_EVENTS.filter(function (e) { return String(my[e.k] || "").trim(); }).map(function (e) { return e.k; });
+    var evs = typed.filter(function (k) { return k !== "aa"; });
+    var showScores = A.scores && (typed.length > 0 || !exporting);
+    if (showScores) { items.push("scores"); h += (evs.length || !typed.length ? 140 + 20 : 0) + 230 + 26; }
     if (A.stars && !cust) { items.push("stars"); h += 250 + 26; }
     if (A.name) { items.push("name"); h += 128; }
-    if (A.level && levelOf(p).word) { items.push("level"); h += 54 + 26; }
-    return { items: items, h: h };
+    var gymInRow = A.level && levelOf(p).word;
+    if (gymInRow) { items.push("level"); h += 54 + 26; }
+    if (A.gym && p.gym && !gymInRow && !A.name) { items.push("gym"); h += 40 + 20; }
+    return { items: items, h: h, evs: evs, typed: typed, showScores: showScores };
   }
   function drawBuilder(ctx, t, p, s) {
     var A = addOf(s), P = palette(t, true), L = 76, CW = 928, pl = builderPlan(s, p), y = 1690;
@@ -1426,10 +1476,17 @@
       g.addColorStop(0, rgbaArr(t.overlay, 0)); g.addColorStop(0.4, rgbaArr(t.overlay, 0.6)); g.addColorStop(0.82, rgbaArr(t.overlay, 0.78)); g.addColorStop(1, rgbaArr(t.overlay, 0.3));
       ctx.fillStyle = g; ctx.fillRect(0, g0, W, 1712 - g0);
     }
-    if (A.scores) { drawMyChips(ctx, P, s, y - 140, 140); y -= 140 + 20; drawMyHero(ctx, P, p, s, L, y - 230, CW, 230); y -= 230 + 26; }
+    if (pl.showScores) {
+      if (!pl.typed.length) { drawScoreHint(ctx, P, L, y - 160, CW, 160); y -= 160 + 26; }
+      else {
+        if (pl.evs.length) { drawMyChipsClean(ctx, P, s, y - 140, 140, pl.evs); y -= 140 + 20; }
+        drawMyHeroClean(ctx, P, p, s, L, y - 230, CW, 230); y -= 230 + 26;
+      }
+    }
     if (A.stars && !isCustom(p)) { drawStarPanel(ctx, P, p, L, y - 250, CW, 250); y -= 250 + 26; }
     if (A.name) { var nm = drawName(ctx, P, p.name, y - 14, 112, 64, CW, "left", true); y = nm.top - 30; }
-    if (A.level && levelOf(p).word) { drawLevelPills(ctx, P, p, L, y - 54, { cs: "" }); y -= 54 + 26; }
+    if (A.level && levelOf(p).word) { var lw = drawLevelPills(ctx, P, p, L, y - 54, { cs: "" }) || 0; if (A.gym && p.gym) drawGymText(ctx, P, p.gym, L + lw + 22, y - 54 + 36, 1004 - (L + lw + 22)); y -= 54 + 26; }
+    else if (A.gym && p.gym && !A.name) { drawGymText(ctx, P, p.gym, L, y - 6, CW); y -= 40 + 20; }
     builderTop = y;
     // Committed / Signed crest: ranked + committed/signed only, locked top-right at its fixed size
     s.crest = A.crest && csOK(p) ? (s.crest === "S" || s.crest === "C" ? s.crest : p.cs) : "off";
@@ -2058,7 +2115,8 @@
     var s = state.studio, A = addOf(s), cust = isCustom(p);
     host.querySelectorAll("[data-add]").forEach(function (c) { c.checked = !!A[c.getAttribute("data-add")]; });
     $("addon-name-sub").textContent = p.name || "";
-    $("addon-level-row").hidden = !levelOf(p).word; $("addon-level-sub").textContent = levelOf(p).label || "";
+    $("addon-level-row").hidden = !levelOf(p).word;
+    var gr = $("addon-gym-row"); if (gr) { gr.hidden = !p.gym; $("addon-gym-sub").textContent = p.gym || ""; } $("addon-level-sub").textContent = levelOf(p).label || "";
     $("addons-ranked").hidden = cust;
     $("addon-crest-row").hidden = !csOK(p);
     $("addon-crest-sub").textContent = p.cs === "S" ? "Signed · locked to the top-right corner" : "Verbally Committed · locked to the top-right corner";
@@ -2071,12 +2129,17 @@
   function applyPreset(k) {
     var s = state.studio, p = BY_ID[s.id], cust = isCustom(p), A = addOf(s);
     s.preset = k; s.crestAt = null;
-    if (k === "score") { s.type = "score"; renderStudioControls(); scheduleRender(); return; }
+    // Each quick start sets a complete, distinct add-on set: everything it doesn't use is switched off (stickers and added text too).
+    s.add = { name: false, level: false, gym: false, scores: false, top100: false, stars: false, crest: false }; A = s.add;
+    s.crest = "off"; stkOf(s).length = 0;
+    if (window.D1Score && D1Score.S && Array.isArray(D1Score.S.texts)) D1Score.S.texts.length = 0;
+    if (k === "score") { s.type = "score"; renderStudioControls(); scheduleRender(); goStep("score"); return; }
     s.type = "only";
-    var on = { plain: [], overlay: cust ? ["name", "level", "scores"] : ["name", "level", "stars"], meet: ["name", "level", "scores"], stats: ["name", "level", "stars", "top100"], commit: ["name", "level", "stars", "crest"] }[k] || [];
-    Object.keys(A).forEach(function (x) { A[x] = on.indexOf(x) >= 0; });
-    if (A.crest) s.crest = p && p.cs === "S" ? "S" : "C"; else s.crest = "off";
+    var on = { plain: [], overlay: cust ? ["name", "level", "gym"] : ["name", "level", "gym", "stars"], meet: ["name", "level", "scores"], stats: ["name", "level", "gym", "stars", "top100"], commit: ["name", "level", "stars", "crest"] }[k] || [];
+    on.forEach(function (x) { A[x] = true; });
+    if (A.crest && csOK(p)) s.crest = p.cs === "S" ? "S" : "C"; else { A.crest = false; s.crest = "off"; }
     renderStudioControls(); scheduleRender();
+    if (k === "meet") goStep("myscores");
   }
   function renderStickerUI(p) {
     var s = state.studio, list = stkOf(s), host = $("stk-groups"); if (!host || !p) return;
