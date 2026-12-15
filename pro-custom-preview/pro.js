@@ -1468,16 +1468,17 @@
     if (A.gym && p.gym && !gymInRow && !A.name) { items.push("gym"); h += 40 + 20; }
     return { items: items, h: h, evs: evs, typed: typed, showScores: showScores };
   }
+  var scoreHintBox = null; // editor-only "Tap to add scores" hint; tapping it opens the Scores step
   function drawBuilder(ctx, t, p, s) {
     var A = addOf(s), P = palette(t, true), L = 76, CW = 928, pl = builderPlan(s, p), y = 1690;
-    medalBoxes = []; top100Box = null;
+    medalBoxes = []; top100Box = null; scoreHintBox = null;
     if (pl.h) {
       var g0 = Math.max(240, y - pl.h - 220), g = ctx.createLinearGradient(0, g0, 0, 1712);
       g.addColorStop(0, rgbaArr(t.overlay, 0)); g.addColorStop(0.4, rgbaArr(t.overlay, 0.6)); g.addColorStop(0.82, rgbaArr(t.overlay, 0.78)); g.addColorStop(1, rgbaArr(t.overlay, 0.3));
       ctx.fillStyle = g; ctx.fillRect(0, g0, W, 1712 - g0);
     }
     if (pl.showScores) {
-      if (!pl.typed.length) { drawScoreHint(ctx, P, L, y - 160, CW, 160); y -= 160 + 26; }
+      if (!pl.typed.length) { drawScoreHint(ctx, P, L, y - 160, CW, 160); scoreHintBox = exporting ? null : { l: L, t: y - 160, r: L + CW, b: y }; y -= 160 + 26; }
       else {
         if (pl.evs.length) { drawMyChipsClean(ctx, P, s, y - 140, 140, pl.evs); y -= 140 + 20; }
         drawMyHeroClean(ctx, P, p, s, L, y - 230, CW, 230); y -= 230 + 26;
@@ -2010,6 +2011,17 @@
   function initSteps() {
     $("ps-back").addEventListener("click", function () { stepBy(-1); });
     $("ps-next").addEventListener("click", function () { stepBy(1); });
+    (function () { // tapping the editor-only "Tap to add scores" hint jumps to Scores (the preset itself never changes the step)
+      var st = $("studio-stage"), sx = 0, sy = 0, moved = false;
+      st.addEventListener("pointerdown", function (e) { sx = e.clientX; sy = e.clientY; moved = false; }, true);
+      st.addEventListener("pointermove", function (e) { if (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8) moved = true; }, true);
+      st.addEventListener("pointerup", function (e) {
+        if (moved || !scoreHintBox || exporting) return;
+        var s = state.studio; if (s.type !== "only" || !BY_ID[s.id]) return;
+        var r = st.getBoundingClientRect(), k = W / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k, b = scoreHintBox;
+        if (x >= b.l && x <= b.r && y >= b.t && y <= b.b && liveSteps().map(function (q) { return q.k; }).indexOf("myscores") >= 0) goStep("myscores");
+      });
+    })();
     $("pp-flash").addEventListener("click", function () { if (document.body.classList.contains("ps-mode")) this.hidden = true; });
     if (window.D1Score) {
       var H0 = D1Score.hook;
@@ -2133,13 +2145,12 @@
     s.add = { name: false, level: false, gym: false, scores: false, top100: false, stars: false, crest: false }; A = s.add;
     s.crest = "off"; stkOf(s).length = 0;
     if (window.D1Score && D1Score.S && Array.isArray(D1Score.S.texts)) D1Score.S.texts.length = 0;
-    if (k === "score") { s.type = "score"; renderStudioControls(); scheduleRender(); goStep("score"); return; }
+    if (k === "score") { s.type = "score"; renderStudioControls(); scheduleRender(); return; } // quick starts never change the step
     s.type = "only";
     var on = { plain: [], overlay: cust ? ["name", "level", "gym"] : ["name", "level", "gym", "stars"], meet: ["name", "level", "scores"], stats: ["name", "level", "gym", "stars", "top100"], commit: ["name", "level", "stars", "crest"] }[k] || [];
     on.forEach(function (x) { A[x] = true; });
     if (A.crest && csOK(p)) s.crest = p.cs === "S" ? "S" : "C"; else { A.crest = false; s.crest = "off"; }
     renderStudioControls(); scheduleRender();
-    if (k === "meet") goStep("myscores");
   }
   function renderStickerUI(p) {
     var s = state.studio, list = stkOf(s), host = $("stk-groups"); if (!host || !p) return;
