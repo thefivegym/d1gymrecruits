@@ -930,7 +930,7 @@
     spaced(ctx, head, x + 40, y + 60, hs, "left");
     ctx.beginPath(); ctx.moveTo(x + 40, y + 86); ctx.lineTo(x + w - 40, y + 86); ctx.lineWidth = 2; ctx.strokeStyle = P.hair; ctx.stroke();
     var area = h - 86, txt = sc || "\u2014";
-    ctx.fillStyle = P.accentText; var rs = fitFont(ctx, txt, 800, DISPLAY, Math.min(200, Math.round(area * 0.78)), 60, 430);
+    ctx.fillStyle = s.myColor || P.accentText; var rs = fitFont(ctx, txt, 800, DISPLAY, Math.min(200, Math.round(area * 0.78)), 60, 430);
     ctx.font = "800 " + rs + "px " + DISPLAY; ctx.textAlign = "left"; var sby = y + 86 + (area + rs * 0.72) / 2; ctx.fillText(txt, x + 40, sby);
     medalOnTile(ctx, my.medals[my.feat], { l: x, t: y, r: x + w, b: y + h }, sc ? textBoxOf(ctx, txt, x + 40, sby, "left") : null, 46);
     var rx = x + 500, cw = x + w - 40 - rx, ph = 54, colH = ph + (p.gym ? 20 + 30 : 0), ct = y + 86 + (area - colH) / 2;
@@ -944,7 +944,7 @@
       var x = L + i * (cw + gap), v = String(my[e.k] || "").trim();
       rrect(ctx, x, y, cw, h, 26); ctx.fillStyle = P.cell; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = P.cellLine; ctx.stroke();
       ctx.fillStyle = P.ink2; ctx.font = "800 21px " + BODY; spaced(ctx, e.label.toUpperCase(), x + cw / 2, y + 40, 3, "center");
-      var t = v || "\u2014"; ctx.fillStyle = v ? P.ink : P.ink2; fitFont(ctx, t, 800, DISPLAY, 54, 30, cw - 24); ctx.textAlign = "center"; ctx.fillText(t, x + cw / 2, y + h / 2 + 44);
+      var t = v || "\u2014"; ctx.fillStyle = v ? (s.myColor || P.ink) : P.ink2; fitFont(ctx, t, 800, DISPLAY, 54, 30, cw - 24); ctx.textAlign = "center"; ctx.fillText(t, x + cw / 2, y + h / 2 + 44);
       if (e.k !== my.feat) medalOnTile(ctx, my.medals[e.k], { l: x, t: y, r: x + cw, b: y + h }, v ? textBoxOf(ctx, t, x + cw / 2, y + h / 2 + 44, "center") : null, 32);
     });
   }
@@ -953,7 +953,7 @@
     drawMyPanel(ctx, P, x, y, w, h);
     ctx.fillStyle = P.ink2; ctx.font = "800 22px " + BODY; var head = (lab + " \u00b7 " + (meet || "Meet Score")).toUpperCase();
     ctx.font = "800 " + fitFont(ctx, head, 800, BODY, 22, 15, w - 80) + "px " + BODY; spaced(ctx, head, x + 38, y + 44, 2.6, "left");
-    var txt = sc || "\u2014"; ctx.fillStyle = P.accentText; fitFont(ctx, txt, 800, DISPLAY, 96, 44, 360); ctx.textAlign = "left"; ctx.fillText(txt, x + 38, y + h - 26);
+    var txt = sc || "\u2014"; ctx.fillStyle = s.myColor || P.accentText; fitFont(ctx, txt, 800, DISPLAY, 96, 44, 360); ctx.textAlign = "left"; ctx.fillText(txt, x + 38, y + h - 26);
     medalOnTile(ctx, my.medals[my.feat], { l: x, t: y, r: x + w, b: y + h }, sc ? textBoxOf(ctx, txt, x + 38, y + h - 26, "left") : null, 36);
     var px = x + 450; pill(ctx, lab.toUpperCase(), px, y + 62, 46, { size: 21, sp: 2, padX: 20, fill: P.second, color: P.onSecond });
     var sub = p.gym; if (sub) { ctx.fillStyle = P.ink; ctx.font = "800 " + fitFont(ctx, sub, 800, BODY, 28, 18, x + w - 38 - px) + "px " + BODY; ctx.textAlign = "left"; ctx.fillText(sub, px, y + 146); }
@@ -1220,18 +1220,16 @@
   function crestScaleMax(s) { return CREST_MAX; }
   function crestScaleOf(s) { var v = Number(s.crestScale); if (!(v > 0)) v = CREST_SIZES[s.crestSize] || 1; return Math.min(crestScaleMax(s), Math.max(CREST_MIN, v)); }
   function clampBox(x, y, w, h) { return { x: Math.min(1024 - w, Math.max(56, x)), y: Math.min(1760 - h, Math.max(120, y)) }; }
-  // Crest lock (Dec 14, 2026, updated 12:15 PM): the Committed / Signed crest is always the shield Badge, tucked into the
-  // empty top-right corner of the card, inside the frame, beside the D1 Gym Recruits header and above the season pill.
-  // One fixed size and spot for every Story layout and for Full Card / Single Event. Saved bar style, Left position, a
-  // dragged spot (crestAt) or an old size are ignored.
-  var CREST_LOCK = { right: 1008, top: 68, k: 0.56 };
+  // Crest (Dec 14, 2026, rule change): the Committed / Signed crest is an optional add-on. When it is on it starts in the empty
+  // top-right corner (inside the frame, beside the D1 Gym Recruits header) and can be dragged anywhere on the card and pinched
+  // to resize, like the stickers. Position is stored as a fraction of the card (fx, fy) plus a scale k in s.mov.crest.
+  var CREST_DEF = { right: 1008, top: 68, k: 0.56 };
   function crestPlacement(ctx, t, p, s) {
-    var k = CREST_LOCK.k;
-    var pl = { x: CREST_LOCK.right - (CREST_W + CREST_TAIL) * k, y: CREST_LOCK.top + 6 * k, scale: k };
-    pl.w = (CREST_W + 2 * CREST_TAIL) * k; pl.h = (crestOffB(s) + 6) * k; pl.ox = -CREST_TAIL * k; pl.oy = -6 * k;
-    var bx = pl.x + pl.ox, by = pl.y + pl.oy;
-    pl.box = { l: bx, t: by, r: bx + pl.w, b: by + pl.h };
-    return pl;
+    var o = movOf(s).crest, k, cx, cy;
+    if (o) { movClamp("crest", o); k = o.k; cx = o.fx * W; cy = o.fy * H; }
+    else { k = CREST_DEF.k; cx = CREST_DEF.right - (CREST_W + 2 * CREST_TAIL) * k / 2; cy = CREST_DEF.top + (crestOffB(s) + 6) * k / 2; }
+    var w = (CREST_W + 2 * CREST_TAIL) * k, h = (crestOffB(s) + 6) * k, l = cx - w / 2, tp = cy - h / 2;
+    return { x: l + CREST_TAIL * k, y: tp + 6 * k, scale: k, w: w, h: h, ox: -CREST_TAIL * k, oy: -6 * k, cx: cx, cy: cy, box: { l: l, t: tp, r: l + w, b: tp + h } };
   }
   function drawCrestAddon(ctx, t, p, s) {
     crestBox = null;
@@ -1239,6 +1237,7 @@
     var pl = crestPlacement(ctx, t, p, s);
     var classInk = null;
     crestBox = pl.box;
+    movBoxes.push({ id: "crest", kind: "crest", cx: pl.cx, cy: pl.cy, k: pl.scale, l: pl.box.l, t: pl.box.t, r: pl.box.r, b: pl.box.b });
     if (s.type !== "photo" && t.light) classInk = t.key === "d1" ? "#1f5c3a" : t.ink;
     drawCommitCrest(ctx, t, { status: s.crest === "S" ? "S" : "C", college: crestCollege(s), classYear: s.classYear, x: pl.x, y: pl.y, scale: pl.scale, classInk: classInk });
   }
@@ -1435,7 +1434,7 @@
       if (!exporting) { ctx.fillStyle = P.ink2; ctx.globalAlpha = 0.75; ctx.font = "700 34px " + BODY; ctx.textAlign = "left"; ctx.fillText("Tap to add scores", x + 40, y + 86 + area / 2 + 12); ctx.globalAlpha = 1; }
       return;
     }
-    ctx.fillStyle = P.accentText; var rs = fitFont(ctx, sc, 800, DISPLAY, Math.min(200, Math.round(area * 0.78)), 60, w - 80);
+    ctx.fillStyle = s.myColor || P.accentText; var rs = fitFont(ctx, sc, 800, DISPLAY, Math.min(200, Math.round(area * 0.78)), 60, w - 80);
     ctx.font = "800 " + rs + "px " + DISPLAY; ctx.textAlign = "left"; var sby = y + 86 + (area + rs * 0.72) / 2; ctx.fillText(sc, x + 40, sby);
     medalOnTile(ctx, my.medals[k], { l: x, t: y, r: x + w, b: y + h }, textBoxOf(ctx, sc, x + 40, sby, "left"), 46);
   }
@@ -1447,7 +1446,7 @@
       var x = L + i * (cw + gap), v = String(my[k] || "").trim();
       rrect(ctx, x, y, cw, h, 26); ctx.fillStyle = P.cell; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = P.cellLine; ctx.stroke();
       ctx.fillStyle = P.ink2; ctx.font = "800 21px " + BODY; spaced(ctx, myLabel(k).toUpperCase(), x + cw / 2, y + 40, 3, "center");
-      ctx.fillStyle = P.ink; fitFont(ctx, v, 800, DISPLAY, 54, 30, cw - 24); ctx.textAlign = "center"; ctx.fillText(v, x + cw / 2, y + h / 2 + 44);
+      ctx.fillStyle = s.myColor || P.ink; fitFont(ctx, v, 800, DISPLAY, 54, 30, cw - 24); ctx.textAlign = "center"; ctx.fillText(v, x + cw / 2, y + h / 2 + 44);
       if (k !== hk) medalOnTile(ctx, my.medals[k], { l: x, t: y, r: x + cw, b: y + h }, textBoxOf(ctx, v, x + cw / 2, y + h / 2 + 44, "center"), 32);
     });
   }
@@ -1493,9 +1492,12 @@
     s.crest = A.crest && csOK(p) ? (s.crest === "S" || s.crest === "C" ? s.crest : p.cs) : "off";
     drawCrestAddon(ctx, t, p, s);
     if (A.top100) {
-      var C = stkColors(t, s), k = 0.82, cx = 892, cy = crestBox ? crestBox.b + 24 + 124 * k : 330;
-      drawStarburst(ctx, cx, cy, k, C, ["TOP", "100", ""]);
-      top100Box = { l: cx - 124 * k, t: cy - 124 * k, r: cx + 124 * k, b: cy + 124 * k };
+      // Default spot: top area, near the top-right, clear of the logo header (left) and the locked crest (top-right corner).
+      var C = stkColors(t, s), o = movOf(s).top100 || { fx: (crestBox ? 690 : 896) / W, fy: 185 / H, k: crestBox ? 0.6 : 0.7 };
+      var te = movClamp("burst", o), tcx = o.fx * W, tcy = o.fy * H;
+      drawStarburst(ctx, tcx, tcy, o.k, C, ["TOP", "100", ""]);
+      top100Box = { l: tcx - te.hw, t: tcy - te.hh, r: tcx + te.hw, b: tcy + te.hh };
+      movBoxes.push({ id: "top100", kind: "burst", cx: tcx, cy: tcy, k: o.k, l: top100Box.l, t: top100Box.t, r: top100Box.r, b: top100Box.b });
     }
   }
   function drawPhotoOnly(ctx, t, p) {
@@ -1507,6 +1509,31 @@
     try { D.drawCard(ctx, !exporting); } finally { if (D.S) D.S.score = keepScore; }
     if (!exporting) D.afterDraw();
   }
+  // ---------- Movable stickers + Top 100 badge (Dec 14, 2026 preview) ----------
+  // Every sticker and the Top 100 badge can be dragged anywhere on the card and pinched to resize. Each item stores its centre as a
+  // fraction of the card (fx, fy) plus a scale k, so the exported 1080x1920 image matches the preview exactly. The selected outline
+  // is a DOM overlay (#mov-sel), so it can never appear in a saved image. Quick starts reset the positions.
+  var MOV_KMIN = 0.45, MOV_KMAX = 2.2, movBoxes = [], movSel = null;
+  function movOf(s) { if (!s.mov) s.mov = {}; return s.mov; }
+  function movExt(kind, k) { if (kind === "crest") return { hw: (CREST_W + 2 * CREST_TAIL) * k / 2, hh: (crestOffB(state.studio) + 6) * k / 2 }; if (kind === "ribbon") return { hw: 216 * k, hh: 74 * k }; if (kind === "medal") return { hw: 150 * k, hh: 124 * k }; return { hw: 124 * k, hh: 124 * k }; }
+  function movClamp(kind, o) {
+    o.k = kind === "crest" ? Math.max(0.3, Math.min(1.3, o.k)) : Math.max(MOV_KMIN, Math.min(MOV_KMAX, o.k));
+    var e = movExt(kind, o.k), cx = Math.max(e.hw, Math.min(W - e.hw, o.fx * W)), cy = Math.max(e.hh, Math.min(H - e.hh, o.fy * H));
+    o.fx = cx / W; o.fy = cy / H; return e;
+  }
+  function movItem(id) { for (var i = 0; i < movBoxes.length; i++) if (movBoxes[i].id === id) return movBoxes[i]; return null; }
+  function movRec(id, b) { var m = movOf(state.studio); if (!m[id]) m[id] = { fx: b.cx / W, fy: b.cy / H, k: b.k }; return m[id]; }
+  function movBy(id, dx, dy) { var b = movItem(id); if (!b) return; var o = movRec(id, b); o.fx += dx / W; o.fy += dy / H; movClamp(b.kind, o); }
+  function movScale(id, r) { var b = movItem(id); if (!b) return; var o = movRec(id, b); o.k *= r; movClamp(b.kind, o); }
+  function movHit(x, y, pad) { for (var i = movBoxes.length - 1; i >= 0; i--) { var b = movBoxes[i]; if (x >= b.l - pad && x <= b.r + pad && y >= b.t - pad && y <= b.b + pad) return b.id; } return null; }
+  function syncMovUi() {
+    var el0 = $("mov-sel"); if (!el0) return;
+    var b = movSel ? movItem(movSel) : null;
+    if (!b) { el0.hidden = true; return; }
+    var pad = 10, l = Math.max(0, b.l - pad), t = Math.max(0, b.t - pad), r = Math.min(W, b.r + pad), bt = Math.min(H, b.b + pad);
+    el0.hidden = false; el0.style.left = (l / W * 100) + "%"; el0.style.top = (t / H * 100) + "%"; el0.style.width = ((r - l) / W * 100) + "%"; el0.style.height = ((bt - t) / H * 100) + "%";
+  }
+  function selectMov(id) { movSel = id; syncMovUi(); }
   var stickerSlots = []; // last rendered spots (canvas px) for tests
   function stickerZone(s, p) {
     if (s.type === "photo") {
@@ -1514,7 +1541,7 @@
       if (lay === "top") return [topStatsEnd + 34, 1562 - 34];
       return [452, photoStatsTop - 28];
     }
-    if (s.type === "only") { var zt = Math.max(300, crestBox ? crestBox.b + 20 : 0, top100Box ? top100Box.b + 16 : 0); return [zt, builderTop - 24]; }
+    if (s.type === "only") { var zt = Math.max(300, crestBox && !movOf(s).crest ? crestBox.b + 20 : 0); return [zt, builderTop - 24]; }
     if ((s.type === "score" || s.type === "only") && window.D1Score && D1Score.textBox) { var tb = D1Score.textBox; } return tb.pos === "top" ? [tb.bottom + 40, 1690] : [290, tb.top - 36]; 
     return null;
   }
@@ -1531,25 +1558,32 @@
     if (!p || !stickerOn(s)) return;
     if (s.type === "only") poStickers(s, p);
     var list = stkOf(s).filter(function (x) { return stickerLines(x.key, p, s); }).slice(0, STK_MAX); if (!list.length) return;
-    var used = {};
+    var used = {}, mv = movOf(s);
     list.forEach(function (st) {
-      var style = st.key === "gym" ? "ribbon" : (s.stkStyle === "ribbon" ? "ribbon" : "burst"), spots = stickerSpots(s, p, style);
-      if (!spots.length) return;
-      var i0 = (st.spot || 0) % spots.length, j = 0, idx = i0;
-      while (j < spots.length) { idx = (i0 + j) % spots.length; var key = Math.round(spots[idx].x / 300) + ":" + Math.round(spots[idx].y); if (!used[key]) { used[key] = 1; break; } j++; }
-      if (j >= spots.length) return;
-      var sp = spots[idx], C = stkColors(t, s), lines = stickerLines(st.key, p, s);
-      if (STICKER_BY[st.key] && STICKER_BY[st.key].medal) { drawMedalSticker(ctx, sp.x, sp.y, sp.k, STICKER_BY[st.key].medal); style = "medal"; }
-      else if (style === "ribbon") drawRibbon(ctx, sp.x, sp.y, sp.k, C, lines); else drawStarburst(ctx, sp.x, sp.y, sp.k, C, lines);
-      var hw = (style === "ribbon" ? 216 : 124) * sp.k, hh = (style === "ribbon" ? 74 : 124) * sp.k;
-      if (style === "medal") { hh = 124 * sp.k; hw = 150 * sp.k; }
-      stickerSlots.push({ key: st.key, style: style, l: sp.x - hw, t: sp.y - hh, r: sp.x + hw, b: sp.y + hh, spots: spots.length });
+      var style = st.key === "gym" ? "ribbon" : (s.stkStyle === "ribbon" ? "ribbon" : "burst"), isMedal = !!(STICKER_BY[st.key] && STICKER_BY[st.key].medal), kind = isMedal ? "medal" : style;
+      var id = "stk:" + st.key, ov = mv[id], cx, cy, k, nsp = 0;
+      if (ov) { movClamp(kind, ov); cx = ov.fx * W; cy = ov.fy * H; k = ov.k; }
+      else {
+        var spots = stickerSpots(s, p, style); nsp = spots.length;
+        if (!spots.length) return;
+        var i0 = (st.spot || 0) % spots.length, j = 0, idx = i0;
+        while (j < spots.length) { idx = (i0 + j) % spots.length; var key = Math.round(spots[idx].x / 300) + ":" + Math.round(spots[idx].y); if (!used[key]) { used[key] = 1; break; } j++; }
+        if (j >= spots.length) return;
+        cx = spots[idx].x; cy = spots[idx].y; k = spots[idx].k;
+      }
+      var C = stkColors(t, s), lines = stickerLines(st.key, p, s);
+      if (isMedal) drawMedalSticker(ctx, cx, cy, k, STICKER_BY[st.key].medal);
+      else if (style === "ribbon") drawRibbon(ctx, cx, cy, k, C, lines); else drawStarburst(ctx, cx, cy, k, C, lines);
+      var e = movExt(kind, k);
+      stickerSlots.push({ key: st.key, style: kind, l: cx - e.hw, t: cy - e.hh, r: cx + e.hw, b: cy + e.hh, spots: nsp });
+      movBoxes.push({ id: id, kind: kind, cx: cx, cy: cy, k: k, l: cx - e.hw, t: cy - e.hh, r: cx + e.hw, b: cy + e.hh });
     });
   }
-  function drawStudio(canvas) {
+  function drawStudio(canvas) { drawStudio0(canvas); if (!exporting) syncMovUi(); }
+  function drawStudio0(canvas) {
     var p = BY_ID[state.studio.id], s = state.studio, t = THEME_BY_KEY[s.theme] || THEMES[0];
     var ctx = canvas.getContext("2d"); ctx.textBaseline = "alphabetic"; ctx.clearRect(0, 0, W, H);
-    crestBox = null;
+    crestBox = null; movBoxes = [];
     if (!p) { drawBackground(ctx, t); updateCrestHandle(); return; }
     if (s.type === "score" && window.D1Score) { if (D1Score.setPhotoOnly) D1Score.setPhotoOnly(false); drawScoreCard(ctx, t, p); drawStickers(ctx, t, p, s); updateCrestHandle(); return; }
     if (s.type === "only" && window.D1Score) { drawPhotoOnly(ctx, t, p); drawBuilder(ctx, t, p, s); drawStickers(ctx, t, p, s); updateCrestHandle(); return; }
@@ -1745,7 +1779,8 @@
     el.addEventListener("contextmenu", function (e) { if (active) e.preventDefault(); });
   }
   function initGestures() {
-    var stage = $("studio-stage"), handle = $("crest-handle"), mode = null, mouse = null, itemKey = null;
+    var stage = $("studio-stage"), handle = $("crest-handle"), mode = null, mouse = null, itemKey = null, movId = null;
+    function movAt(cx, cy, pad) { var q = toCanvas(cx, cy); return movHit(q.x, q.y, pad); }
     function scoreHit(cur, pad) { if ((state.studio.type !== "score" && state.studio.type !== "only") || !window.D1Score) return null; var p = toCanvas(cur.x, cur.y); return D1Score.hit(p.x, p.y, pad); }
     function cssK() { return W / stage.getBoundingClientRect().width; }
     function toCanvas(x, y) { var r = stage.getBoundingClientRect(), k = W / r.width; return { x: (x - r.left) * k, y: (y - r.top) * k }; }
@@ -1762,16 +1797,20 @@
     }
     bindTouch(stage, {
       start: function (e, cur) {
+        var mk = movAt(cur.x, cur.y, 36);
+        if (mk) { mode = "mov"; movId = mk; selectMov(mk); stage.classList.add("is-grabbing"); return true; }
+        if (movSel) { movSel = null; syncMovUi(); }
         var k = scoreHit(cur, 60);
         if (k) { mode = "item"; itemKey = k; D1Score.pick(k); stage.classList.add("is-grabbing"); return true; }
         var onHandle = !!(crestBox && !handle.hidden && handle.contains(e.target));
         if (onHandle || (cur.n === 2 && nearCrest(cur))) mode = "crest"; else if (gestureActive) mode = "photo"; else return false;
         begin(); return true;
       },
-      more: function (e, cur) { var k2 = mode === "photo" ? scoreHit(cur, 60) : null; if (k2) { mode = "item"; itemKey = k2; D1Score.pick(k2); return; } if (mode === "photo" && cur.n === 2 && (nearCrest(cur) || handle.contains(e.target))) { mode = "crest"; begin(); } },
-      pan: function (dx, dy) { if (mode === "item") { var kk = cssK(); D1Score.moveBy(itemKey, dx * kk, dy * kk); } else if (mode === "photo") panBy(dx, dy); else { var k = cssK(); moveCrestBy(dx * k, dy * k); } scheduleRender(); },
+      more: function (e, cur) { if (mode === "photo") { var mk2 = movAt(cur.x, cur.y, 36); if (mk2) { mode = "mov"; movId = mk2; selectMov(mk2); return; } } var k2 = mode === "photo" ? scoreHit(cur, 60) : null; if (k2) { mode = "item"; itemKey = k2; D1Score.pick(k2); return; } if (mode === "photo" && cur.n === 2 && (nearCrest(cur) || handle.contains(e.target))) { mode = "crest"; begin(); } },
+      pan: function (dx, dy) { if (mode === "mov") { var km = cssK(); movBy(movId, dx * km, dy * km); } else if (mode === "item") { var kk = cssK(); D1Score.moveBy(itemKey, dx * kk, dy * kk); } else if (mode === "photo") panBy(dx, dy); else { var k = cssK(); moveCrestBy(dx * k, dy * k); } scheduleRender(); },
       pinch: function (r, a, b) {
-        if (mode === "item") { var ki = cssK(); D1Score.moveBy(itemKey, (b.x - a.x) * ki, (b.y - a.y) * ki); D1Score.scaleBy(itemKey, r); }
+        if (mode === "mov") { var kv = cssK(); movBy(movId, (b.x - a.x) * kv, (b.y - a.y) * kv); movScale(movId, r); }
+        else if (mode === "item") { var ki = cssK(); D1Score.moveBy(itemKey, (b.x - a.x) * ki, (b.y - a.y) * ki); D1Score.scaleBy(itemKey, r); }
         else if (mode === "photo") { var p0 = toCanvas(a.x, a.y), p1 = toCanvas(b.x, b.y); zoomAround(p0.x, p0.y, state.studio.zoom * r, p1.x, p1.y); }
         else { var k = cssK(); scaleCrestBy(r, (b.x - a.x) * k, (b.y - a.y) * k); }
         scheduleRender();
@@ -1786,6 +1825,8 @@
     // Mouse: drag to pan (touch is handled above).
     stage.addEventListener("pointerdown", function (e) {
       if (e.pointerType === "mouse" && e.button === 0 && !(e.target.closest && e.target.closest("#crest-handle"))) {
+        var mvk = movAt(e.clientX, e.clientY, 16);
+        if (mvk) { e.preventDefault(); try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } selectMov(mvk); mouse = { id: e.pointerId, x: e.clientX, y: e.clientY, mov: mvk }; stage.classList.add("is-grabbing"); return; }
         var mk = scoreHit({ x: e.clientX, y: e.clientY }, 20);
         if (mk) { e.preventDefault(); try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } D1Score.pick(mk); mouse = { id: e.pointerId, x: e.clientX, y: e.clientY, item: mk }; stage.classList.add("is-grabbing"); return; }
       }
@@ -1799,12 +1840,15 @@
       if (!mouse || e.pointerId !== mouse.id) return;
       e.preventDefault();
       var dx = e.clientX - mouse.x, dy = e.clientY - mouse.y; mouse.x = e.clientX; mouse.y = e.clientY;
+      if (mouse.mov) { var mvk2 = cssK(); movBy(mouse.mov, dx * mvk2, dy * mvk2); scheduleRender(); return; }
       if (mouse.item) { var mkk = cssK(); D1Score.moveBy(mouse.item, dx * mkk, dy * mkk); scheduleRender(); return; }
       panBy(dx, dy); scheduleRender();
     });
     function mend(e) { if (!mouse || e.pointerId !== mouse.id) return; mouse = null; stage.classList.remove("is-grabbing"); }
     stage.addEventListener("pointerup", mend); stage.addEventListener("pointercancel", mend); stage.addEventListener("lostpointercapture", mend);
     stage.addEventListener("wheel", function (e) {
+      var wm = movAt(e.clientX, e.clientY, 16);
+      if (wm) { e.preventDefault(); selectMov(wm); movScale(wm, Math.exp(-(e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY) * 0.0015)); scheduleRender(); return; }
       var wk = scoreHit({ x: e.clientX, y: e.clientY }, 20);
       if (wk) { e.preventDefault(); D1Score.pick(wk); D1Score.scaleBy(wk, Math.exp(-(e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY) * 0.0015)); scheduleRender(); return; }
       if (!gestureActive) return;
@@ -2025,14 +2069,14 @@
     $("pp-flash").addEventListener("click", function () { if (document.body.classList.contains("ps-mode")) this.hidden = true; });
     if (window.D1Score) {
       var H0 = D1Score.hook;
-      H0.render = scheduleRender; H0.note = note; H0.jump = function (k) { goStep(k); };
+      H0.render = scheduleRender; H0.note = note; H0.jump = function () { /* picking a badge or text never changes the step; only Back, Next, the dots and the Tap-to-add-scores hint do */ };
       H0.stepKey = function () { return stepKey; };
       H0.frameOn = function () { return !exporting && (stepKey === "badges" || stepKey === "text"); };
       D1Score.init();
       var p = BY_ID[state.studio.id]; if (p) { D1Score.setAthlete(p.name, levelOf(p).label); if (D1Score.setCustom) D1Score.setCustom(isCustom(p)); }
     }
     stepsReady = true; goStep("card"); initViewport();
-    window.__ppSteps = { crestBox: function () { return crestBox; }, stickers: function () { return stickerSlots; }, medals: function () { return medalBoxes; }, add: function () { return addOf(state.studio); }, top100: function () { return top100Box; }, builderTop: function () { return builderTop; }, my: function () { return myOf(state.studio); }, zone: function () { return stickerZone(state.studio, BY_ID[state.studio.id]); }, go: goStep, key: function () { return stepKey; }, list: function () { return liveSteps().map(function (x) { return x.k; }); }, exportCanvas: exportCanvas, state: state };
+    window.__ppSteps = { crestBox: function () { return crestBox; }, stickers: function () { return stickerSlots; }, mov: function () { return movBoxes; }, movSel: function () { return movSel; }, medals: function () { return medalBoxes; }, add: function () { return addOf(state.studio); }, top100: function () { return top100Box; }, builderTop: function () { return builderTop; }, my: function () { return myOf(state.studio); }, zone: function () { return stickerZone(state.studio, BY_ID[state.studio.id]); }, go: goStep, key: function () { return stepKey; }, list: function () { return liveSteps().map(function (x) { return x.k; }); }, exportCanvas: exportCanvas, state: state };
   }
   // Studio mode: fixed full-height app while the unlocked studio is on screen; billing + account move into the Save step.
   function layoutSync() {
@@ -2080,8 +2124,30 @@
     if (!boardEnabled(p, s.board)) s.board = list[0];
   }
   function cleanScore(v) { return String(v || "").replace(/[^0-9.]/g, "").slice(0, 6); }
+  var MY_COLORS = [["White", "#ffffff"], ["Pink", "#ff4f7b"], ["Green", "#2e9e5b"], ["Navy", "#13294b"], ["Royal Blue", "#1d4ed8"], ["Red", "#c8102e"], ["Purple", "#5b2a86"], ["Orange", "#f28c28"], ["Gold", "#d4a93a"], ["Maroon", "#7a1f3d"], ["Teal", "#0e7c7b"], ["Gray", "#5f6873"]];
+  // School colors for the score text: only when a school is picked on the Colors step; near-black school colors are left out (never black).
+  function mySchoolColors(s) {
+    var nm = String(s.school || "").trim(), out = []; if (!nm) return out;
+    SCHOOLS.forEach(function (e) { if (e[0] === nm) { var t = THEME_BY_KEY[e[1]]; if (t && t.sw) t.sw.forEach(function (c, i) { if (/^#[0-9a-f]{6}$/i.test(c) && contrast(c, "#000000") >= 2.2 && !out.some(function (o) { return o[1].toLowerCase() === c.toLowerCase(); })) out.push([nm + (i ? " accent" : " main"), c]); }); } });
+    return out;
+  }
+  function buildMyColors() {
+    var host = $("my-color"); if (!host) return;
+    var s = state.studio, sc = mySchoolColors(s), sig = sc.map(function (c) { return c[1]; }).join();
+    if (!host.children.length || host.getAttribute("data-sig") !== sig) {
+      host.innerHTML = ""; host.setAttribute("data-sig", sig);
+      [["Default", ""]].concat(MY_COLORS, sc).forEach(function (c) {
+        var b = el("button", "pp-swatch pp-swatch-solid"); b.type = "button"; b.setAttribute("data-c", c[1]); b.title = c[0] + (c[1] ? "" : " (as it is now)");
+        b.innerHTML = c[1] ? '<i style="background:' + c[1] + '"></i>' + esc(c[0]) : '<i style="background:linear-gradient(135deg,#ff4f7b 0 50%,#ffffff 50% 100%)"></i>Default';
+        b.addEventListener("click", function () { state.studio.myColor = c[1]; renderMyUI(BY_ID[state.studio.id]); scheduleRender(); });
+        host.appendChild(b);
+      });
+    }
+    host.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String((b.getAttribute("data-c") || "") === (s.myColor || ""))); });
+  }
   function renderMyUI(p) {
     var my = myOf(state.studio);
+    buildMyColors();
     syncAutoAA(my);
     ["meet", "aa", "vault", "bars", "beam", "floor"].forEach(function (k) { var n = $("my-" + k); if (n && document.activeElement !== n && n.value !== my[k]) n.value = my[k]; });
     var ah = $("my-aa-auto"); if (ah) ah.hidden = !(my.aaAuto && my.aa);
@@ -2114,7 +2180,7 @@
   function toggleSticker(key) {
     var s = state.studio, list = stkOf(s), i = -1;
     list.forEach(function (x, j) { if (x.key === key) i = j; });
-    if (i >= 0) list.splice(i, 1);
+    if (i >= 0) { list.splice(i, 1); delete movOf(s)["stk:" + key]; }
     else {
       if (list.length >= STK_MAX) { toast("Pick up to 2 stickers. Tap one to remove it first."); return; }
       var taken = list.map(function (x) { return x.spot || 0; }), sp = 0; while (taken.indexOf(sp) >= 0) sp++;
@@ -2131,8 +2197,8 @@
     var gr = $("addon-gym-row"); if (gr) { gr.hidden = !p.gym; $("addon-gym-sub").textContent = p.gym || ""; } $("addon-level-sub").textContent = levelOf(p).label || "";
     $("addons-ranked").hidden = cust;
     $("addon-crest-row").hidden = !csOK(p);
-    $("addon-crest-sub").textContent = p.cs === "S" ? "Signed · locked to the top-right corner" : "Verbally Committed · locked to the top-right corner";
-    $("addon-scores-edit").hidden = !A.scores; $("addon-crest-edit").hidden = !A.crest;
+    var cn = $("addon-crest-note"); if (cn) cn.hidden = csOK(p);
+    $("addon-crest-sub").textContent = p.cs === "S" ? "Signed · starts in the top-right corner, drag and pinch to move or resize" : "Verbally Committed · starts in the top-right corner, drag and pinch to move or resize";
     document.querySelectorAll("#studio-presets [data-preset]").forEach(function (b) {
       var k = b.getAttribute("data-preset"); b.hidden = (k === "commit" && !csOK(p)) || (k === "stats" && cust);
       b.setAttribute("aria-pressed", String(s.preset === k && (k === "score" ? s.type === "score" : s.type === "only")));
@@ -2143,7 +2209,7 @@
     s.preset = k; s.crestAt = null;
     // Each quick start sets a complete, distinct add-on set: everything it doesn't use is switched off (stickers and added text too).
     s.add = { name: false, level: false, gym: false, scores: false, top100: false, stars: false, crest: false }; A = s.add;
-    s.crest = "off"; stkOf(s).length = 0;
+    s.crest = "off"; stkOf(s).length = 0; s.mov = {}; movSel = null; s.myColor = "";
     if (window.D1Score && D1Score.S && Array.isArray(D1Score.S.texts)) D1Score.S.texts.length = 0;
     if (k === "score") { s.type = "score"; renderStudioControls(); scheduleRender(); return; } // quick starts never change the step
     s.type = "only";
@@ -2177,8 +2243,8 @@
     list.forEach(function (x) {
       var d = STICKER_BY[x.key], row = el("div", "pp-stk-pick");
       row.appendChild(el("b", null, stickerChipName(d, p)));
-      var mv = el("button", "pp-btn pp-btn-ghost pp-btn-sm", "Move"); mv.type = "button"; mv.setAttribute("data-stk-move", x.key);
-      mv.addEventListener("click", function () { x.spot = (x.spot || 0) + 1; scheduleRender(); });
+      var mv = el("button", "pp-btn pp-btn-ghost pp-btn-sm", "Next spot"); mv.type = "button"; mv.setAttribute("data-stk-move", x.key);
+      mv.addEventListener("click", function () { delete movOf(state.studio)["stk:" + x.key]; x.spot = (x.spot || 0) + 1; scheduleRender(); });
       var rm = el("button", "pp-btn pp-btn-text pp-btn-sm", "Remove"); rm.type = "button"; rm.setAttribute("data-stk-remove", x.key);
       rm.addEventListener("click", function () { toggleSticker(x.key); });
       row.appendChild(mv); row.appendChild(rm); ch.appendChild(row);
@@ -2325,11 +2391,10 @@
     document.querySelectorAll("#addons [data-add]").forEach(function (c) {
       c.addEventListener("change", function () {
         var s = state.studio, k = c.getAttribute("data-add"), A = addOf(s); A[k] = c.checked; s.preset = "";
-        if (k === "crest") { var p = BY_ID[s.id]; s.crest = c.checked && csOK(p) ? (p.cs === "S" ? "S" : "C") : "off"; s.crestAt = null; }
+        if (k === "crest") { var p = BY_ID[s.id]; s.crest = c.checked && csOK(p) ? (p.cs === "S" ? "S" : "C") : "off"; s.crestAt = null; delete movOf(s).crest; }
         renderStudioControls(); scheduleRender();
       });
     });
-    document.querySelectorAll("#addons [data-go]").forEach(function (b) { b.addEventListener("click", function () { goStep(b.getAttribute("data-go")); }); });
     document.querySelectorAll("#studio-layout button").forEach(function (b) {
       b.addEventListener("click", function () { state.studio.layout = b.getAttribute("data-layout"); state.studio.crestAt = null; renderStudioControls(); scheduleRender(); });
     });

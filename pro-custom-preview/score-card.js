@@ -576,7 +576,7 @@
     var onKeys = BADGES.filter(function (x) { return S.badges[x.key].on; }), ep = $("sc-edit-pills");
     ep.innerHTML = ""; $("sc-editing").hidden = onKeys.length < 2;
     onKeys.forEach(function (x) { var pb = el("button", "epill", x.name); pb.type = "button"; pb.setAttribute("aria-pressed", String(S.sel === x.key)); pb.addEventListener("click", function () { S.sel = x.key; buildBadgeUI(); render(); }); ep.appendChild(pb); });
-    if (!isText(S.sel) && S.sel !== "t0") lastBadge = S.sel; var k = lastBadge, b = S.badges[k];
+    if (S.sel && !isText(S.sel) && S.sel !== "t0") lastBadge = S.sel; if (!lastBadge || !BADGE[lastBadge]) lastBadge = "top100"; var k = lastBadge, b = S.badges[k];
     $("sc-edit-title").textContent = BADGE[k].name + (b.on ? "" : " (off)");
     $("sc-badge-hint").textContent = b.on ? "Drag it on the card, pinch to resize. Tap the chip again or Remove to take it off." : "Tap " + BADGE[k].name + " above to add it.";
     var dh = $("sc-design-pick"); dh.innerHTML = "";
@@ -691,8 +691,8 @@
 
   // ---------- wiring (Pro Story Studio DOM, ids prefixed sc-) ----------
   function jumpFor(k) {
-    if (k === "t0") { if (HOOK.jump) HOOK.jump("score"); if (SUBS.score !== "font" && SUBS.score !== "style") setSub("score", "style"); return; }
-    if (HOOK.jump) HOOK.jump(isText(k) ? "text" : "badges"); setSub(isText(k) ? "text" : "badge", "size");
+    if (k === "t0") { if (SUBS.score !== "font" && SUBS.score !== "style") setSub("score", "style"); return; }
+    setSub(isText(k) ? "text" : "badge", "size");
   }
   API.S = S; API.W = W; API.H = H; API.BADGES = BADGES; API.COMBOS = COMBOS; API.FONTS = FONTS; API.isText = isText; API.item = item; API.itemOn = itemOn; API.box = box;
   API.drawCard = drawCard; API.drawBadge = drawBadge; API.afterDraw = function () { syncSize(); };

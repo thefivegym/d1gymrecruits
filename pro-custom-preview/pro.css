@@ -696,6 +696,14 @@ body.ps-mode .ps-home { display: none; }
   .pp-header .pp-header-right { margin-left: auto; }
 }
 
+/* movable stickers and badges (editor only; never drawn into the saved image) */
+.pp-mov-sel { position: absolute; z-index: 2; pointer-events: none; border: 2px dashed rgba(255,255,255,.95); border-radius: 14px; box-shadow: 0 0 0 1.5px rgba(255,79,123,.9); }
+.pp-mov-sel[hidden] { display: none; }
+.pp-mov-hint { display: none; margin: 0; text-align: center; font-size: .7rem; font-weight: 700; color: #3f7a5a; line-height: 1.2; }
+body.ps-mode .ps-pv { flex-direction: column; }
+body.ps-mode .ps-pv .pp-preview { flex: 1 1 0; min-height: 0; height: auto; }
+body.ps-mode .ps-pv .pp-mov-hint { display: block; flex: none; padding: 3px 8px 0; }
+
 /* PREVIEW ONLY: test banner */
 .pp-preview-bar { background: #1f5c3a; color: #fff; text-align: center; font-size: .68rem; line-height: 1.2; padding: 4px 8px; letter-spacing: .02em; }
 .pp-preview-bar b { background: #ff4f7b; color: #fff; border-radius: 999px; padding: 1px 7px; margin-right: 4px; letter-spacing: .08em; }
