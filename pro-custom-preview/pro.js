@@ -1259,6 +1259,7 @@
     var D = window.D1Score; crestBox = null;
     D.setTheme(scoreTheme(t)); D.setLogo(assets.logo);
     D.hook.photo = function (c) { return drawScorePhoto(c, t); };
+    if (D.setExt) D.setExt(false);
     if (D.setPlace) { var pcs = plc(state.studio); D.setPlace(pcs.v ? "v" : "h", pcs.place, pcs.vy); }
     D.drawCard(ctx, !exporting);
     if (!exporting) D.afterDraw();
@@ -1681,7 +1682,8 @@
     var D = window.D1Score; crestBox = null;
     D.setTheme(scoreTheme(t)); D.setLogo(assets.logo);
     D.hook.photo = function (c) { return drawScorePhoto(c, t); };
-    if (D.setPlace) D.setPlace("h", "bottom", "middle");
+    if (D.setExt) D.setExt(badgesFlow(state.studio));
+    if (D.setPlace) { var pco = badgesFlow(state.studio) ? plc(state.studio) : { v: false, place: "bottom", vy: "middle" }; D.setPlace(pco.v ? "v" : "h", pco.place, pco.vy); }
     if (D.setPhotoOnly) D.setPhotoOnly(true, false); // name and scores are drawn by the add-ons below
     var keepScore = D.S ? D.S.score : null; if (D.S) D.S.score = "";
     try { D.drawCard(ctx, !exporting); } finally { if (D.S) D.S.score = keepScore; }
@@ -1736,7 +1738,14 @@
   function vStickerPos(s) { return plc(s).vy; }
   function stickerSide(s) { if (s.type === "only") return builderSide; if (s.type === "score" && window.D1Score && D1Score.textBox && (D1Score.textBox.pos === "left" || D1Score.textBox.pos === "right")) return D1Score.textBox.pos; return null; }
   function stickerSpots(s, p, style) {
-    var side = stickerSide(s);
+    var side = stickerSide(s), nb = badgesFlow(s) && window.D1Score && D1Score.badgeBoxes ? D1Score.badgeBoxes().length : 0;
+    if (nb) { // badges on the card: stickers start in the open space the badges leave
+      var pc2 = plc(s), out2;
+      if (side) { var vx2 = side === "left" ? 705 : 375; out2 = (pc2.vy === "middle" && nb <= 2) || (pc2.vy !== "middle" && nb <= 3) ? [[1360], [1560], [1160]] : [[1480], [1240], [1560]]; out2 = out2.map(function (q) { return { x: vx2, y: q[0], k: 0.8 }; }); return out2; }
+      if (pc2.place === "bottom") return [{ x: 244, y: 905, k: 1 }, { x: 836, y: 905, k: 1 }, { x: 540, y: 905, k: 1 }];
+      if (pc2.place === "top") return [{ x: 244, y: 1470, k: 1 }, { x: 836, y: 1470, k: 1 }, { x: 540, y: 1470, k: 1 }];
+      return [{ x: 244, y: 1440, k: 0.8 }, { x: 836, y: 1440, k: 0.8 }, { x: 540, y: 330, k: 0.8 }];
+    }
     if (side) { var vx = side === "left" ? 705 : 375, vy0 = vStickerPos(s); return (vy0 === "top" ? [1300, 760, 1030] : vy0 === "bottom" ? [660, 1200, 930] : [700, 1250, 975]).map(function (yy) { return { x: vx, y: yy, k: 1 }; }); } // vertical: the open half of the photo
     var z = stickerZone(s, p); if (!z || !(z[1] - z[0] >= 110)) z = [560, 1120]; // always a spot: stickers can be dragged anywhere anyway
     var bh = style === "ribbon" ? 150 : 250, xs = style === "ribbon" ? [298, 782] : [244, 836], y0 = z[0], y1 = z[1], span = y1 - y0, k = 1;
@@ -1772,13 +1781,27 @@
     });
   }
   function drawStudio(canvas) { drawStudio0(canvas); if (!exporting) syncMovUi(); }
+  // Badges step for Star Card and Meet Score (Dec 15, 2026): the same Photo + Score badges, drawn by the score engine on top of the photo card.
+  function badgesFlow(s) { return s.type === "only" && (s.preset === "overlay" || s.preset === "meet"); }
+  function drawExtBadges(ctx, s) {
+    var D = window.D1Score; if (!D || !D.S || !D.drawBadge) return;
+    var on = badgesFlow(s); if (D.setExt) D.setExt(on); if (!on) return;
+    var S = D.S;
+    D.BADGES.forEach(function (bd) { var b = S.badges[bd.key]; if (!b.on || (S.custom && bd.key === "top100")) return; ctx.save(); ctx.translate(b.x, b.y); ctx.scale(b.s, b.s); D.drawBadge(ctx, bd.key); ctx.restore(); });
+    if (!exporting && D.hook.frameOn && D.hook.frameOn() && S.sel && D.S.badges[S.sel] && D.S.badges[S.sel].on) {
+      var bx = D.box(S.sel); ctx.save(); ctx.setLineDash([16, 12]); ctx.lineWidth = 5; ctx.strokeStyle = "#ffffff"; ctx.shadowColor = "rgba(14,40,26,.6)"; ctx.shadowBlur = 8;
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t, 18); else ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.stroke(); ctx.setLineDash([]);
+      [[bx.l, bx.t], [bx.r, bx.t], [bx.l, bx.b], [bx.r, bx.b]].forEach(function (pt) { ctx.beginPath(); ctx.arc(pt[0], pt[1], 14, 0, Math.PI * 2); ctx.fillStyle = "#ff4f7b"; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = "#ffffff"; ctx.stroke(); });
+      ctx.restore();
+    }
+  }
   function drawStudio0(canvas) {
     var p = BY_ID[state.studio.id], s = state.studio, t = THEME_BY_KEY[s.theme] || THEMES[0];
     var ctx = canvas.getContext("2d"); ctx.textBaseline = "alphabetic"; ctx.clearRect(0, 0, W, H);
     crestBox = null; movBoxes = [];
     if (!p) { drawBackground(ctx, t); updateCrestHandle(); return; }
     if (s.type === "score" && window.D1Score) { if (D1Score.setPhotoOnly) D1Score.setPhotoOnly(false); drawScoreCard(ctx, t, p); drawStickers(ctx, t, p, s); updateCrestHandle(); return; }
-    if (s.type === "only" && window.D1Score) { drawPhotoOnly(ctx, t, p); drawBuilder(ctx, t, p, s); drawStickers(ctx, t, p, s); updateCrestHandle(); return; }
+    if (s.type === "only" && window.D1Score) { drawPhotoOnly(ctx, t, p); drawBuilder(ctx, t, p, s); drawExtBadges(ctx, s); drawStickers(ctx, t, p, s); updateCrestHandle(); return; }
     if (s.type === "photo") drawPhotoCard(ctx, t, p, assets.logo, currentPhoto(), s);
     else if (s.type === "commit") drawCommit(ctx, t, p, assets.logo, currentPhoto(), s);
     else { drawBackground(ctx, t); if (s.type === "single") drawSingle(ctx, t, p, assets.logo, s.board); else drawFull(ctx, t, p, assets.logo); }
@@ -2212,13 +2235,17 @@
     if (k === "addons") return t === "only";
     if (k === "score") return t === "score";
     if (k === "text") return t === "score" || t === "only";
-    if (k === "badges") return t === "score";
+    if (k === "badges") return t === "score" || badgesFlow(state.studio);
     if (k === "crest") return t === "only" ? !!(addOf(state.studio).crest && csOK(BY_ID[state.studio.id])) : !$("ctl-crest").hidden;
     if (k === "myscores") return (t === "photo" || (t === "only" && addOf(state.studio).scores)) && !!BY_ID[state.studio.id]; // custom + ranked Photo Overlay
     if (k === "stickers") return stickerOn(state.studio);
     return true;
   }
-  function liveSteps() { return STEPS.filter(function (x) { return stepOn(x.k); }); }
+  function liveSteps() { // Star Card / Meet Score: Badges sits right before Stickers (Photo + Score keeps its own order)
+    var l = STEPS.filter(function (x) { return stepOn(x.k); });
+    if (badgesFlow(state.studio)) { var bi = l.findIndex(function (x) { return x.k === "badges"; }), si = l.findIndex(function (x) { return x.k === "stickers"; }); if (bi >= 0 && si >= 0 && bi !== si - 1) { var bb = l.splice(bi, 1)[0]; si = l.findIndex(function (x) { return x.k === "stickers"; }); l.splice(si, 0, bb); } }
+    return l;
+  }
   function navSync(list) {
     list = list || liveSteps(); var keys = list.map(function (x) { return x.k; }), i = keys.indexOf(stepKey);
     if (i < 0) { stepKey = "card"; goStep("card"); return; } // the current step is gone (e.g. signed back in as another kind of gymnast)
@@ -2383,6 +2410,7 @@
     s.add = { name: false, level: false, gym: false, scores: false, top100: false, stars: false, crest: false }; A = s.add;
     s.crest = "off"; stkOf(s).length = 0; s.mov = {}; movSel = null;
     if (window.D1Score && D1Score.S && Array.isArray(D1Score.S.texts)) D1Score.S.texts.length = 0;
+    if (window.D1Score && D1Score.clearBadges) D1Score.clearBadges(); // quick starts switch badges off too
     if (k === "score") { s.type = "score"; renderStudioControls(); scheduleRender(); return; } // quick starts never change the step
     s.type = "only";
     var on = { plain: [], overlay: cust ? ["name", "level", "gym"] : ["name", "level", "gym", "stars"], meet: ["name", "level", "scores"], stats: ["name", "level", "gym", "stars", "top100"], commit: ["name", "level", "stars", "crest"] }[k] || [];

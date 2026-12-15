@@ -133,7 +133,7 @@
 
   var S = {
     sc: { font: "bricolage", a: 1, s: 1, color: "#ffffff", effect: "shadow", placed: false, x: 540, y: 1500, auto: { left: 72, base: 1616 } },
-    name: "", event: "BB", score: "", level: "", meet: "", date: "", textPos: "bottom", orient: "h", vSide: "left", vPos: "middle",
+    name: "", event: "BB", score: "", level: "", meet: "", date: "", textPos: "bottom", orient: "h", vSide: "left", vPos: "middle", ext: false,
     border: "classic", borderCombo: "theme", step: 0, sample: true, photo: null, zoom: 1, ox: 0, oy: 0, sel: "top100",
     badges: {}, texts: []
   };
@@ -350,7 +350,7 @@
   }
   // Top layout with a default badge in the top-right: keep the name left of the badge. Shrink a little first, then wrap to two lines.
   // Placement (Dec 15, 2026 preview): horizontal = top / middle / bottom (S.textPos), vertical = a tall column on the left or right (S.vSide).
-  function isVert() { return S.orient === "v" && !S.photoOnly; }
+  function isVert() { return S.orient === "v" && (!S.photoOnly || S.ext); }
   function isTopPos() { return !isVert() && S.textPos === "top"; }
   var VCOL = 330;
   function nameStackV(ctx, name, x, y, w, draw) {
@@ -643,7 +643,8 @@
     BADGES.forEach(function (bd) {
       var b = S.badges[bd.key]; if (!b.on) return;
       if (!b.auto) { b.slotIdx = -1; i++; return; }
-      if (vt) { var vp = vSpot(i); b.x = vp[0]; b.y = vp[1]; b.slotIdx = i; if (!b.sUser) b.s = TOP_S; i++; }
+      if (S.ext) { var ep = extSpot(i); b.x = ep[0]; b.y = ep[1]; b.slotIdx = i; if (!b.sUser) b.s = TOP_S; i++; }
+      else if (vt) { var vp = vSpot(i); b.x = vp[0]; b.y = vp[1]; b.slotIdx = i; if (!b.sUser) b.s = TOP_S; i++; }
       else if (md) { var mp = MID_SPOTS[Math.min(i, MID_SPOTS.length - 1)]; b.x = mp[0]; b.y = mp[1]; b.slotIdx = i; if (!b.sUser) b.s = TOP_S; i++; }
       else if (top) { var p = TOP_SPOTS[Math.min(i, TOP_SPOTS.length - 1)]; b.x = p[0]; b.y = p[1]; if (i === 0 && b.design === "banner") b.x = p[0] - 18; b.slotIdx = i; if (!b.sUser) b.s = TOP_S; i++; }
       else { b.x = bd.slot[0]; b.y = bd.slot[1]; b.slotIdx = -1; if (!b.sUser) b.s = 0.8; }
@@ -747,6 +748,22 @@
   API.refresh = function (stepKey) { if (stepKey === "score") { buildScoreUI(); API.loadFonts(); } if (stepKey === "badges") buildBadgeUI(); else if (stepKey === "text") buildTextUI(); else if (stepKey === "colors") buildBorderUI(); else if (stepKey === "score") buildEventUI(); };
   API.addText = function (o) { var t = newText(); for (var k in o) t[k] = o[k]; S.texts.push(t); S.sel = t.id; buildAll(); render(); return t.id; };
   API.toggleBadge = function (k) { toggleBadge(k); };
+  // Star Card / Meet Score badges: default spots per Direction + Placement (open photo area, clear of the info panel, crest / Top 100 row and footer pill)
+  var EXT_SPOTS = {
+    "h-bottom": [[826, 660], [254, 660], [826, 990], [254, 990]],
+    "h-top": [[826, 1110], [254, 1110], [826, 1420], [254, 1420]],
+    "h-middle": [[826, 330], [254, 330], [826, 1450], [254, 1450]],
+    "v-left-middle": [[720, 480], [720, 800], [720, 1120], [720, 1440]],
+    "v-right-middle": [[360, 480], [360, 800], [360, 1120], [360, 1440]],
+    "v-left-top": [[720, 470], [720, 790], [720, 1110], [720, 1430]],
+    "v-right-top": [[360, 470], [360, 790], [360, 1110], [360, 1430]],
+    "v-left-bottom": [[720, 450], [720, 770], [720, 1090], [540, 450]],
+    "v-right-bottom": [[360, 450], [360, 770], [360, 1090], [540, 450]]
+  };
+  function extSpot(i) { var pc = isVert() ? "v-" + (S.vSide === "right" ? "right" : "left") + "-" + (S.vPos === "top" || S.vPos === "bottom" ? S.vPos : "middle") : "h-" + (S.textPos === "top" || S.textPos === "middle" ? S.textPos : "bottom"); var L = EXT_SPOTS[pc]; return L[Math.min(i, L.length - 1)]; }
+  API.setExt = function (on) { on = !!on; if (S.ext !== on) { S.ext = on; placeDefaults(); } };
+  API.clearBadges = function () { BADGES.forEach(function (bd) { S.badges[bd.key] = { on: false, design: "seal", combo: "d1", x: bd.slot[0], y: bd.slot[1], s: 0.8, sub: "", showSub: true }; }); S.sel = null; buildBadgeUI(); };
+  API.badgeBoxes = function () { return BADGES.filter(function (bd) { return S.badges[bd.key].on; }).map(function (bd) { var b = box(bd.key); return { id: "badge:" + bd.key, l: b.l, t: b.t, r: b.r, b: b.b }; }); };
   API.setPlace = function (orient, place, vpos) { var vp = vpos === "top" || vpos === "bottom" ? vpos : "middle"; if (S.vPos !== vp) { S.vPos = vp; placeDefaults(); } var o = orient === "v" ? "v" : "h", ch = false; if (S.orient !== o) { S.orient = o; ch = true; } if (o === "v") { var v = place === "right" ? "right" : "left"; if (S.vSide !== v) { S.vSide = v; ch = true; } } else { var t = place === "top" || place === "middle" ? place : "bottom"; if (S.textPos !== t) { S.textPos = t; ch = true; } } if (ch) placeDefaults(); };
   API.setPhotoOnly = function (on, showName) { S.photoOnly = !!on; S.poName = !!showName; if (S.photoOnly && S.sel && !isText(S.sel) && S.sel !== "t0") S.sel = null; render(); };
   API.setCustom = function (on) {
