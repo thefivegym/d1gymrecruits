@@ -2848,7 +2848,7 @@
     subscription_exists: "You already have a Pro subscription on this account.", no_billing_account: "No billing account yet.",
     no_active_subscription: "No active subscription found.", invalid_months: "Choose 1, 2 or 3 months.", cancel_scheduled: "Your cancellation is scheduled, so a pause isn't available. Tap Keep My Subscription first.", billing_error: "Stripe had a problem. Try again in a moment.",
     invalid_promo_code: "That code isn't valid. Check the spelling (FIRST100 ends in one-zero-zero). Free codes work only in this box, not on the Stripe payment page.",
-    promo_sold_out: "All 100 free spots are claimed. You can still get PRO for $4.99/mo or $39/yr: choose a plan above and continue to Stripe Checkout.",
+    promo_sold_out: "All free spots have been claimed. You can still get PRO for $4.99/mo or $39/yr: choose a plan above and continue to Stripe Checkout.",
     already_redeemed: "This account has already used that free code.", already_pro: "This account already has PRO, so it can't also use a free code.",
     athlete_claimed: "That gymnast has already been claimed with a free code. Each gymnast can be claimed once. If she's your gymnast, DM us on Instagram @d1gymrecruits.",
     athlete_not_found: "We couldn't find that gymnast on this week's rankings. Choose her from the search list in step 1.",
@@ -2973,13 +2973,14 @@
     if (c) { try { sessionStorage.setItem(PROMO_KEY, c.toUpperCase()); } catch (e) { /* private mode */ } }
   }
   function savedPromo() { try { return sessionStorage.getItem(PROMO_KEY) || ""; } catch (e) { return ""; } }
-  function promoLeftText(st) { if (!(st && st.ok && st.active)) return ""; return st.remaining <= 0 ? "All " + st.cap + " free spots are claimed" : st.remaining + " of " + st.cap + (st.remaining === 1 ? " free spot left" : " free spots left"); }
+  // Free spot count (Dec 15, 2026): the API cap can drop to a lower real number, so we only ever show spots LEFT (never "of 100").
+  function promoLeftText(st) { if (!(st && st.ok && st.active)) return ""; return st.remaining <= 0 ? "All free spots have been claimed" : st.remaining + (st.remaining === 1 ? " free spot left" : " free spots left"); }
   function renderPromoStatus() {
     var st = promo.status, st2 = promo.status2, pickC = isCustom(acct.pick);
     document.querySelectorAll("[data-promo-left2]").forEach(function (n) { n.textContent = ""; }); // MYSTORY100 count no longer shown: FIRST100 covers everyone
     var inl = document.querySelector(".pp-promo-left-inline"); if (inl) { inl.removeAttribute("data-promo-left"); inl.textContent = promoLeftText(st) ? "FIRST100: " + promoLeftText(st) : ""; }
     var text = "", sold = false;
-    if (st && st.ok && st.active) { sold = st.remaining <= 0; text = sold ? "All " + st.cap + " free spots are claimed" : st.remaining + " of " + st.cap + (st.remaining === 1 ? " free spot left" : " free spots left"); }
+    if (st && st.ok && st.active) { sold = st.remaining <= 0; text = promoLeftText(st); }
     document.querySelectorAll("[data-promo-left]").forEach(function (n) { n.textContent = text; n.classList.toggle("pp-promo-soldout", sold); });
     document.querySelectorAll("[data-promo-banner]").forEach(function (n) { n.hidden = !(st && st.ok && st.active && !sold); });
   }
@@ -3300,6 +3301,8 @@
       pendingAthlete = findPendingAthlete();
       initStudio(); initSignin(); initSubscribe(); initBilling(); initPromo();
       promoCodeFromUrl(); loadPromoStatus();
+      // keep the free-spot count true if the page stays open (refresh when the tab comes back into view)
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) loadPromoStatus(); });
       return handleCheckoutReturn();
     }).catch(function (err) {
       $("pp-loading").hidden = false;
