@@ -604,7 +604,7 @@ html.sc-modal-open { overflow: hidden; }
 .sc-btn-share:hover:not(:disabled) { background: #f23a69; border-color: #f23a69; }
 .sc-btn-save:hover:not(:disabled) { background: #edf8f1; }
 .sc-btn:disabled { opacity: .55; cursor: default; }
-.sc-note { margin: 8px 2px 0; min-height: 1.2em; font-size: .85rem; line-height: 1.35; color: var(--muted); text-align: center; }
+.sc-note { flex: none; /* Dec 16, 2026: never shrink in the flex column, or the status text gets clipped behind the note box below */ margin: 8px 2px 0; min-height: 1.2em; font-size: .85rem; line-height: 1.35; color: var(--muted); text-align: center; }
 @media (min-width: 700px) {
   .sc-dialog { width: min(420px, calc(100% - 24px)); }
   .sc-img { max-height: min(62dvh, 640px); }
@@ -918,7 +918,7 @@ body.rk-level8 .rk-cs { display: none; }
 /* No PRO on the site (Dec 16, 2026): Stick It note where the PRO box was */
 /* Pages without the Stick It App pill under the logo (e.g. /rankings-preview/) keep the lone Menu button on the right */
 .nav-mobile:not(:has(.nav-m-pro)) { justify-content: flex-end; }
-.sc-app { margin: 12px 0 2px; padding: 14px 16px; border-radius: 18px; background: #fff0f4; border: 1.5px solid #f6c4d1; color: #1f5c3a; font-size: .88rem; line-height: 1.45; }
+.sc-app { flex: none; margin: 12px 0 2px; padding: 14px 16px; border-radius: 18px; background: #fff0f4; border: 1.5px solid #f6c4d1; color: #1f5c3a; font-size: .88rem; line-height: 1.45; }
 .sc-app p { margin: 0; }
 .sc-app p + p { margin-top: 10px; padding-top: 10px; border-top: 1px solid #f6c4d1; }
 .sc-app b { color: #1f5c3a; font-weight: 800; }
