@@ -27,3 +27,27 @@
 .rk-pb-corr { margin-left: 6px; font-weight: 700; color: var(--pink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; white-space: nowrap; }
 .rk-pb-corr:hover, .rk-pb-corr:focus-visible { color: var(--deep); text-decoration-color: var(--pink); }
 #pb-corrections { scroll-margin-top: 16px; }
+
+/* Dec 16, 2026: VT, UB, BB and FX always stay together on line 1 (never wrapping or clipping at 360-390px); AA sits on its own line 2.
+   On phones the PB line may run under the stars column, so the stars sit at the top of the row, beside her name. */
+.rk-pb-events { display: inline-flex; flex-wrap: nowrap; white-space: nowrap; flex: none; }
+.rk-pb-aa { flex: 0 0 100%; }
+@media (max-width: 560px) {
+  .rk-table td.rk-name.rk-has-pb { overflow: visible; }
+  .rk-table tr:has(> td.rk-has-pb) > td:last-child { vertical-align: top; padding-top: 9px; }
+  .rk-table tr:has(> td.rk-has-pb) > td:last-child:has(.rk-nr) { padding-top: 5px; }
+  .rk-pb { width: calc(100% + 76px); }
+  td.rk-name.rk-has-pb:has(.rk-cs) .rk-pb { width: calc(100% + 1.4rem + 76px); }
+  .rk-pb-vals { overflow: visible; }
+  .rk-pb-list { margin-left: 0; }
+  .rk-pb-events { margin-left: -8px; }
+  .rk-pb-events .rk-pb-item::before, .rk-pb-aa::before { width: 8px; }
+  .rk-pb-aa::before { visibility: hidden; }
+  .rk-pb-aa { margin-left: 0; }
+  .rk-pb-events .rk-pb-tag { margin-left: 2px; padding: 0 3px; }
+}
+@media (max-width: 400px) {
+  .rk-pb-events { font-size: .66rem; }
+  .rk-pb-events .rk-pb-ev { font-size: .92em; letter-spacing: .03em; }
+  .rk-pb-events .rk-pb-tag { font-size: .52rem; padding: 0 2px; }
+}

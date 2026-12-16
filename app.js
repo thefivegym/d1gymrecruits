@@ -64,6 +64,9 @@
     vals.appendChild(list);
     line.appendChild(vals);
     var spoken = [];
+    // Dec 16, 2026: VT, UB, BB and FX stay together on the first line; AA goes on its own line below.
+    var evGroup = document.createElement("span");
+    evGroup.className = "rk-pb-events";
     items.forEach(function (it) {
       var item = document.createElement("span");
       item.className = "rk-pb-item" + (it.key === board ? " rk-pb-on" : "");
@@ -78,9 +81,16 @@
         t.textContent = it.tag;
         item.appendChild(t);
       }
-      list.appendChild(item);
+      if (it.key === "aa") {
+        item.classList.add("rk-pb-aa");
+        if (evGroup.childNodes.length) list.appendChild(evGroup);
+        list.appendChild(item);
+      } else {
+        evGroup.appendChild(item);
+      }
       spoken.push(it.label + " " + it.text + (it.tag ? " at " + it.tag : ""));
     });
+    if (evGroup.childNodes.length && !evGroup.parentNode) list.appendChild(evGroup);
     line.setAttribute("aria-label", "Personal bests: " + spoken.join(", "));
     return line;
   }
