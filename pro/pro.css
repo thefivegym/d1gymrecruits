@@ -730,11 +730,8 @@ body.ps-mode .ps-pv .pp-mov-hint { display: block; flex: none; padding: 3px 8px 
 .pp-examples { margin: 4px 0 16px; }
 .pp-examples-h { margin: 0 0 4px; font-size: 21px; line-height: 1.2; font-weight: 800; color: #1f5c3a; }
 .pp-examples-sub { margin: 0 0 10px; font-size: 14.5px; line-height: 1.4; color: #1f5c3a; }
-.pp-examples-row { display: flex; gap: 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; padding: 2px 2px 6px; margin: 0 -2px; scrollbar-width: none; }
-.pp-examples-row::-webkit-scrollbar { display: none; }
-.pp-example { flex: 0 0 auto; width: 124px; margin: 0; scroll-snap-align: start; }
-.pp-example img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 14px; border: 2px solid #ff4f7b; background: #edf8f1; box-shadow: 0 4px 12px rgba(31, 92, 58, .16); }
-.pp-example figcaption { margin-top: 6px; text-align: center; font-size: 12.5px; font-weight: 800; color: #1f5c3a; line-height: 1.2; }
+.pp-promo-video { width: min(100%, 300px); margin: 0 auto; }
+.pp-video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 14px; border: 2px solid #ff4f7b; background: #edf8f1; box-shadow: 0 4px 12px rgba(31, 92, 58, .16); }
 .pp-examples-note { margin: 4px 0 0; font-size: 12px; font-weight: 700; color: #2e9e5b; text-align: center; }
 
 /* Per-sticker style (Dec 15, 2026 preview): tap a chosen sticker's name to pick which sticker the Style buttons change */
