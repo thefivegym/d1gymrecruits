@@ -2995,7 +2995,7 @@
   function resetPromoConfirm() {
     promo.confirmFor = null;
     var n = $("promo-lock-note"); n.classList.remove("is-confirm");
-    n.textContent = "Free PRO from a code is locked to the one gymnast you choose in step 1, forever. It covers only your own gymnast. FIRST100 works for ranked gymnasts and for gymnasts who aren't ranked.";
+    n.textContent = "Free PRO from a code is locked to the one gymnast you choose in step 1. It covers only your own gymnast. FIRST100 works for ranked gymnasts and for gymnasts who aren't ranked.";
     $("promo-redeem").textContent = "Redeem Free PRO"; $("promo-cancel").hidden = true;
   }
   function initPromo() {
@@ -3015,7 +3015,7 @@
       if (promo.confirmFor !== p.id + "|" + code) {
         promo.confirmFor = p.id + "|" + code;
         var n = $("promo-lock-note"); n.classList.add("is-confirm");
-        n.textContent = "This locks your free PRO to " + p.name + (levelOf(p).label ? " (" + levelOf(p).label + ")" : "") + " forever. It can't be moved to another gymnast later. Is she your gymnast?";
+        n.textContent = "This locks your free PRO to " + p.name + (levelOf(p).label ? " (" + levelOf(p).label + ")" : "") + ". It can't be moved to another gymnast later. Is she your gymnast?";
         btn.textContent = "Yes, Lock Free PRO to " + p.name.split(" ")[0]; $("promo-cancel").hidden = false;
         return;
       }
@@ -3036,7 +3036,7 @@
         try { sessionStorage.removeItem(PROMO_KEY); } catch (err) { /* ignore */ }
         resetPromoConfirm(); $("promo-code").value = ""; $("promo-box").hidden = true;
         loadPromoStatus();
-        refreshMe().then(function () { flash("Code redeemed! PRO is free forever for " + res.data.athlete_name + ". No card needed.", "ok"); try { window.scrollTo(0, 0); } catch (err) { /* ignore */ } });
+        refreshMe().then(function () { flash("Code redeemed! PRO is free for 1 year for " + res.data.athlete_name + ". No card needed.", "ok"); try { window.scrollTo(0, 0); } catch (err) { /* ignore */ } });
       });
     });
   }
@@ -3158,7 +3158,7 @@
     if (String(s.athlete_id || "").indexOf("custom-") === 0) { p = BY_ID[s.athlete_id] || makeCustom({ id: s.athlete_id, name: s.athlete_name, level: s.athlete_level, gym: s.athlete_gym }); BY_ID[p.id] = p; }
     var lvShow = s.athlete_level && s.athlete_level !== "Other" ? " (" + esc(s.athlete_level) + ")" : "";
     $("studio-lockbadge").innerHTML = isFree(s)
-      ? "<b>Free PRO for " + esc(s.athlete_name || "your gymnast") + lvShow + "</b> · " + esc(freeCodeName(s)) + " · free forever, locked to your gymnast"
+      ? "<b>Free PRO for " + esc(s.athlete_name || "your gymnast") + lvShow + "</b> · " + esc(freeCodeName(s)) + " · free for 1 year, locked to your gymnast"
       : "<b>Pro unlocked for " + esc(s.athlete_name || "your gymnast") + lvShow + "</b> · 1-athlete lock active";
     var miss = $("studio-missing");
     if (!p) {
