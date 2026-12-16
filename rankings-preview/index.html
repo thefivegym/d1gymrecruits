@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Preview · D1 Gym Recruits — Women's Gymnastics Recruit Rankings</title>
+<meta name="description" content="All-Around and per-event recruit rankings of women's senior elite, junior elite, Level 10, Level 9, and Level 8 gymnasts on separate tabs, ranked using D1 Gym Recruits' own unique criteria and ranking system.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:site_name" content="D1 Gym Recruits">
+<meta property="og:title" content="D1 Gym Recruits — Women's Gymnastics Recruit Rankings">
+<meta property="og:description" content="All-Around and per-event recruit rankings of women's senior elite, junior elite, Level 10, Level 9, and Level 8 gymnasts on separate tabs, ranked using D1 Gym Recruits' own unique criteria and ranking system.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://d1gymrecruits.com/">
+<meta property="og:image" content="https://d1gymrecruits.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="D1 Gym Recruits — Women's Gymnastics Recruit Rankings">
+<meta name="twitter:description" content="All-Around and per-event recruit rankings of women's senior elite, junior elite, Level 10, Level 9, and Level 8 gymnasts on separate tabs, ranked using D1 Gym Recruits' own unique criteria and ranking system.">
+<meta name="twitter:image" content="https://d1gymrecruits.com/og-image.png">
+<meta name="theme-color" content="#ffe3ea">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/style.css?v=20261214l8cs">
+<link rel="stylesheet" href="/ads.css?v=20261213ads19">
+<link rel="stylesheet" href="/rankings-preview/pb.css?v=20261215pb1">
+</head>
+<body class="recruits-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand-link" href="/" aria-label="D1 Gym Recruits home">
+      <img src="/logo-96.png" width="44" height="44" alt="D1 Gym Recruits logo">
+      <span class="brand-name">D1 Gym Recruits<small>Women's Gymnastics</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Site">
+      <a href="/" aria-current="page">Recruit Rankings</a>
+      <a href="/college-camps/">College Camps</a>
+      <a href="/college-tickets/">College Tickets</a>
+      <a class="nav-pro" href="/pro/">Pro Story Studio</a>
+      <a class="nav-ad" href="/?advertise=1" data-ad-advertise>Advertise Here</a>
+    </nav>
+    <div class="nav-mobile">
+      <a class="nav-m-pro" href="/pro/">Pro Story Studio</a>
+      <button type="button" class="nav-m-btn" id="nav-menu-btn" aria-expanded="false" aria-controls="nav-menu-panel"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Menu</button>
+    </div>
+    <nav class="nav-panel" id="nav-menu-panel" aria-label="Menu" hidden>
+      <a href="/" aria-current="page">Recruit Rankings</a>
+      <a href="/college-camps/">College Camps</a>
+      <a href="/college-tickets/">College Tickets</a>
+      <a href="/?info=1" data-hwr-link>How We Rank</a>
+      <a class="nav-p-pro nav-p-sep" href="/pro/">Pro Story Studio</a>
+      <a class="nav-p-ad" href="/?advertise=1" data-ad-advertise>Advertise Here</a>
+    </nav>
+    <span class="view-circle" id="view-circle" role="status" hidden></span>
+  </div>
+</header>
+
+<main class="rk-main">
+  <section class="rk-hero">
+    <p class="rk-kicker">Women's Elite, Level 10, Level 9 and Level 8</p>
+    <h1 class="rk-title">Recruit rankings</h1>
+    <p class="rk-criteria">Ranked using D1 Gym Recruits' own unique criteria and ranking system.</p>
+    <p class="rk-hwr-row"><button type="button" class="rk-hwr-btn" id="hwr-open" aria-haspopup="dialog" aria-controls="hwr-dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.25" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7.8" r="1.35" fill="currentColor"/><path d="M12 11v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>How we rank</button></p>
+    <p class="rk-updated" id="rk-updated">Updated daily</p>
+  </section>
+
+  <div class="rk-level-row" id="methodology">
+    <div class="rk-level-tabs" id="rk-level-tabs" role="group" aria-label="Level" hidden>
+      <button type="button" data-level="sr" aria-pressed="false" aria-label="Senior Elite" hidden>Sr Elite</button>
+      <button type="button" data-level="jr" aria-pressed="false" aria-label="Junior Elite" hidden>Jr Elite</button>
+      <button type="button" data-level="10" aria-pressed="true" aria-label="Level 10">Level 10</button>
+      <button type="button" data-level="9" aria-pressed="false" aria-label="Level 9">Level 9</button>
+      <button type="button" data-level="8" aria-pressed="false" aria-label="Level 8">Level 8</button>
+    </div>
+  </div>
+
+  <div class="rk-board-tabs" id="rk-board-tabs" role="tablist" aria-label="Ranking board">
+    <button type="button" role="tab" id="rk-tab-aa" data-board="aa" aria-selected="true" aria-controls="rk-board">All-Around</button>
+    <button type="button" role="tab" id="rk-tab-vt" data-board="vt" aria-selected="false" aria-controls="rk-board" tabindex="-1">Vault</button>
+    <button type="button" role="tab" id="rk-tab-ub" data-board="ub" aria-selected="false" aria-controls="rk-board" tabindex="-1">Bars</button>
+    <button type="button" role="tab" id="rk-tab-bb" data-board="bb" aria-selected="false" aria-controls="rk-board" tabindex="-1">Beam</button>
+    <button type="button" role="tab" id="rk-tab-fx" data-board="fx" aria-selected="false" aria-controls="rk-board" tabindex="-1">Floor</button>
+  </div>
+
+  <div class="rk-tools">
+    <label class="rk-search">
+      <span class="rk-label">Search</span>
+      <input id="rk-search" type="search" placeholder="Search by name" autocomplete="off" enterkeyhint="search">
+    </label>
+    <label class="rk-filter">
+      <span class="rk-label">Stars</span>
+      <select id="rk-stars">
+        <option value="all">All ratings</option>
+        <option value="5">5 stars</option>
+        <option value="4.5">4.5 stars</option>
+        <option value="4">4 stars</option>
+        <option value="3.5">3.5 stars</option>
+        <option value="3">3 stars</option>
+        <option value="2.5">2.5 stars</option>
+        <option value="2">2 stars</option>
+        <option value="1.5">1.5 stars</option>
+        <option value="1">1 star</option>
+        <option value="NR" id="rk-stars-nr">Not Ranked</option>
+      </select>
+    </label>
+  </div>
+  <p class="rk-count" id="rk-count" aria-live="polite" hidden></p>
+  <p class="rk-cs-key"><span class="rk-cs-item"><span class="rk-cs rk-cs-c" aria-hidden="true">C</span> = Verbally committed to a college program</span> <span class="rk-cs-sep" aria-hidden="true">·</span> <span class="rk-cs-item"><span class="rk-cs rk-cs-s" aria-hidden="true">S</span> = Signed with a college program</span></p>
+
+  <aside class="rk-story-tip" aria-label="Share your Instagram Story card">
+    <span class="rk-story-tip-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" focusable="false"><rect x="7" y="2.5" width="10" height="19" rx="2.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 6.2l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" fill="currentColor"/></svg></span>
+    <p class="rk-story-tip-text"><strong>Tap or click any gymnast&rsquo;s name</strong> for a free pre-designed IG&nbsp;Story card, or <a class="rk-story-tip-pro" href="/pro/">Go&nbsp;Pro&nbsp;&rarr;</a> to customize it with your photo &amp; college colors.</p>
+  </aside>
+
+  <div class="rk-table-wrap" id="rk-board" role="tabpanel" aria-labelledby="rk-tab-aa">
+    <table class="rk-table">
+      <thead>
+        <tr>
+          <th scope="col" aria-sort="ascending"><button type="button" data-sort="rank">#</button></th>
+          <th scope="col" aria-sort="none"><button type="button" data-sort="name">Gymnast</button></th>
+          <th scope="col" aria-sort="none"><button type="button" data-sort="stars">Stars</button></th>
+        </tr>
+      </thead>
+      <tbody id="rk-body"></tbody>
+    </table>
+  </div>
+  <p class="rk-empty" id="rk-empty" hidden>No gymnasts match that search.</p>
+  <p class="rk-pb-note">Personal bests are each gymnast&rsquo;s highest score on each event, and her highest complete all-around, at her current level or higher, from scores posted on MyMeetScores. Meets that were never posted there are not included.</p>
+
+</main>
+
+  <dialog class="hwr-dialog" id="hwr-dialog" aria-labelledby="hwr-title">
+    <div class="hwr-card">
+      <div class="hwr-head">
+        <h2 class="hwr-title" id="hwr-title">How we rank</h2>
+        <button type="button" class="hwr-close" id="hwr-close" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="hwr-body">
+        <p class="hwr-intro">Our rankings are built on D1 Gym Recruits' own criteria, using official national championship results and full-season competition results (invitationals, state, and regional meets). What a gymnast is doing now matters most.</p>
+
+        <div class="hwr-block">
+          <h3>What counts</h3>
+          <p>Recent seasons count most: her current season and last season carry the weight, and the newest meets count a little more. Older results are used only when she has nothing newer, and they count for less the older they are. Rankings are based on performance: her average uses her best scores, so one rough meet doesn't pull her down, and the number of meets she has competed does not count against her. National championship results get extra credit.</p>
+        </div>
+
+        <div class="hwr-block">
+          <h3>Boards</h3>
+          <p>Each tab has an All-Around board and a board for each event: Vault, Bars, Beam and Floor. The All-Around board ranks gymnasts who have competed a complete four-event all-around. Each event board ranks gymnasts on that one event, so a gymnast who shines on one or two events, the kind colleges recruit as specialists, still shows up there.</p>
+        </div>
+
+        <div class="hwr-block">
+          <h3>Tabs</h3>
+          <p>There are five tabs: Senior Elite, Junior Elite, Level 10, Level 9 and Level 8. Each gymnast appears on one tab only, the one that matches her most recent season, and her rank is compared only with the other gymnasts on that tab.</p>
+        </div>
+
+        <div class="hwr-block">
+          <h3>Stars</h3>
+          <p>Ratings run from 1 to 5 stars in half-star steps (5, 4.5, 4, 3.5 and so on down to 1). Senior Elite, Junior Elite and Level 10 share one star scale, so a rating means the same thing on those three tabs: about the top 5% of ranked gymnasts across Senior Elite, Junior Elite and Level 10 combined earn 5 stars, and everyone else is placed in the half-star steps below by where they stand. A ranked Senior Elite is never shown below 4 stars, and a ranked Junior Elite is never shown below 3 stars. Level 9 is rated on its own: Level 9 stars are compared within Level 9 only, separate from Level 10 and the Elites, so about the top 3% of ranked Level 9 gymnasts earn 5 stars. Level 8 is rated the same way within Level 8 only: about the top 3% of ranked Level 8 gymnasts earn 5 stars. Level 8 has no national championship, so Level 8 rankings come from its season meets, including state and regional championships.</p>
+        </div>
+
+        <div class="hwr-block">
+          <h3>C and S flags</h3>
+          <p>A <span class="rk-cs rk-cs-c">C</span> next to a name means she has verbally committed to a college program. An <span class="rk-cs rk-cs-s">S</span> means she has signed with one.</p>
+        </div>
+
+        <div class="hwr-block">
+          <h3>Who's listed</h3>
+          <p>The Elite, Level 10 and Level 9 rankings are for gymnasts in the class of 2027 or later who are not yet competing in college. The Level 8 rankings include every Level 8 gymnast with results this season or last. A gymnast who has moved up to Level 9 or higher is ranked at her new level.</p>
+        </div>
+
+        <div class="hwr-block">
+          <h3>Updates and removals</h3>
+          <p>We update the rankings every day. Gymnast or parent/guardian who'd like a name removed? <a href="/remove/">Contact us</a>.</p>
+        </div>
+
+        <div class="hwr-block">
+          <h3>Personal bests</h3>
+          <p>Personal bests are each gymnast&rsquo;s highest score on each event, and her highest complete all-around, at her current level or higher, from scores posted on MyMeetScores. Meets that were never posted there are not included.</p>
+        </div>
+        <aside class="rk-note" aria-label="A note about these rankings">
+          <p>These rankings are just a ranking system. They take nothing away from the talent, hard work and dedication these gymnasts, or any athletes, put into their sport. Every athlete deserves to be celebrated at every level, as long as they're having fun and giving their best effort with what they have that day.</p>
+        </aside>
+
+        <p class="hwr-affiliation">These rankings are not affiliated with or endorsed by USA Gymnastics, the NCAA, or any club or college program.</p>
+        <p class="hwr-proprietary">The exact model is proprietary.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="hwr-dialog nr-dialog" id="nr-dialog" aria-labelledby="nr-title">
+    <div class="hwr-card">
+      <div class="hwr-head">
+        <h2 class="hwr-title" id="nr-title">What does Not Ranked mean?</h2>
+        <button type="button" class="hwr-close" id="nr-close" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="hwr-body">
+        <div class="hwr-block">
+          <p id="nr-text"><strong class="nr-strong">Not Ranked</strong> on All-Around means an athlete hasn&rsquo;t posted a complete four-event all-around score yet. Check the Vault, Bars, Beam and Floor tabs to see her individual event rankings.</p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="footer-brand">D1 Gym Recruits</p>
+    <p>Recruit rankings built on D1 Gym Recruits' own criteria, using national championship results from 2023–2026 and full-season results (invitationals, state and regional meets) from 2025 through the current season. Five tabs: Senior Elite, Junior Elite, Level 10, Level 9 and Level 8, each with All-Around and event boards. Stars run from 1 to 5 in half-star steps. Senior Elite, Junior Elite and Level 10 share one star scale, where about the top 5% earn 5 stars (Senior Elites at least 4 stars, Junior Elites at least 3), while Level 9 and Level 8 stars are each rated within their own level only, where about the top 3% earn 5 stars. Ranks are within each tab. Updated daily. Gymnast or parent/guardian who'd like a name removed? <a href="/remove/">Contact us</a>.</p>
+    <p><a href="#how-we-rank" data-hwr-link>How we rank</a> · <a href="/college-camps/">College Camps</a> · <a href="/college-tickets/">College Tickets</a> · <a href="/pro/">Pro Story Studio</a> · <a href="/?advertise=1" data-ad-advertise>Advertise Here</a> · <a href="/terms/">Terms &amp; Privacy</a></p>
+  </div>
+</footer>
+<script src="/story-card.js?v=20261215first16" defer></script>
+<script src="/rankings-preview/app.js?v=20261215pb1" defer></script>
+<script src="/nav.js?v=20261214nav1" defer></script>
+</body>
+</html>
