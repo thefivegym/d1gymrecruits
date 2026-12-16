@@ -382,6 +382,8 @@
       cs: athlete.cs === "C" || athlete.cs === "S" ? athlete.cs : "",
       level: level,
       updated: data && data.updated,
+      // PREVIEW (Dec 16, 2026): the gym exactly as the tapped row shows it (per board and per row, so same-name girls keep their own gym).
+      club: clubOf(athlete) || athlete._club || "",
       aa: { rank: aaRow ? aaRow.rank : null, stars: aaRow ? aaRow.stars : athlete.stars, total: total },
       events: events,
       // Clicked from an event tab: open that event's single-board card; from All-Around: open the full card.
