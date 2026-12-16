@@ -1,7 +1,9 @@
 /* D1 Gym Recruits: athlete Instagram Story card (Dec 12, 2026).
    Click a gymnast's name in the rankings to open a 1080x1920 National Rankings story card drawn on a canvas,
    with "Share to IG Story" (native share sheet) and "Save Image" buttons. Shows only name, level, the public
-   C / S status (never a school), and the All-Around and event ranks and stars. */
+   C / S status (never a school), and the All-Around and event ranks and stars.
+   Dec 16, 2026 (approved by Zachary): Adds her gym under her name, drops the "Updated" line
+   and the small @d1gymrecruits handle, and centers the d1gymrecruits.com pill. */
 (function () {
   var W = 1080, H = 1920;
   var PINK = "#ff4f7b", GREEN = "#2e9e5b", DEEP = "#1f5c3a", DEEP2 = "#236b43";
@@ -190,11 +192,8 @@
     ctx.beginPath(); ctx.moveTo(L, fy); ctx.lineTo(R, fy); ctx.stroke();
     ctx.font = "800 30px " + BODY;
     var url = "d1gymrecruits.com", uw = spacedWidth(ctx, url.toUpperCase(), 2) + 64;
-    pill(ctx, url.toUpperCase(), L, fy + 26, 60, { size: 30, sp: 2, padX: 32, fill: PINK, color: "#ffffff" });
-    ctx.fillStyle = DEEP; ctx.font = "800 32px " + BODY; ctx.textAlign = "right";
-    ctx.fillText("@d1gymrecruits", R, fy + 66);
-    ctx.fillStyle = DEEP2; ctx.font = "600 24px " + BODY; ctx.textAlign = "center";
-    ctx.fillText("Updated " + formatDate(profile.updated) + "  \u00b7  " + (LEVEL_WORDS[profile.level] ? LEVEL_WORDS[profile.level].charAt(0) + LEVEL_WORDS[profile.level].slice(1).toLowerCase() : "") + " board", L + CW / 2, fy + 124);
+    // Preview (Dec 16, 2026): pink pill centered; no @d1gymrecruits handle and no "Updated" line.
+    pill(ctx, url.toUpperCase(), L + CW / 2, fy + 26, 60, { size: 30, sp: 2, padX: 32, fill: PINK, color: "#ffffff", align: "center" });
   }
 
   // Rank square text (Dec 14, 2026): the # rank number is replaced by stars, the ranking label and the event.
@@ -235,6 +234,43 @@
     ctx.fillStyle = PINK; ctx.textAlign = "center";
     ctx.font = "800 " + fitFont(ctx, evLabel, 800, DISPLAY, evS, 44, CW - 120) + "px " + DISPLAY;
     ctx.fillText(evLabel, cxm, ey);
+  }
+
+  // Preview (Dec 16, 2026): her gym under her name, in the muted green club style of the rankings row.
+  // Shrinks to fit one line, then wraps to two lines; very long names shrink again and are trimmed only as a last resort.
+  function clubLines(ctx, club, maxW) {
+    club = String(club || "").replace(/\s+/g, " ").trim();
+    if (!club) return null;
+    var size = fitFont(ctx, club, 600, BODY, 42, 30, maxW);
+    ctx.font = "600 " + size + "px " + BODY;
+    if (ctx.measureText(club).width <= maxW) return { lines: [club], size: size };
+    var words = club.split(" "), best = null;
+    for (var i = 1; i < words.length; i++) {
+      var a = words.slice(0, i).join(" "), b = words.slice(i).join(" ");
+      var d = Math.abs(ctx.measureText(a).width - ctx.measureText(b).width);
+      if (!best || d < best.d) best = { d: d, a: a, b: b };
+    }
+    if (!best) return { lines: [club], size: size };
+    var s2 = Math.min(fitFont(ctx, best.a, 600, BODY, 36, 24, maxW), fitFont(ctx, best.b, 600, BODY, 36, 24, maxW));
+    ctx.font = "600 " + s2 + "px " + BODY;
+    function trim(t) {
+      if (ctx.measureText(t).width <= maxW) return t;
+      while (t.length > 1 && ctx.measureText(t + "\u2026").width > maxW) t = t.slice(0, -1);
+      return t.replace(/\s+$/, "") + "\u2026";
+    }
+    return { lines: [trim(best.a), trim(best.b)], size: s2 };
+  }
+
+  // Draws the gym line(s) and returns the baseline the content below should measure from (unchanged when there is no gym).
+  function drawClub(ctx, profile, nameBottom, L, CW) {
+    var c = clubLines(ctx, profile.club, CW);
+    if (!c) return nameBottom;
+    ctx.fillStyle = "#3f7a5a"; ctx.textAlign = "left";
+    ctx.font = "600 " + c.size + "px " + BODY;
+    var y = nameBottom + Math.round(c.size * 1.25) + 6;
+    ctx.fillText(c.lines[0], L, y);
+    if (c.lines.length > 1) { y += Math.round(c.size * 1.2); ctx.fillText(c.lines[1], L, y); }
+    return y;
   }
 
   function drawCard(profile, logo, mode) {
@@ -297,6 +333,9 @@
       ctx.fillText(l1, L, 580); ctx.fillText(l2, L, 580 + s2 * 0.98); nameBottom = 580 + s2 * 0.98;
     }
 
+    // Preview (Dec 16, 2026): her gym under her name (no line and no gap when she has none).
+    nameBottom = drawClub(ctx, profile, nameBottom, L, CW);
+
     var FY = 1562; // footer line, fixed so every card keeps the same safe-zone footer
     if (mode && mode !== "full") {
       var one = spotlightData(profile, mode);
@@ -309,6 +348,14 @@
 
     // All-Around hero card
     var hy = Math.max(648, nameBottom + 38), hh = 318 - Math.max(0, Math.max(648, nameBottom + 38) - 648);
+    // Preview (Dec 16, 2026): with the gym line, a two-line name would squeeze the All-Around card until
+    // "All-Around" spills out. Keep that card tall enough and take the room from the event cards instead.
+    var evScale = 1;
+    if (String(profile.club || "").trim() && hh < 292) {
+      hh = 292;
+      var topGuess = hy + hh + 52 + 30;
+      evScale = Math.min(1, (1562 - 34 - 24 - topGuess) / (2 * 228));
+    }
     ctx.save();
     ctx.shadowColor = "rgba(255,79,123,.18)"; ctx.shadowBlur = 28; ctx.shadowOffsetY = 10;
     rrect(ctx, L, hy, CW, hh, 40); ctx.fillStyle = PINK_TINT; ctx.fill();
@@ -350,7 +397,8 @@
     ctx.beginPath(); ctx.moveTo(L, sy - 9); ctx.lineTo(L + CW / 2 - lwid / 2 - 22, sy - 9); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(L + CW / 2 + lwid / 2 + 22, sy - 9); ctx.lineTo(R, sy - 9); ctx.stroke();
 
-    var gx = 24, gy = 24, cw = (CW - gx) / 2, ch = 228, top = sy + 30;
+    var gx = 24, gy = 24, cw = (CW - gx) / 2, ch = Math.round(228 * evScale), top = sy + 30;
+    var ez = function (v) { return Math.round(v * evScale); };
     var events = profile.events || [];
     for (var e = 0; e < 4; e++) {
       var ev = events[e] || {};
@@ -363,24 +411,24 @@
       ctx.lineWidth = 3; ctx.strokeStyle = GREEN; ctx.stroke();
       // label pill
       // label pill (left) and Top % pill (right, only inside the Top 10%)
-      pill(ctx, String(ev.label || "").toUpperCase(), x0 + 26, y0 + 24, 42, { size: 21, sp: 3, padX: 20, fill: MINT, stroke: MINT_LINE, lw: 2, color: DEEP });
+      pill(ctx, String(ev.label || "").toUpperCase(), x0 + 26, y0 + ez(24), ez(42), { size: ez(21), sp: 3, padX: 20, fill: MINT, stroke: MINT_LINE, lw: 2, color: DEEP });
       var has = ev.rank != null;
       ctx.textAlign = "left";
       if (has) {
         // Stars only, then the event (preview: no ranking label, no Top %).
-        stars(ctx, x0 + 26, y0 + 92, 40, 7, ev.stars);
+        stars(ctx, x0 + 26, y0 + ez(92), ez(40), 7, ev.stars);
         var evName = String(ev.label || "");
         ctx.fillStyle = DEEP; ctx.textAlign = "left";
-        ctx.font = "800 " + fitFont(ctx, evName, 800, DISPLAY, 38, 24, cw - 52) + "px " + DISPLAY;
-        ctx.fillText(evName, x0 + 26, y0 + 196);
+        ctx.font = "800 " + fitFont(ctx, evName, 800, DISPLAY, ez(38), 24, cw - 52) + "px " + DISPLAY;
+        ctx.fillText(evName, x0 + 26, y0 + ez(196));
       } else {
         var text = ev.unknown ? "\u2014" : "NR";
         ctx.fillStyle = PINK;
-        var fs = fitFont(ctx, text, 800, DISPLAY, 88, 48, cw - 52);
+        var fs = fitFont(ctx, text, 800, DISPLAY, ez(88), 48, cw - 52);
         ctx.font = "800 " + fs + "px " + DISPLAY;
-        ctx.fillText(text, x0 + 26, y0 + 134);
-        ctx.fillStyle = DEEP; ctx.font = "700 24px " + BODY; ctx.textAlign = "left";
-        ctx.fillText(ev.unknown ? "Not available" : "No score", x0 + 26, y0 + 192);
+        ctx.fillText(text, x0 + 26, y0 + ez(134));
+        ctx.fillStyle = DEEP; ctx.font = "700 " + ez(24) + "px " + BODY; ctx.textAlign = "left";
+        ctx.fillText(ev.unknown ? "Not available" : "No score", x0 + 26, y0 + ez(192));
       }
     }
 
@@ -579,11 +627,12 @@
 
   function altText(p, mode) {
     var lvl = (LEVEL_WORDS[p.level] || "").toLowerCase();
+    var who = p.name + (String(p.club || "").trim() ? ", " + String(p.club).trim() : "");
     var one = mode && mode !== "full" ? spotlightData(p, mode) : null;
     if (one) {
-      return p.name + ", " + lvl + " star rating card. " + one.label + " " + starWord(one.stars) + ".";
+      return who + ", " + lvl + " star rating card. " + one.label + " " + starWord(one.stars) + ".";
     }
-    var bits = [p.name + ", " + lvl + " star ratings card."];
+    var bits = [who + ", " + lvl + " star ratings card."];
     if (p.aa && p.aa.rank != null) bits.push("All-Around " + starWord(p.aa.stars) + ".");
     else bits.push("All-Around not ranked.");
     (p.events || []).forEach(function (ev) {
@@ -678,7 +727,7 @@
     var file;
     try { file = new File([current.blob], current.filename, { type: "image/png" }); } catch (e) { file = null; }
     var one = current.mode !== "full" ? spotlightData(p, current.mode) : null;
-    var text = p.name + (one ? " " + one.label + " star rating" : " star ratings") + " on D1 Gym Recruits. d1gymrecruits.com";
+    var text = p.name + (String(p.club || "").trim() ? " (" + String(p.club).trim() + ")" : "") + (one ? " " + one.label + " star rating" : " star ratings") + " on D1 Gym Recruits. d1gymrecruits.com";
     var data = file ? { files: [file], title: p.name + " | D1 Gym Recruits Star Ratings", text: text } : null;
     if (data && navigator.share && navigator.canShare && navigator.canShare({ files: data.files })) {
       navigator.share(data).then(function () {
