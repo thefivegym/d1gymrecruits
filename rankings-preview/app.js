@@ -24,12 +24,43 @@
   var pbData = {};
   var pbLoading = {};
   var PB_EVENTS = [["vt", "VT", "vt"], ["ub", "UB", "ub"], ["bb", "BB", "bb"], ["fx", "FX", "fx"], ["aa", "AA", "aa"]];
+  // PREVIEW (Dec 16, 2026): club under each name, and per-row PB lines (name + club) for names shared on a board.
+  var pbRows = {};
+  var clubBoards = null;
+  var clubsLoading = null;
   function loadPb(lv) {
     if (pbData[lv] || pbLoading[lv]) return;
-    pbLoading[lv] = fetch("/rankings-preview/pb-" + lv + ".json?v=20261215pb1", { cache: "no-cache" })
+    pbLoading[lv] = fetch("/rankings-preview/pb-" + lv + ".json?v=20261216club1", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-      .then(function (json) { pbData[lv] = (json && json.pb) || {}; if (lv === level) renderTable(); })
+      .then(function (json) {
+        pbData[lv] = (json && json.pb) || {};
+        pbRows[lv] = (json && json.rows) || {};
+        if (lv === level) renderTable();
+      })
       .catch(function () { pbLoading[lv] = null; });
+  }
+  function loadClubs() {
+    if (clubBoards || clubsLoading) return;
+    clubsLoading = fetch("/rankings-preview/clubs.json?v=20261216club1", { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then(function (json) {
+        var boards = (json && json.boards) || {};
+        var maps = {};
+        Object.keys(boards).forEach(function (k) {
+          var m = {};
+          boards[k].forEach(function (row) { m[row[0] + "|" + row[1] + "|" + row[2]] = row[3] || ""; });
+          maps[k] = m;
+        });
+        clubBoards = maps;
+        renderTable();
+      })
+      .catch(function () { clubsLoading = null; });
+  }
+  function clubOf(athlete) {
+    if (!clubBoards) return "";
+    var m = clubBoards[level + "|" + (board === "aa" ? "aa" : BOARDS[board].key)];
+    if (!m) return "";
+    return m[athlete.name + "|" + athlete.rank + "|" + athlete.stars] || "";
   }
   function pbScore(v) {
     var n = Number(v);
@@ -40,6 +71,13 @@
   function pbLine(athlete) {
     var map = pbData[level];
     var rec = map && map[athlete.name];
+    // Shared names: her own line, keyed by name + club (then by her row if the club is missing).
+    var rows = pbRows[level];
+    if (rows) {
+      var club = athlete._club || "";
+      var own = (club && rows[athlete.name + "|" + club]) || rows[athlete.name + "|#" + athlete.rank + "|" + athlete.stars];
+      if (own) rec = own;
+    }
     if (!rec) return null;
     var items = [];
     PB_EVENTS.forEach(function (ev) {
@@ -359,6 +397,7 @@
   function renderTable() {
     if (!data) return;
     loadPb(level);
+    loadClubs();
     var query = document.getElementById("rk-search").value.trim().toLowerCase();
     var star = document.getElementById("rk-stars").value;
     var rows = boardRows().filter(function (a) { return matches(a, query, star); });
@@ -382,6 +421,15 @@
       name.appendChild(nameBtn);
       var badge = statusBadge(athlete.cs);
       if (badge) name.appendChild(badge);
+      var club = clubOf(athlete);
+      athlete._club = club;
+      if (club) {
+        var clubEl = document.createElement("span");
+        clubEl.className = "rk-club";
+        clubEl.textContent = club;
+        clubEl.title = club;
+        name.appendChild(clubEl);
+      }
       var pb = pbLine(athlete);
       if (pb) { name.appendChild(pb); name.classList.add("rk-has-pb"); }
       var stars = document.createElement("td");
