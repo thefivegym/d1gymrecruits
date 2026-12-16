@@ -2,612 +2,97 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pro Story Studio — D1 Gym Recruits</title>
-<meta name="description" content="Make custom Instagram Story cards for your gymnast: photo overlays, 61 D1 college color themes and Commit / Signing cards, all with her live national rankings. $4.99/month or $39/year.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stick It - Gym Photo Editor · Coming soon — D1 Gym Recruits</title>
+<meta name="description" content="Stick It - Gym Photo Editor, from D1 Gym Recruits, is coming soon to the App Store.">
+<meta name="robots" content="index, follow">
 <link rel="canonical" href="https://d1gymrecruits.com/pro/">
-<meta name="robots" content="index, follow, max-image-preview:large">
-<meta property="og:site_name" content="D1 Gym Recruits">
-<meta property="og:title" content="Pro Story Studio — D1 Gym Recruits">
-<meta property="og:description" content="Make custom Instagram Story cards for your gymnast: photo overlays, 61 D1 college color themes and Commit / Signing cards, all with her live national rankings. $4.99/month or $39/year.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://d1gymrecruits.com/pro/">
-<meta property="og:image" content="https://d1gymrecruits.com/og-image.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Pro Story Studio — D1 Gym Recruits">
-<meta name="twitter:description" content="Make custom Instagram Story cards for your gymnast: photo overlays, 61 D1 college color themes and Commit / Signing cards, all with her live national rankings. $4.99/month or $39/year.">
-<meta name="twitter:image" content="https://d1gymrecruits.com/og-image.png">
 <meta name="theme-color" content="#ffe3ea">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="/fonts/body-var.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/pro/pro.css?v=20261216app1">
+<link rel="stylesheet" href="/style.css?v=20261216nopro1">
+<style>
+.si-main { max-width: 720px; margin: 0 auto; padding: 28px 18px 48px; color: #1f5c3a; }
+.si-card { background: #fff; border: 1.5px solid #f6c4d1; border-radius: 28px; padding: 28px 22px 26px; box-shadow: 0 14px 40px rgba(255,79,123,.12); text-align: center; }
+.si-icon { width: 96px; height: 96px; border-radius: 22px; display: block; margin: 0 auto 16px; box-shadow: 0 8px 22px rgba(31,92,58,.22); }
+.si-kicker { display: inline-block; margin: 0 0 12px; padding: 6px 14px; border-radius: 999px; background: #ff4f7b; color: #fff; font-weight: 800; font-size: .78rem; letter-spacing: .12em; }
+.si-title { font-family: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif; font-weight: 800; font-size: clamp(1.7rem, 6.4vw, 2.4rem); line-height: 1.08; margin: 0 0 6px; color: #1f5c3a; }
+.si-from { margin: 0 0 16px; color: #2e9e5b; font-weight: 700; }
+.si-lead { margin: 0 auto 20px; max-width: 34em; font-size: 1rem; line-height: 1.5; }
+.si-list { list-style: none; margin: 0 0 22px; padding: 0; text-align: left; display: grid; gap: 10px; }
+.si-list li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; background: #edf8f1; border: 1.5px solid #bfe3cd; font-weight: 600; line-height: 1.4; }
+.si-list li:nth-child(2) { background: #fff0f4; border-color: #f6c4d1; }
+.si-check { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #2e9e5b; color: #fff; display: grid; place-items: center; font-size: .8rem; font-weight: 800; margin-top: 1px; }
+.si-list li:nth-child(2) .si-check { background: #ff4f7b; }
+.si-soon { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 999px; background: #1f5c3a; color: #fff; font-weight: 800; font-size: 1.05rem; }
+.si-soon svg { width: 20px; height: 20px; }
+.si-note { margin-top: 18px; padding: 16px 18px; border-radius: 20px; text-align: left; line-height: 1.5; font-size: .95rem; }
+.si-free { background: #edf8f1; border: 1.5px solid #bfe3cd; }
+.si-pro { background: #fff0f4; border: 1.5px solid #f6c4d1; }
+.si-note b { font-weight: 800; }
+.si-note a { color: #ff4f7b; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.si-note a:hover { color: #e63966; }
+.si-btn { display: inline-block; margin-top: 10px; padding: 10px 18px; border-radius: 999px; background: #ff4f7b; color: #fff !important; text-decoration: none !important; font-weight: 800; }
+.si-btn:hover { background: #e63966; }
+</style>
 </head>
 <body>
-<header class="pp-header">
-  <div class="pp-wrap pp-header-row">
-    <a class="pp-brand" href="/" aria-label="D1 Gym Recruits home">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand-link" href="/" aria-label="D1 Gym Recruits home">
       <img src="/logo-96.png" width="44" height="44" alt="D1 Gym Recruits logo">
-      <span class="pp-brand-name">D1 Gym Recruits<small>Pro Story Studio</small></span>
+      <span class="brand-name">D1 Gym Recruits<small>Women's Gymnastics</small></span>
     </a>
-    <div class="pp-header-right">
-      <button type="button" class="pp-howto-pill" data-howto aria-label="How to use Pro Story Studio" aria-haspopup="dialog" aria-controls="howto-modal"><span class="pp-info-i" aria-hidden="true">i</span><span class="pp-howto-txt">How to use app</span></button>
-      <button type="button" class="pp-logout-pill" id="hdr-logout" aria-label="Log out" hidden>Log Out</button>
-      <span class="pp-pro-tag">PRO</span>
+    <nav class="main-nav" aria-label="Site">
+      <a href="/">Recruit Rankings</a>
+      <a href="/college-camps/">College Camps</a>
+      <a href="/college-tickets/">College Tickets</a>
+      <a class="nav-ad" href="/?advertise=1">Advertise Here</a>
+    </nav>
+    <div class="nav-mobile">
+      <button type="button" class="nav-m-btn" id="nav-menu-btn" aria-expanded="false" aria-controls="nav-menu-panel"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Menu</button>
     </div>
-  </div>
-  <div class="pp-wrap pp-acct" id="acct-bar" hidden>
-    <span class="pp-acct-email">Signed in as <b id="acct-email"></b></span>
-    <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="acct-signout">Sign Out</button>
+    <nav class="nav-panel" id="nav-menu-panel" aria-label="Menu" hidden>
+      <a href="/">Recruit Rankings</a>
+      <a href="/college-camps/">College Camps</a>
+      <a href="/college-tickets/">College Tickets</a>
+      <a href="/?info=1">How We Rank</a>
+      <a class="nav-p-ad nav-p-sep" href="/?advertise=1">Advertise Here</a>
+    </nav>
   </div>
 </header>
 
-<main class="pp-wrap pp-main">
-  <p class="pp-loading" id="pp-loading" role="status">Loading…</p>
-  <div class="pp-flash" id="pp-flash" role="status" aria-live="polite" hidden></div>
-
-    <!-- App transition notice (Dec 16, 2026) -->
-    <aside class="pp-app-notice" id="app-transition-notice" aria-labelledby="app-notice-h">
-      <p class="pp-app-kicker">Coming soon</p>
-      <h2 class="pp-app-h" id="app-notice-h">Stick It app</h2>
-      <p>D1 Gym Recruits PRO story cards are moving to an iPhone app, <b>Stick It - Gym Photo Editor</b>. Once it launches, story cards will be made in the app and this web studio will be retired.</p>
-      <p><b>Check back here for the download link.</b> If you signed up here, you&rsquo;ll get a code for 1 year of PRO free in the app.</p>
-    </aside>
-
-  <!-- SIGN IN -->
-  <section class="pp-panel" id="panel-signin" hidden>
-    <div class="pp-intro">
-      <h1 class="pp-h1">Pro Story Studio <button type="button" class="pp-howto-pill pp-howto-h1" data-howto aria-label="How to use Pro Story Studio" aria-haspopup="dialog" aria-controls="howto-modal"><span class="pp-info-i" aria-hidden="true">i</span><span class="pp-howto-txt">How to use app</span></button></h1>
-      <p class="pp-lede">Photo Story cards, 61 D1 college color themes and Commit / Signing cards for your gymnast, built from her live national rankings. <b>$4.99/month or $39/year.</b> Sign in with your email to subscribe or open your studio.</p>
+<main class="si-main">
+  <section class="si-card" aria-labelledby="si-title">
+    <img class="si-icon" src="/pro/app-icon.png" width="96" height="96" alt="Stick It app icon">
+    <p class="si-kicker">COMING SOON</p>
+    <h1 class="si-title" id="si-title">Stick It - Gym Photo Editor</h1>
+    <p class="si-from">from D1 Gym Recruits</p>
+    <p class="si-lead">Custom Instagram Story cards are moving to our new iPhone app. Turn her photos into story cards made just for her.</p>
+    <ul class="si-list">
+      <li><span class="si-check" aria-hidden="true">✓</span><span>Add her star ratings and the meet scores you enter</span></li>
+      <li><span class="si-check" aria-hidden="true">✓</span><span>61 D1 college color themes</span></li>
+      <li><span class="si-check" aria-hidden="true">✓</span><span>Badges, stickers and commit cards</span></li>
+    </ul>
+    <p class="si-soon">Coming soon to the App Store</p>
+    <div class="si-note si-free">
+      <b>The free story card is still here.</b> Tap any gymnast&rsquo;s name on the rankings to share her free IG Story card with her star ratings.<br>
+      <a class="si-btn" href="/">See the rankings</a>
     </div>
-
-    <!-- Signed-out walkthrough video (Dec 15, 2026): D1 Gym Recruits PRO promo recorded from this studio with the fictional Maya Collins sample (replaces the example card row) -->
-    <section class="pp-examples" id="signin-examples" aria-labelledby="examples-h">
-      <h2 class="pp-examples-h" id="examples-h">Post straight to your IG Stories</h2>
-      <p class="pp-examples-sub">Make her story card in minutes, save it to your camera roll, and share it to your Instagram Story.</p>
-      <div class="pp-promo-video">
-        <video class="pp-video" controls playsinline preload="none" width="1080" height="1920" poster="/pro/examples/d1gr-pro-promo-poster.jpg?v=20261215video1" aria-label="Pro Story Studio walkthrough video with voiceover, using the fictional sample gymnast Maya Collins">
-          <source src="/pro/examples/d1gr-pro-promo.mp4?v=20261215video1" type="video/mp4">
-        </video>
-      </div>
-      <p class="pp-examples-note">Tap to play, sound on &middot; Sample gymnast shown</p>
-    </section>
-
-    <div class="pp-promo" id="promo-banner-signin" data-promo-banner hidden>
-      <p class="pp-promo-kicker">Launch offer · New on D1 Gym Recruits</p>
-      <p class="pp-promo-text">Use code <b class="pp-promo-code">FIRST100</b> to get PRO free for 1 year for your own gymnast, ranked or not, while free spots last. No card needed. Sign in, choose your gymnast, then enter it in the free code box above the plans (not on the Stripe payment page).</p>
-      <p class="pp-promo-left" data-promo-left></p>
-      <p class="pp-promo-text pp-promo-text2">Levels 3–7 or not ranked yet? You can still make PRO story cards. Tap <b>My gymnast isn't ranked</b> in step 1, then use the same code <b class="pp-promo-code">FIRST100</b>.</p>
-      <p class="pp-promo-left" data-promo-left2></p>
-    </div>
-    <form class="pp-card-box" id="signin-form" novalidate>
-      <h2 class="pp-h2">Sign In with Email</h2>
-      <label class="pp-field"><span>Parent / athlete email</span>
-        <input type="email" id="signin-email" autocomplete="email" inputmode="email" placeholder="you@email.com" required></label>
-      <button type="submit" class="pp-btn pp-btn-pink pp-btn-block" id="signin-send">Send 6-Digit Code</button>
-      <div id="signin-step2" hidden>
-        <p class="pp-hint" id="signin-sent"></p>
-        <label class="pp-field"><span>6-digit code</span>
-          <input type="text" id="signin-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="123456"></label>
-        <button type="button" class="pp-btn pp-btn-deep pp-btn-block" id="signin-verify">Verify &amp; Sign In</button>
-        <button type="button" class="pp-btn pp-btn-text" id="signin-resend">Send a new code</button>
-      </div>
-      <p class="pp-error" id="signin-error" role="alert" hidden></p>
-    </form>
-  </section>
-
-  <!-- SUBSCRIBE -->
-  <section class="pp-panel" id="panel-subscribe" hidden>
-    <div class="pp-intro">
-      <h1 class="pp-h1">Go Pro</h1>
-      <p class="pp-lede" id="sub-status-note">Unlock Pro Story Studio for your gymnast in three quick steps.</p>
-    </div>
-
-    <div class="pp-promo" id="promo-banner-sub" data-promo-banner hidden>
-      <p class="pp-promo-kicker">Launch offer</p>
-      <p class="pp-promo-text">Have code <b class="pp-promo-code">FIRST100</b>? Choose your gymnast in step 1, then enter it in the free code box above the plans to get PRO free for 1 year, ranked or not. No card needed.</p>
-      <p class="pp-promo-left" data-promo-left></p>
-      <p class="pp-promo-text pp-promo-text2">Levels 3–7 or not ranked yet? You can still make PRO story cards. Tap <b>My gymnast isn't ranked</b> in step 1, then use the same code <b class="pp-promo-code">FIRST100</b>.</p>
-      <p class="pp-promo-left" data-promo-left2></p>
-    </div>
-    <div class="pp-step">
-      <div class="pp-step-head"><span class="pp-step-num">1</span><h2>Choose Your 1 Gymnast</h2></div>
-      <div class="pp-picker" data-picker="subscribe"></div>
-      <div id="sub-selected" class="pp-selected" hidden></div>
-      <div class="pp-custom">
-        <button type="button" class="pp-btn pp-btn-ghost pp-btn-block pp-custom-toggle" id="custom-toggle" aria-expanded="false" aria-controls="custom-form">My gymnast isn't ranked</button>
-        <div class="pp-custom-form" id="custom-form" hidden>
-          <p class="pp-custom-lede">Make PRO story cards for your gymnast even if she isn't on our rankings. Type her details below. Custom cards show only what you type: her name, level, gym and her meet scores.</p>
-          <label class="pp-field"><span>Her name</span><input type="text" id="custom-name" maxlength="60" autocomplete="off" placeholder="Your Name Here"></label>
-          <label class="pp-field"><span>Level</span><select id="custom-level"></select></label>
-          <label class="pp-field"><span>Gym</span><input type="text" id="custom-gym" maxlength="60" autocomplete="off" placeholder="Her gym's name"></label>
-          <button type="button" class="pp-btn pp-btn-deep pp-btn-block" id="custom-use">Use This Gymnast</button>
-          <p class="pp-error" id="custom-error" role="alert" hidden></p>
-          <p class="pp-hint pp-custom-code">Free while spots last: code <b>FIRST100</b> gives PRO free for 1 year, ranked or not. Enter it in the free code box above the plans.</p>
-        </div>
-      </div>
-      <p class="pp-lock-note">Your Pro subscription locks to this one gymnast so you can make unlimited Pro Story cards for her all season.</p>
-    </div>
-    <div class="pp-free-code" id="free-code-block">
-      <div class="pp-promo-row"><button type="button" class="pp-btn pp-btn-text" id="promo-toggle" aria-expanded="true" aria-controls="promo-box">Have a free code? Enter it here</button><span class="pp-promo-left-inline" data-promo-left></span></div>
-      <div class="pp-promo-box" id="promo-box">
-        <label class="pp-field"><span>Free code (FIRST100)</span>
-          <input type="text" id="promo-code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="FIRST100" maxlength="40"></label>
-        <p class="pp-promo-lock" id="promo-lock-note">Free PRO from a code is locked to the one gymnast you choose in step 1. It covers only your own gymnast.</p>
-        <button type="button" class="pp-btn pp-btn-deep pp-btn-block" id="promo-redeem">Redeem Free PRO</button>
-        <button type="button" class="pp-btn pp-btn-text" id="promo-cancel" hidden>Go back</button>
-        <p class="pp-error" id="promo-error" role="alert" hidden></p>
-      </div>
-    </div>
-    <div class="pp-step">
-      <div class="pp-step-head"><span class="pp-step-num">2</span><h2>Choose Plan</h2></div>
-      <div class="pp-plans" role="radiogroup" aria-label="Plan">
-        <button type="button" class="pp-plan" role="radio" data-plan="monthly" aria-checked="false">
-          <span class="pp-plan-name">Monthly</span><span class="pp-plan-price">$4.99<small>/month</small></span><span class="pp-plan-sub">Cancel or pause anytime</span></button>
-        <button type="button" class="pp-plan" role="radio" data-plan="annual" aria-checked="true">
-          <span class="pp-plan-badge">Best Value · Save 35%</span>
-          <span class="pp-plan-name">Annual</span><span class="pp-plan-price">$39<small>/year</small></span><span class="pp-plan-sub">The whole season, plus summer</span></button>
-      </div>
-    </div>
-    <div class="pp-step">
-      <div class="pp-step-head"><span class="pp-step-num">3</span><h2>Checkout</h2></div>
-      <button type="button" class="pp-btn pp-btn-pink pp-btn-block" id="sub-checkout" disabled>Continue to Stripe Checkout</button>
-
-      <p class="pp-hint pp-code-where">Have a free code like FIRST100? Enter it in the free code box above the plans. It won't work on the Stripe payment page.</p>
-      <p class="pp-hint">Secure checkout by Stripe. Renews automatically until you cancel or pause. Cancel anytime; Pro stays on through the end of the period you paid for. By subscribing you agree to the <a href="/terms/">Terms, Privacy &amp; Refund Policy</a>.</p>
-      <p class="pp-error" id="sub-error" role="alert" hidden></p>
-    </div>
-    <p class="pp-free-note">Every other gymnast on the rankings still gets the free standard Story card from her rankings page.</p>
-  </section>
-
-  <!-- PRO STORY STUDIO (unlocked) · step-by-step editor: pinned preview, steps with Back / Next -->
-  <section class="pp-panel" id="panel-studio" hidden>
-    <div class="pp-intro ps-missing-intro">
-      <p class="pp-error" id="studio-missing" hidden></p>
-    </div>
-
-    <div class="pp-studio ps-app" id="ps-app">
-      <div class="ps-pv" id="ps-pv">
-        <div class="pp-preview">
-        <div class="pp-canvas-wrap" id="studio-stage"><canvas id="studio-canvas" width="1080" height="1920" aria-label="Story card preview"></canvas><div class="pp-crest-handle" id="crest-handle" role="button" tabindex="0" aria-label="Move the Commit / Signed crest. Drag, or use arrow keys." hidden><span class="pp-crest-ring" id="crest-ring"><span class="pp-crest-grip" id="crest-grip" title="Drag to resize" aria-hidden="true"></span></span></div><div class="pp-mov-sel" id="mov-sel" hidden aria-hidden="true"></div><span class="pp-drag-hint" id="drag-hint" hidden aria-hidden="true">Drag to move · Pinch to zoom</span></div>
-        <div class="pp-frame-bar" id="frame-bar" hidden>
-          <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="frame-reset">Reset Photo</button>
-          <button type="button" class="pp-btn pp-btn-deep pp-btn-sm" id="frame-crop">Crop Photo</button>
-          <span class="pp-frame-vals" id="frame-vals">Zoom 100%</span>
-        </div>
-        <p class="pp-frame-tip" id="frame-tip" hidden>Drag the photo on the card to move it · pinch or scroll to zoom</p>
-        </div>
-        <p class="pp-mov-hint" id="mov-hint">Drag stickers to move · pinch to resize.</p>
-      </div>
-      <div class="ps-panel" id="ps-panel">
-        <div class="ps-body" id="ps-body">
-
-          <!-- 1 CARD -->
-          <section class="ps-step" data-step="card">
-            <p class="pp-lockbadge" id="studio-lockbadge"></p>
-            <p class="pp-app-note" id="studio-app-note"><b>Coming soon: the Stick It app.</b> PRO story cards are moving to the iPhone app Stick It. This web studio will be retired at launch. Check d1gymrecruits.com/pro for the download link.</p>
-            <div class="pp-master" id="master-switch" hidden style="margin-top:12px;max-width:640px">
-        <p class="pp-ctl-label">Switch Gymnast <span style="font-weight:600;opacity:.75">(master preview only)</span></p>
-        <div class="pp-picker" id="master-picker"></div>
-        <p class="pp-hint" id="master-current" style="margin:0 0 6px"></p>
-        <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="master-sample-btn" hidden>Back to Sample · Maya Collins</button>
-        <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="master-custom-btn">Custom Gymnast Sample</button>
-      </div>
-            <div class="pp-ctl">
-          <p class="pp-ctl-label">Start from her photo</p>
-          <p class="pp-hint">Every card starts as just her photo with the D1 Gym Recruits logo and footer. Add what you want in Add-ons, or tap a quick start.</p>
-          <div class="pp-pills pp-pills-sm pp-presets" id="studio-presets" role="group" aria-label="Quick start">
-            <button type="button" data-preset="plain" aria-pressed="false">Just her photo</button>
-            <button type="button" data-preset="overlay" aria-pressed="false">Star Card</button>
-            <button type="button" data-preset="meet" aria-pressed="false">Meet Score</button>
-            <button type="button" data-preset="score" aria-pressed="false">Photo + Score</button>
-            <button type="button" data-preset="commit" aria-pressed="false">Committed / Signed</button>
-          </div>
-          <p class="pp-hint pp-preset-hint">Quick starts only switch add-ons on. You can change any of them after.</p>
-          <div id="orient-start">
-            <p class="pp-ctl-label" style="margin-top:14px">Direction</p>
-            <div class="pp-pills pp-pills-sm" role="group" aria-label="Direction">
-              <button type="button" data-orient="h" aria-pressed="true">Horizontal</button>
-              <button type="button" data-orient="v" aria-pressed="false">Vertical</button>
-            </div>
-            <p class="pp-hint">Horizontal is a wide panel across the photo. Vertical is a tall, narrow column on one side. You pick top, middle, bottom, left or right in the next step.</p>
-          </div>
-          <p class="pp-hint" id="orient-none" hidden style="margin-top:12px">Just her photo has no info panel, so there is no direction or placement to pick. Turn on her name, level, stars or scores in Add-ons to unlock them.</p>
-          <div class="pp-pills" id="studio-type">
-            <button type="button" data-type="photo" aria-pressed="true">Star Card <b>PRO</b></button>
-            <button type="button" data-type="full" aria-pressed="false">Full Card</button>
-            <button type="button" data-type="single" aria-pressed="false">Single Event</button>
-            <button type="button" data-type="commit" aria-pressed="false">Commit / Signing <b>PRO</b></button>
-            <button type="button" data-type="score" aria-pressed="false">Photo + Score <b>NEW</b></button>
-            <button type="button" data-type="only" aria-pressed="false">Photo Only <b>NEW</b></button>
-          </div>
-        </div>
-            <div class="pp-ctl" id="ctl-board">
-          <p class="pp-ctl-label" id="ctl-board-label">Ranking shown</p>
-          <div class="pp-pills pp-pills-sm" id="studio-board"></div>
-        </div>
-            <div class="pp-ctl" id="ctl-layout">
-          <p class="pp-ctl-label">Story Layout <b class="pp-new">NEW</b></p>
-          <div class="pp-seg pp-seg-lay" id="studio-layout" role="group" aria-label="Story layout">
-            <button type="button" data-layout="bottom" aria-selected="true"><svg class="pp-lay-ico" viewBox="0 0 24 40" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="37" rx="4" fill="#ffffff" stroke="#2e9e5b" stroke-width="2"/><rect x="5" y="25" width="14" height="10" rx="2" fill="#ff4f7b"/></svg><span>Bottom Stats</span></button>
-            <button type="button" data-layout="top" aria-selected="false"><svg class="pp-lay-ico" viewBox="0 0 24 40" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="37" rx="4" fill="#ffffff" stroke="#2e9e5b" stroke-width="2"/><rect x="5" y="9" width="14" height="10" rx="2" fill="#ff4f7b"/></svg><span>Top Stats</span></button>
-            <button type="button" data-layout="minimal" aria-selected="false"><svg class="pp-lay-ico" viewBox="0 0 24 40" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="37" rx="4" fill="#ffffff" stroke="#2e9e5b" stroke-width="2"/><rect x="5" y="29" width="14" height="6" rx="2" fill="#ff4f7b"/></svg><span>Minimal</span></button>
-          </div>
-          <p class="pp-hint" id="layout-hint">Pick where her stats sit so they never cover the action in her photo.</p>
-        </div>
-            <div class="pp-ctl" id="po-ctl" hidden>
-          <p class="pp-ctl-label">Photo Only</p>
-          <p class="pp-hint">Just her photo, the D1 Gym Recruits logo and the footer. Add more only if you want: her name here, a score and text in the next steps, and medals or stickers in the Stickers step.</p>
-          <label class="pp-check"><input type="checkbox" id="po-name"> <span>Show her name</span></label>
-        </div>
-            <div class="pp-ctl" id="ctl-commit" hidden>
-          <p class="pp-ctl-label">Commitment</p>
-          <div class="pp-seg pp-seg-2" id="commit-status">
-            <button type="button" data-status="C" aria-selected="true">Verbally Committed</button>
-            <button type="button" data-status="S" aria-selected="false">Signed</button>
-          </div>
-          <div class="pp-grid2">
-            <label class="pp-field pp-span2"><span>College name</span><input type="text" id="commit-college" maxlength="40" placeholder="Type her college"></label>
-            <label class="pp-field" hidden><span>Class of</span>
-              <select id="commit-class"><option>2027</option><option selected>2028</option><option>2029</option><option>2030</option><option>2031</option><option>2032</option><option value="">Hide year</option></select></label>
-            <label class="pp-check pp-check-inline"><input type="checkbox" id="commit-photo"><span>Photo background</span></label>
-          </div>
-        </div>
-          </section>
-
-          <!-- 2 PHOTO -->
-          <!-- PLACEMENT (after the quick start; skipped when there is no info panel) -->
-          <section class="ps-step" data-step="place" hidden>
-            <div class="pp-ctl">
-              <p class="pp-ctl-label">Direction</p>
-              <div class="pp-pills pp-pills-sm" role="group" aria-label="Direction">
-                <button type="button" data-orient="h" aria-pressed="true">Horizontal</button>
-                <button type="button" data-orient="v" aria-pressed="false">Vertical</button>
-              </div>
-              <p class="pp-ctl-label" id="place-label" style="margin-top:14px">Position</p>
-              <div class="pp-pills pp-pills-sm" id="studio-place" role="group" aria-label="Placement"></div>
-              <div id="vpos-wrap" hidden>
-                <p class="pp-ctl-label" style="margin-top:14px">Position</p>
-                <div class="pp-pills pp-pills-sm" id="studio-vpos" role="group" aria-label="Vertical position"></div>
-              </div>
-              <p class="pp-hint" id="place-hint"></p>
-            </div>
-          </section>
-
-          <section class="ps-step" data-step="addons" hidden>
-            <div class="pp-ctl">
-              <p class="pp-ctl-label">Add to her card</p>
-              <p class="pp-hint">Tap to add or remove. Everything is optional.</p>
-              <div class="pp-addons" id="addons">
-                <label class="pp-addon"><input type="checkbox" data-add="name"><span><b>Her name</b><small id="addon-name-sub"></small></span></label>
-                <label class="pp-addon" id="addon-level-row"><input type="checkbox" data-add="level"><span><b>Her level</b><small id="addon-level-sub"></small></span></label>
-                <label class="pp-addon" id="addon-gym-row" hidden><input type="checkbox" data-add="gym"><span><b>Her gym</b><small id="addon-gym-sub"></small></span></label>
-                <div class="pp-addon"><label><input type="checkbox" data-add="scores"><span><b>Meet score</b><small>All-Around adds itself up · optional medal on each score</small></span></label></div>
-                <label class="pp-addon"><input type="checkbox" data-add="top100"><span><b>Top 100 badge</b><small>Your own claim, for example from another ranking</small></span></label>
-                <div class="pp-addon"><span><b>Medals &amp; stickers</b><small>1st, 2nd, 3rd Place medals, Personal Best and more · pick them on the Stickers step (tap Next)</small></span></div>
-                <div class="pp-addon"><span><b>Your own text</b><small>Add words anywhere on the card · on the Text step (tap Next)</small></span></div>
-                <p class="pp-hint" id="addon-crest-note" hidden>Committed/Signed crest appears for ranked gymnasts listed as committed or signed.</p>
-                <div id="addons-ranked">
-                  <p class="pp-addon-group">From the D1 Gym Recruits rankings</p>
-                  <label class="pp-addon"><input type="checkbox" data-add="stars"><span><b>Her star ratings</b><small>All-Around and event stars</small></span></label>
-                  <div class="pp-addon" id="addon-crest-row"><label><input type="checkbox" data-add="crest"><span><b>Committed / Signed crest</b><small id="addon-crest-sub"></small></span></label></div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="ps-step" data-step="photo" hidden>
-            <div class="pp-ctl" id="ctl-photo">
-          <p class="pp-ctl-label">Her photo</p>
-          <div class="pp-photo-btns">
-            <label class="pp-check pp-check-inline"><input type="checkbox" id="photo-sample" checked><span>Use sample photo</span></label>
-            <label class="pp-btn pp-btn-pink pp-btn-sm pp-file-btn">Upload Your Photo<input type="file" id="photo-upload" accept="image/*"></label>
-            <button type="button" class="pp-btn pp-btn-text pp-btn-sm" id="photo-clear" hidden>Remove photo</button>
-          </div>
-          <p class="pp-hint" id="photo-hint" hidden>No photo yet — upload her action shot to see it behind her ranking.</p>
-          <label class="pp-range"><span>Photo zoom <output id="zoom-out">100%</output></span>
-            <input type="range" id="photo-zoom" min="50" max="300" step="1" value="100"></label>
-          <div class="pp-fine pp-fine-crop"><button type="button" class="pp-btn pp-btn-deep pp-btn-sm" id="photo-crop">Crop Photo</button><button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="photo-reset">Reset Photo</button></div>
-          <p class="pp-hint pp-photo-tip">Crop Photo frames her in the 9:16 Story with your layout's stats shown. Or drag and pinch right on the card.</p>
-        </div>
-          </section>
-
-          <!-- PHOTO + SCORE: score (all typed by you) -->
-          <section class="ps-step sc" data-step="score" hidden>
-            <div class="sc-subtabs subtabs" data-subgroup="score"><button type="button" data-sub="score" aria-pressed="true">Score</button><button type="button" data-sub="font" aria-pressed="false">Font</button><button type="button" data-sub="style" aria-pressed="false">Style</button><button type="button" data-sub="details" aria-pressed="false">Meet &amp; Date</button></div>
-            <div class="sub" data-subgroup="score" data-sub="score">
-              <p class="sc-who">Gymnast: <b id="sc-name">Your gymnast</b></p>
-              <p class="lbl">Event</p>
-              <div class="seg seg5" id="sc-event-pick"></div>
-              <div class="grid2">
-                <label class="field"><span>Score</span><input type="text" id="sc-score" inputmode="decimal" placeholder="9.950" autocomplete="off"></label>
-                <label class="field"><span>Level <i>optional</i></span><select id="sc-level"></select></label>
-              </div>
-              <p class="suggest" id="sc-suggest" hidden></p>
-              <p class="hint">Type her score from the meet. It appears right on her photo. Nothing is pulled from other sites.</p>
-            </div>
-            <div class="sub" data-subgroup="score" data-sub="font" hidden>
-              <p class="lbl">Score font</p>
-              <div class="hrow fonts" id="sc-score-fonts" role="group" aria-label="Score font"></div>
-              <p class="lbl">Text opacity <output id="sc-score-alpha-val">100%</output></p>
-              <div class="sel-row"><input type="range" id="sc-score-alpha" min="40" max="100" step="1" value="100" aria-label="Score text opacity"></div>
-              <p class="hint">Lower the opacity to let more of her photo show through.</p>
-            </div>
-            <div class="sub" data-subgroup="score" data-sub="style" hidden>
-              <p class="lbl">Score size <output id="sc-score-size-val">100%</output></p>
-              <div class="sel-row"><button type="button" class="ib" id="sc-score-minus" aria-label="Smaller score">A&minus;</button>
-                <input type="range" id="sc-score-size" min="50" max="150" step="1" value="100" aria-label="Score size">
-                <button type="button" class="ib" id="sc-score-plus" aria-label="Bigger score">A+</button></div>
-              <p class="lbl">Color</p>
-              <div class="hrow swatches sw-sm" id="sc-score-colors" role="group" aria-label="Score color"></div>
-              <label class="check"><input type="checkbox" id="sc-score-shadow" checked><span>Soft shadow (helps it stand out on busy photos)</span></label>
-              <p class="hint">Drag the score on the card to move it, pinch to resize. <button type="button" class="tb" id="sc-score-auto" hidden>Auto-place</button></p>
-            </div>
-            <div class="sub" data-subgroup="score" data-sub="details" hidden>
-              <label class="field"><span>Meet name <i>optional</i></span><input type="text" id="sc-meet" maxlength="40" autocomplete="off" placeholder="e.g. Holiday Classic"></label>
-              <label class="field"><span>Date <i>optional</i></span><input type="date" id="sc-date"></label>
-            </div>
-          </section>
-
-          <!-- PHOTO + SCORE: badges -->
-          <section class="ps-step sc" data-step="badges" hidden>
-            <div class="chips" id="sc-badge-toggles"></div>
-            <span class="pp-sr-only" id="sc-edit-title">Top 100</span>
-            <div class="editing" id="sc-editing" hidden><span>Editing</span><div class="hrow epills" id="sc-edit-pills"></div></div>
-            <div class="sc-subtabs subtabs" data-subgroup="badge"><button type="button" data-sub="size" aria-pressed="true">Size</button><button type="button" data-sub="design" aria-pressed="false">Design</button><button type="button" data-sub="color" aria-pressed="false">Colors</button><button type="button" data-sub="label" aria-pressed="false">Subline</button></div>
-            <div class="sub" data-subgroup="badge" data-sub="size">
-              <div class="sel-bar" id="sc-sel-bar" hidden>
-                <div class="sel-top"><b id="sc-sel-name">Badge</b><span class="sel-size"><span id="sc-sel-size-lbl">Badge size</span> <output id="sc-size-val">100%</output></span></div>
-                <div class="sel-row">
-                  <button type="button" class="ib" id="sc-size-minus" aria-label="Smaller">&minus;</button>
-                  <input type="range" id="sc-size-range" min="30" max="220" step="1" value="80" aria-label="Badge size">
-                  <button type="button" class="ib" id="sc-size-plus" aria-label="Bigger">+</button>
-                </div>
-                <div class="sel-row sel-links"><button type="button" class="tb" id="sc-size-reset">Reset badge</button><button type="button" class="tb" id="sc-size-hide">Remove badge</button></div>
-              </div>
-              <p class="hint" id="sc-badge-hint">Tap a badge above to add it. Drag it on the card, pinch to resize.</p>
-            </div>
-            <div class="sub" data-subgroup="badge" data-sub="design" hidden><div class="hrow designs" id="sc-design-pick"></div></div>
-            <div class="sub" data-subgroup="badge" data-sub="color" hidden>
-              <div class="rowline"><select class="school" id="sc-badge-school" aria-label="Match my college"></select><span class="cname"><b id="sc-badge-combo-name"></b></span></div>
-              <div class="hrow swatches" id="sc-badge-swatches" role="group" aria-label="Badge color combos"></div>
-              <div class="row"><button type="button" class="tb" id="sc-badge-all">Use on all badges</button><button type="button" class="tb" id="sc-badge-match-border">Match card colors</button></div>
-            </div>
-            <div class="sub" data-subgroup="badge" data-sub="label" hidden>
-              <label class="field"><span id="sc-sub-label">Subline</span><input type="text" id="sc-badge-sub" maxlength="40" autocomplete="off"></label>
-              <label class="check"><input type="checkbox" id="sc-badge-showsub" checked><span>Show subline</span></label>
-            </div>
-            <p class="hint">Badges are what you choose and type. Only add the ones she has earned.</p>
-          </section>
-
-          <!-- PHOTO + SCORE: free text -->
-          <section class="ps-step sc" data-step="text" hidden>
-            <div class="trow"><div class="hrow tl" id="sc-text-list"></div><button type="button" class="pp-btn pp-btn-pink pp-btn-sm" id="sc-text-add">+ Add Text</button></div>
-            <p class="hint" id="sc-text-empty">Add your own words on the photo. Drag to move, pinch or use the slider to resize.</p>
-            <div id="sc-text-editor" hidden>
-              <div class="sc-subtabs subtabs st5" data-subgroup="text"><button type="button" data-sub="text" aria-pressed="false">Text</button><button type="button" data-sub="size" aria-pressed="true">Size</button><button type="button" data-sub="font" aria-pressed="false">Font</button><button type="button" data-sub="color" aria-pressed="false">Color</button><button type="button" data-sub="effect" aria-pressed="false">Effect</button></div>
-              <div class="sub" data-subgroup="text" data-sub="text" hidden>
-                <label class="field"><span class="pp-sr-only">Text</span><textarea id="sc-text-input" rows="2" maxlength="80" placeholder="Type anything"></textarea></label>
-                <button type="button" class="tb danger" id="sc-text-delete">Delete this text</button>
-              </div>
-              <div class="sub" data-subgroup="text" data-sub="size">
-                <div class="tsize">
-                  <p class="lbl">Text size <output id="sc-text-size-val">100%</output></p>
-                  <div class="sel-row"><button type="button" class="ib" id="sc-text-minus" aria-label="Smaller text">A&minus;</button>
-                    <input type="range" id="sc-text-size" min="30" max="400" step="1" value="100" aria-label="Text size">
-                    <button type="button" class="ib" id="sc-text-plus" aria-label="Bigger text">A+</button></div>
-                </div>
-              </div>
-              <div class="sub" data-subgroup="text" data-sub="font" hidden><div class="hrow fonts" id="sc-font-pick"></div></div>
-              <div class="sub" data-subgroup="text" data-sub="color" hidden><div class="hrow swatches sw-sm" id="sc-text-colors" role="group" aria-label="Text color"></div></div>
-              <div class="sub" data-subgroup="text" data-sub="effect" hidden><div class="seg seg4b" id="sc-text-effect"></div></div>
-            </div>
-          </section>
-
-          <!-- CREST -->
-          <!-- CUSTOM GYMNAST: her typed scores (Photo Overlay) -->
-          <section class="ps-step" data-step="myscores" hidden>
-            <div class="pp-ctl">
-              <p class="pp-ctl-label">Her scores</p>
-              <p class="pp-hint">Type her scores from the meet. Only what you type shows on the card.</p>
-              <p class="pp-hint" id="my-ranked-hint" hidden>Optional for ranked gymnasts: once you type a score, her Star Card shows these meet scores instead of the ranking panel. Clear them to bring the rankings back. Medal stickers are PRO, like the other stickers.</p>
-              <label class="pp-field"><span>Meet name <i>optional</i></span><input type="text" id="my-meet" maxlength="40" autocomplete="off" placeholder="e.g. Holiday Classic"></label>
-              <p class="pp-ctl-label">Big score</p>
-              <div class="pp-pills pp-pills-sm" id="my-feat">
-                <button type="button" data-feat="aa">All-Around</button><button type="button" data-feat="vault">Vault</button><button type="button" data-feat="bars">Bars</button><button type="button" data-feat="beam">Beam</button><button type="button" data-feat="floor">Floor</button>
-              </div>
-              <div class="pp-grid2 pp-my-grid pp-my-scores"><div class="pp-field pp-span2 pp-my-cell"><label class="pp-field"><span>All-Around <i id="my-aa-auto" hidden>auto: sum of the 4 events</i></span><input type="text" id="my-aa" inputmode="decimal" autocomplete="off" placeholder="37.450"></label></div><div class="pp-field pp-my-cell"><label class="pp-field"><span>Vault</span><input type="text" id="my-vault" inputmode="decimal" autocomplete="off" placeholder="9.350"></label></div><div class="pp-field pp-my-cell"><label class="pp-field"><span>Bars</span><input type="text" id="my-bars" inputmode="decimal" autocomplete="off" placeholder="9.200"></label></div><div class="pp-field pp-my-cell"><label class="pp-field"><span>Beam</span><input type="text" id="my-beam" inputmode="decimal" autocomplete="off" placeholder="9.475"></label></div><div class="pp-field pp-my-cell"><label class="pp-field"><span>Floor</span><input type="text" id="my-floor" inputmode="decimal" autocomplete="off" placeholder="9.425"></label></div></div>
-              <details class="pp-my-medals" id="my-medal-details">
-                <summary>Add a medal to a score <small>optional</small></summary>
-                <p class="pp-hint">Pick 1st, 2nd or 3rd above a score to put a small medal on that score's tile. Tap it again to clear. To drop a medal anywhere on the card, use the 1st, 2nd or 3rd Place Medal in the Stickers step.</p>
-                <div class="pp-grid2 pp-my-grid"><div class="pp-field pp-span2 pp-my-cell"><span class="pp-my-mlabel">All-Around</span><div class="pp-medal-pick" role="group" aria-label="All-Around placement medal"><button type="button" data-medal="aa" data-place="1" aria-pressed="false"><i class="pp-md pp-md-1"></i>1st</button><button type="button" data-medal="aa" data-place="2" aria-pressed="false"><i class="pp-md pp-md-2"></i>2nd</button><button type="button" data-medal="aa" data-place="3" aria-pressed="false"><i class="pp-md pp-md-3"></i>3rd</button></div></div><div class="pp-field pp-my-cell"><span class="pp-my-mlabel">Vault</span><div class="pp-medal-pick" role="group" aria-label="Vault placement medal"><button type="button" data-medal="vault" data-place="1" aria-pressed="false"><i class="pp-md pp-md-1"></i>1st</button><button type="button" data-medal="vault" data-place="2" aria-pressed="false"><i class="pp-md pp-md-2"></i>2nd</button><button type="button" data-medal="vault" data-place="3" aria-pressed="false"><i class="pp-md pp-md-3"></i>3rd</button></div></div><div class="pp-field pp-my-cell"><span class="pp-my-mlabel">Bars</span><div class="pp-medal-pick" role="group" aria-label="Bars placement medal"><button type="button" data-medal="bars" data-place="1" aria-pressed="false"><i class="pp-md pp-md-1"></i>1st</button><button type="button" data-medal="bars" data-place="2" aria-pressed="false"><i class="pp-md pp-md-2"></i>2nd</button><button type="button" data-medal="bars" data-place="3" aria-pressed="false"><i class="pp-md pp-md-3"></i>3rd</button></div></div><div class="pp-field pp-my-cell"><span class="pp-my-mlabel">Beam</span><div class="pp-medal-pick" role="group" aria-label="Beam placement medal"><button type="button" data-medal="beam" data-place="1" aria-pressed="false"><i class="pp-md pp-md-1"></i>1st</button><button type="button" data-medal="beam" data-place="2" aria-pressed="false"><i class="pp-md pp-md-2"></i>2nd</button><button type="button" data-medal="beam" data-place="3" aria-pressed="false"><i class="pp-md pp-md-3"></i>3rd</button></div></div><div class="pp-field pp-my-cell"><span class="pp-my-mlabel">Floor</span><div class="pp-medal-pick" role="group" aria-label="Floor placement medal"><button type="button" data-medal="floor" data-place="1" aria-pressed="false"><i class="pp-md pp-md-1"></i>1st</button><button type="button" data-medal="floor" data-place="2" aria-pressed="false"><i class="pp-md pp-md-2"></i>2nd</button><button type="button" data-medal="floor" data-place="3" aria-pressed="false"><i class="pp-md pp-md-3"></i>3rd</button></div></div>
-                </div>
-              </details>
-            </div>
-          </section>
-
-          <section class="ps-step" data-step="crest" hidden>
-            <div class="pp-ctl pp-ctl-crest" id="ctl-crest">
-          <p class="pp-ctl-label">Commit / Signed Graphic <b class="pp-new">NEW</b></p>
-          <div class="pp-seg pp-seg-3" id="crest-status" role="group" aria-label="Commit or signed graphic">
-            <button type="button" data-crest="off" aria-selected="true">Off</button>
-            <button type="button" data-crest="C" aria-selected="false">Verbally Committed</button>
-            <button type="button" data-crest="S" aria-selected="false">Officially Signed</button>
-          </div>
-          <div id="crest-options" hidden>
-            <div class="pp-grid2">
-              <label class="pp-field pp-span2"><span>School name</span><input type="text" id="crest-college" maxlength="40" placeholder="Type her college"></label>
-              <label class="pp-field pp-span2" hidden><span>Class of</span>
-                <select id="crest-class"><option>2027</option><option selected>2028</option><option>2029</option><option>2030</option><option>2031</option><option>2032</option><option value="">Hide year</option></select></label>
-            </div>
-            <p class="pp-hint" id="crest-hint">The crest always sits in the top-right corner of the card, beside the D1 Gym Recruits header.</p>
-          </div>
-        </div>
-          </section>
-
-          <!-- COLORS -->
-          <!-- STICKERS -->
-          <section class="ps-step" data-step="stickers" hidden>
-            <div class="pp-ctl">
-              <p class="pp-ctl-label">Stickers <b class="pp-new">NEW</b></p>
-              <p class="pp-hint">Pick up to 3. They snap into open spots on the card. Drag any sticker to move it, pinch to resize, or tap Next spot.</p>
-              <div class="pp-stk-chosen" id="stk-chosen"></div>
-              <p class="pp-hint" id="stk-limit" hidden></p>
-              <div class="pp-stk-two">
-                <div><p class="pp-ctl-label" id="stk-style-for">Style</p><div class="pp-pills pp-pills-sm" id="stk-style"><button type="button" data-stk-style="burst">Starburst</button><button type="button" data-stk-style="ribbon">Ribbon</button></div></div>
-                <div><p class="pp-ctl-label">Colors</p><div class="pp-pills pp-pills-sm" id="stk-color"><button type="button" data-stk-color="theme">Card colors</button><button type="button" data-stk-color="pink">D1 Pink</button><button type="button" data-stk-color="green">D1 Green</button></div></div>
-              </div>
-              <label class="pp-field" id="stk-gym-wrap" hidden><span>Gym name on the ribbon</span><input type="text" id="stk-gym" maxlength="40" autocomplete="off" placeholder="Her gym's name"></label>
-              <p class="pp-hint" id="stk-note" hidden></p>
-              <div id="stk-groups"></div>
-            </div>
-          </section>
-
-          <section class="ps-step" data-step="colors" hidden>
-            <div class="pp-ctl sc" id="sc-border-ctl" hidden>
-              <p class="pp-ctl-label">Border</p>
-              <div class="seg seg4b" id="sc-border-pick"></div>
-            </div>
-            <div class="pp-ctl">
-          <p class="pp-ctl-label">Color theme</p>
-          <div class="pp-school">
-            <label class="pp-field"><span>Match a D1 School</span>
-              <input type="search" id="studio-school-search" placeholder="Type to filter 61 schools" autocomplete="off" spellcheck="false"></label>
-            <label class="pp-field"><span class="pp-sr-only">Pick a D1 school</span>
-              <select id="studio-school"><option value="">Choose a school (A–Z)</option></select></label>
-            <p class="pp-school-meta"><span id="school-count">61 D1 schools</span><b id="school-note">D1 Signature</b></p>
-          </div>
-          <p class="pp-swatch-group" id="swatch-group-school">D1 school colors</p>
-          <div class="pp-swatches" id="studio-themes" role="group" aria-label="D1 school colors"></div>
-          <p class="pp-swatch-group" id="swatch-group-solid">Solid colors</p>
-          <div class="pp-swatches pp-swatches-solid" id="studio-solids" role="group" aria-label="Solid colors"></div>
-        </div>
-          </section>
-
-          <!-- SAVE -->
-          <section class="ps-step" data-step="save" hidden>
-            <div class="pp-actions">
-              <button type="button" class="pp-btn pp-btn-pink" id="studio-share">Share to IG Story</button>
-              <button type="button" class="pp-btn pp-btn-ghost" id="studio-save">Save Image</button>
-            </div>
-            <p class="pp-note" id="studio-note" role="status" aria-live="polite"></p>
-            <div class="ps-account" id="ps-account"></div>
-          </section>
-        </div>
-        <nav class="ps-nav" id="ps-nav" aria-label="Studio steps">
-          <button type="button" class="pp-btn pp-btn-ghost ps-nb" id="ps-back">&lsaquo; Back</button>
-          <div class="ps-mid"><b class="ps-title" id="ps-title">1 &middot; Card</b><div class="ps-dots" id="ps-dots"></div></div>
-          <button type="button" class="pp-btn pp-btn-pink ps-nb" id="ps-next">Next &rsaquo;</button>
-        </nav>
-      </div>
-    </div>
-
-    <div class="ps-home" id="ps-billing-home">
-    <div class="pp-billing" id="billing">
-      <div id="billing-master" hidden>
-        <h2 class="pp-h2">Master Preview · Free</h2>
-        <p class="pp-hint">This is your free master preview account. There's no subscription or billing attached, so nothing is ever charged.</p>
-      </div>
-      <div id="billing-free" hidden>
-        <h2 class="pp-h2">Free PRO · <span id="free-code-name">FIRST100</span></h2>
-        <p class="pp-hint">Free for 1 year. There's no card on file and nothing is ever charged. Your free PRO is locked to <b id="free-athlete">your gymnast</b> and covers only your own gymnast.</p>
-        <p class="pp-hint">Want PRO cards for another gymnast too? Upgrade with a paid PRO subscription for her ($4.99/month or $39/year): sign out, sign in with a different email, choose her and continue to checkout.</p>
-      </div>
-      <div id="billing-normal">
-      <h2 class="pp-h2">Manage Billing</h2>
-      <dl class="pp-bill-grid">
-        <div><dt>Plan</dt><dd id="bill-plan">—</dd></div>
-        <div><dt>Status</dt><dd id="bill-status">—</dd></div>
-        <div><dt id="bill-date-label">Renews</dt><dd id="bill-date">—</dd></div>
-      </dl>
-      <div id="bill-pause-box">
-        <p class="pp-ctl-label">Pause Subscription</p>
-        <div class="pp-pills pp-pills-sm" id="bill-pause">
-          <button type="button" data-months="1">1 month</button>
-          <button type="button" data-months="2">2 months</button>
-          <button type="button" data-months="3">3 months</button>
-        </div>
-        <div class="pp-confirm" id="bill-confirm" hidden>
-          <p id="bill-confirm-text"></p>
-          <div class="pp-confirm-actions">
-            <button type="button" class="pp-btn pp-btn-deep pp-btn-sm" id="bill-confirm-yes">Confirm Pause</button>
-            <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="bill-confirm-no">Cancel</button>
-          </div>
-        </div>
-        <p class="pp-hint">The pause starts at the end of your current billing cycle, so you keep Pro for the time you already paid for. Nothing is charged while paused.</p>
-      </div>
-      <div id="bill-keep-box" hidden>
-        <p class="pp-hint" id="bill-keep-text"></p>
-        <button type="button" class="pp-btn pp-btn-deep" id="bill-keep">Keep My Subscription</button>
-      </div>
-      <div id="bill-resume-box" hidden>
-        <button type="button" class="pp-btn pp-btn-deep" id="bill-resume">Resume Subscription</button>
-        <p class="pp-hint">Resuming cancels the scheduled pause; billing continues on your normal renewal date.</p>
-      </div>
-      <button type="button" class="pp-btn pp-btn-ghost pp-btn-block" id="bill-portal">Manage / Cancel in Stripe</button>
-      <p class="pp-error" id="bill-error" role="alert" hidden></p>
-      </div>
-    </div>
-    <p class="pp-free-note" id="studio-free-note">Pro is locked to one gymnast. Any other gymnast on the rankings still gets the free standard Story card from her rankings page.</p>
+    <div class="si-note si-pro">
+      <b>Signed up for PRO?</b> Reach out to us at <a href="mailto:support@d1gymrecruits.com">support@d1gymrecruits.com</a> or DM <a href="https://www.instagram.com/d1gymrecruits/" target="_blank" rel="noopener">@d1gymrecruits</a>. Once we confirm your account, we&rsquo;ll send you a code for your first year of Stick It free when the app is ready on the App Store.
     </div>
   </section>
 </main>
 
-<footer class="pp-footer">
-  <div class="pp-wrap">D1 Gym Recruits · <a href="https://d1gymrecruits.com/">Recruit Rankings</a> · <a href="/terms/">Terms, Privacy &amp; Refund Policy</a></div>
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="footer-brand">D1 Gym Recruits</p>
+    <p><a href="/">Recruit Rankings</a> · <a href="/college-camps/">College Camps</a> · <a href="/college-tickets/">College Tickets</a> · <a href="/support/">Stick It Support</a> · <a href="/terms/">Terms &amp; Privacy</a></p>
+  </div>
 </footer>
-
-<div class="pp-toast" id="pp-toast" role="status" aria-live="polite" hidden></div>
-<div class="pp-modal" id="howto-modal" hidden>
-  <div class="pp-modal-backdrop" id="howto-backdrop"></div>
-  <div class="pp-modal-card" role="dialog" aria-modal="true" aria-labelledby="howto-title">
-    <div class="pp-modal-head">
-      <h2 id="howto-title">How to Use Pro Story Studio</h2>
-      <button type="button" class="pp-modal-x" id="howto-close" aria-label="Close how to use video">&times;</button>
-    </div>
-    <div class="pp-modal-body">
-      <div class="pp-video-frame"><video id="howto-video" src="/pro/how-to-use.mp4?v=20261214howto3" controls playsinline preload="metadata" poster="/pro/how-to-use-poster.jpg?v=20261214howto3" aria-label="Pro Story Studio walkthrough video with voiceover"></video></div>
-      <p class="pp-video-note">Tap play and turn your sound up for the voiceover.</p>
-      <ol class="pp-tips">
-        <li><b>Add her photo.</b> Upload her photo, then drag to move it and pinch to zoom.</li>
-        <li><b>Pick a layout.</b> Choose Bottom, Top or Minimal Stats to fit her photo.</li>
-        <li><b>Add a crest.</b> Turn on Verbally Committed or Officially Signed. It sits in the top-right of the card.</li>
-        <li><b>Share it.</b> Choose from 61 D1 college colors, then tap Share to IG Story or Save Image.</li>
-      </ol>
-    </div>
-  </div>
-</div>
-
-<div class="pp-modal pp-crop-modal" id="crop-modal" hidden>
-  <div class="pp-modal-backdrop" id="crop-backdrop"></div>
-  <div class="pp-modal-card pp-crop-card" role="dialog" aria-modal="true" aria-labelledby="crop-title">
-    <div class="pp-modal-head">
-      <h2 id="crop-title">Crop Photo</h2>
-      <button type="button" class="pp-modal-x" id="crop-close" aria-label="Close crop photo">&times;</button>
-    </div>
-    <div class="pp-modal-body pp-crop-body">
-      <div class="pp-crop-stage" id="crop-stage"><canvas id="crop-canvas" width="540" height="960" aria-label="Crop preview in the 9:16 Story frame"></canvas><span class="pp-crop-tag" id="crop-tag">Bottom Stats guides</span></div>
-      <label class="pp-range pp-crop-range"><span>Zoom <output id="crop-zoom-out">100%</output></span>
-        <input type="range" id="crop-zoom" min="50" max="400" step="1" value="100"></label>
-      <div class="pp-crop-tools">
-        <div class="pp-seg pp-crop-mode" id="crop-mode" role="group" aria-label="Fill or fit the photo">
-          <button type="button" data-mode="fill" aria-selected="true">Fill</button>
-          <button type="button" data-mode="fit" aria-selected="false">Fit</button>
-        </div>
-        <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="crop-rotate">Rotate 90&deg;</button>
-        <button type="button" class="pp-btn pp-btn-ghost pp-btn-sm" id="crop-reset">Reset</button>
-      </div>
-      <p class="pp-crop-hint">Drag to move &middot; pinch or scroll to zoom. Shaded areas show where her stats sit.</p>
-      <div class="pp-crop-actions">
-        <button type="button" class="pp-btn pp-btn-ghost" id="crop-cancel">Cancel</button>
-        <button type="button" class="pp-btn pp-btn-pink" id="crop-apply">Apply Crop</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script src="/pro/score-card.js?v=20261215live1" defer></script>
-<script src="/pro/pro.js?v=20261216app1" defer></script>
+<script src="/nav.js?v=20261214nav1" defer><\/script>
 </body>
 </html>

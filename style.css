@@ -914,3 +914,13 @@ html.sc-modal-open { overflow: hidden; }
 /* Level 8 has no committed/signed marks: hide the C/S legend while the Level 8 tab is open (Dec 14, 2026). */
 body.rk-level8 .rk-cs-key,
 body.rk-level8 .rk-cs { display: none; }
+
+/* No PRO on the site (Dec 16, 2026): mobile menu button sits on its own; Stick It note where the PRO box was */
+.nav-mobile { justify-content: flex-end; }
+.sc-app { margin: 12px 0 2px; padding: 14px 16px; border-radius: 18px; background: #fff0f4; border: 1.5px solid #f6c4d1; color: #1f5c3a; font-size: .88rem; line-height: 1.45; }
+.sc-app p { margin: 0; }
+.sc-app p + p { margin-top: 10px; padding-top: 10px; border-top: 1px solid #f6c4d1; }
+.sc-app b { color: #1f5c3a; font-weight: 800; }
+.sc-app-name { color: #ff4f7b; font-weight: 800; }
+.sc-app a { color: #ff4f7b; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.sc-app a:hover { color: #e63966; }

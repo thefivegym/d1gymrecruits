@@ -221,32 +221,20 @@
     rrect(ctx, L + 14, y0 + 14, CW - 28, h - 28, 36); ctx.lineWidth = 2; ctx.strokeStyle = PINK_LINE; ctx.stroke();
     var cxm = L + CW / 2;
     ctx.fillStyle = DEEP2; ctx.font = "800 33px " + BODY;
-    spaced(ctx, String(one.label).toUpperCase() + " \u00b7 NATIONAL RANKING", cxm, y0 + 96, 4.2, "center");
+    spaced(ctx, String(one.label).toUpperCase() + " \u00b7 STAR RATING", cxm, y0 + 96, 4.2, "center");
     ctx.beginPath(); ctx.moveTo(L + 70, y0 + 132); ctx.lineTo(R - 70, y0 + 132);
     ctx.lineWidth = 2; ctx.strokeStyle = PINK_LINE; ctx.stroke();
 
-    var tp = topPercent(one.rank, one.total);
-    var rankLabel = rankingLabel(profile), evLabel = String(one.label);
-    var starSize = 112, starGap = 18, pillH = 66;
-    var labS = 50, evS = 76;
-    var gap1 = 50, gap2 = 34, gap3 = 60, gap4 = 40;
-    var total = starSize + gap1 + labS * 0.74 + gap2 + evS * 0.74 + (tp ? gap3 + pillH : 0);
+    var starSize = 150, starGap = 24;
+    var evLabel = String(one.label), evS = 92;
+    var gap1 = 80;
+    var total = starSize + gap1 + evS * 0.74;
     var top = y0 + 132 + (h - 132 - total) / 2;
     stars(ctx, cxm - (5 * starSize + 4 * starGap) / 2, top, starSize, starGap, one.stars);
-    var ly = top + starSize + gap1 + labS * 0.74;
-    ctx.fillStyle = DEEP2; ctx.textAlign = "center";
-    ctx.font = "800 " + fitFont(ctx, rankLabel, 800, BODY, labS, 32, CW - 120) + "px " + BODY;
-    ctx.fillText(rankLabel, cxm, ly);
-    var ey = ly + gap2 + evS * 0.74;
-    ctx.fillStyle = PINK;
+    var ey = top + starSize + gap1 + evS * 0.74;
+    ctx.fillStyle = PINK; ctx.textAlign = "center";
     ctx.font = "800 " + fitFont(ctx, evLabel, 800, DISPLAY, evS, 44, CW - 120) + "px " + DISPLAY;
     ctx.fillText(evLabel, cxm, ey);
-    var ny = ey + gap3;
-    if (tp) {
-      ctx.font = "800 30px " + BODY;
-      var tw = spacedWidth(ctx, tp.toUpperCase(), 3) + 80;
-      pill(ctx, tp.toUpperCase(), cxm - tw / 2, ny, pillH, { size: 30, sp: 3, padX: 40, fill: GREEN, color: "#ffffff" });
-    }
   }
 
   function drawCard(profile, logo, mode) {
@@ -275,7 +263,7 @@
     rrect(ctx, L, ky, CW, kh, kh / 2);
     ctx.fillStyle = DEEP2; ctx.fill();
     ctx.fillStyle = "#ffffff"; ctx.font = "800 33px " + BODY;
-    spaced(ctx, seasonLabel(profile.updated) + "  NATIONAL RANKINGS", L + CW / 2, ky + kh / 2 + 12, 5.5, "center");
+    spaced(ctx, seasonLabel(profile.updated) + "  STAR RATINGS", L + CW / 2, ky + kh / 2 + 12, 5.5, "center");
 
     // Level + status pills
     var py = 450, ph = 54, px = L;
@@ -327,7 +315,7 @@
     ctx.restore();
     rrect(ctx, L, hy, CW, hh, 40); ctx.lineWidth = 4; ctx.strokeStyle = PINK; ctx.stroke();
     ctx.fillStyle = DEEP2; ctx.font = "800 27px " + BODY;
-    spaced(ctx, "ALL-AROUND \u00b7 NATIONAL RANKING", L + 44, hy + 66, 3.4, "left");
+    spaced(ctx, "ALL-AROUND \u00b7 STAR RATING", L + 44, hy + 66, 3.4, "left");
     ctx.beginPath(); ctx.moveTo(L + 44, hy + 92); ctx.lineTo(R - 44, hy + 92);
     ctx.lineWidth = 2; ctx.strokeStyle = PINK_LINE; ctx.stroke();
 
@@ -335,28 +323,12 @@
     var aaRanked = aa.rank != null;
     var rx = L + 486;
     if (aaRanked) {
-      // Stars, ranking label, event (no # rank number, no "of N ranked"). With a Top % pill the stack stays left
-      // and the pill sits on the right, centered vertically; without one the stack is centered in the panel.
-      var aaLabel = rankingLabel(profile);
-      var aaTp = topPercent(aa.rank, aa.total);
-      var starW = 5 * 54 + 4 * 9;
-      ctx.font = "800 " + fitFont(ctx, aaLabel, 800, BODY, 30, 22, 420) + "px " + BODY;
-      var labW = ctx.measureText(aaLabel).width;
-      ctx.font = "800 " + fitFont(ctx, "All-Around", 800, DISPLAY, 46, 32, 420) + "px " + DISPLAY;
-      var evW = ctx.measureText("All-Around").width;
-      var stackW = Math.max(starW, labW, evW);
-      var sx = aaTp ? L + 44 : Math.round(L + (CW - stackW) / 2);
-      stars(ctx, aaTp ? sx : Math.round(sx + (stackW - starW) / 2), hy + 112, 54, 9, aa.stars);
-      ctx.fillStyle = DEEP2; ctx.textAlign = "left";
-      ctx.font = "800 " + fitFont(ctx, aaLabel, 800, BODY, 30, 22, 420) + "px " + BODY;
-      ctx.fillText(aaLabel, aaTp ? sx : Math.round(sx + (stackW - labW) / 2), hy + 214);
-      ctx.fillStyle = PINK;
-      ctx.font = "800 " + fitFont(ctx, "All-Around", 800, DISPLAY, 46, 32, 420) + "px " + DISPLAY;
-      ctx.fillText("All-Around", aaTp ? sx : Math.round(sx + (stackW - evW) / 2), hy + 270);
-      if (aaTp) {
-        // vertically centered against the stack (stars top hy+112 to event baseline hy+270)
-        pill(ctx, aaTp.toUpperCase(), rx, Math.round(hy + 191 - 28), 56, { size: 25, sp: 2.4, padX: 24, fill: GREEN, color: "#ffffff" });
-      }
+      // Stars only, then the event (preview: no ranking label, no Top %).
+      var starW = 5 * 68 + 4 * 11;
+      stars(ctx, Math.round(L + (CW - starW) / 2), hy + 118, 68, 11, aa.stars);
+      ctx.fillStyle = PINK; ctx.textAlign = "center";
+      ctx.font = "800 52px " + DISPLAY;
+      ctx.fillText("All-Around", L + CW / 2, hy + 262);
     } else {
       var rankText = "Not Ranked";
       ctx.fillStyle = PINK;
@@ -371,7 +343,7 @@
     // Event national rankings
     var sy = hy + hh + 52;
     ctx.fillStyle = GREEN; ctx.font = "800 26px " + BODY;
-    var label = "EVENT NATIONAL RANKINGS";
+    var label = "EVENT STAR RATINGS";
     var lwid = spacedWidth(ctx, label, 4);
     spaced(ctx, label, L + CW / 2, sy, 4, "center");
     ctx.lineWidth = 2; ctx.strokeStyle = MINT_LINE;
@@ -393,24 +365,14 @@
       // label pill (left) and Top % pill (right, only inside the Top 10%)
       pill(ctx, String(ev.label || "").toUpperCase(), x0 + 26, y0 + 24, 42, { size: 21, sp: 3, padX: 20, fill: MINT, stroke: MINT_LINE, lw: 2, color: DEEP });
       var has = ev.rank != null;
-      var tp2 = has ? topPercent(ev.rank, ev.total) : null;
-      if (tp2) {
-        ctx.font = "800 21px " + BODY;
-        var pw = spacedWidth(ctx, tp2.toUpperCase(), 1.8) + 36;
-        pill(ctx, tp2.toUpperCase(), x0 + cw - 26 - pw, y0 + 24, 42, { size: 21, sp: 1.8, padX: 18, fill: GREEN, color: "#ffffff" });
-      }
       ctx.textAlign = "left";
       if (has) {
-        // Stars, ranking label, event (no # rank number, no "of N ranked"). Pills stay.
-        stars(ctx, x0 + 26, y0 + 88, 34, 6, ev.stars);
-        var evRankLabel = rankingLabel(profile);
-        ctx.fillStyle = DEEP2; ctx.textAlign = "left";
-        ctx.font = "800 " + fitFont(ctx, evRankLabel, 800, BODY, 23, 17, cw - 52) + "px " + BODY;
-        ctx.fillText(evRankLabel, x0 + 26, y0 + 158);
+        // Stars only, then the event (preview: no ranking label, no Top %).
+        stars(ctx, x0 + 26, y0 + 92, 40, 7, ev.stars);
         var evName = String(ev.label || "");
-        ctx.fillStyle = DEEP;
-        ctx.font = "800 " + fitFont(ctx, evName, 800, DISPLAY, 34, 24, cw - 52) + "px " + DISPLAY;
-        ctx.fillText(evName, x0 + 26, y0 + 198);
+        ctx.fillStyle = DEEP; ctx.textAlign = "left";
+        ctx.font = "800 " + fitFont(ctx, evName, 800, DISPLAY, 38, 24, cw - 52) + "px " + DISPLAY;
+        ctx.fillText(evName, x0 + 26, y0 + 196);
       } else {
         var text = ev.unknown ? "\u2014" : "NR";
         ctx.fillStyle = PINK;
@@ -616,18 +578,20 @@
   }
 
   function altText(p, mode) {
+    var lvl = (LEVEL_WORDS[p.level] || "").toLowerCase();
     var one = mode && mode !== "full" ? spotlightData(p, mode) : null;
     if (one) {
-      return p.name + ", " + (LEVEL_WORDS[p.level] || "").toLowerCase() + " national rankings card. " + one.label + " national rank " + one.rank + " of " + fmtInt(one.total) + " ranked, " + starWord(one.stars) + ".";
+      return p.name + ", " + lvl + " star rating card. " + one.label + " " + starWord(one.stars) + ".";
     }
-    var bits = [p.name + ", " + (LEVEL_WORDS[p.level] || "").toLowerCase() + " national rankings card."];
-    if (p.aa && p.aa.rank != null) bits.push("All-Around national rank " + p.aa.rank + ", " + starWord(p.aa.stars) + ".");
+    var bits = [p.name + ", " + lvl + " star ratings card."];
+    if (p.aa && p.aa.rank != null) bits.push("All-Around " + starWord(p.aa.stars) + ".");
     else bits.push("All-Around not ranked.");
     (p.events || []).forEach(function (ev) {
-      bits.push(ev.label + (ev.rank != null ? " rank " + ev.rank + " of " + fmtInt(ev.total) + ", " + starWord(ev.stars) : " no score") + ".");
+      bits.push(ev.label + (ev.rank != null ? " " + starWord(ev.stars) : " no score") + ".");
     });
     return bits.join(" ");
   }
+
 
   // ---- Modal ----
   var MODES = [
@@ -645,7 +609,6 @@
     dialog.innerHTML =
       '<div class="sc-card">' +
         '<div class="sc-head"><h2 class="sc-title" id="sc-title">Instagram Story card</h2>' +
-        '<a class="sc-pro-jump" href="/pro/"><span aria-hidden="true">✨</span> Photo + Colors <b>PRO</b></a>' +
         '<button type="button" class="sc-close" aria-label="Close"><span aria-hidden="true">&times;</span></button></div>' +
         '<div class="sc-switch" role="group" aria-label="Choose a story card"></div>' +
         '<div class="sc-stage"><div class="sc-loading" role="status">Building her card…</div>' +
@@ -655,34 +618,10 @@
           '<button type="button" class="sc-btn sc-btn-save">Save Image</button>' +
         '</div>' +
         '<p class="sc-note" role="status" aria-live="polite"></p>' +
-        '<section class="sc-pro" aria-labelledby="sc-pro-title">' +
-          '<div class="sc-pro-row">' +
-            '<button type="button" class="sc-pro-thumb" aria-label="See an example PRO card for this gymnast, larger">' +
-              '<canvas class="sc-pro-thumb-cv" width="270" height="480" aria-hidden="true"></canvas>' +
-              '<span class="sc-pro-thumb-tag" aria-hidden="true">PRO</span>' +
-              '<span class="sc-pro-thumb-zoom" aria-hidden="true">Tap to enlarge</span>' +
-            '</button>' +
-            '<div class="sc-pro-copy">' +
-              '<span class="sc-pro-top"><span class="sc-pro-badge">MAKE IT PRO</span><span class="sc-pro-first">Limited free spots: code <b>FIRST100</b></span></span>' +
-              '<span class="sc-pro-title" id="sc-pro-title">Put her own photo &amp; college colors on this card</span>' +
-              '<ul class="sc-pro-list">' +
-                '<li>Add her own action photo</li>' +
-                '<li>61 college color themes</li>' +
-                '<li>Committed &amp; Signed badges</li>' +
-              '</ul>' +
-            '</div>' +
-          '</div>' +
-          '<a class="sc-pro-cta" href="/pro/">Try PRO →</a>' +
+        '<section class="sc-app" aria-label="Stick It app coming soon">' +
+          '<p class="sc-app-line"><b>Want more customization?</b> <span class="sc-app-name">Stick It - Gym Photo Editor</span>, coming soon to the App Store.</p>' +
+          '<p class="sc-app-pro"><b>Signed up for PRO?</b> Reach out to us at <a href="mailto:support@d1gymrecruits.com">support@d1gymrecruits.com</a> or DM <a href="https://www.instagram.com/d1gymrecruits/" target="_blank" rel="noopener">@d1gymrecruits</a>. Once we confirm your account, we\u2019ll send you a code for your first year of Stick It free when the app is ready on the App Store.</p>' +
         '</section>' +
-        '<div class="sc-pro-zoom-layer" hidden>' +
-          '<div class="sc-pro-zoom-box" role="dialog" aria-modal="true" aria-labelledby="sc-pro-zoom-title">' +
-            '<div class="sc-pro-zoom-head"><span class="sc-pro-zoom-title" id="sc-pro-zoom-title">Example PRO card</span>' +
-            '<button type="button" class="sc-close sc-pro-zoom-close" aria-label="Close example"><span aria-hidden="true">&times;</span></button></div>' +
-            '<canvas class="sc-pro-zoom-cv" width="1080" height="1920" role="img" aria-label=""></canvas>' +
-            '<p class="sc-pro-zoom-note">Example with the sample photo and a college color theme. With PRO, she adds her own photo.</p>' +
-            '<a class="sc-pro-cta sc-pro-zoom-cta" href="/pro/">Try PRO →</a>' +
-          '</div>' +
-        '</div>' +
       '</div>';
     document.body.appendChild(dialog);
     els.title = dialog.querySelector(".sc-title");
@@ -698,19 +637,9 @@
       els.sw.appendChild(b);
     });
     els.note = dialog.querySelector(".sc-note");
-    els.pro = dialog.querySelector(".sc-pro");
-    els.proThumb = dialog.querySelector(".sc-pro-thumb");
-    els.proThumbCv = dialog.querySelector(".sc-pro-thumb-cv");
-    els.zoom = dialog.querySelector(".sc-pro-zoom-layer");
-    els.zoomCv = dialog.querySelector(".sc-pro-zoom-cv");
-    els.zoomClose = dialog.querySelector(".sc-pro-zoom-close");
-    els.zoomCta = dialog.querySelector(".sc-pro-zoom-cta");
-    els.proJump = dialog.querySelector(".sc-pro-jump");
-    els.proCta = dialog.querySelector(".sc-pro > .sc-pro-cta");
+    // No-PRO preview: no PRO box, example card or links.
+    els.pro = els.proThumb = els.proThumbCv = els.zoom = els.zoomCv = els.zoomClose = els.zoomCta = els.proJump = els.proCta = null;
     dialog.querySelector(".sc-head .sc-close").addEventListener("click", close);
-    els.proThumb.addEventListener("click", openZoom);
-    els.zoomClose.addEventListener("click", closeZoom);
-    els.zoom.addEventListener("click", function (e) { if (e.target === els.zoom) closeZoom(); });
     dialog.addEventListener("cancel", function (e) { e.preventDefault(); if (zoomOpen()) closeZoom(); else close(); });
     dialog.addEventListener("click", function (e) {
       if (e.target !== dialog) return;
@@ -749,8 +678,8 @@
     var file;
     try { file = new File([current.blob], current.filename, { type: "image/png" }); } catch (e) { file = null; }
     var one = current.mode !== "full" ? spotlightData(p, current.mode) : null;
-    var text = p.name + (one ? " " + one.label + " national ranking" : " national rankings") + " on D1 Gym Recruits. d1gymrecruits.com";
-    var data = file ? { files: [file], title: p.name + " | D1 Gym Recruits National Rankings", text: text } : null;
+    var text = p.name + (one ? " " + one.label + " star rating" : " star ratings") + " on D1 Gym Recruits. d1gymrecruits.com";
+    var data = file ? { files: [file], title: p.name + " | D1 Gym Recruits Star Ratings", text: text } : null;
     if (data && navigator.share && navigator.canShare && navigator.canShare({ files: data.files })) {
       navigator.share(data).then(function () {
         note("Shared! Tag @d1gymrecruits on your story.");
@@ -779,7 +708,6 @@
     var mine = ++token;
     session.mode = key;
     var profile = session.profile;
-    renderProExampleFor(profile, key);
     els.sw.querySelectorAll(".sc-pill").forEach(function (b) {
       b.setAttribute("aria-pressed", b.getAttribute("data-mode") === key ? "true" : "false");
     });
@@ -863,7 +791,6 @@
     if (els.proThumbCv) els.proThumbCv.getContext("2d").clearRect(0, 0, 270, 480);
     if (els.zoom) els.zoom.hidden = true;
     els.title.textContent = profile.name;
-    setProLinks(profile);
     els.sw.querySelectorAll(".sc-pill").forEach(function (b) {
       var ok = modeAvailable(profile, b.getAttribute("data-mode"));
       b.disabled = !ok;
