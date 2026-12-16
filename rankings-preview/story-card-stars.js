@@ -609,7 +609,6 @@
     dialog.innerHTML =
       '<div class="sc-card">' +
         '<div class="sc-head"><h2 class="sc-title" id="sc-title">Instagram Story card</h2>' +
-        '<a class="sc-pro-jump" href="/pro/"><span aria-hidden="true">✨</span> Photo + Colors <b>PRO</b></a>' +
         '<button type="button" class="sc-close" aria-label="Close"><span aria-hidden="true">&times;</span></button></div>' +
         '<div class="sc-switch" role="group" aria-label="Choose a story card"></div>' +
         '<div class="sc-stage"><div class="sc-loading" role="status">Building her card…</div>' +
@@ -619,34 +618,10 @@
           '<button type="button" class="sc-btn sc-btn-save">Save Image</button>' +
         '</div>' +
         '<p class="sc-note" role="status" aria-live="polite"></p>' +
-        '<section class="sc-pro" aria-labelledby="sc-pro-title">' +
-          '<div class="sc-pro-row">' +
-            '<button type="button" class="sc-pro-thumb" aria-label="See an example PRO card for this gymnast, larger">' +
-              '<canvas class="sc-pro-thumb-cv" width="270" height="480" aria-hidden="true"></canvas>' +
-              '<span class="sc-pro-thumb-tag" aria-hidden="true">PRO</span>' +
-              '<span class="sc-pro-thumb-zoom" aria-hidden="true">Tap to enlarge</span>' +
-            '</button>' +
-            '<div class="sc-pro-copy">' +
-              '<span class="sc-pro-top"><span class="sc-pro-badge">MAKE IT PRO</span><span class="sc-pro-first">Limited free spots: code <b>FIRST100</b></span></span>' +
-              '<span class="sc-pro-title" id="sc-pro-title">Put her own photo &amp; college colors on this card</span>' +
-              '<ul class="sc-pro-list">' +
-                '<li>Add her own action photo</li>' +
-                '<li>61 college color themes</li>' +
-                '<li>Committed &amp; Signed badges</li>' +
-              '</ul>' +
-            '</div>' +
-          '</div>' +
-          '<a class="sc-pro-cta" href="/pro/">Try PRO →</a>' +
+        '<section class="sc-app" aria-label="Stick It app coming soon">' +
+          '<p class="sc-app-line"><b>Want more customization?</b> <span class="sc-app-name">Stick It - Gym Photo Editor</span>, coming soon to the App Store.</p>' +
+          '<p class="sc-app-pro"><b>Signed up for PRO?</b> Reach out to us at <a href="mailto:support@d1gymrecruits.com">support@d1gymrecruits.com</a> or DM <a href="https://www.instagram.com/d1gymrecruits/" target="_blank" rel="noopener">@d1gymrecruits</a>. Once we confirm your account, we\u2019ll send you a code for your first year of Stick It free when the app is ready on the App Store.</p>' +
         '</section>' +
-        '<div class="sc-pro-zoom-layer" hidden>' +
-          '<div class="sc-pro-zoom-box" role="dialog" aria-modal="true" aria-labelledby="sc-pro-zoom-title">' +
-            '<div class="sc-pro-zoom-head"><span class="sc-pro-zoom-title" id="sc-pro-zoom-title">Example PRO card</span>' +
-            '<button type="button" class="sc-close sc-pro-zoom-close" aria-label="Close example"><span aria-hidden="true">&times;</span></button></div>' +
-            '<canvas class="sc-pro-zoom-cv" width="1080" height="1920" role="img" aria-label=""></canvas>' +
-            '<p class="sc-pro-zoom-note">Example with the sample photo and a college color theme. With PRO, she adds her own photo.</p>' +
-            '<a class="sc-pro-cta sc-pro-zoom-cta" href="/pro/">Try PRO →</a>' +
-          '</div>' +
-        '</div>' +
       '</div>';
     document.body.appendChild(dialog);
     els.title = dialog.querySelector(".sc-title");
@@ -662,19 +637,9 @@
       els.sw.appendChild(b);
     });
     els.note = dialog.querySelector(".sc-note");
-    els.pro = dialog.querySelector(".sc-pro");
-    els.proThumb = dialog.querySelector(".sc-pro-thumb");
-    els.proThumbCv = dialog.querySelector(".sc-pro-thumb-cv");
-    els.zoom = dialog.querySelector(".sc-pro-zoom-layer");
-    els.zoomCv = dialog.querySelector(".sc-pro-zoom-cv");
-    els.zoomClose = dialog.querySelector(".sc-pro-zoom-close");
-    els.zoomCta = dialog.querySelector(".sc-pro-zoom-cta");
-    els.proJump = dialog.querySelector(".sc-pro-jump");
-    els.proCta = dialog.querySelector(".sc-pro > .sc-pro-cta");
+    // No-PRO preview: no PRO box, example card or links.
+    els.pro = els.proThumb = els.proThumbCv = els.zoom = els.zoomCv = els.zoomClose = els.zoomCta = els.proJump = els.proCta = null;
     dialog.querySelector(".sc-head .sc-close").addEventListener("click", close);
-    els.proThumb.addEventListener("click", openZoom);
-    els.zoomClose.addEventListener("click", closeZoom);
-    els.zoom.addEventListener("click", function (e) { if (e.target === els.zoom) closeZoom(); });
     dialog.addEventListener("cancel", function (e) { e.preventDefault(); if (zoomOpen()) closeZoom(); else close(); });
     dialog.addEventListener("click", function (e) {
       if (e.target !== dialog) return;
@@ -743,7 +708,6 @@
     var mine = ++token;
     session.mode = key;
     var profile = session.profile;
-    renderProExampleFor(profile, key);
     els.sw.querySelectorAll(".sc-pill").forEach(function (b) {
       b.setAttribute("aria-pressed", b.getAttribute("data-mode") === key ? "true" : "false");
     });
@@ -827,7 +791,6 @@
     if (els.proThumbCv) els.proThumbCv.getContext("2d").clearRect(0, 0, 270, 480);
     if (els.zoom) els.zoom.hidden = true;
     els.title.textContent = profile.name;
-    setProLinks(profile);
     els.sw.querySelectorAll(".sc-pill").forEach(function (b) {
       var ok = modeAvailable(profile, b.getAttribute("data-mode"));
       b.disabled = !ok;

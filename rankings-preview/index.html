@@ -25,6 +25,17 @@
 <link rel="stylesheet" href="/style.css?v=20261214l8cs">
 <link rel="stylesheet" href="/ads.css?v=20261213ads19">
 <link rel="stylesheet" href="/rankings-preview/pb.css?v=20261216club1">
+<style>
+/* No-PRO preview (Dec 16, 2026): Stick It note in place of the PRO box; mobile menu button on its own */
+.nav-mobile { justify-content: flex-end; }
+.sc-app { margin: 12px 0 2px; padding: 14px 16px; border-radius: 18px; background: #fff0f4; border: 1.5px solid #f6c4d1; color: #1f5c3a; font-size: .88rem; line-height: 1.45; }
+.sc-app p { margin: 0; }
+.sc-app p + p { margin-top: 10px; padding-top: 10px; border-top: 1px solid #f6c4d1; }
+.sc-app b { color: #1f5c3a; font-weight: 800; }
+.sc-app-name { color: #ff4f7b; font-weight: 800; }
+.sc-app a { color: #ff4f7b; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.sc-app a:hover { color: #e63966; }
+</style>
 </head>
 <body class="recruits-page">
 <header class="site-header">
@@ -37,11 +48,9 @@
       <a href="/" aria-current="page">Recruit Rankings</a>
       <a href="/college-camps/">College Camps</a>
       <a href="/college-tickets/">College Tickets</a>
-      <a class="nav-pro" href="/pro/">Pro Story Studio</a>
       <a class="nav-ad" href="/?advertise=1" data-ad-advertise>Advertise Here</a>
     </nav>
     <div class="nav-mobile">
-      <a class="nav-m-pro" href="/pro/">Pro Story Studio</a>
       <button type="button" class="nav-m-btn" id="nav-menu-btn" aria-expanded="false" aria-controls="nav-menu-panel"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Menu</button>
     </div>
     <nav class="nav-panel" id="nav-menu-panel" aria-label="Menu" hidden>
@@ -49,8 +58,7 @@
       <a href="/college-camps/">College Camps</a>
       <a href="/college-tickets/">College Tickets</a>
       <a href="/?info=1" data-hwr-link>How We Rank</a>
-      <a class="nav-p-pro nav-p-sep" href="/pro/">Pro Story Studio</a>
-      <a class="nav-p-ad" href="/?advertise=1" data-ad-advertise>Advertise Here</a>
+      <a class="nav-p-ad nav-p-sep" href="/?advertise=1" data-ad-advertise>Advertise Here</a>
     </nav>
     <span class="view-circle" id="view-circle" role="status" hidden></span>
   </div>
@@ -110,7 +118,7 @@
 
   <aside class="rk-story-tip" aria-label="Share your Instagram Story card">
     <span class="rk-story-tip-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" focusable="false"><rect x="7" y="2.5" width="10" height="19" rx="2.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 6.2l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" fill="currentColor"/></svg></span>
-    <p class="rk-story-tip-text"><strong>Tap or click any gymnast&rsquo;s name</strong> for a free pre-designed IG&nbsp;Story card, or <a class="rk-story-tip-pro" href="/pro/">Go&nbsp;Pro&nbsp;&rarr;</a> to customize it with your photo &amp; college colors.</p>
+    <p class="rk-story-tip-text"><strong>Tap or click any gymnast&rsquo;s name</strong> for a free IG&nbsp;Story card with her star ratings.</p>
   </aside>
 
   <div class="rk-table-wrap" id="rk-board" role="tabpanel" aria-labelledby="rk-tab-aa">
@@ -206,10 +214,10 @@
   <div class="wrap">
     <p class="footer-brand">D1 Gym Recruits</p>
     <p>Recruit rankings built on D1 Gym Recruits' own criteria, using national championship results from 2023–2026 and full-season results (invitationals, state and regional meets) from 2025 through the current season. Five tabs: Senior Elite, Junior Elite, Level 10, Level 9 and Level 8, each with All-Around and event boards. Stars run from 1 to 5 in half-star steps. Senior Elite, Junior Elite and Level 10 share one star scale, where about the top 5% earn 5 stars (Senior Elites at least 4 stars, Junior Elites at least 3), while Level 9 and Level 8 stars are each rated within their own level only, where about the top 3% earn 5 stars. Ranks are within each tab. Updated daily. Gymnast or parent/guardian who'd like a name removed? <a href="/remove/">Contact us</a>.</p>
-    <p><a href="#how-we-rank" data-hwr-link>How we rank</a> · <a href="/college-camps/">College Camps</a> · <a href="/college-tickets/">College Tickets</a> · <a href="/pro/">Pro Story Studio</a> · <a href="/?advertise=1" data-ad-advertise>Advertise Here</a> · <a href="/terms/">Terms &amp; Privacy</a></p>
+    <p><a href="#how-we-rank" data-hwr-link>How we rank</a> · <a href="/college-camps/">College Camps</a> · <a href="/college-tickets/">College Tickets</a> · <a href="/?advertise=1" data-ad-advertise>Advertise Here</a> · <a href="/terms/">Terms &amp; Privacy</a></p>
   </div>
 </footer>
-<script src="/rankings-preview/story-card-stars.js?v=20261216stars1" defer></script>
+<script src="/rankings-preview/story-card-stars.js?v=20261216nopro1" defer></script>
 <script src="/rankings-preview/app.js?v=20261216club1" defer></script>
 <script src="/nav.js?v=20261214nav1" defer></script>
 </body>
