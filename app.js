@@ -421,6 +421,9 @@
       nameBtn.setAttribute("aria-haspopup", "dialog");
       nameBtn.addEventListener("click", openStoryCard.bind(null, athlete, nameBtn));
       name.appendChild(nameBtn);
+      // Dec 16, 2026: the C/S badge goes right after her name, before the club line, so it stays inline beside the name.
+      var badge = statusBadge(athlete.cs);
+      if (badge) name.appendChild(badge);
       var club = clubOf(athlete);
       athlete._club = club;
       if (club) {
@@ -430,8 +433,6 @@
         clubEl.title = club;
         name.appendChild(clubEl);
       }
-      var badge = statusBadge(athlete.cs);
-      if (badge) name.appendChild(badge);
       var pb = pbLine(athlete);
       if (pb) { name.appendChild(pb); name.classList.add("rk-has-pb"); }
       var stars = document.createElement("td");
