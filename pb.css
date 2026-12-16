@@ -1,0 +1,29 @@
+/* PREVIEW (Dec 15, 2026): personal bests line under each gymnast's name on /rankings-preview/. */
+.rk-pb { display: flex; align-items: baseline; margin-top: 4px; font-family: "DM Sans", system-ui, sans-serif; font-size: .74rem; font-weight: 600; line-height: 1.4; color: var(--deep); white-space: normal; letter-spacing: 0; }
+.rk-pb-lbl { flex: none; margin-right: 6px; font-size: .62rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--green); }
+.rk-pb-short { display: none; }
+.rk-pb-vals { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+/* Each value carries its own leading dot; the list is pulled left by one dot so the dot that starts any line is clipped. */
+.rk-pb-list { display: flex; flex-wrap: wrap; margin-left: -13px; }
+.rk-pb-item { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rk-pb-item::before { content: "\00b7"; display: inline-block; width: 13px; text-align: center; color: var(--pink); font-weight: 800; }
+.rk-pb-ev { font-size: .64rem; font-weight: 800; letter-spacing: .06em; color: var(--green); }
+.rk-pb-on, .rk-pb-on .rk-pb-ev { color: var(--pink); }
+.rk-pb-tag { margin-left: 3px; padding: 0 4px; border-radius: 999px; border: 1px solid var(--line); font-size: .58rem; font-weight: 700; color: var(--green); vertical-align: 1px; }
+.rk-table td.rk-has-pb { padding-top: 9px; padding-bottom: 9px; }
+.rk-pb-note { max-width: 760px; margin: 14px auto 0; padding: 0 16px; font-size: .74rem; line-height: 1.45; color: var(--muted); text-align: center; }
+@media (max-width: 560px) {
+  .rk-pb { font-size: .7rem; margin-top: 3px; }
+  .rk-pb-long { display: none; }
+  .rk-pb-short { display: inline; }
+  .rk-pb-lbl { margin-right: 4px; }
+  .rk-pb-list { margin-left: -11px; }
+  .rk-pb-item::before { width: 11px; }
+  td.rk-name.rk-has-pb { white-space: normal; }
+  td.rk-name.rk-has-pb .rk-name-btn { max-width: 100%; }
+  td.rk-name.rk-has-pb:has(.rk-cs) .rk-name-btn { max-width: calc(100% - 1.45rem); }
+}
+/* Dec 15, 2026: small Corrections link after the personal bests note, pointing to /terms/#pb-corrections. */
+.rk-pb-corr { margin-left: 6px; font-weight: 700; color: var(--pink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; white-space: nowrap; }
+.rk-pb-corr:hover, .rk-pb-corr:focus-visible { color: var(--deep); text-decoration-color: var(--pink); }
+#pb-corrections { scroll-margin-top: 16px; }

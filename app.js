@@ -19,6 +19,71 @@
   // Level 8 (Dec 14, 2026): its own file, rankings-l8.json, loaded only when the Level 8 tab is opened.
   var level8 = null;
   var level8Loading = null;
+  // Dec 15, 2026: career personal bests under each name, one small file per level tab.
+  var pbData = {};
+  var pbLoading = {};
+  var PB_EVENTS = [["vt", "VT", "vt"], ["ub", "UB", "ub"], ["bb", "BB", "bb"], ["fx", "FX", "fx"], ["aa", "AA", "aa"]];
+  function loadPb(lv) {
+    if (pbData[lv] || pbLoading[lv]) return;
+    pbLoading[lv] = fetch("/pb/pb-" + lv + ".json?v=" + encodeURIComponent((data && data.updated) || "20261215pb2"), { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then(function (json) { pbData[lv] = (json && json.pb) || {}; if (lv === level) renderTable(); })
+      .catch(function () { pbLoading[lv] = null; });
+  }
+  function pbScore(v) {
+    var n = Number(v);
+    if (!isFinite(n) || n <= 0) return null;
+    var t = String(Math.round(n * 1000) / 1000);
+    return t.indexOf(".") === -1 ? t + ".0" : t;
+  }
+  function pbLine(athlete) {
+    var map = pbData[level];
+    var rec = map && map[athlete.name];
+    if (!rec) return null;
+    var items = [];
+    PB_EVENTS.forEach(function (ev) {
+      var raw = rec[ev[0]];
+      if (raw == null) return;
+      var val = Array.isArray(raw) ? raw[0] : raw;
+      var tag = Array.isArray(raw) ? raw[1] : null;
+      var text = pbScore(val);
+      if (!text) return;
+      items.push({ key: ev[0], label: ev[1], text: text, tag: tag });
+    });
+    if (!items.length) return null;
+    var line = document.createElement("span");
+    line.className = "rk-pb";
+    var lbl = document.createElement("span");
+    lbl.className = "rk-pb-lbl";
+    lbl.innerHTML = '<span class="rk-pb-long">Personal bests</span><span class="rk-pb-short" aria-hidden="true">PB</span>';
+    line.appendChild(lbl);
+    var vals = document.createElement("span");
+    vals.className = "rk-pb-vals";
+    var list = document.createElement("span");
+    list.className = "rk-pb-list";
+    vals.appendChild(list);
+    line.appendChild(vals);
+    var spoken = [];
+    items.forEach(function (it) {
+      var item = document.createElement("span");
+      item.className = "rk-pb-item" + (it.key === board ? " rk-pb-on" : "");
+      var ev = document.createElement("span");
+      ev.className = "rk-pb-ev";
+      ev.textContent = it.label;
+      item.appendChild(ev);
+      item.appendChild(document.createTextNode(" " + it.text));
+      if (it.tag) {
+        var t = document.createElement("span");
+        t.className = "rk-pb-tag";
+        t.textContent = it.tag;
+        item.appendChild(t);
+      }
+      list.appendChild(item);
+      spoken.push(it.label + " " + it.text + (it.tag ? " at " + it.tag : ""));
+    });
+    line.setAttribute("aria-label", "Personal bests: " + spoken.join(", "));
+    return line;
+  }
   function loadLevel8() {
     if (level8) return Promise.resolve(level8);
     if (level8Loading) return level8Loading;
@@ -282,6 +347,7 @@
 
   function renderTable() {
     if (!data) return;
+    loadPb(level);
     var query = document.getElementById("rk-search").value.trim().toLowerCase();
     var star = document.getElementById("rk-stars").value;
     var rows = boardRows().filter(function (a) { return matches(a, query, star); });
@@ -305,6 +371,8 @@
       name.appendChild(nameBtn);
       var badge = statusBadge(athlete.cs);
       if (badge) name.appendChild(badge);
+      var pb = pbLine(athlete);
+      if (pb) { name.appendChild(pb); name.classList.add("rk-has-pb"); }
       var stars = document.createElement("td");
       stars.innerHTML = starHtml(athlete.stars);
       // Dec 13, 2026: small i circle next to "Not Ranked" explains it (replaces the old box above the table).

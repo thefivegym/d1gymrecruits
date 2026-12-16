@@ -23,3 +23,7 @@
   td.rk-name.rk-has-pb .rk-name-btn { max-width: 100%; }
   td.rk-name.rk-has-pb:has(.rk-cs) .rk-name-btn { max-width: calc(100% - 1.45rem); }
 }
+/* Dec 15, 2026: small Corrections link after the personal bests note, pointing to /terms/#pb-corrections. */
+.rk-pb-corr { margin-left: 6px; font-weight: 700; color: var(--pink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; white-space: nowrap; }
+.rk-pb-corr:hover, .rk-pb-corr:focus-visible { color: var(--deep); text-decoration-color: var(--pink); }
+#pb-corrections { scroll-margin-top: 16px; }
