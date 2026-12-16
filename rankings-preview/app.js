@@ -600,7 +600,8 @@
   paintTabs();
   syncStarFilter();
 
-  fetch("/rankings.json", { cache: "no-cache" })
+  // PREVIEW (Dec 16, 2026): preview-only ranking rules, awaiting approval. The live /rankings.json is unchanged.
+  fetch("/rankings-preview/rankings.json", { cache: "no-cache" })
     .then(function (r) {
       if (!r.ok) throw new Error(String(r.status));
       return r.json();
