@@ -915,8 +915,9 @@ html.sc-modal-open { overflow: hidden; }
 body.rk-level8 .rk-cs-key,
 body.rk-level8 .rk-cs { display: none; }
 
-/* No PRO on the site (Dec 16, 2026): mobile menu button sits on its own; Stick It note where the PRO box was */
-.nav-mobile { justify-content: flex-end; }
+/* No PRO on the site (Dec 16, 2026): Stick It note where the PRO box was */
+/* Pages without the Stick It App pill under the logo (e.g. /rankings-preview/) keep the lone Menu button on the right */
+.nav-mobile:not(:has(.nav-m-pro)) { justify-content: flex-end; }
 .sc-app { margin: 12px 0 2px; padding: 14px 16px; border-radius: 18px; background: #fff0f4; border: 1.5px solid #f6c4d1; color: #1f5c3a; font-size: .88rem; line-height: 1.45; }
 .sc-app p { margin: 0; }
 .sc-app p + p { margin-top: 10px; padding-top: 10px; border-top: 1px solid #f6c4d1; }
