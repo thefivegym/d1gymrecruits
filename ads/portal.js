@@ -28,10 +28,12 @@
   function stripParams(keys) {
     try { var u = new URL(location.href); keys.forEach(function (k) { u.searchParams.delete(k); }); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (e) {}
   }
+  function trialEndTs(a) { var t = a.trial_ends_at ? Math.floor(Date.parse(a.trial_ends_at) / 1000) : 0; return t || a.current_period_end; }
+  function inTrial(a) { return !!a.trial && a.status === "active" && (a.sub_status === "trialing" || trialEndTs(a) > Date.now() / 1000); }
   function statusBadge(a) {
-    if (a.status === "active" && a.cancel_at_period_end) return '<span class="ap-badge b-canceling">Canceling at period end</span>' + (a.comped ? '<span class="ap-badge" style="background:#ff4f7b;color:#fff;margin-left:6px">Free</span>' : "");
+    if (a.status === "active" && a.cancel_at_period_end) return '<span class="ap-badge b-canceling">Canceling at period end</span>' + (inTrial(a) ? '<span class="ap-badge" style="background:#2e9e5b;color:#fff;margin-left:6px">3-Month Free Trial</span>' : "") + (a.comped ? '<span class="ap-badge" style="background:#ff4f7b;color:#fff;margin-left:6px">Free</span>' : "");
     var m = { active: ["b-active", "Live"], pending_approval: ["b-pending", "Pending approval"], declined: ["", "Declined"], ended: ["", "Ended"], withdrawn: ["", "Withdrawn"], conflict: ["", "Spot taken"] }[a.status] || ["", a.status];
-    return '<span class="ap-badge ' + m[0] + '">' + esc(m[1]) + (a.status === "active" && a.sub_status === "past_due" ? " · payment issue" : "") + "</span>" + (a.comped && a.status === "active" ? '<span class="ap-badge" style="background:#ff4f7b;color:#fff;margin-left:6px">Free</span>' : "");
+    return '<span class="ap-badge ' + m[0] + '">' + esc(m[1]) + (a.status === "active" && a.sub_status === "past_due" ? " · payment issue" : "") + "</span>" + (inTrial(a) && a.status === "active" ? '<span class="ap-badge" style="background:#2e9e5b;color:#fff;margin-left:6px">3-Month Free Trial</span>' : "") + (a.comped && a.status === "active" ? '<span class="ap-badge" style="background:#ff4f7b;color:#fff;margin-left:6px">Free</span>' : "");
   }
   function setupLogin(scope, after) {
     $("ap-login").hidden = false; $("ap-dash").hidden = true;
@@ -65,7 +67,7 @@
     if (setup === "success" && sub && sid) {
       notice("Saving your card and sending your ad for review…");
       return call("POST", "/ads/setup/confirm", { submission: sub, session_id: sid }).then(function (d) {
-        if (d.ok) notice("<strong>Your ad was received! 🎉</strong> <strong>$0 has been charged.</strong> Your card is saved on file and is only charged once D1 Gym Recruits approves your ad. We'll email you as soon as it's reviewed. Cancel anytime — your subscription ends at the end of your current billing cycle (no pausing).");
+        if (d.ok) notice("<strong>Your ad was received! 🎉</strong> <strong>$0 has been charged.</strong> Your card is saved on file through Stripe. If your ad is approved for the free 3-month (90-day) trial, billing starts only after the 90 days, unless you cancel anytime before then in the Advertiser Portal. We'll email you as soon as it's reviewed. Cancel anytime — your subscription ends at the end of your current billing cycle (no pausing).");
         else if (d.error === "slot_taken") notice("Sorry — that spot was taken while your checkout was open. <strong>$0 was charged.</strong> <a href=\"/?advertise=1\">Pick another open spot →</a>", true);
         else notice("We couldn't confirm your card setup yet. If you finished Stripe checkout, it will process automatically in a moment — check your email for confirmation.", true);
       });
@@ -80,13 +82,15 @@
 
   function adCard(a) {
     var live = a.status === "active";
-    var end = a.cancel_at_period_end ? "Ends " + fmtDate(a.current_period_end) : (live ? "Renews " + fmtDate(a.current_period_end) : "—");
+    var trialLive = live && inTrial(a);
+    var end = trialLive ? (a.cancel_at_period_end ? "Trial ends " + fmtDate(trialEndTs(a)) + " — canceled, you won't be charged" : "Trial ends " + fmtDate(trialEndTs(a)) + " (cancel anytime before then)") : a.cancel_at_period_end ? "Ends " + fmtDate(a.current_period_end) : (live ? "Renews " + fmtDate(a.current_period_end) : "—");
     var h = '<article class="ap-card" data-id="' + esc(a.id) + '"><div class="ap-ad-head"><div><h3>' + esc(a.slot_name.split(" · ")[0]) + "</h3>"
       + '<p class="ap-small">' + esc(a.placement) + "</p></div>" + statusBadge(a) + "</div>"
       + '<div class="ap-preview"><img src="' + esc(a.image) + '" alt="Your banner"><span class="ad-pill">Advertisement</span></div>'
       + '<div class="ap-meta"><div><b>Advertiser</b>' + esc(a.sponsor_name) + '</div><div><b>Link</b><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.url) + "</a></div>"
       + "<div><b>Plan</b>" + (a.comped ? "Complimentary — $0, never charged" : a.plan === "yearly" ? "Yearly " + dollars(a.price_cents) + "/yr" : "Monthly " + dollars(a.price_cents) + "/mo") + "</div>"
       + "<div><b>Billing</b>" + esc(end) + "</div><div><b>Clicks</b>" + (a.clicks || 0) + "</div><div><b>Impressions</b>" + (a.impressions || 0) + "</div></div>";
+    if (trialLive && !a.cancel_at_period_end) h += '<p class="ap-small"><strong>You’re on the 3-month free trial.</strong> $0 is charged during the trial. Billing at ' + (a.plan === "yearly" ? dollars(a.price_cents) + "/yr" : dollars(a.price_cents) + "/mo") + ' starts when the trial ends on ' + esc(fmtDate(trialEndTs(a))) + ', unless you cancel anytime before then.</p>';
     if (a.comped && live && !a.cancel_at_period_end) h += '<p class="ap-small"><strong>This advertising spot is complimentary — you will not be charged.</strong> You can still update the graphic or link, or cancel anytime.</p>';
     if (a.status === "pending_approval") h += '<p class="ap-small"><strong>$0 charged so far.</strong> Your card is only charged once we approve your ad.</p>';
     if (a.status === "declined" && a.note) h += '<p class="ap-small"><strong>Note:</strong> ' + esc(a.note) + "</p>";

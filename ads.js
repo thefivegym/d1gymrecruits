@@ -21,6 +21,7 @@
   var TIERS = [["star_5", 5], ["star_4_5", 4.5], ["star_4", 4], ["star_3_5", 3.5], ["star_3", 3], ["star_2_5", 2.5], ["star_2", 2], ["star_1_5", 1.5], ["star_1", 1]];
   var POLICY_CANCEL = "Cancel anytime \u2014 your subscription ends at the end of your current billing cycle. No pausing; once your cycle ends, the spot reopens for sale.";
   var POLICY_CHARGE = "$0 charged today. Your card is saved on file and only charged once D1 Gym Recruits approves your ad.";
+  var POLICY_CHARGE_TRIAL = "$0 charged today. Your card is saved on file through Stripe. With the free 3-month (90-day) trial, billing starts only after the 90 days, unless you cancel anytime before then in the Advertiser Portal.";
 
   var body = document.body;
   var page = body.classList.contains("recruits-page") ? "rankings" : (body.classList.contains("tc-page") ? (body.getAttribute("data-tc-mode") === "tickets" ? "tickets" : "camps") : "other");
@@ -531,14 +532,17 @@
       + '<fieldset class="ad-plan"><legend>Billing</legend>'
       + '<label><input type="radio" name="plan" value="monthly" checked><span><b>Monthly</b> ' + dollars(slot.monthly_cents) + "/mo</span></label>"
       + '<label><input type="radio" name="plan" value="yearly"><span><b>Yearly</b> ' + dollars(slot.yearly_cents) + '/yr <em class="ad-save">2 months free</em></span></label></fieldset>'
-      + '<div class="ad-policy"><p>\u2705 ' + esc(POLICY_CHARGE) + "</p><p>\u21BA " + esc(POLICY_CANCEL) + "</p></div>"
+      + '<div class="ad-trial" style="border:2px solid #2e9e5b;border-radius:12px;padding:10px 14px;margin:12px 0;background:#fff">'
+      + '<p style="margin:0 0 4px;font-weight:800;color:#1f5c3a">\ud83c\udf81 Free 3-month (90-day) trial</p>'
+      + '<p style="margin:0;font-size:14px;color:#1f5c3a">$0 today. Your card is saved through Stripe\u2019s secure page. If your ad is approved for the trial, it runs free for 90 days from approval, then automatically renews at this spot\u2019s rate unless you cancel anytime before then in the Advertiser Portal.</p></div>'
+      + '<div class="ad-policy"><p>\u2705 ' + esc(POLICY_CHARGE_TRIAL) + "</p><p>\u21BA " + esc(POLICY_CANCEL) + "</p></div>"
       + '<label class="ad-field">Business / Advertiser name<input name="sponsor" maxlength="80" required autocomplete="organization"></label>'
       + '<label class="ad-field">Contact email<input name="email" type="email" maxlength="254" required autocomplete="email"></label>'
       + '<label class="ad-field">Click-through link<input name="url" type="text" maxlength="500" required placeholder="https://yourwebsite.com" inputmode="url"></label>'
       + '<div class="ad-field">Banner graphic<div class="ad-crop-host"></div></div>'
       + '<p class="ad-err" role="alert" hidden></p>'
-      + '<button type="submit" class="ad-submit">Continue to save card \u2014 $0 today</button>'
-      + '<p class="ad-fine">You\u2019ll add your card on Stripe\u2019s secure page. Nothing is charged until your ad is approved. By continuing you agree to the <a href="/terms/" target="_blank" rel="noopener">Terms</a> · <a href="/terms/#advertising" target="_blank" rel="noopener">Advertising spots &amp; terms</a>.</p></form>';
+      + '<button type="submit" class="ad-submit">Start my free 3-month trial \u2014 $0 today</button>'
+      + '<p class="ad-fine">You\u2019ll add your card on Stripe\u2019s secure page. $0 is charged today; with the free 3-month trial, billing starts only after the 90 days unless you cancel before then. By continuing you agree to the <a href="/terms/" target="_blank" rel="noopener">Terms</a> · <a href="/terms/#advertising" target="_blank" rel="noopener">Advertising spots &amp; terms</a>.</p></form>';
     var tool = CropTool(dlg.querySelector(".ad-crop-host"));
     var form = dlg.querySelector("form"), errEl = dlg.querySelector(".ad-err"), submit = dlg.querySelector(".ad-submit");
     dlg.querySelector(".ad-x").addEventListener("click", function () { dlg.close(); });
@@ -607,7 +611,7 @@
       if (!image) return fail("That image could not be compressed under 350 KB. Try a simpler graphic.");
       submit.disabled = true; submit.textContent = "Saving your spot\u2026";
       fetch(API + "/ads/claim", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit",
-        body: JSON.stringify({ slot_id: current.id, plan: form.plan.value, sponsor_name: sponsor, email: email, url: url, image: image }) })
+        body: JSON.stringify({ slot_id: current.id, plan: form.plan.value, sponsor_name: sponsor, email: email, url: url, image: image, trial_requested: true }) })
         .then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
         .then(function (x) {
           if (x.d && x.d.ok && x.d.url) { try { sessionStorage.setItem("d1gr_ad_sub", x.d.submission); } catch (e) {} location.href = x.d.url; return; }
