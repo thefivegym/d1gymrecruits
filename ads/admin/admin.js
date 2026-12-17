@@ -52,6 +52,7 @@
   var GROUPS = [["aa", "All-Around"], ["vt", "Vault"], ["ub", "Bars"], ["bb", "Beam"], ["fx", "Floor"], ["page", "Page Top Banners"]];
   var data = null;
   function trialEndTs(a) { var t = a.trial_ends_at ? Math.floor(Date.parse(a.trial_ends_at) / 1000) : 0; return t || a.current_period_end; }
+  function trialEligible(a) { if (!a) return false; if (typeof a.trial_eligible === "boolean") return a.trial_eligible; return /^(aa|vt|ub|bb|fx)_star_(5|4_5|4|3_5|3|2_5|2|1_5|1)$/.test(String(a.slot_id || "")); }
   function inTrial(a) { return !!a && !!a.trial && a.status === "active" && (a.sub_status === "trialing" || trialEndTs(a) > Date.now() / 1000); }
   function slotStatus(s) {
     var m = { available: ["b-available", "Available"], held: ["b-held", "Held (checkout open)"], pending: ["b-pending", "Pending Approval"], active: ["b-active", "Active"], canceling: ["b-canceling", "Canceling at Period End"] }[s.status];
@@ -72,7 +73,7 @@
       + (a.note ? '<p class="ap-small"><strong>Note:</strong> ' + esc(a.note) + "</p>" : "")
       + '<input class="ap-note" data-note maxlength="500" placeholder="Optional note to the advertiser (sent if you decline)">'
       + '<div class="ap-actions"><button type="button" class="ap-btn ap-btn-green" data-act="approve">' + (upd ? "Approve update" : "Approve &amp; charge card") + "</button>"
-      + (upd ? "" : '<button type="button" class="ap-btn ap-btn-sm" style="background:#2e9e5b;color:#fff;border-color:#2e9e5b" data-act="approve-trial" title="Free 3-month (90-day) trial: $0 now, billing starts after 90 days unless they cancel">Approve 3-Month Trial</button>')
+      + (upd || !trialEligible(a) ? "" : '<button type="button" class="ap-btn ap-btn-sm" style="background:#2e9e5b;color:#fff;border-color:#2e9e5b" data-act="approve-trial" title="Free 3-month (90-day) trial: $0 now, billing starts after 90 days unless they cancel">Approve 3-Month Trial</button>')
       + (upd ? "" : '<button type="button" class="ap-btn ap-btn-sm" style="background:#ff4f7b;color:#fff;border-color:#ff4f7b" data-act="approve-free" title="Complimentary: $0 forever, card never charged">Approve Free</button>')
       + '<button type="button" class="ap-btn ap-btn-danger" data-act="decline">Decline' + (upd ? " update" : " ($0 charged)") + "</button></div>"
       + '<p class="ap-msg" data-msg role="status"></p></article>';
