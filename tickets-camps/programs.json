@@ -2,12 +2,12 @@
  {
   "school": "Alabama",
   "conference": "SEC",
-  "ticketUrl": "https://rolltide.evenue.net/events/GYM-SR",
-  "ticketKind": "Season Tickets",
+  "ticketUrl": "https://rolltide.evenue.net/events/GSG",
+  "ticketKind": "Single-Meet Tickets",
   "price": "",
   "campUrl": "https://www.alabamagymnasticscamp.com/",
   "campKind": "Camp registration",
-  "campDates": "June 20–22, June 24–26 and July 15–17, 2027 ($709 each incl. fees)",
+  "campDates": "Jan 2, 2027 (winter clinic), June 20–22 and June 24–26, 2027 ($709 each incl. fees)",
   "ticketsConfirmed": true,
   "campsConfirmed": true
  },
@@ -50,12 +50,12 @@
  {
   "school": "Georgia",
   "conference": "SEC",
-  "ticketUrl": "https://thegeorgiabulldogclub.com/ticketed-sports/gymnastics/",
-  "ticketKind": "Season Tickets",
+  "ticketUrl": "https://georgiadogs.evenue.net/events/GYMSIN",
+  "ticketKind": "Tickets",
   "price": "",
   "campUrl": "https://www.georgiagymnasticscamp.com/",
   "campKind": "Camp registration",
-  "campDates": "Dec 12–13, 2026 (holiday camp)",
+  "campDates": "June 17–18, June 19–20, July 9–11 and July 30–Aug 1, 2027",
   "ticketsConfirmed": true,
   "campsConfirmed": true
  },
@@ -183,7 +183,7 @@
   "school": "Nebraska",
   "conference": "Big Ten",
   "ticketUrl": "https://huskers.evenue.net/events/GYM",
-  "ticketKind": "Season Tickets",
+  "ticketKind": "Tickets",
   "price": "",
   "campUrl": "https://www.nebraskagymnasticscamps.com/",
   "campKind": "Camp registration",
@@ -230,8 +230,8 @@
  {
   "school": "UCLA",
   "conference": "Big Ten",
-  "ticketUrl": "https://uclabruins.com/ucla-gymnastics-tickets",
-  "ticketKind": "Season Tickets",
+  "ticketUrl": "https://ucla.evenue.net/events/GYMHOME",
+  "ticketKind": "Single-Meet Tickets",
   "price": "",
   "campUrl": "https://uclabruins.com/ucla-gymnastics-camp",
   "campKind": "Camp registration",
@@ -278,8 +278,8 @@
  {
   "school": "BYU",
   "conference": "Big 12",
-  "ticketUrl": "https://byutickets.evenue.net/events/GYMS",
-  "ticketKind": "Season Tickets",
+  "ticketUrl": "https://byutickets.evenue.net/events/GYMSIN",
+  "ticketKind": "Tickets",
   "price": "",
   "campUrl": "https://www.byusportscamps.com/gymnastics",
   "campKind": "Camp registration",
@@ -307,9 +307,9 @@
   "price": "",
   "campUrl": "https://www.utahgymnasticscamps.com/",
   "campKind": "Camp registration",
-  "campDates": "",
+  "campDates": "Jul 20–22, Jul 29–31 and Aug 6–7, 2027",
   "ticketsConfirmed": true,
-  "campsConfirmed": false
+  "campsConfirmed": true
  },
  {
   "school": "West Virginia",
@@ -350,8 +350,8 @@
  {
   "school": "North Carolina",
   "conference": "ACC",
-  "ticketUrl": "https://goheels.evenue.net/events/WGS",
-  "ticketKind": "Season Tickets",
+  "ticketUrl": "https://goheels.evenue.net/events/WGI",
+  "ticketKind": "Tickets",
   "price": "",
   "campUrl": "https://www.tarheelgymnasticscamps.com/",
   "campKind": "Camp registration",
@@ -374,8 +374,8 @@
  {
   "school": "Pitt",
   "conference": "ACC",
-  "ticketUrl": "https://pittsburghpanthers.evenue.net/events/GYMS",
-  "ticketKind": "Season Tickets",
+  "ticketUrl": "https://pittsburghpanthers.evenue.net/events/GYMSM",
+  "ticketKind": "Tickets",
   "price": "",
   "campUrl": "https://www.pittgymnasticscamp.com/",
   "campKind": "Camp registration",
@@ -422,8 +422,8 @@
  {
   "school": "Southern Utah",
   "conference": "Pac-12",
-  "ticketUrl": "https://www.tbirdtickets.com/event/2027-gymnastics-season-tickets-rf2z0o",
-  "ticketKind": "Season Tickets",
+  "ticketUrl": "https://www.tbirdtickets.com/section/gymnastics-95ff",
+  "ticketKind": "Tickets",
   "price": "",
   "campUrl": "https://scottybaumangymnasticscamp.com/",
   "campKind": "Camp registration",
@@ -475,7 +475,7 @@
   "price": "",
   "campUrl": "https://www.ussportscamps.com/gymnastics/nike/spartan-gymnastics-camp-at-sjsu",
   "campKind": "Camp registration",
-  "campDates": "Dec. 13, 2026 (winter clinic)",
+  "campDates": "",
   "ticketsConfirmed": false,
   "campsConfirmed": true
  },
@@ -650,7 +650,7 @@
  {
   "school": "Brown",
   "conference": "GEC",
-  "ticketUrl": "https://tickets.brown.edu/athletics/Online/default.asp?doWork::WScontent::loadArticle=Load&BOparam::WScontent::loadArticle::article_id=4428EA5E-EB35-4936-8AE9-7E92ABF3D9F3&menu_id=5397A458-4356-4792-AC59-A00FE804762F",
+  "ticketUrl": "https://brown.evenue.net/list/GY",
   "ticketKind": "Tickets",
   "price": "",
   "campUrl": "https://www.brittanyharrisgymnasticscamps.com/",
@@ -681,7 +681,7 @@
   "campKind": "Camp registration",
   "campDates": "Winter class Tuesdays, Jan. 5–Mar. 16, 2027",
   "ticketsConfirmed": false,
-  "campsConfirmed": false
+  "campsConfirmed": true
  },
  {
   "school": "William & Mary",
@@ -693,7 +693,7 @@
   "campKind": "Camp registration",
   "campDates": "",
   "ticketsConfirmed": false,
-  "campsConfirmed": true
+  "campsConfirmed": false
  },
  {
   "school": "Yale",
