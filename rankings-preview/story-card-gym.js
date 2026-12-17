@@ -667,9 +667,14 @@
           '<button type="button" class="sc-btn sc-btn-save">Save Image</button>' +
         '</div>' +
         '<p class="sc-note" role="status" aria-live="polite"></p>' +
-        '<section class="sc-app" aria-label="Stick It app coming soon">' +
-          '<p class="sc-app-line"><b>Want more customization?</b> <span class="sc-app-name">Stick It - Gym Photo Editor</span>, coming soon to the App Store.</p>' +
-          '<p class="sc-app-pro"><b>Signed up for PRO?</b> Reach out to us at <a href="mailto:support@d1gymrecruits.com">support@d1gymrecruits.com</a> or DM <a href="https://www.instagram.com/d1gymrecruits/" target="_blank" rel="noopener">@d1gymrecruits</a>. Once we confirm your account, we\u2019ll send you a code for your first year of Stick It free when the app is ready on the App Store.</p>' +
+        '<section class="sc-app sc-app-launch" aria-labelledby="sc-app-title">' +
+          '<h3 class="sc-app-title" id="sc-app-title">Want more customization options?</h3>' +
+          '<p class="sc-app-text">Make cards with her own photo, college colors, scores, badges and stickers in the Stick It iPhone app.</p>' +
+          '<ul class="sc-app-row" aria-label="Example Stick It cards"><li><img src="/app-samples/just-her-photo.webp" width="540" height="960" loading="lazy" alt="Just her photo story card example, sample gymnast Maya Collins"><span>Just her photo</span></li><li><img src="/app-samples/star-card.webp" width="540" height="960" loading="lazy" alt="Star Card story card example, sample gymnast Maya Collins"><span>Star Card</span></li><li><img src="/app-samples/meet-score.webp" width="540" height="960" loading="lazy" alt="Meet Score story card example, sample gymnast Maya Collins"><span>Meet Score</span></li><li><img src="/app-samples/photo-score.webp" width="540" height="960" loading="lazy" alt="Photo + Score story card example, sample gymnast Maya Collins"><span>Photo + Score</span></li><li><img src="/app-samples/committed.webp" width="540" height="960" loading="lazy" alt="Committed story card example, sample gymnast Maya Collins"><span>Committed</span></li><li><img src="/app-samples/signed.webp" width="540" height="960" loading="lazy" alt="Signed story card example, sample gymnast Maya Collins"><span>Signed</span></li></ul>' +
+          '<a class="sc-app-btn" href="https://apps.apple.com/app/stick-it-gym-photo-editor/id6848215471" rel="noopener" target="_blank">Get Stick It on the App Store</a>' +
+          '<a class="sc-app-more" href="/pro/">See all the card styles</a>' +
+          '<p class="sc-app-credit">Brought to you by D1 Gym Recruits</p>' +
+          '<p class="sc-app-pro"><b>Signed up for PRO on the website?</b> Reach out to us at <a href="mailto:support@d1gymrecruits.com">support@d1gymrecruits.com</a> or DM <a href="https://www.instagram.com/d1gymrecruits/" target="_blank" rel="noopener">@d1gymrecruits</a>. Once we confirm your account, we’ll send you a code for your first year of Stick It PRO free.</p>' +
         '</section>' +
       '</div>';
     document.body.appendChild(dialog);
