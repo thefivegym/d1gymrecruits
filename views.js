@@ -1,4 +1,5 @@
-/* D1 Gym Recruits: small per-page view count in the header circle. Shows only the number.
+/* D1 Gym Recruits: small sitewide view count (total across all tracked pages) in the header circle. Shows only the number.
+   Dec 18, 2026: shows site_views (sum of every tracked page) instead of the per-page count; falls back to views for older responses.
    Counts once per page per browser session (sessionStorage); later loads in the same session just read the total.
    If the count cannot be loaded, the circle stays hidden. */
 (function () {
@@ -37,10 +38,11 @@
     }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       if (!j || !j.ok || typeof j.views !== "number") return;
       if (!seen) { try { sessionStorage.setItem(key, "1"); } catch (e) {} }
-      var txt = compact(j.views);
+      var total = typeof j.site_views === "number" ? j.site_views : j.views;
+      var txt = compact(total);
       el.textContent = txt;
       if (txt.length >= 4) el.classList.add("view-circle-long");
-      el.setAttribute("aria-label", j.views.toLocaleString("en-US") + (j.views === 1 ? " page view" : " page views"));
+      el.setAttribute("aria-label", total.toLocaleString("en-US") + (total === 1 ? " site page view" : " site page views"));
       el.hidden = false;
     }).catch(function () {});
   };
