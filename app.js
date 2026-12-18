@@ -21,12 +21,22 @@
   var level8Loading = null;
   // Dec 15, 2026: career personal bests under each name, one small file per level tab.
   // Dec 16, 2026: club under each name, per-row PB lines (name + club) for names shared on a board, and search by club.
+  // Dec 17, 2026: per-level clubs/clubs-*.json files, in-place PB & club patching, chunked row rendering, and debounced search.
   var pbRows = {};
-  var clubBoards = null;
-  var clubsLoading = null;
+  var clubMaps = {};
+  var clubLoaded = {};
+  var clubLoading = {};
   var pbData = {};
   var pbLoading = {};
   var PB_EVENTS = [["vt", "VT", "vt"], ["ub", "UB", "ub"], ["bb", "BB", "bb"], ["fx", "FX", "fx"], ["aa", "AA", "aa"]];
+
+  var renderGen = 0;
+  var renderRaf = 0;
+  var prevRender = null;
+  var INITIAL_CHUNK = 120;
+  var MIN_CHUNK = 60;
+  var FRAME_BUDGET_MS = 12;
+
   function loadPb(lv) {
     if (pbData[lv] || pbLoading[lv]) return;
     pbLoading[lv] = fetch("/pb/pb-" + lv + ".json?v=" + encodeURIComponent((data && data.updated) || "20261215pb2"), { cache: "no-cache" })
@@ -34,40 +44,47 @@
       .then(function (json) {
         pbData[lv] = (json && json.pb) || {};
         pbRows[lv] = (json && json.rows) || {};
-        if (lv === level) renderTable();
+        if (lv === level) patchPbsInPlace();
       })
       .catch(function () { pbLoading[lv] = null; });
   }
-  function loadClubs() {
-    if (clubBoards || clubsLoading) return;
-    clubsLoading = fetch("/clubs.json?v=" + encodeURIComponent((data && data.updated) || "20261216club"), { cache: "no-cache" })
+
+  function loadClubs(lv) {
+    if (clubLoaded[lv] || clubLoading[lv]) return;
+    var ver = encodeURIComponent((data && data.updated) || "20261217club");
+    clubLoading[lv] = fetch("/clubs/clubs-" + lv + ".json?v=" + ver, { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(function (json) {
         var boards = (json && json.boards) || {};
-        var maps = {};
         Object.keys(boards).forEach(function (k) {
           var m = {};
           boards[k].forEach(function (row) { m[row[0] + "|" + row[1] + "|" + row[2]] = row[3] || ""; });
-          maps[k] = m;
+          clubMaps[k] = m;
         });
-        clubBoards = maps;
-        renderTable();
+        clubLoaded[lv] = true;
+        if (lv === level) {
+          var q = document.getElementById("rk-search").value.trim();
+          if (q) renderTable(true);
+          else patchClubsInPlace();
+        }
       })
-      .catch(function () { clubsLoading = null; });
+      .catch(function () { clubLoading[lv] = null; });
   }
+
   function clubOf(athlete) {
-    if (!clubBoards) return "";
-    var m = clubBoards[level + "|" + (board === "aa" ? "aa" : BOARDS[board].key)];
+    var m = clubMaps[level + "|" + (board === "aa" ? "aa" : BOARDS[board].key)];
     if (!m) return "";
     return m[athlete.name + "|" + athlete.rank + "|" + athlete.stars] || "";
   }
+
   function pbScore(v) {
     var n = Number(v);
     if (!isFinite(n) || n <= 0) return null;
     var t = String(Math.round(n * 1000) / 1000);
     return t.indexOf(".") === -1 ? t + ".0" : t;
   }
-  function pbLine(athlete) {
+
+  function pbRecord(athlete) {
     var map = pbData[level];
     var rec = map && map[athlete.name];
     // Shared names: her own line, keyed by name + club (then by her row if the club is missing).
@@ -77,61 +94,106 @@
       var own = (club && rows[athlete.name + "|" + club]) || rows[athlete.name + "|#" + athlete.rank + "|" + athlete.stars];
       if (own) rec = own;
     }
-    if (!rec) return null;
-    var items = [];
-    PB_EVENTS.forEach(function (ev) {
+    return rec || null;
+  }
+
+  function pbHtml(athlete) {
+    var rec = pbRecord(athlete);
+    if (!rec) return "";
+    var evHtml = "";
+    var aaHtml = "";
+    var spoken = [];
+    for (var i = 0; i < PB_EVENTS.length; i++) {
+      var ev = PB_EVENTS[i];
       var raw = rec[ev[0]];
-      if (raw == null) return;
+      if (raw == null) continue;
       var val = Array.isArray(raw) ? raw[0] : raw;
       var tag = Array.isArray(raw) ? raw[1] : null;
       var text = pbScore(val);
-      if (!text) return;
-      items.push({ key: ev[0], label: ev[1], text: text, tag: tag });
-    });
-    if (!items.length) return null;
-    var line = document.createElement("span");
-    line.className = "rk-pb";
-    var lbl = document.createElement("span");
-    lbl.className = "rk-pb-lbl";
-    lbl.innerHTML = '<span class="rk-pb-long">Personal bests</span><span class="rk-pb-short" aria-hidden="true">PB</span>';
-    line.appendChild(lbl);
-    var vals = document.createElement("span");
-    vals.className = "rk-pb-vals";
-    var list = document.createElement("span");
-    list.className = "rk-pb-list";
-    vals.appendChild(list);
-    line.appendChild(vals);
-    var spoken = [];
-    // Dec 16, 2026: VT, UB, BB and FX stay together on the first line; AA goes on its own line below.
-    var evGroup = document.createElement("span");
-    evGroup.className = "rk-pb-events";
-    items.forEach(function (it) {
-      var item = document.createElement("span");
-      item.className = "rk-pb-item" + (it.key === board ? " rk-pb-on" : "");
-      var ev = document.createElement("span");
-      ev.className = "rk-pb-ev";
-      ev.textContent = it.label;
-      item.appendChild(ev);
-      item.appendChild(document.createTextNode(" " + it.text));
-      if (it.tag) {
-        var t = document.createElement("span");
-        t.className = "rk-pb-tag";
-        t.textContent = it.tag;
-        item.appendChild(t);
-      }
-      if (it.key === "aa") {
-        item.classList.add("rk-pb-aa");
-        if (evGroup.childNodes.length) list.appendChild(evGroup);
-        list.appendChild(item);
+      if (!text) continue;
+      var onCls = ev[0] === board ? " rk-pb-on" : "";
+      var tagHtml = tag ? '<span class="rk-pb-tag">' + escapeText(tag) + "</span>" : "";
+      if (ev[0] === "aa") {
+        aaHtml = '<span class="rk-pb-item rk-pb-aa' + onCls + '"><span class="rk-pb-ev">' + ev[1] + "</span> " + text + tagHtml + "</span>";
       } else {
-        evGroup.appendChild(item);
+        evHtml += '<span class="rk-pb-item' + onCls + '"><span class="rk-pb-ev">' + ev[1] + "</span> " + text + tagHtml + "</span>";
       }
-      spoken.push(it.label + " " + it.text + (it.tag ? " at " + it.tag : ""));
-    });
-    if (evGroup.childNodes.length && !evGroup.parentNode) list.appendChild(evGroup);
-    line.setAttribute("aria-label", "Personal bests: " + spoken.join(", "));
-    return line;
+      spoken.push(ev[1] + " " + text + (tag ? " at " + tag : ""));
+    }
+    if (!evHtml && !aaHtml) return "";
+    var listHtml = (evHtml ? '<span class="rk-pb-events">' + evHtml + "</span>" : "") + aaHtml;
+    return '<span class="rk-pb" aria-label="Personal bests: ' + escapeText(spoken.join(", ")) + '">' +
+      '<span class="rk-pb-lbl"><span class="rk-pb-long">Personal bests</span><span class="rk-pb-short" aria-hidden="true">PB</span></span>' +
+      '<span class="rk-pb-vals"><span class="rk-pb-list">' + listHtml + "</span></span></span>";
   }
+
+  function pbElement(athlete) {
+    var h = pbHtml(athlete);
+    if (!h) return null;
+    var tmp = document.createElement("span");
+    tmp.innerHTML = h;
+    return tmp.firstChild;
+  }
+
+  function patchPbsInPlace() {
+    var body = document.getElementById("rk-body");
+    if (!body) return;
+    var trs = body.children;
+    for (var i = 0; i < trs.length; i++) {
+      var tr = trs[i];
+      var athlete = tr._athlete;
+      if (!athlete) continue;
+      var nameTd = tr.children[1];
+      if (!nameTd) continue;
+      var pb = pbElement(athlete);
+      if (!pb) continue;
+      var existing = nameTd.querySelector(".rk-pb");
+      if (existing) nameTd.replaceChild(pb, existing);
+      else nameTd.appendChild(pb);
+      nameTd.classList.add("rk-has-pb");
+    }
+  }
+
+  function patchClubsInPlace() {
+    var body = document.getElementById("rk-body");
+    if (!body) return;
+    var rowsMap = pbRows[level];
+    var trs = body.children;
+    for (var i = 0; i < trs.length; i++) {
+      var tr = trs[i];
+      var athlete = tr._athlete;
+      if (!athlete) continue;
+      var club = clubOf(athlete);
+      athlete._club = club;
+      if (!club) continue;
+      var nameTd = tr.children[1];
+      if (!nameTd) continue;
+      var existingClub = nameTd.querySelector(".rk-club");
+      if (!existingClub) {
+        var clubEl = document.createElement("span");
+        clubEl.className = "rk-club";
+        clubEl.textContent = club;
+        clubEl.title = club;
+        var pbEl = nameTd.querySelector(".rk-pb");
+        if (pbEl) nameTd.insertBefore(clubEl, pbEl);
+        else nameTd.appendChild(clubEl);
+      } else if (existingClub.textContent !== club) {
+        existingClub.textContent = club;
+        existingClub.title = club;
+      }
+      // Shared names: refresh PB line if club disambiguates a per-row PB.
+      if (rowsMap && rowsMap[athlete.name + "|" + club]) {
+        var updatedPb = pbElement(athlete);
+        if (updatedPb) {
+          var curPb = nameTd.querySelector(".rk-pb");
+          if (curPb) nameTd.replaceChild(updatedPb, curPb);
+          else nameTd.appendChild(updatedPb);
+          nameTd.classList.add("rk-has-pb");
+        }
+      }
+    }
+  }
+
   function loadLevel8() {
     if (level8) return Promise.resolve(level8);
     if (level8Loading) return level8Loading;
@@ -188,7 +250,7 @@
       window.history.pushState({ level: level }, "", url.pathname + url.search + url.hash);
     }
     paintLevels();
-    renderTable();
+    renderTable(true);
     if (level === "8" && !level8 && data) showLevel8();
   }
 
@@ -196,7 +258,7 @@
     var countEl = document.getElementById("rk-count");
     if (countEl) { countEl.hidden = false; countEl.textContent = "Loading Level 8\u2026"; }
     loadLevel8().then(function () {
-      if (level === "8") { renderTable(); renderMethod(); }
+      if (level === "8") { renderTable(true); renderMethod(); }
     }).catch(function () {
       var btn = document.querySelector('#rk-level-tabs button[data-level="8"]');
       if (btn) btn.hidden = true;
@@ -242,7 +304,7 @@
     }
     paintTabs();
     syncStarFilter();
-    renderTable();
+    renderTable(true);
   }
 
   // Event boards have no Not Ranked entries, so hide that option there.
@@ -271,26 +333,20 @@
     return n + (n === 1 ? " star" : " stars");
   }
 
-  var STAR_PTS = "12,1.8 14.94,8.26 21.82,9.27 16.86,14.06 18.04,20.91 12,17.7 5.96,20.91 7.14,14.06 2.18,9.27 9.06,8.26";
-  var HALF_PTS = "12,1.8 9.06,8.26 2.18,9.27 7.14,14.06 5.96,20.91 12,17.7";
-
-  function starSvg(kind) {
-    var svg = '<svg class="rk-star rk-star-' + kind + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">';
-    svg += '<polygon class="rk-star-bg" points="' + STAR_PTS + '"/>';
-    if (kind === "full") svg += '<polygon class="rk-star-fg" points="' + STAR_PTS + '"/>';
-    if (kind === "half") svg += '<polygon class="rk-star-fg" points="' + HALF_PTS + '"/>';
-    svg += '<polygon class="rk-star-outline" points="' + STAR_PTS + '"/>';
-    return svg + "</svg>";
-  }
-
+  var STAR_CACHE = {};
   function starHtml(stars) {
     var n = starNumber(stars);
-    if (n === null) return '<span class="rk-nr">Not Ranked</span>';
-    var icons = "";
-    for (var i = 1; i <= 5; i++) {
-      icons += starSvg(n >= i ? "full" : (n >= i - 0.5 ? "half" : "empty"));
+    if (n === null) {
+      return '<span class="rk-nr">Not Ranked</span>' +
+        '<button type="button" class="rk-info-btn rk-nr-info" aria-label="What does Not Ranked mean?" aria-haspopup="dialog" aria-controls="nr-dialog"><span aria-hidden="true">i</span></button>';
     }
-    return '<span class="rk-stars" role="img" aria-label="' + starLabel(n) + '" title="' + starLabel(n) + '">' + icons + "</span>";
+    var key = Math.round(n * 10);
+    if (!STAR_CACHE[key]) {
+      var lbl = starLabel(n);
+      STAR_CACHE[key] = '<span class="rk-stars" role="img" aria-label="' + lbl + '" title="' + lbl + '">' +
+        '<svg class="rk-stars-svg" viewBox="0 0 130 24" aria-hidden="true" focusable="false"><use href="#rk-sr-' + key + '"/></svg></span>';
+    }
+    return STAR_CACHE[key];
   }
 
   function matches(athlete, query, star) {
@@ -329,16 +385,10 @@
     S: "Signed: signed with a college program"
   };
 
-  function statusBadge(cs) {
-    if (level === "8") return null; // Level 8 has no C/S marks (Dec 14, 2026)
-    if (cs !== "C" && cs !== "S") return null;
-    var badge = document.createElement("span");
-    badge.className = "rk-cs rk-cs-" + cs.toLowerCase();
-    badge.textContent = cs;
-    badge.setAttribute("role", "img");
-    badge.setAttribute("aria-label", STATUS[cs]);
-    badge.title = STATUS[cs];
-    return badge;
+  function statusBadgeHtml(cs) {
+    if (level === "8") return ""; // Level 8 has no C/S marks (Dec 14, 2026)
+    if (cs !== "C" && cs !== "S") return "";
+    return '<span class="rk-cs rk-cs-' + cs.toLowerCase() + '" role="img" aria-label="' + STATUS[cs] + '" title="' + STATUS[cs] + '">' + cs + "</span>";
   }
 
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July",
@@ -402,73 +452,81 @@
     window.D1StoryCard.open(profileFor(athlete), opener);
   }
 
-  function renderTable() {
+  function buildRow(athlete) {
+    var club = clubOf(athlete);
+    athlete._club = club;
+    var nameEsc = escapeText(athlete.name);
+    var clubHtml = club ? '<span class="rk-club" title="' + escapeText(club) + '">' + escapeText(club) + "</span>" : "";
+    var pb = pbHtml(athlete);
+    var tr = document.createElement("tr");
+    tr._athlete = athlete;
+    tr.innerHTML =
+      '<td class="rk-rank">' + (athlete.rank == null ? "\u2014" : athlete.rank) + "</td>" +
+      '<td class="rk-name' + (pb ? " rk-has-pb" : "") + '">' +
+        '<button type="button" class="rk-name-btn" aria-label="Open Instagram Story card for ' + nameEsc + '" aria-haspopup="dialog">' + nameEsc + "</button>" +
+        statusBadgeHtml(athlete.cs) + clubHtml + pb +
+      "</td>" +
+      "<td>" + starHtml(athlete.stars) + "</td>";
+    return tr;
+  }
+
+  function rowsSame(a, b) {
+    if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+
+  function decorateAds(body, rows, query, star) {
+    if (window.D1Ads && typeof window.D1Ads.decorateTable === "function") {
+      try {
+        window.D1Ads.decorateTable({
+          board: board,
+          rows: rows,
+          tbody: body,
+          sortKey: sortKey,
+          sortDir: sortDir,
+          query: query,
+          star: star
+        });
+      } catch (e) {}
+    }
+  }
+
+  function renderTable(force) {
     if (!data) return;
     loadPb(level);
-    loadClubs();
+    loadClubs(level);
     var query = document.getElementById("rk-search").value.trim().toLowerCase();
     var star = document.getElementById("rk-stars").value;
     var rows = boardRows().filter(function (a) { return matches(a, query, star); });
     rows.sort(compare);
+
+    if (!force && prevRender &&
+        prevRender.level === level &&
+        prevRender.board === board &&
+        prevRender.hasQuery === Boolean(query) &&
+        prevRender.sortKey === sortKey &&
+        prevRender.sortDir === sortDir &&
+        rowsSame(prevRender.rows, rows)) {
+      return;
+    }
+
+    if (renderRaf) { cancelAnimationFrame(renderRaf); renderRaf = 0; }
+    var gen = ++renderGen;
+    prevRender = { level: level, board: board, hasQuery: Boolean(query), sortKey: sortKey, sortDir: sortDir, rows: rows };
+
     var body = document.getElementById("rk-body");
     body.innerHTML = "";
-    rows.forEach(function (athlete) {
-      var tr = document.createElement("tr");
-      var rank = document.createElement("td");
-      rank.className = "rk-rank";
-      rank.textContent = athlete.rank == null ? "—" : String(athlete.rank);
-      var name = document.createElement("td");
-      name.className = "rk-name";
-      var nameBtn = document.createElement("button");
-      nameBtn.type = "button";
-      nameBtn.className = "rk-name-btn";
-      nameBtn.textContent = athlete.name;
-      nameBtn.setAttribute("aria-label", "Open Instagram Story card for " + athlete.name);
-      nameBtn.setAttribute("aria-haspopup", "dialog");
-      nameBtn.addEventListener("click", openStoryCard.bind(null, athlete, nameBtn));
-      name.appendChild(nameBtn);
-      // Dec 16, 2026: the C/S badge goes right after her name, before the club line, so it stays inline beside the name.
-      var badge = statusBadge(athlete.cs);
-      if (badge) name.appendChild(badge);
-      var club = clubOf(athlete);
-      athlete._club = club;
-      if (club) {
-        var clubEl = document.createElement("span");
-        clubEl.className = "rk-club";
-        clubEl.textContent = club;
-        clubEl.title = club;
-        name.appendChild(clubEl);
-      }
-      var pb = pbLine(athlete);
-      if (pb) { name.appendChild(pb); name.classList.add("rk-has-pb"); }
-      var stars = document.createElement("td");
-      stars.innerHTML = starHtml(athlete.stars);
-      // Dec 13, 2026: small i circle next to "Not Ranked" explains it (replaces the old box above the table).
-      if (starNumber(athlete.stars) === null) {
-        var info = document.createElement("button");
-        info.type = "button";
-        info.className = "rk-info-btn rk-nr-info";
-        info.setAttribute("aria-label", "What does Not Ranked mean?");
-        info.setAttribute("aria-haspopup", "dialog");
-        info.setAttribute("aria-controls", "nr-dialog");
-        info.innerHTML = '<span aria-hidden="true">i</span>';
-        info.addEventListener("click", function (e) {
-          e.preventDefault();
-          e.stopPropagation();
-          openNotRankedInfo(info);
-        });
-        stars.appendChild(info);
-      }
-      tr.appendChild(rank);
-      tr.appendChild(name);
-      tr.appendChild(stars);
-      body.appendChild(tr);
-    });
+
+    var firstEnd = Math.min(rows.length, INITIAL_CHUNK);
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < firstEnd; i++) frag.appendChild(buildRow(rows[i]));
+    body.appendChild(frag);
+
     document.getElementById("rk-empty").hidden = rows.length !== 0;
-    // Sponsor banners (Dec 13, 2026): ads.js places sold banners (and open spots in Ad Browse Mode) between rows.
-    if (window.D1Ads && typeof window.D1Ads.decorateTable === "function") {
-      try { window.D1Ads.decorateTable({ board: board, rows: rows, tbody: body, sortKey: sortKey, sortDir: sortDir, query: query, star: star }); } catch (e) {}
-    }
+    // Sponsor banners (Dec 13, 2026): place top/visible ads right away.
+    decorateAds(body, rows, query, star);
+
     var countEl = document.getElementById("rk-count");
     if (countEl) {
       countEl.textContent = "";
@@ -477,6 +535,49 @@
     document.querySelectorAll(".rk-table th").forEach(function (th) {
       var key = th.querySelector("button").getAttribute("data-sort");
       th.setAttribute("aria-sort", key === sortKey ? (sortDir === "asc" ? "ascending" : "descending") : "none");
+    });
+
+    if (firstEnd < rows.length) {
+      var idx = firstEnd;
+      var pump = function () {
+        if (gen !== renderGen) return;
+        var t0 = performance.now();
+        var chunk = document.createDocumentFragment();
+        var added = 0;
+        while (idx < rows.length) {
+          chunk.appendChild(buildRow(rows[idx++]));
+          added++;
+          if (added >= MIN_CHUNK && (added % 40 === 0) && (performance.now() - t0 >= FRAME_BUDGET_MS)) break;
+        }
+        body.appendChild(chunk);
+        if (idx < rows.length) {
+          renderRaf = requestAnimationFrame(pump);
+        } else {
+          renderRaf = 0;
+          // Re-run ad decoration once all rows exist so lower star-tier ads (e.g. 3.5-star) sit at their exact row.
+          decorateAds(body, rows, query, star);
+        }
+      };
+      renderRaf = requestAnimationFrame(pump);
+    }
+  }
+
+  // Delegated click handler for athlete Story Card buttons and Not Ranked info buttons.
+  var rkBody = document.getElementById("rk-body");
+  if (rkBody) {
+    rkBody.addEventListener("click", function (e) {
+      var info = e.target.closest && e.target.closest(".rk-nr-info");
+      if (info) {
+        e.preventDefault();
+        e.stopPropagation();
+        openNotRankedInfo(info);
+        return;
+      }
+      var btn = e.target.closest && e.target.closest(".rk-name-btn");
+      if (btn) {
+        var tr = btn.closest("tr");
+        if (tr && tr._athlete) openStoryCard(tr._athlete, btn);
+      }
     });
   }
 
@@ -609,11 +710,16 @@
     return String(value == null ? "" : value)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
-  document.getElementById("rk-search").addEventListener("input", renderTable);
-  document.getElementById("rk-stars").addEventListener("change", renderTable);
+  var searchTimer = 0;
+  document.getElementById("rk-search").addEventListener("input", function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () { renderTable(false); }, 140);
+  });
+  document.getElementById("rk-stars").addEventListener("change", function () { renderTable(false); });
   document.querySelectorAll(".rk-table th button").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var key = btn.getAttribute("data-sort");
@@ -622,7 +728,7 @@
         sortKey = key;
         sortDir = key === "name" ? "asc" : (key === "stars" ? "desc" : "asc");
       }
-      renderTable();
+      renderTable(false);
     });
   });
 
@@ -690,7 +796,7 @@
         switcher.classList.toggle("rk-level-tabs-7", count >= 7);
       }
       if (!present[level]) { level = "10"; paintLevels(); }
-      renderTable();
+      renderTable(true);
       renderMethod();
       if (level === "8") showLevel8();
     })

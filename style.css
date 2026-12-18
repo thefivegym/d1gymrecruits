@@ -152,6 +152,7 @@ a { color: var(--deep); }
 .rk-star-bg { fill: #fff; }
 .rk-star-fg { fill: var(--pink); }
 .rk-star-outline { fill: none; stroke: var(--pink); stroke-width: 1.6; stroke-linejoin: round; }
+.rk-stars-svg { width: 5.96em; height: 1.1em; display: block; flex: none; }
 .rk-nr {
   display: inline-block;
   border-radius: 999px;
