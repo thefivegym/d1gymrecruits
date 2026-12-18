@@ -63,7 +63,7 @@
     bar.className = "ad-bar";
     bar.setAttribute("role", "region");
     bar.setAttribute("aria-label", "Advertising Browse Mode");
-    bar.innerHTML = '<div class="ad-bar-in"><div class="ad-bar-copy"><p class="ad-bar-text"><strong>Advertising Browse Mode</strong><span> \u2014 scroll and tap any open spot to see pricing &amp; claim it. Spots cover all 5 levels.</span></p><p class="ad-bar-size">Banner size: 1200 × 240 px (5:1)</p></div>'
+    bar.innerHTML = '<div class="ad-bar-in"><div class="ad-bar-copy"><p class="ad-bar-text"><strong>Advertising Browse Mode</strong><span> \u2014 scroll and tap any open spot to see pricing &amp; claim it. Spots cover all 7 levels.</span></p><p class="ad-bar-size">Banner size: 1200 × 240 px (5:1)</p></div>'
       + '<div class="ad-bar-actions"><button type="button" class="ad-bar-list" data-ad-list>← Back to Advertising</button><a class="ad-bar-login" href="/ads/">Advertiser Login</a><button type="button" class="ad-bar-exit">Exit</button></div></div>';
     body.insertBefore(bar, body.firstChild);
     bar.querySelector(".ad-bar-exit").addEventListener("click", function () { setBrowse(false); });
@@ -115,12 +115,12 @@
     LIST_GROUPS.forEach(function (g) {
       var list = avail.filter(function (s) { return g[0] === "page" ? (s.event === "camps" || s.event === "tickets") : s.event === g[0]; });
       if (!list.length) return;
-      h += '<p class="ad-picker-group">' + g[1] + (g[0] === "page" ? "" : g[0] === "search" ? ' <span>(shows under every name search)</span>' : ' <span>(all 5 level tabs)</span>') + "</p>";
+      h += '<p class="ad-picker-group">' + g[1] + (g[0] === "page" ? "" : g[0] === "search" ? ' <span>(shows under every name search)</span>' : ' <span>(all 7 level tabs)</span>') + "</p>";
       list.forEach(function (s) {
         var pg = s.event === "camps" || s.event === "tickets";
         var tk = takenLabel(s);
         h += '<button type="button" class="ad-pick' + (tk ? " ad-pick-taken" : "") + '" data-goto="' + esc(s.id) + '"' + (tk ? ' aria-label="' + esc(s.name.split(" \u00b7 ")[0] + ", " + tk + " \u00b7 view on site") + '"' : "") + '>'
-          + '<span class="ad-pick-main"><b>' + esc(s.name.split(" \u00b7 ")[0]) + (tk ? ' <span class="ad-pick-badge">' + tk + "</span>" : "") + "</b><span>" + (s.event === "search" ? SEARCH_COV : pg ? esc(coverage(s)) : esc(EVENT_LABEL[s.event]) + " board \u00b7 All 5 level tabs") + "</span></span>"
+          + '<span class="ad-pick-main"><b>' + esc(s.name.split(" \u00b7 ")[0]) + (tk ? ' <span class="ad-pick-badge">' + tk + "</span>" : "") + "</b><span>" + (s.event === "search" ? SEARCH_COV : pg ? esc(coverage(s)) : esc(EVENT_LABEL[s.event]) + " board \u00b7 All 7 level tabs") + "</span></span>"
           + '<span class="ad-pick-price"><b>' + dollars(s.monthly_cents) + "</b>/mo<br>" + dollars(s.yearly_cents) + "/yr</span></button>";
       });
     });
@@ -270,7 +270,7 @@
   function levelsBadge(slot) {
     if (slot.event === "search") return '<span class="ad-levels">\u2713 Shows up under <b>every name search</b></span>';
     if (slot.event === "camps" || slot.event === "tickets") return "";
-    return '<span class="ad-levels">\u2713 Includes this spot across <b>all 5 level tabs</b>: Sr Elite, Jr Elite, L10, L9 &amp; L8</span>';
+    return '<span class="ad-levels">\u2713 Includes this spot across <b>all 7 level tabs</b>: Sr Elite, Jr Elite, HOPES 13–14, HOPES 11–12, L10, L9 &amp; L8</span>';
   }
   function openHtml(slot) {
     if (slot.status !== "available") {
@@ -294,11 +294,11 @@
       return '<button type="button" class="ad-slim ad-slim-search" data-claim="search_exclusive" aria-label="Marquee Advertising Every Search — lock it in before it is gone, ' + price + '">'
         + '<span class="ad-slim-copy">'
         + '<span class="ad-slim-title"><span class="ad-slim-long">Marquee Advertising \u00b7 Every Search — lock it in before it\u2019s gone</span><span class="ad-slim-short">Marquee Advertising \u00b7 Every Search</span></span>'
-        + '<span class="ad-slim-sub"><span class="ad-slim-long">Exclusive across all 5 levels &amp; 5 events \u00b7 ' + price + '</span><span class="ad-slim-short">Lock it in before it\u2019s gone \u00b7 ' + price + '</span></span>'
+        + '<span class="ad-slim-sub"><span class="ad-slim-long">Exclusive across all 7 levels &amp; 5 events \u00b7 ' + price + '</span><span class="ad-slim-short">Lock it in before it\u2019s gone \u00b7 ' + price + '</span></span>'
         + '</span>'
         + '<span class="ad-slim-cta"><span class="ad-slim-long">Claim This Spot \u2192</span><span class="ad-slim-short">Claim \u2192</span></span></button>';
     }
-    var subLong = page ? (esc(short) + " \u00b7 " + price + " \u00b7 1200\u00d7240 Banner") : (esc(short) + " \u00b7 All 5 Levels \u00b7 " + price);
+    var subLong = page ? (esc(short) + " \u00b7 " + price + " \u00b7 1200\u00d7240 Banner") : (esc(short) + " \u00b7 All 7 Levels \u00b7 " + price);
     var subShort = page ? ("Top Banner \u00b7 " + price) : (esc(short) + " \u00b7 " + price);
     return '<button type="button" class="ad-slim" data-claim="' + esc(slot.id) + '" aria-label="Lock in this advertisement: ' + esc(slot.name) + ', ' + price + '">'
       + '<span class="ad-slim-copy">'
@@ -573,7 +573,7 @@
         list.forEach(function (s) {
           var page = s.event === "camps" || s.event === "tickets";
           h += '<button type="button" class="ad-pick' + (s.id === current.id ? " is-current" : "") + '" data-pick="' + esc(s.id) + '"' + (s.id === current.id ? ' aria-current="true"' : "") + '>'
-            + '<span class="ad-pick-main"><b>' + esc(s.name.split(" \u00b7 ")[0]) + "</b><span>" + (s.event === "search" ? SEARCH_COV : page ? esc(coverage(s)) : esc(EVENT_LABEL[s.event]) + " board \u00b7 All 5 level tabs") + (s.id === current.id ? " \u00b7 <em>Selected</em>" : "") + "</span></span>"
+            + '<span class="ad-pick-main"><b>' + esc(s.name.split(" \u00b7 ")[0]) + "</b><span>" + (s.event === "search" ? SEARCH_COV : page ? esc(coverage(s)) : esc(EVENT_LABEL[s.event]) + " board \u00b7 All 7 level tabs") + (s.id === current.id ? " \u00b7 <em>Selected</em>" : "") + "</span></span>"
             + '<span class="ad-pick-price"><b>' + dollars(s.monthly_cents) + "</b>/mo<br>" + dollars(s.yearly_cents) + "/yr</span></button>";
         });
       });

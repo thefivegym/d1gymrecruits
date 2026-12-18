@@ -349,6 +349,34 @@ a { color: var(--deep); }
 @media (max-width: 360px) {
   .rk-level-tabs.rk-level-tabs-5 button { font-size: .66rem; }
 }
+/* Seven tabs (Dec 17, 2026): Sr Elite | Jr Elite | HOPES 13-14 | HOPES 11-12 | Level 10 | Level 9 | Level 8. */
+.rk-level-tabs.rk-level-tabs-7 {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  gap: 6px;
+}
+.rk-level-tabs.rk-level-tabs-7 button {
+  font-size: .86rem;
+  padding: 8px 4px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .rk-level-tabs.rk-level-tabs-7 {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+  .rk-level-tabs.rk-level-tabs-7 button {
+    flex: 1 1 calc(25% - 6px);
+    min-width: 78px;
+    font-size: .78rem;
+    padding: 7px 4px;
+    min-height: 40px;
+  }
+}
+
 
 /* Per-page view count (Dec 9, 2026): small circle at the top right of every page's header. Number only.
    Desktop: right after the nav pills. Phone (<=520px): right side of the logo row, above the nav row. */

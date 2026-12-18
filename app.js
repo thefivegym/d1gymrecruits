@@ -15,7 +15,7 @@
   // Dec 9, 2026: four tabs, left to right Sr Elite, Jr Elite, Level 10, Level 9.
   // ?level=sr, ?level=jr, ?level=10, ?level=9; no ?level= opens Level 10 (the main board).
   var level = "10";
-  var LEVEL_LABELS = { sr: "Senior Elite", jr: "Junior Elite", "10": "Level 10", "9": "Level 9", "8": "Level 8" };
+  var LEVEL_LABELS = { sr: "Senior Elite", jr: "Junior Elite", h1314: "HOPES 13\u201314", h1112: "HOPES 11\u201312", "10": "Level 10", "9": "Level 9", "8": "Level 8" };
   // Level 8 (Dec 14, 2026): its own file, rankings-l8.json, loaded only when the Level 8 tab is opened.
   var level8 = null;
   var level8Loading = null;
@@ -145,7 +145,7 @@
 
   function cleanLevel(value) {
     value = String(value || "").toLowerCase();
-    return value === "9" || value === "8" || value === "sr" || value === "jr" ? value : "10";
+    return value === "h1314" || value === "h1112" || value === "9" || value === "8" || value === "sr" || value === "jr" ? value : "10";
   }
 
   function levelFromUrl() {
@@ -162,6 +162,8 @@
     if (level === "8") return level8 || empty;
     if (level === "sr") return (data && data.senior_elite) || empty;
     if (level === "jr") return (data && data.junior_elite) || empty;
+    if (level === "h1314") return (data && data.hopes_1314) || empty;
+    if (level === "h1112") return (data && data.hopes_1112) || empty;
     return data || empty;
   }
 
@@ -173,6 +175,8 @@
     document.body.classList.toggle("rk-level8", level === "8");
     document.body.classList.toggle("rk-senior", level === "sr");
     document.body.classList.toggle("rk-junior", level === "jr");
+    document.body.classList.toggle("rk-h1314", level === "h1314");
+    document.body.classList.toggle("rk-h1112", level === "h1112");
   }
 
   function selectLevel(next, push) {
@@ -668,6 +672,8 @@
         "9": !!(data.level9 && data.level9.athletes && data.level9.athletes.length),
         sr: !!(data.senior_elite && data.senior_elite.athletes && data.senior_elite.athletes.length),
         jr: !!(data.junior_elite && data.junior_elite.athletes && data.junior_elite.athletes.length),
+        h1314: !!(data.hopes_1314 && data.hopes_1314.athletes && data.hopes_1314.athletes.length),
+        h1112: !!(data.hopes_1112 && data.hopes_1112.athletes && data.hopes_1112.athletes.length),
         "8": true
       };
       var count = 0;
@@ -681,6 +687,7 @@
         switcher.style.gridTemplateColumns = "repeat(" + Math.max(count, 1) + ", 1fr)";
         switcher.classList.toggle("rk-level-tabs-4", count >= 4);
         switcher.classList.toggle("rk-level-tabs-5", count >= 5);
+        switcher.classList.toggle("rk-level-tabs-7", count >= 7);
       }
       if (!present[level]) { level = "10"; paintLevels(); }
       renderTable();
