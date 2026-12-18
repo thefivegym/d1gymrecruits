@@ -31,11 +31,15 @@
   var PB_EVENTS = [["vt", "VT", "vt"], ["ub", "UB", "ub"], ["bb", "BB", "bb"], ["fx", "FX", "fx"], ["aa", "AA", "aa"]];
 
   var renderGen = 0;
-  var renderRaf = 0;
   var prevRender = null;
+  var currentRows = [];
+  var renderedCount = 0;
+  var currentQuery = "";
+  var currentStar = "all";
   var INITIAL_CHUNK = 120;
-  var MIN_CHUNK = 60;
-  var FRAME_BUDGET_MS = 12;
+  var MORE_CHUNK = 150;
+  var sentinel = null;
+  var sentinelIO = null;
 
   function loadPb(lv) {
     if (pbData[lv] || pbLoading[lv]) return;
@@ -492,6 +496,45 @@
     }
   }
 
+  function ensureSentinel(body) {
+    if (sentinel) return sentinel;
+    var wrap = body.closest ? body.closest(".rk-table-wrap") : body.parentNode.parentNode;
+    sentinel = document.createElement("div");
+    sentinel.id = "rk-more-sentinel";
+    sentinel.style.height = "1px";
+    sentinel.setAttribute("aria-hidden", "true");
+    if (wrap && wrap.parentNode) wrap.parentNode.insertBefore(sentinel, wrap.nextSibling);
+    else document.body.appendChild(sentinel);
+    if ("IntersectionObserver" in window) {
+      sentinelIO = new IntersectionObserver(function (entries) {
+        if (entries.some(function (e) { return e.isIntersecting; })) appendMoreRows();
+      }, { rootMargin: "1400px 0px" });
+      sentinelIO.observe(sentinel);
+    }
+    return sentinel;
+  }
+
+  function appendMoreRows() {
+    if (renderedCount >= currentRows.length) {
+      if (sentinel) sentinel.hidden = true;
+      return;
+    }
+    var body = document.getElementById("rk-body");
+    if (!body) return;
+    var nextEnd = Math.min(currentRows.length, renderedCount + MORE_CHUNK);
+    var frag = document.createDocumentFragment();
+    for (var i = renderedCount; i < nextEnd; i++) frag.appendChild(buildRow(currentRows[i]));
+    body.appendChild(frag);
+    renderedCount = nextEnd;
+    decorateAds(body, currentRows, currentQuery, currentStar);
+    if (sentinel) sentinel.hidden = renderedCount >= currentRows.length;
+  }
+
+  // Expose a helper so ad browse mode or tests can render all rows when jumping to a lower slot.
+  window.D1RenderAllRows = function () {
+    while (renderedCount < currentRows.length) appendMoreRows();
+  };
+
   function renderTable(force) {
     if (!data) return;
     loadPb(level);
@@ -511,20 +554,27 @@
       return;
     }
 
-    if (renderRaf) { cancelAnimationFrame(renderRaf); renderRaf = 0; }
-    var gen = ++renderGen;
+    renderGen++;
     prevRender = { level: level, board: board, hasQuery: Boolean(query), sortKey: sortKey, sortDir: sortDir, rows: rows };
+    currentRows = rows;
+    currentQuery = query;
+    currentStar = star;
 
     var body = document.getElementById("rk-body");
     body.innerHTML = "";
 
-    var firstEnd = Math.min(rows.length, INITIAL_CHUNK);
+    var browseMode = document.body.classList.contains("ad-browse");
+    var firstEnd = browseMode ? rows.length : Math.min(rows.length, INITIAL_CHUNK);
     var frag = document.createDocumentFragment();
     for (var i = 0; i < firstEnd; i++) frag.appendChild(buildRow(rows[i]));
     body.appendChild(frag);
+    renderedCount = firstEnd;
+
+    ensureSentinel(body);
+    if (sentinel) sentinel.hidden = renderedCount >= rows.length;
 
     document.getElementById("rk-empty").hidden = rows.length !== 0;
-    // Sponsor banners (Dec 13, 2026): place top/visible ads right away.
+    // Sponsor banners (Dec 13, 2026): place visible ads right away (and remaining tier ads as rows load on scroll).
     decorateAds(body, rows, query, star);
 
     var countEl = document.getElementById("rk-count");
@@ -536,30 +586,6 @@
       var key = th.querySelector("button").getAttribute("data-sort");
       th.setAttribute("aria-sort", key === sortKey ? (sortDir === "asc" ? "ascending" : "descending") : "none");
     });
-
-    if (firstEnd < rows.length) {
-      var idx = firstEnd;
-      var pump = function () {
-        if (gen !== renderGen) return;
-        var t0 = performance.now();
-        var chunk = document.createDocumentFragment();
-        var added = 0;
-        while (idx < rows.length) {
-          chunk.appendChild(buildRow(rows[idx++]));
-          added++;
-          if (added >= MIN_CHUNK && (added % 40 === 0) && (performance.now() - t0 >= FRAME_BUDGET_MS)) break;
-        }
-        body.appendChild(chunk);
-        if (idx < rows.length) {
-          renderRaf = requestAnimationFrame(pump);
-        } else {
-          renderRaf = 0;
-          // Re-run ad decoration once all rows exist so lower star-tier ads (e.g. 3.5-star) sit at their exact row.
-          decorateAds(body, rows, query, star);
-        }
-      };
-      renderRaf = requestAnimationFrame(pump);
-    }
   }
 
   // Delegated click handler for athlete Story Card buttons and Not Ranked info buttons.
