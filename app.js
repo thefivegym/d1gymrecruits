@@ -485,7 +485,7 @@
       try {
         window.D1Ads.decorateTable({
           board: board,
-          rows: rows,
+          rows: query ? rows.slice(0, renderedCount) : rows,
           tbody: body,
           sortKey: sortKey,
           sortDir: sortDir,
