@@ -206,3 +206,10 @@ tr.ad-row.ad-focus .ad-open, .ad-page-slot.ad-focus .ad-open { border-style: sol
 .ad-pick.ad-pick-taken .ad-pick-main span { color: #8aa394; }
 .ad-pick.ad-pick-taken .ad-pick-price, .ad-pick.ad-pick-taken .ad-pick-price b { color: #8aa394; text-decoration: line-through; }
 .ad-pick-badge { display: inline-block; vertical-align: middle; margin-left: 4px; font-size: .62rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; background: #fff; border: 1.5px solid #2e9e5b; color: #1f5c3a !important; text-decoration: none; }
+
+/* Monthly-only pricing (Dec 19, 2026): single monthly price line in the claim modal, replacing the Monthly/Yearly billing choice */
+p.ad-plan.ad-plan-monthly {
+  display: block; margin: 12px 0 0; padding: 10px 14px; border: 1px solid rgba(31, 92, 58, .18); border-radius: 12px;
+  background: linear-gradient(90deg, #ffffff 0%, #f4faf6 60%, #eef7f1 100%); color: #1f5c3a; font-size: .95rem; font-weight: 600;
+}
+p.ad-plan.ad-plan-monthly b { font-weight: 800; margin-right: 4px; }

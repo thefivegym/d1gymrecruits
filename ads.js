@@ -121,7 +121,7 @@
         var tk = takenLabel(s);
         h += '<button type="button" class="ad-pick' + (tk ? " ad-pick-taken" : "") + '" data-goto="' + esc(s.id) + '"' + (tk ? ' aria-label="' + esc(s.name.split(" \u00b7 ")[0] + ", " + tk + " \u00b7 view on site") + '"' : "") + '>'
           + '<span class="ad-pick-main"><b>' + esc(s.name.split(" \u00b7 ")[0]) + (tk ? ' <span class="ad-pick-badge">' + tk + "</span>" : "") + "</b><span>" + (s.event === "search" ? SEARCH_COV : pg ? esc(coverage(s)) : esc(EVENT_LABEL[s.event]) + " board \u00b7 All 7 level tabs") + "</span></span>"
-          + '<span class="ad-pick-price"><b>' + dollars(s.monthly_cents) + "</b>/mo<br>" + dollars(s.yearly_cents) + "/yr</span></button>";
+          + '<span class="ad-pick-price"><b>' + dollars(s.monthly_cents) + "</b>/mo</span></button>";
       });
     });
     return h + "</div>";
@@ -281,7 +281,7 @@
       + '<div class="ad-open-main"><span class="ad-open-tag">Open advertising spot</span>'
       + '<strong class="ad-open-name">' + esc(slot.name.split(" \u00b7 ")[0]) + "</strong>"
       + '<span class="ad-open-cov">' + esc(coverage(slot)) + "</span>"
-      + '<span class="ad-open-price"><b>' + dollars(slot.monthly_cents) + "</b>/mo \u00b7 or <b>" + dollars(slot.yearly_cents) + '</b>/yr <span class="ad-save">Save 2 months</span></span><span class="ad-open-size">Banner size: 1200 × 240 px (5:1)</span>'
+      + '<span class="ad-open-price"><b>' + dollars(slot.monthly_cents) + "</b>/mo</span>'" + '<span class="ad-open-size">Banner size: 1200 × 240 px (5:1)</span>'
       + levelsBadge(slot) + '</div>'
       + '<div class="ad-open-actions"><button type="button" class="ad-back-btn" data-ad-list>\u2190 Back to Advertising</button>'
       + '<button type="button" class="ad-claim-btn" data-claim="' + esc(slot.id) + '">Claim This Spot \u2192</button></div></div>';
@@ -531,9 +531,7 @@
       + '<button type="button" class="ad-x" aria-label="Close">&times;</button></div>'
       + '<button type="button" class="ad-other-btn" aria-expanded="false" aria-controls="ad-picker">Look at other options \u25BE</button>'
       + '<div class="ad-picker" id="ad-picker" hidden></div>'
-      + '<fieldset class="ad-plan"><legend>Billing</legend>'
-      + '<label><input type="radio" name="plan" value="monthly" checked><span><b>Monthly</b> ' + dollars(slot.monthly_cents) + "/mo</span></label>"
-      + '<label><input type="radio" name="plan" value="yearly"><span><b>Yearly</b> ' + dollars(slot.yearly_cents) + '/yr <em class="ad-save">2 months free</em></span></label></fieldset>'
+      + '<p class="ad-plan ad-plan-monthly"><b>Monthly</b> ' + dollars(slot.monthly_cents) + "/mo</p>'"
       + '<div class="ad-trial-slot"></div>'
       + '<div class="ad-trial" hidden style="border:2px solid #2e9e5b;border-radius:12px;padding:10px 14px;margin:12px 0;background:#fff">'
       + '<p style="margin:0 0 4px;font-weight:800;color:#1f5c3a">\ud83c\udf81 Free 3-month (90-day) trial</p>'
@@ -574,7 +572,7 @@
           var page = s.event === "camps" || s.event === "tickets";
           h += '<button type="button" class="ad-pick' + (s.id === current.id ? " is-current" : "") + '" data-pick="' + esc(s.id) + '"' + (s.id === current.id ? ' aria-current="true"' : "") + '>'
             + '<span class="ad-pick-main"><b>' + esc(s.name.split(" \u00b7 ")[0]) + "</b><span>" + (s.event === "search" ? SEARCH_COV : page ? esc(coverage(s)) : esc(EVENT_LABEL[s.event]) + " board \u00b7 All 7 level tabs") + (s.id === current.id ? " \u00b7 <em>Selected</em>" : "") + "</span></span>"
-            + '<span class="ad-pick-price"><b>' + dollars(s.monthly_cents) + "</b>/mo<br>" + dollars(s.yearly_cents) + "/yr</span></button>";
+            + '<span class="ad-pick-price"><b>' + dollars(s.monthly_cents) + "</b>/mo</span></button>";
         });
       });
       return h;
@@ -596,9 +594,7 @@
       if (badge) { if (levelsBadge(s)) badge.outerHTML = levelsBadge(s); else badge.remove(); }
       else if (levelsBadge(s)) dlg.querySelector(".ad-form-cov").insertAdjacentHTML("afterend", levelsBadge(s));
       dlg.querySelector(".ad-form-place").textContent = placeText(s);
-      var radios = form.querySelectorAll('input[name="plan"]');
-      radios[0].parentNode.querySelector("span").innerHTML = "<b>Monthly</b> " + dollars(s.monthly_cents) + "/mo";
-      radios[1].parentNode.querySelector("span").innerHTML = "<b>Yearly</b> " + dollars(s.yearly_cents) + '/yr <em class="ad-save">2 months free</em>';
+      dlg.querySelector(".ad-plan-monthly").innerHTML = "<b>Monthly</b> " + dollars(s.monthly_cents) + "/mo";
       applyTrialUi();
       errEl.hidden = true;
       showPicker(false);
@@ -625,7 +621,7 @@
       if (!image) return fail("That image could not be compressed under 350 KB. Try a simpler graphic.");
       submit.disabled = true; submit.textContent = "Saving your spot\u2026";
       fetch(API + "/ads/claim", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit",
-        body: JSON.stringify({ slot_id: current.id, plan: form.plan.value, sponsor_name: sponsor, email: email, url: url, image: image, trial_requested: trialEligible(current) }) })
+        body: JSON.stringify({ slot_id: current.id, plan: "monthly", sponsor_name: sponsor, email: email, url: url, image: image, trial_requested: trialEligible(current) }) })
         .then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
         .then(function (x) {
           if (x.d && x.d.ok && x.d.url) { try { sessionStorage.setItem("d1gr_ad_sub", x.d.submission); } catch (e) {} location.href = x.d.url; return; }
