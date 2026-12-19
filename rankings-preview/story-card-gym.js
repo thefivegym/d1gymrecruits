@@ -671,8 +671,8 @@
           '<h3 class="sc-app-title" id="sc-app-title">Want more customization options?</h3>' +
           '<p class="sc-app-text">Make Meet Score, Star Card, Photo + Score, Season Recap and Personal Best cards with her own photo, 25 custom colors, Seal badges, Starburst stickers and Story videos in the Stick It iPhone app.</p>' +
           '<ul class="sc-app-row" aria-label="Example Stick It cards"><li><img src="/app-samples/meet-score.webp" width="540" height="960" loading="lazy" alt="Meet Score story card example, sample gymnast Maya Collins"><span>Meet Score</span></li><li><img src="/app-samples/star-card.webp" width="540" height="960" loading="lazy" alt="Star Card story card example, sample gymnast Maya Collins"><span>Star Card</span></li><li><img src="/app-samples/photo-score.webp" width="540" height="960" loading="lazy" alt="Photo + Score story card example, sample gymnast Maya Collins"><span>Photo + Score</span></li><li><img src="/app-samples/season-recap.webp" width="540" height="960" loading="lazy" alt="Season Recap story card example, sample gymnast Maya Collins"><span>Season Recap</span></li><li><img src="/app-samples/personal-best.webp" width="540" height="960" loading="lazy" alt="Personal Best story card example, sample gymnast Maya Collins"><span>Personal Best</span></li><li><img src="/app-samples/just-her-photo.webp" width="540" height="960" loading="lazy" alt="Just her photo story card example, sample gymnast Maya Collins"><span>Just her photo</span></li></ul>' +
-          '<a class="sc-app-btn" href="https://apps.apple.com/app/stick-it-gym-photo-editor/id6848215471" rel="noopener" target="_blank">Get Stick It on the App Store</a>' +
-          '<a class="sc-app-more" href="/pro/">See all the card styles</a>' +
+          '<a class="sc-app-btn" href="https://apps.apple.com/us/app/stick-it-gym-photo-editor/id6848215471">Get Stick It on the App Store</a>' +
+          '<a class="sc-app-more" href="https://apps.apple.com/us/app/stick-it-gym-photo-editor/id6848215471">See all the card styles</a>' +
           '<p class="sc-app-credit">Brought to you by D1 Gym Recruits</p>' +
           '<p class="sc-app-pro"><b>Signed up for PRO on the website?</b> Reach out to us at <a href="mailto:support@d1gymrecruits.com">support@d1gymrecruits.com</a> or DM <a href="https://www.instagram.com/d1gymrecruits/" target="_blank" rel="noopener">@d1gymrecruits</a>. Once we confirm your account, we’ll send you a code for your first year of Stick It PRO free.</p>' +
         '</section>' +
@@ -823,14 +823,10 @@
     if (els.proThumb) els.proThumb.focus({ preventScroll: true });
   }
 
-  // Pro Story Studio links: carry her name (and level) so /pro/ can preselect her.
+  // Stick It links: point straight at the App Store.
   function setProLinks(profile) {
     var name = String(profile && profile.name || "").trim();
-    var href = "/pro/";
-    if (name) {
-      href += "?athlete=" + encodeURIComponent(name);
-      if (profile.level) href += "&level=" + encodeURIComponent(profile.level);
-    }
+    var href = "https://apps.apple.com/us/app/stick-it-gym-photo-editor/id6848215471";
     els.proCta.href = href; els.proJump.href = href; els.zoomCta.href = href;
     els.proCta.setAttribute("aria-label", "Try PRO" + (name ? " with " + name + " preselected" : "") + ": Stick It - Gym Photo Editor iPhone app, her own photo, 25 custom colors, Seal badges and Starburst stickers.");
   }
