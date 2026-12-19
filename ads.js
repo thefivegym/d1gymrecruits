@@ -281,7 +281,7 @@
       + '<div class="ad-open-main"><span class="ad-open-tag">Open advertising spot</span>'
       + '<strong class="ad-open-name">' + esc(slot.name.split(" \u00b7 ")[0]) + "</strong>"
       + '<span class="ad-open-cov">' + esc(coverage(slot)) + "</span>"
-      + '<span class="ad-open-price"><b>' + dollars(slot.monthly_cents) + "</b>/mo</span>'" + '<span class="ad-open-size">Banner size: 1200 × 240 px (5:1)</span>'
+      + '<span class="ad-open-price"><b>' + dollars(slot.monthly_cents) + "</b>/mo</span>" + '<span class="ad-open-size">Banner size: 1200 × 240 px (5:1)</span>'
       + levelsBadge(slot) + '</div>'
       + '<div class="ad-open-actions"><button type="button" class="ad-back-btn" data-ad-list>\u2190 Back to Advertising</button>'
       + '<button type="button" class="ad-claim-btn" data-claim="' + esc(slot.id) + '">Claim This Spot \u2192</button></div></div>';
