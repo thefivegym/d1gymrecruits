@@ -531,7 +531,7 @@
       + '<button type="button" class="ad-x" aria-label="Close">&times;</button></div>'
       + '<button type="button" class="ad-other-btn" aria-expanded="false" aria-controls="ad-picker">Look at other options \u25BE</button>'
       + '<div class="ad-picker" id="ad-picker" hidden></div>'
-      + '<p class="ad-plan ad-plan-monthly"><b>Monthly</b> ' + dollars(slot.monthly_cents) + "/mo</p>'"
+      + '<p class="ad-plan ad-plan-monthly"><b>Monthly</b> ' + dollars(slot.monthly_cents) + "/mo</p>"
       + '<div class="ad-trial-slot"></div>'
       + '<div class="ad-trial" hidden style="border:2px solid #2e9e5b;border-radius:12px;padding:10px 14px;margin:12px 0;background:#fff">'
       + '<p style="margin:0 0 4px;font-weight:800;color:#1f5c3a">\ud83c\udf81 Free 3-month (90-day) trial</p>'
