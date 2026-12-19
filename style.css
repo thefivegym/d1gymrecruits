@@ -1084,3 +1084,16 @@ body.rk-level8 .rk-cs { display: none; }
   .nav-stick-sub { display: none; }
   .nav-stick-go { padding: 8px 12px; }
 }
+
+/* Stick It house banners (Dec 19, 2026): 5:1 banners linking to the App Store. */
+.stickit-house {
+  display: block; width: 100%; max-width: 900px; margin: 0 auto; line-height: 0; overflow: hidden;
+  border: 1px solid #f6c4d1; border-radius: 14px; background: #fff;
+  box-shadow: 0 1px 6px rgba(255, 79, 123, .12);
+}
+.stickit-house[hidden] { display: none; }
+.stickit-house img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 1; }
+.stickit-house:hover { border-color: #ff4f7b; }
+.stickit-house:focus-visible { outline: 3px solid #2e9e5b; outline-offset: 2px; }
+.stickit-house-page { margin: 0 auto 12px; }
+.stickit-house-rankings { margin: 16px auto 4px; }
