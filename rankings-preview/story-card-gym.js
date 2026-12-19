@@ -669,8 +669,8 @@
         '<p class="sc-note" role="status" aria-live="polite"></p>' +
         '<section class="sc-app sc-app-launch" aria-labelledby="sc-app-title">' +
           '<h3 class="sc-app-title" id="sc-app-title">Want more customization options?</h3>' +
-          '<p class="sc-app-text">Make cards with her own photo, college colors, scores, badges and stickers in the Stick It iPhone app.</p>' +
-          '<ul class="sc-app-row" aria-label="Example Stick It cards"><li><img src="/app-samples/just-her-photo.webp" width="540" height="960" loading="lazy" alt="Just her photo story card example, sample gymnast Maya Collins"><span>Just her photo</span></li><li><img src="/app-samples/star-card.webp" width="540" height="960" loading="lazy" alt="Star Card story card example, sample gymnast Maya Collins"><span>Star Card</span></li><li><img src="/app-samples/meet-score.webp" width="540" height="960" loading="lazy" alt="Meet Score story card example, sample gymnast Maya Collins"><span>Meet Score</span></li><li><img src="/app-samples/photo-score.webp" width="540" height="960" loading="lazy" alt="Photo + Score story card example, sample gymnast Maya Collins"><span>Photo + Score</span></li><li><img src="/app-samples/committed.webp" width="540" height="960" loading="lazy" alt="Committed story card example, sample gymnast Maya Collins"><span>Committed</span></li><li><img src="/app-samples/signed.webp" width="540" height="960" loading="lazy" alt="Signed story card example, sample gymnast Maya Collins"><span>Signed</span></li></ul>' +
+          '<p class="sc-app-text">Make Meet Score, Star Card, Photo + Score, Season Recap and Personal Best cards with her own photo, 25 custom colors, Seal badges, Starburst stickers and Story videos in the Stick It iPhone app.</p>' +
+          '<ul class="sc-app-row" aria-label="Example Stick It cards"><li><img src="/app-samples/meet-score.webp" width="540" height="960" loading="lazy" alt="Meet Score story card example, sample gymnast Maya Collins"><span>Meet Score</span></li><li><img src="/app-samples/star-card.webp" width="540" height="960" loading="lazy" alt="Star Card story card example, sample gymnast Maya Collins"><span>Star Card</span></li><li><img src="/app-samples/photo-score.webp" width="540" height="960" loading="lazy" alt="Photo + Score story card example, sample gymnast Maya Collins"><span>Photo + Score</span></li><li><img src="/app-samples/season-recap.webp" width="540" height="960" loading="lazy" alt="Season Recap story card example, sample gymnast Maya Collins"><span>Season Recap</span></li><li><img src="/app-samples/personal-best.webp" width="540" height="960" loading="lazy" alt="Personal Best story card example, sample gymnast Maya Collins"><span>Personal Best</span></li><li><img src="/app-samples/just-her-photo.webp" width="540" height="960" loading="lazy" alt="Just her photo story card example, sample gymnast Maya Collins"><span>Just her photo</span></li></ul>' +
           '<a class="sc-app-btn" href="https://apps.apple.com/app/stick-it-gym-photo-editor/id6848215471" rel="noopener" target="_blank">Get Stick It on the App Store</a>' +
           '<a class="sc-app-more" href="/pro/">See all the card styles</a>' +
           '<p class="sc-app-credit">Brought to you by D1 Gym Recruits</p>' +
@@ -832,7 +832,7 @@
       if (profile.level) href += "&level=" + encodeURIComponent(profile.level);
     }
     els.proCta.href = href; els.proJump.href = href; els.zoomCta.href = href;
-    els.proCta.setAttribute("aria-label", "Try PRO" + (name ? " with " + name + " preselected" : "") + ": Pro Story Studio, her own photo, 61 college color themes, Committed and Signed badges. $4.99 a month or $39 a year.");
+    els.proCta.setAttribute("aria-label", "Try PRO" + (name ? " with " + name + " preselected" : "") + ": Stick It - Gym Photo Editor iPhone app, her own photo, 25 custom colors, Seal badges and Starburst stickers.");
   }
 
   function open(profile, from) {

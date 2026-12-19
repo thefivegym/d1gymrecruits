@@ -997,3 +997,13 @@ body.rk-level8 .rk-cs { display: none; }
 .lp-pro a { color: var(--pink); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
 .lp-credit { margin: 22px 0 0; text-align: center; font-weight: 800; color: var(--deep); font-size: .9rem; }
 @media (min-width: 700px) { .lp-grid { grid-template-columns: repeat(3, 1fr); gap: 22px 18px; } }
+
+/* Stick It 1.2 landing page additions */
+.lp-feats { margin: 20px 0 0; padding: 16px 18px; list-style: none; text-align: left; display: grid; grid-template-columns: 1fr; gap: 10px; border-radius: 18px; background: #fff; border: 1.5px solid #f6c4d1; }
+.lp-feats li { position: relative; padding-left: 18px; color: var(--deep); font-size: .88rem; line-height: 1.45; }
+.lp-feats li::before { content: ""; position: absolute; left: 0; top: .52em; width: 8px; height: 8px; border-radius: 50%; background: var(--pink); }
+.lp-feats li b { color: var(--deep); }
+@media (min-width: 700px) { .lp-feats { grid-template-columns: repeat(2, 1fr); gap: 12px 22px; } }
+.lp-video { margin-top: 28px; text-align: center; }
+.lp-video-frame { margin: 12px auto 0; max-width: 300px; border-radius: 18px; overflow: hidden; border: 2px solid var(--pink); background: #fff; box-shadow: 0 10px 26px rgba(255, 79, 123, .16); }
+.lp-video-frame video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; background: #1f5c3a; }
