@@ -703,31 +703,53 @@ html.sc-modal-open { overflow: hidden; }
 @media (min-width: 700px) and (max-height: 860px) { .sc-img { max-height: min(44dvh, 480px); } }
 
 /* Story card callout above the rankings table (Dec 13, 2026): tap a name for a free IG Story card, or Go Pro */
+/* Redesigned Dec 19, 2026 to match the Stick It banner style: white-to-mint surface, hairline green border, two-tone headline */
 .rk-story-tip {
-  display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 9px 12px 9px 10px;
-  border: 1.5px solid var(--pink); border-radius: 14px;
-  background: linear-gradient(90deg, #fff0f4 0%, #fff 55%, #edf8f1 100%);
-  box-shadow: 0 3px 12px rgba(255, 79, 123, .14);
+  position: relative; display: flex; align-items: stretch; margin: 0 0 12px; padding: 0; overflow: hidden;
+  border: 1px solid rgba(31, 92, 58, .14); border-radius: 16px;
+  background: linear-gradient(90deg, #ffffff 0%, #ffffff 58%, #f4faf6 80%, #eef7f1 100%);
+  box-shadow: 0 4px 16px rgba(31, 92, 58, .06);
 }
-.rk-story-tip-icon {
-  flex: none; width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-  background: var(--pink); color: #fff; box-shadow: 0 2px 6px rgba(255, 79, 123, .35);
+.rk-story-tip-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 13px 16px 14px 20px; }
+.rk-story-tip-eyebrow {
+  margin: 0 0 4px; font-size: .64rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #3f7a5a; line-height: 1.2;
 }
-.rk-story-tip-text { margin: 0; min-width: 0; color: var(--deep); font-size: .9rem; line-height: 1.45; }
-.rk-story-tip-text strong { color: var(--pink); font-weight: 800; }
+.rk-story-tip-title {
+  margin: 0; font-family: var(--display); font-weight: 800; font-size: 1.55rem; line-height: 1.05; letter-spacing: -.02em; white-space: nowrap;
+}
+.rk-story-tip-g { color: #1f5c3a; }
+.rk-story-tip-p { color: #ff4f7b; }
+.rk-story-tip-sub { margin: 5px 0 0; color: #3f7a5a; font-size: .86rem; line-height: 1.35; font-weight: 500; }
+.rk-story-tip-side {
+  flex: none; display: flex; align-items: center; gap: 18px; padding: 9px 22px 9px 26px;
+  border-left: 1px solid rgba(31, 92, 58, .10);
+  background-image: linear-gradient(rgba(46, 158, 91, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(46, 158, 91, .07) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+.rk-story-tip-mini { flex: none; display: inline-flex; }
+.rk-story-tip-mini svg { display: block; width: 42px; height: auto; filter: drop-shadow(0 3px 6px rgba(31, 92, 58, .16)); transform: rotate(3deg); }
 .rk-story-tip-pro {
-  display: inline-block; white-space: nowrap; text-decoration: none; font-weight: 800; font-size: .8rem; line-height: 1;
-  padding: 5px 10px; border-radius: 999px; background: var(--green); border: 2px solid var(--green); color: #fff;
-  vertical-align: baseline;
+  display: inline-flex; align-items: center; white-space: nowrap; text-decoration: none; font-weight: 700; font-size: .86rem; line-height: 1;
+  padding: 12px 18px; border-radius: 999px; background: #1f5c3a; border: 0; color: #fff;
+  box-shadow: 0 2px 8px rgba(31, 92, 58, .18); transition: background .15s ease;
 }
-.rk-story-tip-pro:hover { background: var(--deep); border-color: var(--deep); }
-.rk-story-tip-pro:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
-@media (max-width: 480px) {
-  .rk-story-tip { gap: 9px; padding: 8px 10px 8px 9px; margin-bottom: 10px; }
-  .rk-story-tip-icon { width: 30px; height: 30px; }
-  .rk-story-tip-text { font-size: .84rem; line-height: 1.42; }
+.rk-story-tip-pro:hover { background: #16472c; }
+.rk-story-tip-pro:focus-visible { outline: 3px solid #ff4f7b; outline-offset: 2px; }
+@media (max-width: 560px) {
+  .rk-story-tip { border-radius: 14px; margin-bottom: 10px; background: linear-gradient(90deg, #ffffff 0%, #ffffff 52%, #f4faf6 76%, #eef7f1 100%); }
+  .rk-story-tip-copy { padding: 11px 8px 12px 14px; }
+  .rk-story-tip-eyebrow { font-size: .58rem; letter-spacing: .16em; margin-bottom: 3px; }
+  .rk-story-tip-title { font-size: 1.22rem; }
+  .rk-story-tip-sub { font-size: .76rem; line-height: 1.32; margin-top: 4px; }
+  .rk-story-tip-side { flex-direction: column; justify-content: center; gap: 7px; padding: 8px 12px 9px 12px; background-size: 12px 12px; }
+  .rk-story-tip-mini svg { width: 30px; }
+  .rk-story-tip-pro { font-size: .74rem; padding: 9px 12px; }
 }
-
+@media (max-width: 359px) {
+  .rk-story-tip-title { font-size: 1.04rem; }
+  .rk-story-tip-mini { display: none; }
+  .rk-story-tip-side { padding-left: 9px; padding-right: 9px; }
+}
 /* Not Ranked info circle + popup (Dec 13, 2026): replaces the old Not Ranked note above the table. */
 .rk-nr { vertical-align: middle; }
 .rk-nr-info {
