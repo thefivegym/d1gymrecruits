@@ -1029,3 +1029,58 @@ body.rk-level8 .rk-cs { display: none; }
 .lp-video { margin-top: 28px; text-align: center; }
 .lp-video-frame { margin: 12px auto 0; max-width: 300px; border-radius: 18px; overflow: hidden; border: 2px solid var(--pink); background: #fff; box-shadow: 0 10px 26px rgba(255, 79, 123, .16); }
 .lp-video-frame video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; background: #1f5c3a; }
+
+/* Header refresh (Dec 19, 2026): white-to-mint header surface and a Stick It mini-banner chip, matching the Stick It ad banner style. */
+.site-header {
+  background: linear-gradient(180deg, #ffffff 0%, #f5faf7 100%);
+  border-bottom: 1px solid rgba(31, 92, 58, .14);
+  box-shadow: 0 1px 0 rgba(255, 79, 123, .55), 0 6px 18px rgba(31, 92, 58, .06);
+}
+.nav-stick-ico { flex: none; display: block; border-radius: 6px; box-shadow: 0 1px 3px rgba(31, 92, 58, .22); }
+
+/* Desktop / tablet nav: Stick It chip */
+.site-header .wrap .main-nav a.nav-pro {
+  display: inline-flex; align-items: center; gap: 8px; padding: 5px 13px 5px 6px;
+  background: linear-gradient(90deg, #ffffff 0%, #f4faf6 60%, #eef7f1 100%);
+  border: 1px solid rgba(31, 92, 58, .22); color: #1f5c3a;
+  box-shadow: 0 2px 8px rgba(31, 92, 58, .07);
+}
+.main-nav a.nav-pro .nav-stick-name { font-weight: 800; letter-spacing: -.005em; }
+.main-nav a.nav-pro .nav-stick-arrow {
+  display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 999px;
+  background: #1f5c3a; color: #fff; font-size: .74rem; line-height: 1;
+}
+.main-nav a.nav-pro:hover { border-color: #1f5c3a; background: #eef7f1; }
+.main-nav a.nav-pro:hover .nav-stick-arrow { background: #16472c; }
+.main-nav a.nav-pro[aria-current="page"] { background: linear-gradient(90deg, #ffffff 0%, #eef7f1 100%); border-color: #1f5c3a; color: #1f5c3a; }
+
+/* Mobile: Stick It mini-banner card beside Menu */
+@media (max-width: 700px) {
+  .nav-m-pro {
+    justify-content: flex-start; gap: 10px; min-height: 48px; padding: 5px 6px 5px 7px; border-radius: 14px;
+    background: linear-gradient(90deg, #ffffff 0%, #f4faf6 62%, #eef7f1 100%);
+    border: 1px solid rgba(31, 92, 58, .22); color: #1f5c3a;
+    box-shadow: 0 3px 10px rgba(31, 92, 58, .07);
+    font-family: "DM Sans", system-ui, sans-serif;
+  }
+  .nav-m-pro:hover { background: #eef7f1; border-color: #1f5c3a; }
+  .nav-m-pro .nav-stick-ico { width: 34px; height: 34px; border-radius: 9px; }
+  .nav-stick-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; line-height: 1; text-align: left; }
+  .nav-stick-copy .nav-stick-name { font-family: var(--display); font-weight: 800; font-size: 1rem; color: #1f5c3a; letter-spacing: -.01em; }
+  .nav-stick-sub { font-size: .58rem; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; color: #3f7a5a; white-space: nowrap; }
+  .nav-stick-go {
+    margin-left: auto; flex: none; display: inline-flex; align-items: center; padding: 8px 11px; border-radius: 999px;
+    background: #1f5c3a; color: #fff; font-size: .74rem; font-weight: 700; line-height: 1; white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(31, 92, 58, .18);
+  }
+  .nav-m-pro:hover .nav-stick-go { background: #16472c; }
+  .nav-m-btn {
+    border: 1px solid rgba(31, 92, 58, .22); border-radius: 14px; color: #1f5c3a; background: #fff;
+    font-family: "DM Sans", system-ui, sans-serif; font-weight: 700; box-shadow: 0 2px 8px rgba(31, 92, 58, .05);
+  }
+  .nav-m-btn[aria-expanded="true"] { background: #1f5c3a; border-color: #1f5c3a; color: #fff; }
+}
+@media (max-width: 359px) {
+  .nav-stick-sub { display: none; }
+  .nav-stick-go { padding: 8px 9px; }
+}
