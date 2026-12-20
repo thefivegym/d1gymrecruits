@@ -52,7 +52,7 @@
   var GROUPS = [["specialty", "Site-Wide & Specialty"], ["aa", "All-Around Board"], ["events", "4-Event Bundle (Vault, Bars, Beam & Floor)"]];
   var data = null;
   function trialEndTs(a) { var t = a.trial_ends_at ? Math.floor(Date.parse(a.trial_ends_at) / 1000) : 0; return t || a.current_period_end; }
-  function trialEligible(a) { if (!a) return false; if (typeof a.trial_eligible === "boolean") return a.trial_eligible; return /^(aa|events)_top(10|25|50|100)$/.test(String(a.slot_id || "")); }
+  function trialEligible(a) { if (!a) return false; if (typeof a.trial_eligible === "boolean") return a.trial_eligible; return /^(aa|events)_top(10|25|50|75|100)$/.test(String(a.slot_id || "")); }
   function inTrial(a) { return !!a && !!a.trial && a.status === "active" && (a.sub_status === "trialing" || trialEndTs(a) > Date.now() / 1000); }
   function slotStatus(s) {
     var m = { available: ["b-available", "Available"], held: ["b-held", "Held (checkout open)"], pending: ["b-pending", "Pending Approval"], active: ["b-active", "Active"], canceling: ["b-canceling", "Canceling at Period End"] }[s.status];

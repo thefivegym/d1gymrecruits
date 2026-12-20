@@ -1,4 +1,4 @@
-/* D1 Gym Recruits advertising banners — 14-slot rank-based layout (Dec 20, 2026).
+/* D1 Gym Recruits advertising banners — 16-slot rank-based layout (Dec 20, 2026).
    Normal browsing: live paid ads show in place; Stick It fills Under Top 10 (rotating by event)
    and Camps/Tickets top banners while unsold; other open board slots show a slim claim bar.
    Ad Browse Mode (?advertise=1 or "Advertise Here", kept in sessionStorage): every open slot
@@ -44,6 +44,7 @@
     ["top10", 10],
     ["top25", 25],
     ["top50", 50],
+    ["top75", 75],
     ["top100", 100]
   ];
   var POLICY_CANCEL = "Cancel anytime \u2014 your subscription ends at the end of your current billing cycle. No pausing; once your cycle ends, the spot reopens for sale.";
@@ -51,9 +52,9 @@
   function trialEligible(s) {
     if (!s) return false;
     if (typeof s.trial_eligible === "boolean") return s.trial_eligible;
-    return /^(aa|events)_top(10|25|50|100)$/.test(String(s.id || ""));
+    return /^(aa|events)_top(10|25|50|75|100)$/.test(String(s.id || ""));
   }
-  var TRIAL_NOTE_EXCLUDED = "The free 3-month (90-day) trial is available on Under Top 10, Under Top 25, Under Top 50, and Under Top 100 spots.";
+  var TRIAL_NOTE_EXCLUDED = "The free 3-month (90-day) trial is available on Under Top 10, Under Top 25, Under Top 50, Under Top 75, and Under Top 100 spots.";
   var POLICY_CHARGE_TRIAL = "$0 charged today. Your card is saved on file through Stripe. With the free 3-month (90-day) trial, billing starts only after the 90 days, unless you cancel anytime before then in the Advertiser Portal.";
 
   var body = document.body;
@@ -102,7 +103,7 @@
     bar.setAttribute("role", "region");
     bar.setAttribute("aria-label", "Advertising Browse Mode");
     bar.innerHTML = '<div class="ad-bar-in"><div class="ad-bar-copy"><p class="ad-bar-text"><strong>Advertising Browse Mode</strong><span> \u2014 scroll and tap any open spot to see monthly pricing &amp; claim it. Board spots cover all 7 levels.</span></p><p class="ad-bar-size">Banner size: 1200 \u00d7 240 px (5:1)</p></div>'
-      + '<div class="ad-bar-actions"><button type="button" class="ad-bar-list" data-ad-list>\u2190 All 14 Spots</button><a class="ad-bar-login" href="/ads/">Advertiser Login</a><button type="button" class="ad-bar-exit">Exit</button></div></div>';
+      + '<div class="ad-bar-actions"><button type="button" class="ad-bar-list" data-ad-list>\u2190 All 16 Spots</button><a class="ad-bar-login" href="/ads/">Advertiser Login</a><button type="button" class="ad-bar-exit">Exit</button></div></div>';
     body.insertBefore(bar, body.firstChild);
     bar.querySelector(".ad-bar-exit").addEventListener("click", function () { setBrowse(false); });
   }
@@ -122,8 +123,8 @@
   var listDlg = null, listOpener = null, slotsWaiters = [];
   var LIST_GROUPS = [
     ["specialty", "Site-Wide & Specialty", "(4 flagship spots)"],
-    ["aa", "All-Around Board", "(5 spots \u00b7 all 7 level tabs)"],
-    ["events", "4-Event Bundle \u2014 Vault, Bars, Beam & Floor", "(5 spots \u00b7 1 buy covers all 4 events & all 7 levels)"]
+    ["aa", "All-Around Board", "(6 spots \u00b7 all 7 level tabs)"],
+    ["events", "4-Event Bundle \u2014 Vault, Bars, Beam & Floor", "(6 spots \u00b7 1 buy covers all 4 events & all 7 levels)"]
   ];
   function groupMatch(gKey, s) {
     if (gKey === "specialty") return s.event === "search" || s.event === "marquee" || s.event === "camps" || s.event === "tickets";
@@ -156,7 +157,7 @@
   }
   function listHtml() {
     var avail = Object.keys(slots || {}).map(function (k) { return slots[k]; }).sort(function (a, b) { return a.sort - b.sort; });
-    var h = '<div class="ad-list-head"><div><p class="ad-kicker">Advertise with D1 Gym Recruits</p><h2 class="ad-form-title" id="ad-list-title">Advertising Spots (14 Total)</h2>'
+    var h = '<div class="ad-list-head"><div><p class="ad-kicker">Advertise with D1 Gym Recruits</p><h2 class="ad-form-title" id="ad-list-title">Advertising Spots (16 Total)</h2>'
       + '<p class="ad-list-sub">Tap any spot to jump straight to where it appears on the site \u00b7 Monthly billing \u00b7 1200 \u00d7 240 px (5:1)</p>'
       + '<p class="ad-list-links"><a href="/ads/">Advertiser Portal</a> \u00b7 <a href="/terms/#advertising">Advertising spots &amp; terms</a></p></div>'
       + '<button type="button" class="ad-x" aria-label="Close">&times;</button></div><div class="ad-list-body">';
@@ -249,7 +250,7 @@
       if (vtBtn) vtBtn.click();
     }
     // If jumping to Under Top 25/50/100 on a small board (e.g. Sr Elite), switch to Level 10 so the slot exists.
-    var m = /_top(25|50|100)$/.exec(id);
+    var m = /_top(25|50|75|100)$/.exec(id);
     if (m && lastCtx && lastCtx.rows && lastCtx.rows.length < Number(m[1])) {
       var l10 = document.querySelector("#rk-level-tabs button[data-level='10']");
       if (l10) l10.click();
@@ -373,7 +374,7 @@
       + '<span class="ad-open-cov">' + esc(coverage(slot)) + "</span>"
       + '<span class="ad-open-price"><b>' + dollars(slot.monthly_cents) + "</b>/mo</span>" + '<span class="ad-open-size">Banner size: 1200 \u00d7 240 px (5:1)</span>'
       + levelsBadge(slot) + '</div>'
-      + '<div class="ad-open-actions"><button type="button" class="ad-back-btn" data-ad-list>\u2190 All 14 Spots</button>'
+      + '<div class="ad-open-actions"><button type="button" class="ad-back-btn" data-ad-list>\u2190 All 16 Spots</button>'
       + '<button type="button" class="ad-claim-btn" data-claim="' + esc(slot.id) + '">Claim This Spot \u2192</button></div></div>';
   }
   function slimHtml(slot) {
