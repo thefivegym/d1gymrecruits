@@ -393,7 +393,7 @@
     var subShort = esc(short) + " \u00b7 " + price;
     return '<button type="button" class="ad-slim" data-claim="' + esc(slot.id) + '" aria-label="Lock in this advertisement: ' + esc(slot.name) + ', ' + price + '">'
       + '<span class="ad-slim-copy">'
-      + '<span class="ad-slim-title"><span class="ad-slim-long">Your ad here — lock in this advertisement</span><span class="ad-slim-short">Lock in this advertisement</span></span>'
+      + '<span class="ad-slim-title">' + (slot.id === "aa_top10" || slot.id === "events_top10" ? '<span class="ad-slim-long">Advertise here</span><span class="ad-slim-short">Advertise here</span>' : '<span class="ad-slim-long">Your ad here — lock in this advertisement</span><span class="ad-slim-short">Lock in this advertisement</span>') + '</span>'
       + '<span class="ad-slim-sub"><span class="ad-slim-long">' + subLong + '</span><span class="ad-slim-short">' + subShort + '</span></span>'
       + '</span>'
       + '<span class="ad-slim-cta"><span class="ad-slim-long">Claim This Spot \u2192</span><span class="ad-slim-short">Claim \u2192</span></span></button>';
@@ -403,8 +403,6 @@
     if (ad) return bannerHtml(ad);
     if (browseOn() && slots && slots[slotId]) return openHtml(slots[slotId]);
     if (!browseOn()) {
-      // Stick It house fill in Under Top 10 (rotating by event) once we know no paid ad is active there.
-      if ((slotId === "aa_top10" || slotId === "events_top10") && live !== null) return stickitHtml(board || "aa");
       // Camps & Tickets top banners use stickit-house.js while unsold, so don't double-render a slim bar.
       if (slotId === "page_camps" || slotId === "page_tickets") return "";
       if (slots && slots[slotId] && slots[slotId].status === "available") return slimHtml(slots[slotId]);
