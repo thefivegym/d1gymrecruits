@@ -84,7 +84,7 @@
     var mrr = active.reduce(function (t, s) { if (s.ad.comped || inTrial(s.ad)) return t; return t + (s.ad.plan === "yearly" ? s.ad.price_cents / 12 : s.ad.price_cents); }, 0);
     var full = d.slots.reduce(function (t, s) { return t + s.monthly_cents; }, 0);
     var clicks = active.reduce(function (t, s) { return t + (s.ad.clicks || 0); }, 0);
-    $("ap-stats").innerHTML = [["" + d.pending.length, "Pending approvals"], [active.length + " / " + d.slots.length, "Slots live"], [dollars(Math.round(mrr)), "Monthly revenue (yearly ÷ 12)"], [dollars(full), "Full sell-out / month"], ["" + clicks, "Clicks on live ads"]]
+    $("ap-stats").innerHTML = [["" + d.pending.length, "Pending approvals"], [active.length + " / " + d.slots.length, "Slots live"], [dollars(Math.round(mrr)), "Monthly revenue"], [dollars(full), "Full sell-out / month"], ["" + clicks, "Clicks on live ads"]]
       .map(function (x) { return '<div class="ap-stat"><b>' + x[0] + "</b><span>" + x[1] + "</span></div>"; }).join("");
     $("ap-pending").innerHTML = d.pending.length ? d.pending.map(pendingCard).join("") : '<p class="ap-empty">Nothing waiting for approval. 🎉</p>';
     $("ap-slots").innerHTML = GROUPS.map(function (g) {
