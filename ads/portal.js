@@ -201,7 +201,7 @@
               var avail = s.status === "available";
               var badge = avail ? '<span class="ap-badge b-available">Available</span>' : '<span class="ap-badge b-active">' + (s.status === "pending" ? "Pending" : s.status === "held" ? "Reserved" : "Taken") + '</span>';
               var trial = s.trial_eligible ? '<span class="ap-cat-trial">3-mo free trial</span>' : "";
-              var title = s.id === "scroll_marquee" ? "Scroll Marquee · Sticky Bottom Bar" : s.name.split(" · ")[0];
+              var title = s.id === "scroll_marquee" ? "Sticky Bottom Bar (Always Showing)" : s.name.split(" · ")[0];
               return '<a class="ap-cat-item' + (avail ? "" : " is-taken") + '" href="' + catHref(s) + '">'
                 + '<div class="ap-cat-main"><strong>' + esc(title) + '</strong><p>' + esc(s.placement) + '</p><div class="ap-cat-badges">' + badge + trial + '</div></div>'
                 + '<div class="ap-cat-right"><span class="ap-cat-price"><b>' + dollars(s.monthly_cents) + '</b>/mo</span><span class="ap-cat-cta">' + (avail ? "View &amp; Claim →" : "View in Place →") + '</span></div>'

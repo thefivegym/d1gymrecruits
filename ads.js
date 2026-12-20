@@ -129,7 +129,7 @@
   }
   function pickSub(s) {
     if (s.event === "search") return "Shows under every name search \u00b7 All 7 levels & 5 events";
-    if (s.event === "marquee") return "Persistent sticky bottom bar across all rankings boards";
+    if (s.event === "marquee") return "Always-showing sticky bottom bar across all rankings boards";
     if (s.event === "camps" || s.event === "tickets") return coverage(s);
     if (s.event === "events") return "Vault, Bars, Beam & Floor \u00b7 All 7 level tabs" + (trialEligible(s) ? " \u00b7 3-mo free trial" : "");
     return "All-Around board \u00b7 All 7 level tabs" + (trialEligible(s) ? " \u00b7 3-mo free trial" : "");
@@ -167,7 +167,7 @@
       h += '<p class="ad-picker-group">' + g[1] + (g[2] ? " <span>" + g[2] + "</span>" : "") + "</p>";
       list.forEach(function (s) {
         var tk = takenLabel(s);
-        var title = s.id === "scroll_marquee" ? "Scroll Marquee \u00b7 Sticky Bottom Bar" : s.name.split(" \u00b7 ")[0];
+        var title = s.id === "scroll_marquee" ? "Sticky Bottom Bar (Always Showing)" : s.name.split(" \u00b7 ")[0];
         h += '<button type="button" class="ad-pick' + (tk ? " ad-pick-taken" : "") + '" data-goto="' + esc(s.id) + '"' + (tk ? ' aria-label="' + esc(title + ", " + tk + " \u00b7 view on site") + '"' : "") + '>'
           + '<span class="ad-pick-main"><b>' + esc(title) + (tk ? ' <span class="ad-pick-badge">' + tk + "</span>" : "") + "</b><span>" + esc(pickSub(s)) + "</span></span>"
           + '<span class="ad-pick-price"><b>' + dollars(s.monthly_cents) + "</b>/mo</span></button>";
@@ -340,7 +340,7 @@
   }
   function coverage(slot) {
     if (slot.event === "search") return "Every name search (all 7 levels & 5 events)";
-    if (slot.event === "marquee") return "Persistent sticky bottom bar across all rankings boards";
+    if (slot.event === "marquee") return "Always-showing sticky bottom bar across all rankings boards";
     if (slot.event === "camps" || slot.event === "tickets") return "Top of the " + EVENT_LABEL[slot.event] + " page";
     if (slot.event === "events") return "4-Event Bundle: Vault, Bars, Beam & Floor";
     return "All-Around board";
@@ -352,13 +352,13 @@
   }
   function levelsBadge(slot) {
     if (slot.event === "search") return '<span class="ad-levels">\u2713 Shows up under <b>every name search</b> across all 7 levels &amp; 5 events</span>';
-    if (slot.event === "marquee") return '<span class="ad-levels">\u2713 Site-wide persistent sticky bottom bar across <b>all 7 levels &amp; 5 events</b></span>';
+    if (slot.event === "marquee") return '<span class="ad-levels">\u2713 Site-wide, always-showing sticky bottom bar across <b>all 7 levels &amp; 5 events</b></span>';
     if (slot.event === "camps" || slot.event === "tickets") return "";
     if (slot.event === "events") return '<span class="ad-levels">\u2713 One buy covers <b>Vault, Bars, Beam &amp; Floor</b> across <b>all 7 level tabs</b></span>';
     return '<span class="ad-levels">\u2713 Includes this spot across <b>all 7 level tabs</b>: Sr Elite, Jr Elite, HOPES 13\u201314, HOPES 11\u201312, L10, L9 &amp; L8</span>';
   }
   function openHtml(slot) {
-    var title = slot.id === "scroll_marquee" ? "Scroll Marquee \u00b7 Sticky Bottom Bar" : slot.name.split(" \u00b7 ")[0];
+    var title = slot.id === "scroll_marquee" ? "Sticky Bottom Bar (Always Showing)" : slot.name.split(" \u00b7 ")[0];
     if (slot.status !== "available") {
       var label = slot.status === "pending" ? "Pending Review" : slot.status === "held" ? "Reserved \u00b7 checkout in progress" : "Reserved";
       return '<div class="ad-taken" data-ad-slot="' + esc(slot.id) + '"><span class="ad-lock" aria-hidden="true">\uD83D\uDD12</span> <strong>' + esc(title) + '</strong> <span class="ad-taken-tag">' + label + "</span></div>";
@@ -406,7 +406,7 @@
     return "";
   }
 
-  // ---------- Persistent Sticky Bottom Bar (scroll_marquee), always visible, no close button ----------
+  // ---------- Sticky Bottom Bar (Always Showing) (scroll_marquee), always visible, no close button ----------
   function renderMarquee() {
     if (page !== "rankings") return;
     var el = document.getElementById("ad-marquee-bar");
@@ -426,13 +426,13 @@
       if (s.status !== "available") {
         var lbl = s.status === "pending" ? "Pending Review" : s.status === "held" ? "Reserved" : "Taken";
         inner = '<div class="ad-marquee-in ad-marquee-open" data-ad-slot="scroll_marquee">'
-          + '<div class="ad-marquee-meta"><span class="ad-marquee-tag">Sticky Bottom Bar</span><strong>Scroll Marquee \u00b7 Site-Wide</strong><span class="ad-taken-tag">' + lbl + '</span></div>'
+          + '<div class="ad-marquee-meta"><span class="ad-marquee-tag">Sticky Bottom Bar</span><strong>Sticky Bottom Bar (Always Showing)</strong><span class="ad-taken-tag">' + lbl + '</span></div>'
           + '</div>';
       } else {
         inner = '<div class="ad-marquee-in ad-marquee-open" data-slot="scroll_marquee">'
           + '<div class="ad-marquee-meta">'
           + '<span class="ad-marquee-tag">Open Spot \u00b7 Site-Wide</span>'
-          + '<strong class="ad-marquee-title">Scroll Marquee \u00b7 Persistent Sticky Bottom Bar</strong>'
+          + '<strong class="ad-marquee-title">Sticky Bottom Bar (Always Showing)</strong>'
           + '<span class="ad-marquee-sub">All 7 levels &amp; 5 events \u00b7 <b>' + dollars(s.monthly_cents) + '</b>/mo</span>'
           + '</div>'
           + '<div class="ad-marquee-actions">'
@@ -448,7 +448,7 @@
       inner = '<div class="ad-marquee-in ad-marquee-open ad-marquee-pitch" data-slot="scroll_marquee">'
         + '<div class="ad-marquee-meta">'
         + '<strong class="ad-marquee-title">Advertise here</strong>'
-        + '<span class="ad-marquee-sub"><span class="ad-marquee-long">Sticky Bottom Bar across all rankings boards \u00b7 </span><span class="ad-marquee-short">Sticky Bottom Bar \u00b7 </span><b>' + dollars(so.monthly_cents) + '</b>/mo</span>'
+        + '<span class="ad-marquee-sub"><span class="ad-marquee-long">\u00b7 Always-showing Sticky Bottom Bar across all rankings boards \u00b7 </span><span class="ad-marquee-short">\u00b7 Always-showing \u00b7 </span><b>' + dollars(so.monthly_cents) + '</b>/mo</span>'
         + '</div>'
         + '<div class="ad-marquee-actions">'
         + '<button type="button" class="ad-claim-btn" data-claim="scroll_marquee" aria-label="Claim the Sticky Bottom Bar advertising spot, ' + dollars(so.monthly_cents) + '/mo">Claim Spot \u2192</button>'
@@ -693,7 +693,7 @@
     if (dlg) dlg.remove();
     dlg = document.createElement("dialog");
     dlg.className = "ad-dialog";
-    var title = slot.id === "scroll_marquee" ? "Scroll Marquee \u00b7 Sticky Bottom Bar" : slot.name.split(" \u00b7 ")[0];
+    var title = slot.id === "scroll_marquee" ? "Sticky Bottom Bar (Always Showing)" : slot.name.split(" \u00b7 ")[0];
     dlg.innerHTML = '<form class="ad-form" method="dialog" novalidate>'
       + '<div class="ad-form-head"><div><p class="ad-kicker">Claim this advertising spot</p><h2 class="ad-form-title">' + esc(title) + "</h2>"
       + '<p class="ad-form-cov">' + esc(coverage(slot)) + "</p>" + levelsBadge(slot) + '<p class="ad-form-place">' + esc(placeText(slot)) + "</p></div>"
@@ -741,7 +741,7 @@
         if (!list.length) return;
         h += '<p class="ad-picker-group">' + g[1] + "</p>";
         list.forEach(function (s) {
-          var t2 = s.id === "scroll_marquee" ? "Scroll Marquee \u00b7 Sticky Bottom Bar" : s.name.split(" \u00b7 ")[0];
+          var t2 = s.id === "scroll_marquee" ? "Sticky Bottom Bar (Always Showing)" : s.name.split(" \u00b7 ")[0];
           h += '<button type="button" class="ad-pick' + (s.id === current.id ? " is-current" : "") + '" data-pick="' + esc(s.id) + '"' + (s.id === current.id ? ' aria-current="true"' : "") + '>'
             + '<span class="ad-pick-main"><b>' + esc(t2) + "</b><span>" + esc(pickSub(s)) + (s.id === current.id ? " \u00b7 <em>Selected</em>" : "") + "</span></span>"
             + '<span class="ad-pick-price"><b>' + dollars(s.monthly_cents) + "</b>/mo</span></button>";
@@ -760,7 +760,7 @@
       var s = slots && slots[id];
       if (!s || s.status !== "available") return;
       current = s;
-      var t2 = s.id === "scroll_marquee" ? "Scroll Marquee \u00b7 Sticky Bottom Bar" : s.name.split(" \u00b7 ")[0];
+      var t2 = s.id === "scroll_marquee" ? "Sticky Bottom Bar (Always Showing)" : s.name.split(" \u00b7 ")[0];
       dlg.querySelector(".ad-form-title").textContent = t2;
       dlg.querySelector(".ad-form-cov").textContent = coverage(s);
       var badge = dlg.querySelector(".ad-form-head .ad-levels");

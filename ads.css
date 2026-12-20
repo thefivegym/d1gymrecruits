@@ -214,7 +214,7 @@ p.ad-plan.ad-plan-monthly {
 }
 p.ad-plan.ad-plan-monthly b { font-weight: 800; margin-right: 4px; }
 
-/* Persistent Sticky Bottom Bar — scroll_marquee (Dec 20, 2026), always visible */
+/* Sticky Bottom Bar (Always Showing) — scroll_marquee (Dec 20, 2026), always visible */
 body.has-ad-marquee { padding-bottom: 108px; }
 .ad-marquee {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
