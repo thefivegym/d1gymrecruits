@@ -267,3 +267,8 @@ body.has-ad-marquee { padding-bottom: 108px; }
   .ad-marquee-close { width: 28px; height: 28px; font-size: 1.1rem; }
   .ad-marquee-live .ad-banner img { max-height: 58px; }
 }
+.ad-marquee-pitch .ad-marquee-short { display: none; }
+@media (max-width: 560px) {
+  .ad-marquee-pitch .ad-marquee-long { display: none; }
+  .ad-marquee-pitch .ad-marquee-short { display: inline; }
+}

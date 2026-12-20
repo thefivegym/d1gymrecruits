@@ -452,6 +452,21 @@
       }
     }
 
+    // Normal browsing: while no paid ad is live and the spot is open, show a slim dismissible "Advertise here" bar.
+    if (!show && !inBrowse && !marqueeDismissed() && live !== null && slots && slots.scroll_marquee && slots.scroll_marquee.status === "available") {
+      var so = slots.scroll_marquee;
+      show = true;
+      inner = '<div class="ad-marquee-in ad-marquee-open ad-marquee-pitch" data-slot="scroll_marquee">'
+        + '<div class="ad-marquee-meta">'
+        + '<strong class="ad-marquee-title">Advertise here</strong>'
+        + '<span class="ad-marquee-sub"><span class="ad-marquee-long">Sticky Bottom Bar across all rankings boards \u00b7 </span><span class="ad-marquee-short">Sticky Bottom Bar \u00b7 </span><b>' + dollars(so.monthly_cents) + '</b>/mo</span>'
+        + '</div>'
+        + '<div class="ad-marquee-actions">'
+        + '<button type="button" class="ad-claim-btn" data-claim="scroll_marquee" aria-label="Claim the Sticky Bottom Bar advertising spot, ' + dollars(so.monthly_cents) + '/mo">Claim Spot \u2192</button>'
+        + '<button type="button" class="ad-marquee-close" aria-label="Dismiss bottom banner">&times;</button>'
+        + '</div></div>';
+    }
+
     if (!show) {
       if (el) el.hidden = true;
       body.classList.remove("has-ad-marquee");
