@@ -1,11 +1,20 @@
-/* D1 Gym Recruits sponsor banners (Dec 13, 2026).
-   Normal browsing: only sold + approved banners show, in place. Unsold slots are invisible.
-   Ad Browse Mode (?advertise=1 or the "Advertise Here" link, kept in sessionStorage): every open slot
-   lights up in place with its price and a "Claim This Spot" button. Never loaded on /pro/ or inside the Story card. */
+/* D1 Gym Recruits advertising banners — 14-slot rank-based layout (Dec 20, 2026).
+   Normal browsing: live paid ads show in place; Stick It fills Under Top 10 (rotating by event)
+   and Camps/Tickets top banners while unsold; other open board slots show a slim claim bar.
+   Ad Browse Mode (?advertise=1 or "Advertise Here", kept in sessionStorage): every open slot
+   lights up in place with its monthly price and a "Claim This Spot" button, and Stick It house
+   banners hide. Never loaded on /pro/ or inside the Story card. */
 (function () {
   "use strict";
   var API = "https://api.d1gymrecruits.com";
-  // Forgiving link entry: trim, upgrade http:// to https://, add https:// when no scheme was typed.
+  var STICKIT_APP = "https://apps.apple.com/us/app/stick-it-gym-photo-editor/id6848215471";
+  var STICKIT_B = {
+    score: { src: "/stickit/stickit-score-cards.png", alt: "Stick It Meet Score Cards: put Vault, Bars, Beam, Floor and All-Around scores on a card for any gymnast" },
+    preset: { src: "/stickit/stickit-preset-templates.png", alt: "Stick It Preset Photo Templates: ready-made collage layouts for every gymnast" },
+    story: { src: "/stickit/stickit-ig-story-cards.png", alt: "Stick It IG Story Cards for any gymnast, ranked or not" }
+  };
+  var STICKIT_BY_BOARD = { aa: "story", vt: "score", ub: "preset", bb: "story", fx: "score" };
+
   function normLink(v) {
     v = String(v || "").trim();
     if (!v) return v;
@@ -14,20 +23,43 @@
     if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) return "https://" + v;
     return v;
   }
+
   var KEY = "d1gr_ad_browse";
+  var MARQUEE_KEY = "d1gr_marquee_dismissed";
   var BANNER_W = 1200, BANNER_H = 240; // 5:1
   var MAX_BYTES = 350 * 1024;
-  var EVENT_LABEL = { aa: "All-Around", vt: "Vault", ub: "Bars", bb: "Beam", fx: "Floor", camps: "College Camps", tickets: "College Tickets", search: "Search Results" };
-  var TIERS = [["star_5", 5], ["star_4_5", 4.5], ["star_4", 4], ["star_3_5", 3.5], ["star_3", 3], ["star_2_5", 2.5], ["star_2", 2], ["star_1_5", 1.5], ["star_1", 1]];
+  var EVENT_LABEL = {
+    aa: "All-Around",
+    events: "Vault, Bars, Beam & Floor",
+    vt: "Vault",
+    ub: "Bars",
+    bb: "Beam",
+    fx: "Floor",
+    camps: "College Camps",
+    tickets: "College Tickets",
+    search: "Search Results",
+    marquee: "Site-Wide Sticky Bar"
+  };
+  var RANK_THRESHOLDS = [
+    ["top10", 10],
+    ["top25", 25],
+    ["top50", 50],
+    ["top100", 100]
+  ];
   var POLICY_CANCEL = "Cancel anytime \u2014 your subscription ends at the end of your current billing cycle. No pausing; once your cycle ends, the spot reopens for sale.";
   var POLICY_CHARGE = "$0 charged today. Your card is saved on file and only charged once D1 Gym Recruits approves your ad.";
-  function trialEligible(s) { if (!s) return false; if (typeof s.trial_eligible === "boolean") return s.trial_eligible; return /^(aa|vt|ub|bb|fx)_star_(5|4_5|4|3_5|3|2_5|2|1_5|1)$/.test(String(s.id || "")); }
-  var TRIAL_NOTE_EXCLUDED = "The free 3-month (90-day) trial is available on star-tier spots (Under 5\u2605 through Under 1\u2605).";
+  function trialEligible(s) {
+    if (!s) return false;
+    if (typeof s.trial_eligible === "boolean") return s.trial_eligible;
+    return /^(aa|events)_top(10|25|50|100)$/.test(String(s.id || ""));
+  }
+  var TRIAL_NOTE_EXCLUDED = "The free 3-month (90-day) trial is available on Under Top 10, Under Top 25, Under Top 50, and Under Top 100 spots.";
   var POLICY_CHARGE_TRIAL = "$0 charged today. Your card is saved on file through Stripe. With the free 3-month (90-day) trial, billing starts only after the 90 days, unless you cancel anytime before then in the Advertiser Portal.";
 
   var body = document.body;
   var page = body.classList.contains("recruits-page") ? "rankings" : (body.classList.contains("tc-page") ? (body.getAttribute("data-tc-mode") === "tickets" ? "tickets" : "camps") : "other");
   var live = null, slots = null, lastCtx = null, slotsLoading = false;
+  var marqueeBrowseDismissed = false;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function dollars(c) { var d = c / 100; return "$" + (d % 1 ? d.toFixed(2) : d.toLocaleString("en-US")); }
@@ -36,12 +68,18 @@
   function browseOn() { try { return sessionStorage.getItem(KEY) === "1"; } catch (e) { return false; } }
   function setBrowse(on) {
     try { if (on) sessionStorage.setItem(KEY, "1"); else sessionStorage.removeItem(KEY); } catch (e) {}
+    if (on) marqueeBrowseDismissed = false;
     try {
       var u = new URL(location.href);
       if (u.searchParams.has("advertise")) { u.searchParams.delete("advertise"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); }
     } catch (e) {}
     paintBar();
-    if (on) loadSlots(); else rerender();
+    if (on) {
+      if (window.D1RenderAllRows) try { window.D1RenderAllRows(); } catch (e) {}
+      loadSlots();
+    } else {
+      rerender();
+    }
   }
   var openListOnLoad = false;
   (function readParam() {
@@ -63,8 +101,8 @@
     bar.className = "ad-bar";
     bar.setAttribute("role", "region");
     bar.setAttribute("aria-label", "Advertising Browse Mode");
-    bar.innerHTML = '<div class="ad-bar-in"><div class="ad-bar-copy"><p class="ad-bar-text"><strong>Advertising Browse Mode</strong><span> \u2014 scroll and tap any open spot to see pricing &amp; claim it. Spots cover all 7 levels.</span></p><p class="ad-bar-size">Banner size: 1200 × 240 px (5:1)</p></div>'
-      + '<div class="ad-bar-actions"><button type="button" class="ad-bar-list" data-ad-list>← Back to Advertising</button><a class="ad-bar-login" href="/ads/">Advertiser Login</a><button type="button" class="ad-bar-exit">Exit</button></div></div>';
+    bar.innerHTML = '<div class="ad-bar-in"><div class="ad-bar-copy"><p class="ad-bar-text"><strong>Advertising Browse Mode</strong><span> \u2014 scroll and tap any open spot to see monthly pricing &amp; claim it. Board spots cover all 7 levels.</span></p><p class="ad-bar-size">Banner size: 1200 \u00d7 240 px (5:1)</p></div>'
+      + '<div class="ad-bar-actions"><button type="button" class="ad-bar-list" data-ad-list>\u2190 All 14 Spots</button><a class="ad-bar-login" href="/ads/">Advertiser Login</a><button type="button" class="ad-bar-exit">Exit</button></div></div>';
     body.insertBefore(bar, body.firstChild);
     bar.querySelector(".ad-bar-exit").addEventListener("click", function () { setBrowse(false); });
   }
@@ -82,8 +120,22 @@
 
   // ---------- "Available Advertising Spots" list ----------
   var listDlg = null, listOpener = null, slotsWaiters = [];
-  var SEARCH_COV = "Shows up under every name search";
-  var LIST_GROUPS = [["search", "Marquee Placement"], ["aa", "All-Around"], ["vt", "Vault"], ["ub", "Bars"], ["bb", "Beam"], ["fx", "Floor"], ["page", "Page Top Banners"]];
+  var LIST_GROUPS = [
+    ["specialty", "Site-Wide & Specialty", "(4 flagship spots)"],
+    ["aa", "All-Around Board", "(5 spots \u00b7 all 7 level tabs)"],
+    ["events", "4-Event Bundle \u2014 Vault, Bars, Beam & Floor", "(5 spots \u00b7 1 buy covers all 4 events & all 7 levels)"]
+  ];
+  function groupMatch(gKey, s) {
+    if (gKey === "specialty") return s.event === "search" || s.event === "marquee" || s.event === "camps" || s.event === "tickets";
+    return s.event === gKey;
+  }
+  function pickSub(s) {
+    if (s.event === "search") return "Shows under every name search \u00b7 All 7 levels & 5 events";
+    if (s.event === "marquee") return "Dismissible sticky bottom bar across all rankings boards";
+    if (s.event === "camps" || s.event === "tickets") return coverage(s);
+    if (s.event === "events") return "Vault, Bars, Beam & Floor \u00b7 All 7 level tabs" + (trialEligible(s) ? " \u00b7 3-mo free trial" : "");
+    return "All-Around board \u00b7 All 7 level tabs" + (trialEligible(s) ? " \u00b7 3-mo free trial" : "");
+  }
   function whenSlots(cb) {
     if (slots) { cb(); return; }
     slotsWaiters.push(cb);
@@ -96,7 +148,6 @@
       .catch(function () { slotsLoading = false; flushWaiters(); });
   }
   function flushWaiters() { var w = slotsWaiters.splice(0); w.forEach(function (cb) { cb(); }); }
-  // Unavailable spots stay listed in their normal order, greyed out with a Taken / Pending / Reserved badge.
   function takenLabel(s) {
     if (s.status === "available") return "";
     if (s.status === "pending") return "Pending";
@@ -105,22 +156,22 @@
   }
   function listHtml() {
     var avail = Object.keys(slots || {}).map(function (k) { return slots[k]; }).sort(function (a, b) { return a.sort - b.sort; });
-    var h = '<div class="ad-list-head"><div><p class="ad-kicker">Advertise with D1 Gym Recruits</p><h2 class="ad-form-title" id="ad-list-title">Available Advertising Spots</h2>'
-      + '<p class="ad-list-sub">Tap any spot to jump straight to where it appears on the site \u00b7 Banner size: 1200 \u00d7 240 px (5:1)</p>'
-      + '<p class="ad-list-links"><a href="/ads/">Advertiser Login</a> \u00b7 <a href="/terms/#advertising">Advertising spots &amp; terms</a></p></div>'
+    var h = '<div class="ad-list-head"><div><p class="ad-kicker">Advertise with D1 Gym Recruits</p><h2 class="ad-form-title" id="ad-list-title">Advertising Spots (14 Total)</h2>'
+      + '<p class="ad-list-sub">Tap any spot to jump straight to where it appears on the site \u00b7 Monthly billing \u00b7 1200 \u00d7 240 px (5:1)</p>'
+      + '<p class="ad-list-links"><a href="/ads/">Advertiser Portal</a> \u00b7 <a href="/terms/#advertising">Advertising spots &amp; terms</a></p></div>'
       + '<button type="button" class="ad-x" aria-label="Close">&times;</button></div><div class="ad-list-body">';
     if (!slots) return h + '<p class="ad-list-empty">Loading open spots\u2026</p></div>';
     if (!avail.length) return h + '<p class="ad-list-empty">No spots to show right now. Check back soon, or DM <a href="https://ig.me/m/d1gymrecruits" target="_blank" rel="noopener">@d1gymrecruits</a> on Instagram.</p></div>';
     if (!avail.some(function (s) { return s.status === "available"; })) h += '<p class="ad-list-empty">All spots are currently taken. Check back soon, or DM <a href="https://ig.me/m/d1gymrecruits" target="_blank" rel="noopener">@d1gymrecruits</a> on Instagram.</p>';
     LIST_GROUPS.forEach(function (g) {
-      var list = avail.filter(function (s) { return g[0] === "page" ? (s.event === "camps" || s.event === "tickets") : s.event === g[0]; });
+      var list = avail.filter(function (s) { return groupMatch(g[0], s); });
       if (!list.length) return;
-      h += '<p class="ad-picker-group">' + g[1] + (g[0] === "page" ? "" : g[0] === "search" ? ' <span>(shows under every name search)</span>' : ' <span>(all 7 level tabs)</span>') + "</p>";
+      h += '<p class="ad-picker-group">' + g[1] + (g[2] ? " <span>" + g[2] + "</span>" : "") + "</p>";
       list.forEach(function (s) {
-        var pg = s.event === "camps" || s.event === "tickets";
         var tk = takenLabel(s);
-        h += '<button type="button" class="ad-pick' + (tk ? " ad-pick-taken" : "") + '" data-goto="' + esc(s.id) + '"' + (tk ? ' aria-label="' + esc(s.name.split(" \u00b7 ")[0] + ", " + tk + " \u00b7 view on site") + '"' : "") + '>'
-          + '<span class="ad-pick-main"><b>' + esc(s.name.split(" \u00b7 ")[0]) + (tk ? ' <span class="ad-pick-badge">' + tk + "</span>" : "") + "</b><span>" + (s.event === "search" ? SEARCH_COV : pg ? esc(coverage(s)) : esc(EVENT_LABEL[s.event]) + " board \u00b7 All 7 level tabs") + "</span></span>"
+        var title = s.id === "scroll_marquee" ? "Scroll Marquee \u00b7 Sticky Bottom Bar" : s.name.split(" \u00b7 ")[0];
+        h += '<button type="button" class="ad-pick' + (tk ? " ad-pick-taken" : "") + '" data-goto="' + esc(s.id) + '"' + (tk ? ' aria-label="' + esc(title + ", " + tk + " \u00b7 view on site") + '"' : "") + '>'
+          + '<span class="ad-pick-main"><b>' + esc(title) + (tk ? ' <span class="ad-pick-badge">' + tk + "</span>" : "") + "</b><span>" + esc(pickSub(s)) + "</span></span>"
           + '<span class="ad-pick-price"><b>' + dollars(s.monthly_cents) + "</b>/mo</span></button>";
       });
     });
@@ -149,24 +200,30 @@
     else fetchSlotsQuiet();
   }
   function fetchSlotsQuiet() {
-    // Refresh availability in the background so the list stays current.
     fetch(API + "/ads/slots", { credentials: "omit", cache: "no-store" }).then(function (r) { return r.json(); })
       .then(function (d) { slots = {}; (d.slots || []).forEach(function (s) { slots[s.id] = s; }); rerender(); if (listDlg && listDlg.open) listDlg.innerHTML = listHtml(); })
       .catch(function () {});
   }
 
   // ---------- jump to a spot ----------
-  function slotEvent(id) { return id === "search_exclusive" ? "search" : id.indexOf("page_") === 0 ? id.slice(5) : id.split("_")[0]; }
+  function slotEvent(id) {
+    if (id === "search_exclusive") return "search";
+    if (id === "scroll_marquee") return "marquee";
+    if (id.indexOf("page_") === 0) return id.slice(5);
+    if (id.indexOf("events_") === 0) return "events";
+    return "aa";
+  }
   function goToSlot(id) {
     var ev = slotEvent(id);
     var wasBrowse = browseOn();
     try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
+    if (id === "scroll_marquee") marqueeBrowseDismissed = false;
     if (ev === "camps" || ev === "tickets") {
       if (page !== ev) { location.href = "/college-" + ev + "/?advertise=1&focus=" + encodeURIComponent(id); return; }
-    } else if (ev === "search") {
-      if (page !== "rankings") { location.href = "/?advertise=1&focus=" + encodeURIComponent(id); return; }
-    } else {
-      if (page !== "rankings") { location.href = "/?" + (ev !== "aa" ? "event=" + ev + "&" : "") + "advertise=1&focus=" + encodeURIComponent(id); return; }
+    } else if (page !== "rankings") {
+      var boardQ = ev === "events" ? "event=vt&" : "";
+      location.href = "/?" + boardQ + "advertise=1&focus=" + encodeURIComponent(id);
+      return;
     }
     if (!wasBrowse) setBrowse(true); else { paintBar(); rerender(); }
     focusWhenReady(id, 0);
@@ -175,37 +232,58 @@
     var b = document.querySelector("#rk-board-tabs button[aria-selected='true']");
     return b ? b.getAttribute("data-board") : "aa";
   }
-  function prepareRankings(ev) {
+  function prepareRankings(id) {
+    var ev = slotEvent(id);
     var s = document.getElementById("rk-search");
     if (s && s.value) { s.value = ""; s.dispatchEvent(new Event("input", { bubbles: true })); }
     var st = document.getElementById("rk-stars");
     if (st && st.value !== "all") { st.value = "all"; st.dispatchEvent(new Event("change", { bubbles: true })); }
-    // Ads only sit between rows in rank order (or stars high-to-low); reset other sorts.
     var rankTh = document.querySelector(".rk-table th button[data-sort='rank']");
-    var starsTh = document.querySelector(".rk-table th button[data-sort='stars']");
     var rankAsc = rankTh && rankTh.closest("th").getAttribute("aria-sort") === "ascending";
-    var starsDesc = starsTh && starsTh.closest("th").getAttribute("aria-sort") === "descending";
-    if (!rankAsc && !starsDesc && rankTh) rankTh.click();
-    if (ev !== "search" && currentBoard() !== ev) { var t = document.querySelector("#rk-board-tabs button[data-board='" + ev + "']"); if (t) t.click(); }
-  }
-  function findSpot(id) {
-    return document.querySelector('.ad-open[data-slot="' + id + '"], .ad-taken') && (document.querySelector('.ad-open[data-slot="' + id + '"]') || document.querySelector("#ad-page-slot .ad-taken"));
+    if (!rankAsc && rankTh) rankTh.click();
+    if (ev === "aa" && currentBoard() !== "aa") {
+      var aaBtn = document.querySelector("#rk-board-tabs button[data-board='aa']");
+      if (aaBtn) aaBtn.click();
+    } else if (ev === "events" && currentBoard() === "aa") {
+      var vtBtn = document.querySelector("#rk-board-tabs button[data-board='vt']");
+      if (vtBtn) vtBtn.click();
+    }
+    // If jumping to Under Top 25/50/100 on a small board (e.g. Sr Elite), switch to Level 10 so the slot exists.
+    var m = /_top(25|50|100)$/.exec(id);
+    if (m && lastCtx && lastCtx.rows && lastCtx.rows.length < Number(m[1])) {
+      var l10 = document.querySelector("#rk-level-tabs button[data-level='10']");
+      if (l10) l10.click();
+    }
+    if (window.D1RenderAllRows) try { window.D1RenderAllRows(); } catch (e) {}
   }
   function focusWhenReady(id, tries) {
-    var ev = slotEvent(id);
-    if (page === "rankings" && tries === 0) prepareRankings(ev);
-    var el = page === "rankings" ? (document.querySelector('.ad-open[data-slot="' + id + '"], [data-ad-slot="' + id + '"]') || (id === "search_exclusive" ? document.querySelector('#ad-search-slot .ad-taken, #ad-search-slot .ad-banner') : null)) : document.querySelector("#ad-page-slot .ad-open, #ad-page-slot .ad-taken, #ad-page-slot .ad-banner");
+    if (page === "rankings" && tries === 0) prepareRankings(id);
+    if (id === "scroll_marquee") {
+      marqueeBrowseDismissed = false;
+      renderMarquee();
+      var mq = document.getElementById("ad-marquee-bar");
+      if (mq && !mq.hidden) {
+        mq.classList.remove("ad-focus"); void mq.offsetWidth; mq.classList.add("ad-focus");
+        setTimeout(function () { mq.classList.remove("ad-focus"); }, 3600);
+        var mb = mq.querySelector(".ad-claim-btn");
+        if (mb) mb.focus({ preventScroll: true });
+        return;
+      }
+      if (tries < 30) setTimeout(function () { focusWhenReady(id, tries + 1); }, 150);
+      return;
+    }
+    var el = page === "rankings"
+      ? (document.querySelector('.ad-open[data-slot="' + id + '"], [data-ad-slot="' + id + '"]') || (id === "search_exclusive" ? document.querySelector('#ad-search-slot .ad-taken, #ad-search-slot .ad-banner') : null))
+      : document.querySelector("#ad-page-slot .ad-open, #ad-page-slot .ad-taken, #ad-page-slot .ad-banner");
     if (!el) {
       if (tries < 40) { setTimeout(function () { focusWhenReady(id, tries + 1); }, 150); return; }
-      if (page === "rankings") prepareRankings(ev);
+      if (page === "rankings") prepareRankings(id);
       return;
     }
     scrollToEl(el);
-    // Layout above the spot can still shift (late images/rows), so re-center once scrolling settles if it drifted off.
     [900, 1800].forEach(function (ms) {
       setTimeout(function () {
         if (!el.isConnected) {
-          // The table re-renders and replaces ad rows; find the spot again.
           el = page === "rankings" ? document.querySelector('.ad-open[data-slot="' + id + '"], [data-ad-slot="' + id + '"]') : document.querySelector("#ad-page-slot .ad-open, #ad-page-slot .ad-taken, #ad-page-slot .ad-banner");
           if (!el) return;
         }
@@ -244,7 +322,7 @@
     if (page === "other") return;
     fetch(API + "/ads/live", { credentials: "omit" }).then(function (r) { return r.ok ? r.json() : { ads: [] }; })
       .then(function (d) { live = {}; (d.ads || []).forEach(function (a) { live[a.slot_id] = a; }); rerender(); })
-      .catch(function () { live = {}; });
+      .catch(function () { live = {}; rerender(); });
   }
   function loadSlots() {
     if (page === "other" || slotsLoading) return;
@@ -257,38 +335,50 @@
       + '<img src="' + esc(ad.image) + '" width="' + BANNER_W + '" height="' + BANNER_H + '" alt="' + esc(ad.sponsor) + '" loading="lazy" decoding="async">'
       + '</a>';
   }
+  function stickitHtml(board) {
+    var key = STICKIT_BY_BOARD[board] || "story";
+    var b = STICKIT_B[key];
+    return '<a class="stickit-house stickit-house-board" href="' + STICKIT_APP + '" aria-label="Stick It Gym Photo Editor on the App Store" data-stickit="' + key + '">'
+      + '<img src="' + b.src + '" width="' + BANNER_W + '" height="' + BANNER_H + '" alt="' + esc(b.alt) + '" loading="lazy" decoding="async">'
+      + '</a>';
+  }
   function coverage(slot) {
-    if (slot.event === "search") return "";
+    if (slot.event === "search") return "Every name search (all 7 levels & 5 events)";
+    if (slot.event === "marquee") return "Dismissible sticky bottom bar across all rankings boards";
     if (slot.event === "camps" || slot.event === "tickets") return "Top of the " + EVENT_LABEL[slot.event] + " page";
-    return EVENT_LABEL[slot.event] + " board";
+    if (slot.event === "events") return "4-Event Bundle: Vault, Bars, Beam & Floor";
+    return "All-Around board";
   }
   function placeText(slot) {
-    if (slot.event === "search") return "";
-    var t = String(slot.placement || "").replace(/ \(all [45] levels[^)]*\)/i, "");
+    if (slot.event === "search" || slot.event === "marquee") return "";
+    var t = String(slot.placement || "").replace(/ \(all [457] levels[^)]*\)/i, "");
     return t === coverage(slot) ? "" : t;
   }
   function levelsBadge(slot) {
-    if (slot.event === "search") return '<span class="ad-levels">\u2713 Shows up under <b>every name search</b></span>';
+    if (slot.event === "search") return '<span class="ad-levels">\u2713 Shows up under <b>every name search</b> across all 7 levels &amp; 5 events</span>';
+    if (slot.event === "marquee") return '<span class="ad-levels">\u2713 Site-wide dismissible sticky bottom bar across <b>all 7 levels &amp; 5 events</b></span>';
     if (slot.event === "camps" || slot.event === "tickets") return "";
-    return '<span class="ad-levels">\u2713 Includes this spot across <b>all 7 level tabs</b>: Sr Elite, Jr Elite, HOPES 13–14, HOPES 11–12, L10, L9 &amp; L8</span>';
+    if (slot.event === "events") return '<span class="ad-levels">\u2713 One buy covers <b>Vault, Bars, Beam &amp; Floor</b> across <b>all 7 level tabs</b></span>';
+    return '<span class="ad-levels">\u2713 Includes this spot across <b>all 7 level tabs</b>: Sr Elite, Jr Elite, HOPES 13\u201314, HOPES 11\u201312, L10, L9 &amp; L8</span>';
   }
   function openHtml(slot) {
+    var title = slot.id === "scroll_marquee" ? "Scroll Marquee \u00b7 Sticky Bottom Bar" : slot.name.split(" \u00b7 ")[0];
     if (slot.status !== "available") {
       var label = slot.status === "pending" ? "Pending Review" : slot.status === "held" ? "Reserved \u00b7 checkout in progress" : "Reserved";
-      return '<div class="ad-taken" data-ad-slot="' + esc(slot.id) + '"><span class="ad-lock" aria-hidden="true">\uD83D\uDD12</span> <strong>' + esc(slot.name.split(" \u00b7 ")[0]) + '</strong> <span class="ad-taken-tag">' + label + "</span></div>";
+      return '<div class="ad-taken" data-ad-slot="' + esc(slot.id) + '"><span class="ad-lock" aria-hidden="true">\uD83D\uDD12</span> <strong>' + esc(title) + '</strong> <span class="ad-taken-tag">' + label + "</span></div>";
     }
     return '<div class="ad-open" data-slot="' + esc(slot.id) + '">'
-      + '<div class="ad-open-main"><span class="ad-open-tag">Open advertising spot</span>'
-      + '<strong class="ad-open-name">' + esc(slot.name.split(" \u00b7 ")[0]) + "</strong>"
+      + '<div class="ad-open-main"><span class="ad-open-tag">Open advertising spot' + (trialEligible(slot) ? ' \u00b7 3-mo free trial' : '') + '</span>'
+      + '<strong class="ad-open-name">' + esc(title) + "</strong>"
       + '<span class="ad-open-cov">' + esc(coverage(slot)) + "</span>"
-      + '<span class="ad-open-price"><b>' + dollars(slot.monthly_cents) + "</b>/mo</span>" + '<span class="ad-open-size">Banner size: 1200 × 240 px (5:1)</span>'
+      + '<span class="ad-open-price"><b>' + dollars(slot.monthly_cents) + "</b>/mo</span>" + '<span class="ad-open-size">Banner size: 1200 \u00d7 240 px (5:1)</span>'
       + levelsBadge(slot) + '</div>'
-      + '<div class="ad-open-actions"><button type="button" class="ad-back-btn" data-ad-list>\u2190 Back to Advertising</button>'
+      + '<div class="ad-open-actions"><button type="button" class="ad-back-btn" data-ad-list>\u2190 All 14 Spots</button>'
       + '<button type="button" class="ad-claim-btn" data-claim="' + esc(slot.id) + '">Claim This Spot \u2192</button></div></div>';
   }
   function slimHtml(slot) {
-    var page = slot.event === "camps" || slot.event === "tickets";
-    var short = page ? (slot.event === "camps" ? "College Camps Top Banner" : "College Tickets Top Banner") : slot.name.split(" · ")[0].replace(/ Banner$/, "");
+    var isPg = slot.event === "camps" || slot.event === "tickets";
+    var short = isPg ? (slot.event === "camps" ? "College Camps Top Banner" : "College Tickets Top Banner") : slot.name.split(" \u00b7 ")[0].replace(/ Banner$/, "");
     var price = dollars(slot.monthly_cents) + "/mo";
     if (slot.id === "search_exclusive") {
       return '<button type="button" class="ad-slim ad-slim-search" data-claim="search_exclusive" aria-label="Marquee Advertising Every Search — lock it in before it is gone, ' + price + '">'
@@ -298,8 +388,9 @@
         + '</span>'
         + '<span class="ad-slim-cta"><span class="ad-slim-long">Claim This Spot \u2192</span><span class="ad-slim-short">Claim \u2192</span></span></button>';
     }
-    var subLong = page ? (esc(short) + " \u00b7 " + price + " \u00b7 1200\u00d7240 Banner") : (esc(short) + " \u00b7 All 7 Levels \u00b7 " + price);
-    var subShort = page ? ("Top Banner \u00b7 " + price) : (esc(short) + " \u00b7 " + price);
+    var scopeLong = slot.event === "events" ? "4-Event Bundle \u00b7 All 7 Levels" : isPg ? "1200\u00d7240 Banner" : "All-Around \u00b7 All 7 Levels";
+    var subLong = esc(short) + " \u00b7 " + scopeLong + " \u00b7 " + price + (trialEligible(slot) ? " \u00b7 3-Mo Free Trial" : "");
+    var subShort = esc(short) + " \u00b7 " + price;
     return '<button type="button" class="ad-slim" data-claim="' + esc(slot.id) + '" aria-label="Lock in this advertisement: ' + esc(slot.name) + ', ' + price + '">'
       + '<span class="ad-slim-copy">'
       + '<span class="ad-slim-title"><span class="ad-slim-long">Your ad here — lock in this advertisement</span><span class="ad-slim-short">Lock in this advertisement</span></span>'
@@ -307,20 +398,84 @@
       + '</span>'
       + '<span class="ad-slim-cta"><span class="ad-slim-long">Claim This Spot \u2192</span><span class="ad-slim-short">Claim \u2192</span></span></button>';
   }
-  function slotContent(slotId) {
+  function slotContent(slotId, board) {
     var ad = live && live[slotId];
     if (ad) return bannerHtml(ad);
     if (browseOn() && slots && slots[slotId]) return openHtml(slots[slotId]);
-    // Normal browsing: a whisper-thin "Lock in this advertisement" bar at every open spot (pending/held spots stay hidden).
-    if (!browseOn() && slots && slots[slotId] && slots[slotId].status === "available") return slimHtml(slots[slotId]);
+    if (!browseOn()) {
+      // Stick It house fill in Under Top 10 (rotating by event) once we know no paid ad is active there.
+      if ((slotId === "aa_top10" || slotId === "events_top10") && live !== null) return stickitHtml(board || "aa");
+      // Camps & Tickets top banners use stickit-house.js while unsold, so don't double-render a slim bar.
+      if (slotId === "page_camps" || slotId === "page_tickets") return "";
+      if (slots && slots[slotId] && slots[slotId].status === "available") return slimHtml(slots[slotId]);
+    }
     return "";
   }
 
-  function starNumber(stars) {
-    if (stars === "NR" || stars == null || stars === "") return null;
-    var n = Math.round(Number(stars) * 2) / 2;
-    if (!isFinite(n) || n <= 0) return null;
-    return Math.min(5, n);
+  // ---------- Dismissible Sticky Bottom Bar (scroll_marquee) ----------
+  function marqueeDismissed() {
+    try { return sessionStorage.getItem(MARQUEE_KEY) === "1"; } catch (e) { return false; }
+  }
+  function renderMarquee() {
+    if (page !== "rankings") return;
+    var el = document.getElementById("ad-marquee-bar");
+    var ad = live && live.scroll_marquee;
+    var inBrowse = browseOn();
+    var show = false;
+    var inner = "";
+
+    if (ad && (inBrowse ? !marqueeBrowseDismissed : !marqueeDismissed())) {
+      show = true;
+      inner = '<div class="ad-marquee-in ad-marquee-live">'
+        + bannerHtml(ad)
+        + '<button type="button" class="ad-marquee-close" aria-label="Dismiss bottom banner">&times;</button>'
+        + '</div>';
+    } else if (inBrowse && !marqueeBrowseDismissed && slots && slots.scroll_marquee) {
+      var s = slots.scroll_marquee;
+      show = true;
+      if (s.status !== "available") {
+        var lbl = s.status === "pending" ? "Pending Review" : s.status === "held" ? "Reserved" : "Taken";
+        inner = '<div class="ad-marquee-in ad-marquee-open" data-ad-slot="scroll_marquee">'
+          + '<div class="ad-marquee-meta"><span class="ad-marquee-tag">Sticky Bottom Bar</span><strong>Scroll Marquee \u00b7 Site-Wide</strong><span class="ad-taken-tag">' + lbl + '</span></div>'
+          + '<button type="button" class="ad-marquee-close" aria-label="Dismiss bottom banner">&times;</button></div>';
+      } else {
+        inner = '<div class="ad-marquee-in ad-marquee-open" data-slot="scroll_marquee">'
+          + '<div class="ad-marquee-meta">'
+          + '<span class="ad-marquee-tag">Open Spot \u00b7 Site-Wide</span>'
+          + '<strong class="ad-marquee-title">Scroll Marquee \u00b7 Dismissible Sticky Bottom Bar</strong>'
+          + '<span class="ad-marquee-sub">All 7 levels &amp; 5 events \u00b7 <b>' + dollars(s.monthly_cents) + '</b>/mo</span>'
+          + '</div>'
+          + '<div class="ad-marquee-actions">'
+          + '<button type="button" class="ad-claim-btn" data-claim="scroll_marquee">Claim This Spot \u2192</button>'
+          + '<button type="button" class="ad-marquee-close" aria-label="Dismiss bottom banner">&times;</button>'
+          + '</div></div>';
+      }
+    }
+
+    if (!show) {
+      if (el) el.hidden = true;
+      body.classList.remove("has-ad-marquee");
+      return;
+    }
+    if (!el) {
+      el = document.createElement("aside");
+      el.id = "ad-marquee-bar";
+      el.className = "ad-marquee";
+      el.setAttribute("aria-label", "Featured site-wide advertisement");
+      document.body.appendChild(el);
+      el.addEventListener("click", function (e) {
+        if (e.target.closest(".ad-marquee-close")) {
+          if (browseOn()) marqueeBrowseDismissed = true;
+          else try { sessionStorage.setItem(MARQUEE_KEY, "1"); } catch (err) {}
+          el.hidden = true;
+          body.classList.remove("has-ad-marquee");
+        }
+      });
+    }
+    if (el.innerHTML !== inner) el.innerHTML = inner;
+    el.hidden = false;
+    body.classList.add("has-ad-marquee");
+    watch([el]);
   }
 
   // Called by app.js after every table render.
@@ -329,33 +484,46 @@
     var tbody = ctx.tbody;
     Array.prototype.slice.call(tbody.querySelectorAll("tr.ad-row")).forEach(function (r) { r.remove(); });
     renderSearchTop(ctx);
+    renderMarquee();
     if (ctx.query) { placeSearchRow(ctx); return; }
     var rankOrder = ctx.sortKey === "rank" && ctx.sortDir === "asc";
-    var starOrder = ctx.sortKey === "stars" && ctx.sortDir === "desc";
-    if (!rankOrder && !starOrder) return;
-    var rows = ctx.rows;
+    var noStarFilter = !ctx.star || ctx.star === "all";
+    if (!rankOrder || !noStarFilter) return;
+
+    var rows = ctx.rows || [];
     var trs = Array.prototype.slice.call(tbody.children);
-    var places = []; // [afterIndex, tier, order]
-    if (rankOrder) {
-      for (var i = 0; i < rows.length; i++) if (rows[i].rank === 5) { places.push([i, "top5", 0]); break; }
-    }
-    TIERS.forEach(function (t, k) {
-      var last = -1;
-      for (var j = 0; j < rows.length; j++) if (starNumber(rows[j].stars) === t[1]) last = j;
-      if (last >= 0) places.push([last, t[0], k + 1]);
-    });
-    places.sort(function (a, b) { return b[0] - a[0] || b[2] - a[2]; });
+    if (!rows.length || !trs.length) return;
+
+    var prefix = ctx.board === "aa" ? "aa" : "events";
     var shown = [];
-    places.forEach(function (p) {
-      var slotId = ctx.board + "_" + p[1];
-      var html = slotContent(slotId);
-      if (!html || !trs[p[0]]) return;
+
+    // 1. Under Top 10 / 25 / 50 / 100 — inserted in reverse index order.
+    // Small board auto-skip: never render Under Top N when the board has fewer than N athletes.
+    for (var k = RANK_THRESHOLDS.length - 1; k >= 0; k--) {
+      var tier = RANK_THRESHOLDS[k][0];
+      var n = RANK_THRESHOLDS[k][1];
+      if (rows.length < n || trs.length < n) continue;
+      var slotId = prefix + "_" + tier;
+      var html = slotContent(slotId, ctx.board);
+      if (!html) continue;
       var tr = document.createElement("tr");
       tr.className = "ad-row";
       tr.innerHTML = '<td colspan="3" class="ad-cell">' + html + "</td>";
-      trs[p[0]].after(tr);
+      trs[n - 1].after(tr);
       shown.push(tr);
-    });
+    }
+
+    // 2. Top of Board — right above #1.
+    var topSlotId = prefix + "_top";
+    var topHtml = slotContent(topSlotId, ctx.board);
+    if (topHtml) {
+      var topTr = document.createElement("tr");
+      topTr.className = "ad-row ad-row-top";
+      topTr.innerHTML = '<td colspan="3" class="ad-cell">' + topHtml + "</td>";
+      trs[0].before(topTr);
+      shown.push(topTr);
+    }
+
     watch(shown);
   }
 
@@ -384,7 +552,7 @@
     var trs = Array.prototype.slice.call(tbody.children).filter(function (tr) { return !tr.classList.contains("ad-row"); });
     var idx = Math.min(n, 3) - 1;
     if (!trs[idx] || trs.length < n) return;
-    var html = slotContent("search_exclusive");
+    var html = slotContent("search_exclusive", ctx.board);
     if (!html) return;
     var tr = document.createElement("tr");
     tr.className = "ad-row ad-row-search";
@@ -406,7 +574,10 @@
   }
 
   function rerender() {
-    if (page === "rankings" && lastCtx) decorateTable(lastCtx);
+    if (page === "rankings") {
+      if (lastCtx) decorateTable(lastCtx);
+      else renderMarquee();
+    }
     renderPage();
   }
 
@@ -442,7 +613,7 @@
   // ---------- banner crop tool (shared with /ads/ portal) ----------
   function CropTool(host) {
     host.innerHTML = '<div class="ad-crop">'
-      + '<p class="ad-crop-hint"><span class="ad-size-label">Recommended size: 1200 × 240 px (5:1 ratio · PNG, JPG, or WebP)</span><br>Build your graphic to this size for the crispest result. Uploaded a different size? We\u2019ll fit or crop it automatically.</p>'
+      + '<p class="ad-crop-hint"><span class="ad-size-label">Recommended size: 1200 \u00d7 240 px (5:1 ratio \u00b7 PNG, JPG, or WebP)</span><br>Build your graphic to this size for the crispest result. Uploaded a different size? We\u2019ll fit or crop it automatically.</p>'
       + '<label class="ad-file"><input type="file" accept="image/png,image/jpeg,image/webp" class="ad-file-input"><span class="ad-file-btn">Upload your banner (PNG, JPG or WebP)</span></label>'
       + '<div class="ad-crop-stage" hidden><canvas width="' + BANNER_W + '" height="' + BANNER_H + '" class="ad-crop-canvas" aria-label="Banner preview (drag to reposition)"></canvas></div>'
       + '<div class="ad-crop-controls" hidden>'
@@ -524,26 +695,34 @@
     var slot = slots && slots[slotId];
     if (!slot || slot.status !== "available") return;
     var current = slot;
-    if (!dlg) { dlg = document.createElement("dialog"); dlg.className = "ad-dialog"; document.body.appendChild(dlg); dlg.addEventListener("close", function () { document.documentElement.classList.remove("ad-modal-open"); }); dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); }); }
-    dlg.innerHTML = '<form class="ad-form" novalidate>'
-      + '<div class="ad-form-head"><div><p class="ad-kicker">Claim this advertising spot</p><h2 class="ad-form-title">' + esc(slot.name.split(" \u00b7 ")[0]) + "</h2>"
-      + '<p class="ad-form-cov">' + esc(coverage(slot)) + "</p>" + levelsBadge(slot) + "<p class=\"ad-form-place\">" + esc(placeText(slot)) + "</p></div>"
+    if (dlg) dlg.remove();
+    dlg = document.createElement("dialog");
+    dlg.className = "ad-dialog";
+    var title = slot.id === "scroll_marquee" ? "Scroll Marquee \u00b7 Sticky Bottom Bar" : slot.name.split(" \u00b7 ")[0];
+    dlg.innerHTML = '<form class="ad-form" method="dialog" novalidate>'
+      + '<div class="ad-form-head"><div><p class="ad-kicker">Claim this advertising spot</p><h2 class="ad-form-title">' + esc(title) + "</h2>"
+      + '<p class="ad-form-cov">' + esc(coverage(slot)) + "</p>" + levelsBadge(slot) + '<p class="ad-form-place">' + esc(placeText(slot)) + "</p></div>"
       + '<button type="button" class="ad-x" aria-label="Close">&times;</button></div>'
-      + '<button type="button" class="ad-other-btn" aria-expanded="false" aria-controls="ad-picker">Look at other options \u25BE</button>'
-      + '<div class="ad-picker" id="ad-picker" hidden></div>'
+      + '<button type="button" class="ad-other-btn" aria-expanded="false">Look at other options \u25BE</button>'
+      + '<div class="ad-picker" hidden></div>'
+      + '<div class="ad-fields">'
       + '<p class="ad-plan ad-plan-monthly"><b>Monthly</b> ' + dollars(slot.monthly_cents) + "/mo</p>"
       + '<div class="ad-trial-slot"></div>'
       + '<div class="ad-trial" hidden style="border:2px solid #2e9e5b;border-radius:12px;padding:10px 14px;margin:12px 0;background:#fff">'
       + '<p style="margin:0 0 4px;font-weight:800;color:#1f5c3a">\ud83c\udf81 Free 3-month (90-day) trial</p>'
-      + '<p style="margin:0;font-size:14px;color:#1f5c3a">$0 today. Your card is saved through Stripe\u2019s secure page. If your ad is approved for the trial, it runs free for 90 days from approval, then automatically renews at this spot\u2019s rate unless you cancel anytime before then in the Advertiser Portal.</p></div>'
-      + '<div class="ad-policy"><p>\u2705 <span class="ad-charge-policy"></span></p><p>\u21BA ' + esc(POLICY_CANCEL) + "</p></div>"
-      + '<label class="ad-field">Business / Advertiser name<input name="sponsor" maxlength="80" required autocomplete="organization"></label>'
-      + '<label class="ad-field">Contact email<input name="email" type="email" maxlength="254" required autocomplete="email"></label>'
-      + '<label class="ad-field">Click-through link<input name="url" type="text" maxlength="500" required placeholder="https://yourwebsite.com" inputmode="url"></label>'
-      + '<div class="ad-field">Banner graphic<div class="ad-crop-host"></div></div>'
+      + '<p style="margin:0;font-size:14px;color:#1f5c3a">$0 today. Your card is saved through Stripe\u2019s secure page. If your ad is approved for the trial, it runs free for 90 days from approval, then automatically renews at this spot\u2019s monthly rate unless you cancel anytime before then in the Advertiser Portal.</p></div>'
+      + '<label class="ad-field"><span>Business or advertiser name</span><input name="sponsor" required maxlength="80" placeholder="e.g. Summit Gymnastics Camp"></label>'
+      + '<label class="ad-field"><span>Email (for approval, receipts &amp; portal login)</span><input name="email" type="email" required maxlength="120" placeholder="you@business.com"></label>'
+      + '<label class="ad-field"><span>Where should clicks go? (https:// link)</span><input name="url" type="url" required maxlength="500" placeholder="https://yourwebsite.com"></label>'
+      + '<div class="ad-crop-host"></div>'
+      + '<div class="ad-policy"><p class="ad-charge-policy">' + POLICY_CHARGE + "</p><p>" + POLICY_CANCEL + "</p></div>"
       + '<p class="ad-err" role="alert" hidden></p>'
-      + '<button type="submit" class="ad-submit"></button>'
-      + '<p class="ad-fine">You\u2019ll add your card on Stripe\u2019s secure page. <span class="ad-fine-charge"></span> By continuing you agree to the <a href="/terms/" target="_blank" rel="noopener">Terms</a> · <a href="/terms/#advertising" target="_blank" rel="noopener">Advertising spots &amp; terms</a>.</p></form>';
+      + '<button type="submit" class="ad-submit">Continue to save card \u2014 $0 today</button>'
+      + '<p class="ad-fine">By continuing you agree to our <a href="/terms/#advertising" target="_blank" rel="noopener">Advertising Terms</a>. <span class="ad-fine-charge">Nothing is charged until your ad is approved.</span></p>'
+      + "</div></form>";
+    document.body.appendChild(dlg);
+    dlg.addEventListener("close", function () { document.documentElement.classList.remove("ad-modal-open"); });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
     function applyTrialUi() {
       var ok = trialEligible(current);
       var box = dlg.querySelector(".ad-trial"), slotEl = dlg.querySelector(".ad-trial-slot");
@@ -558,20 +737,18 @@
     applyTrialUi();
     dlg.querySelector(".ad-x").addEventListener("click", function () { dlg.close(); });
 
-    // "Look at other options": in-modal picker of every currently available spot. Switching keeps whatever the advertiser already typed or uploaded.
     var otherBtn = dlg.querySelector(".ad-other-btn"), picker = dlg.querySelector(".ad-picker");
-    var GROUPS = [["search", "Marquee Placement"], ["aa", "All-Around"], ["vt", "Vault"], ["ub", "Bars"], ["bb", "Beam"], ["fx", "Floor"], ["page", "Page Top Banners"]];
     function pickerHtml() {
       var avail = Object.keys(slots || {}).map(function (k) { return slots[k]; }).filter(function (s) { return s.status === "available"; }).sort(function (a, b) { return a.sort - b.sort; });
       var h = '<div class="ad-picker-head"><strong>Open advertising spots (' + avail.length + ')</strong><button type="button" class="ad-picker-close">Back to form</button></div>';
-      GROUPS.forEach(function (g) {
-        var list = avail.filter(function (s) { return g[0] === "page" ? (s.event === "camps" || s.event === "tickets") : s.event === g[0]; });
+      LIST_GROUPS.forEach(function (g) {
+        var list = avail.filter(function (s) { return groupMatch(g[0], s); });
         if (!list.length) return;
         h += '<p class="ad-picker-group">' + g[1] + "</p>";
         list.forEach(function (s) {
-          var page = s.event === "camps" || s.event === "tickets";
+          var t2 = s.id === "scroll_marquee" ? "Scroll Marquee \u00b7 Sticky Bottom Bar" : s.name.split(" \u00b7 ")[0];
           h += '<button type="button" class="ad-pick' + (s.id === current.id ? " is-current" : "") + '" data-pick="' + esc(s.id) + '"' + (s.id === current.id ? ' aria-current="true"' : "") + '>'
-            + '<span class="ad-pick-main"><b>' + esc(s.name.split(" \u00b7 ")[0]) + "</b><span>" + (s.event === "search" ? SEARCH_COV : page ? esc(coverage(s)) : esc(EVENT_LABEL[s.event]) + " board \u00b7 All 7 level tabs") + (s.id === current.id ? " \u00b7 <em>Selected</em>" : "") + "</span></span>"
+            + '<span class="ad-pick-main"><b>' + esc(t2) + "</b><span>" + esc(pickSub(s)) + (s.id === current.id ? " \u00b7 <em>Selected</em>" : "") + "</span></span>"
             + '<span class="ad-pick-price"><b>' + dollars(s.monthly_cents) + "</b>/mo</span></button>";
         });
       });
@@ -588,7 +765,8 @@
       var s = slots && slots[id];
       if (!s || s.status !== "available") return;
       current = s;
-      dlg.querySelector(".ad-form-title").textContent = s.name.split(" \u00b7 ")[0];
+      var t2 = s.id === "scroll_marquee" ? "Scroll Marquee \u00b7 Sticky Bottom Bar" : s.name.split(" \u00b7 ")[0];
+      dlg.querySelector(".ad-form-title").textContent = t2;
       dlg.querySelector(".ad-form-cov").textContent = coverage(s);
       var badge = dlg.querySelector(".ad-form-head .ad-levels");
       if (badge) { if (levelsBadge(s)) badge.outerHTML = levelsBadge(s); else badge.remove(); }
@@ -647,7 +825,6 @@
     loadLive();
     loadSlots();
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderPage); else renderPage();
-    // A shared ?advertise=1 link (e.g. from an IG DM) opens the "Available Advertising Spots" list right away.
     if (openListOnLoad) { try { var cu = new URL(location.href); cu.searchParams.delete("advertise"); history.replaceState(history.state, "", cu.pathname + cu.search + cu.hash); } catch (e) {} openList(null); }
   }
 })();

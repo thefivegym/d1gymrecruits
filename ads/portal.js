@@ -168,6 +168,52 @@
   });
   $("ap-logout").addEventListener("click", function () { call("POST", "/auth/logout").finally(function () { setToken(null); location.href = "/ads/"; }); });
 
+
+  // ---------- Public 14-spot advertising directory on /ads/ ----------
+  var CAT_GROUPS = [
+    ["specialty", "Site-Wide & Specialty (4 spots)", "Flagship placements across search, rankings, camps & tickets"],
+    ["aa", "All-Around Board (5 spots)", "Covers all 7 level tabs: Sr Elite, Jr Elite, HOPES 13–14, HOPES 11–12, L10, L9 & L8"],
+    ["events", "4-Event Bundle — Vault, Bars, Beam & Floor (5 spots)", "One monthly buy covers all 4 event tabs across all 7 level tabs"]
+  ];
+  function catMatch(gKey, s) {
+    if (gKey === "specialty") return s.event === "search" || s.event === "marquee" || s.event === "camps" || s.event === "tickets";
+    return s.event === gKey;
+  }
+  function catHref(s) {
+    if (s.id === "page_camps") return "/college-camps/?advertise=1&focus=page_camps";
+    if (s.id === "page_tickets") return "/college-tickets/?advertise=1&focus=page_tickets";
+    if (s.event === "events") return "/?event=vt&advertise=1&focus=" + encodeURIComponent(s.id);
+    return "/?advertise=1&focus=" + encodeURIComponent(s.id);
+  }
+  function renderCatalog() {
+    var host = $("ap-catalog-list");
+    if (!host) return;
+    fetch(API + "/ads/slots", { credentials: "omit", cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var list = (d.slots || []).slice().sort(function (a, b) { return a.sort - b.sort; });
+        if (!list.length) { host.innerHTML = '<p class="ap-small">No spots found right now.</p>'; return; }
+        host.innerHTML = CAT_GROUPS.map(function (g) {
+          var rows = list.filter(function (s) { return catMatch(g[0], s); });
+          if (!rows.length) return "";
+          return '<div class="ap-cat-group"><h3>' + esc(g[1]) + '</h3><p class="ap-cat-sub">' + esc(g[2]) + '</p><div class="ap-cat-grid">'
+            + rows.map(function (s) {
+              var avail = s.status === "available";
+              var badge = avail ? '<span class="ap-badge b-available">Available</span>' : '<span class="ap-badge b-active">' + (s.status === "pending" ? "Pending" : s.status === "held" ? "Reserved" : "Taken") + '</span>';
+              var trial = s.trial_eligible ? '<span class="ap-cat-trial">3-mo free trial</span>' : "";
+              var title = s.id === "scroll_marquee" ? "Scroll Marquee · Sticky Bottom Bar" : s.name.split(" · ")[0];
+              return '<a class="ap-cat-item' + (avail ? "" : " is-taken") + '" href="' + catHref(s) + '">'
+                + '<div class="ap-cat-main"><strong>' + esc(title) + '</strong><p>' + esc(s.placement) + '</p><div class="ap-cat-badges">' + badge + trial + '</div></div>'
+                + '<div class="ap-cat-right"><span class="ap-cat-price"><b>' + dollars(s.monthly_cents) + '</b>/mo</span><span class="ap-cat-cta">' + (avail ? "View &amp; Claim →" : "View in Place →") + '</span></div>'
+                + '</a>';
+            }).join("")
+            + '</div></div>';
+        }).join("");
+      })
+      .catch(function () { host.innerHTML = '<p class="ap-small">Could not load live spot availability right now. <a href="/?advertise=1">Browse spots on the site →</a></p>'; });
+  }
+  renderCatalog();
+
   Promise.all([handleLoginParam(), handleSetupParams()]).then(function () {
     if (token()) load(); else setupLogin("advertiser");
   });

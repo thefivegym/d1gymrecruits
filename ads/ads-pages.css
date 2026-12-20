@@ -50,3 +50,34 @@
 .ap-price { width: 84px; font: inherit; padding: 6px 8px; border: 1.5px solid #cfe9da; border-radius: 8px; color: #1f5c3a; }
 .ap-empty { color: #3f7a5a; font-size: .9rem; }
 .ap-note { width: 100%; font: inherit; padding: 8px 10px; border: 1.5px solid #cfe9da; border-radius: 10px; margin-top: 8px; color: #1f5c3a; }
+
+/* 14-spot directory on /ads/ (Dec 20, 2026) */
+.ap-cat-group { margin-top: 16px; }
+.ap-cat-group:first-child { margin-top: 8px; }
+.ap-cat-group h3 { margin: 0 0 2px; font-size: 1rem; color: #ff4f7b; }
+.ap-cat-sub { margin: 0 0 8px; font-size: .8rem; color: #3f7a5a; }
+.ap-cat-grid { display: flex; flex-direction: column; gap: 8px; }
+.ap-cat-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px; border: 1.5px solid #cfe9da; border-radius: 12px;
+  background: #ffffff; color: #1f5c3a; text-decoration: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.ap-cat-item:hover { border-color: #ff4f7b; box-shadow: 0 2px 10px rgba(255, 79, 123, .12); }
+.ap-cat-item.is-taken { background: #f6faf7; border-style: dashed; }
+.ap-cat-main { min-width: 0; }
+.ap-cat-main strong { display: block; font-size: .92rem; color: #1f5c3a; }
+.ap-cat-main p { margin: 2px 0 6px; font-size: .78rem; color: #3f7a5a; line-height: 1.35; }
+.ap-cat-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.ap-cat-trial {
+  display: inline-block; font-size: .68rem; font-weight: 800; padding: 2px 8px;
+  border-radius: 999px; background: #eaf7ef; color: #1f5c3a; border: 1px solid #2e9e5b;
+}
+.ap-cat-right { flex-shrink: 0; text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.ap-cat-price { font-size: .82rem; color: #3f7a5a; white-space: nowrap; }
+.ap-cat-price b { font-size: 1.05rem; color: #1f5c3a; }
+.ap-cat-cta { font-size: .74rem; font-weight: 800; color: #ff4f7b; white-space: nowrap; }
+@media (max-width: 560px) {
+  .ap-cat-item { flex-direction: column; align-items: flex-start; }
+  .ap-cat-right { width: 100%; flex-direction: row; justify-content: space-between; align-items: center; padding-top: 6px; border-top: 1px solid #eaf4ee; }
+}
