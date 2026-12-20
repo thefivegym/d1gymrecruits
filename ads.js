@@ -25,7 +25,6 @@
   }
 
   var KEY = "d1gr_ad_browse";
-  var MARQUEE_KEY = "d1gr_marquee_dismissed";
   var BANNER_W = 1200, BANNER_H = 240; // 5:1
   var MAX_BYTES = 350 * 1024;
   var EVENT_LABEL = {
@@ -60,7 +59,6 @@
   var body = document.body;
   var page = body.classList.contains("recruits-page") ? "rankings" : (body.classList.contains("tc-page") ? (body.getAttribute("data-tc-mode") === "tickets" ? "tickets" : "camps") : "other");
   var live = null, slots = null, lastCtx = null, slotsLoading = false;
-  var marqueeBrowseDismissed = false;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function dollars(c) { var d = c / 100; return "$" + (d % 1 ? d.toFixed(2) : d.toLocaleString("en-US")); }
@@ -69,7 +67,6 @@
   function browseOn() { try { return sessionStorage.getItem(KEY) === "1"; } catch (e) { return false; } }
   function setBrowse(on) {
     try { if (on) sessionStorage.setItem(KEY, "1"); else sessionStorage.removeItem(KEY); } catch (e) {}
-    if (on) marqueeBrowseDismissed = false;
     try {
       var u = new URL(location.href);
       if (u.searchParams.has("advertise")) { u.searchParams.delete("advertise"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); }
@@ -132,7 +129,7 @@
   }
   function pickSub(s) {
     if (s.event === "search") return "Shows under every name search \u00b7 All 7 levels & 5 events";
-    if (s.event === "marquee") return "Dismissible sticky bottom bar across all rankings boards";
+    if (s.event === "marquee") return "Persistent sticky bottom bar across all rankings boards";
     if (s.event === "camps" || s.event === "tickets") return coverage(s);
     if (s.event === "events") return "Vault, Bars, Beam & Floor \u00b7 All 7 level tabs" + (trialEligible(s) ? " \u00b7 3-mo free trial" : "");
     return "All-Around board \u00b7 All 7 level tabs" + (trialEligible(s) ? " \u00b7 3-mo free trial" : "");
@@ -218,7 +215,6 @@
     var ev = slotEvent(id);
     var wasBrowse = browseOn();
     try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
-    if (id === "scroll_marquee") marqueeBrowseDismissed = false;
     if (ev === "camps" || ev === "tickets") {
       if (page !== ev) { location.href = "/college-" + ev + "/?advertise=1&focus=" + encodeURIComponent(id); return; }
     } else if (page !== "rankings") {
@@ -260,7 +256,6 @@
   function focusWhenReady(id, tries) {
     if (page === "rankings" && tries === 0) prepareRankings(id);
     if (id === "scroll_marquee") {
-      marqueeBrowseDismissed = false;
       renderMarquee();
       var mq = document.getElementById("ad-marquee-bar");
       if (mq && !mq.hidden) {
@@ -345,7 +340,7 @@
   }
   function coverage(slot) {
     if (slot.event === "search") return "Every name search (all 7 levels & 5 events)";
-    if (slot.event === "marquee") return "Dismissible sticky bottom bar across all rankings boards";
+    if (slot.event === "marquee") return "Persistent sticky bottom bar across all rankings boards";
     if (slot.event === "camps" || slot.event === "tickets") return "Top of the " + EVENT_LABEL[slot.event] + " page";
     if (slot.event === "events") return "4-Event Bundle: Vault, Bars, Beam & Floor";
     return "All-Around board";
@@ -357,7 +352,7 @@
   }
   function levelsBadge(slot) {
     if (slot.event === "search") return '<span class="ad-levels">\u2713 Shows up under <b>every name search</b> across all 7 levels &amp; 5 events</span>';
-    if (slot.event === "marquee") return '<span class="ad-levels">\u2713 Site-wide dismissible sticky bottom bar across <b>all 7 levels &amp; 5 events</b></span>';
+    if (slot.event === "marquee") return '<span class="ad-levels">\u2713 Site-wide persistent sticky bottom bar across <b>all 7 levels &amp; 5 events</b></span>';
     if (slot.event === "camps" || slot.event === "tickets") return "";
     if (slot.event === "events") return '<span class="ad-levels">\u2713 One buy covers <b>Vault, Bars, Beam &amp; Floor</b> across <b>all 7 level tabs</b></span>';
     return '<span class="ad-levels">\u2713 Includes this spot across <b>all 7 level tabs</b>: Sr Elite, Jr Elite, HOPES 13\u201314, HOPES 11\u201312, L10, L9 &amp; L8</span>';
@@ -411,10 +406,7 @@
     return "";
   }
 
-  // ---------- Dismissible Sticky Bottom Bar (scroll_marquee) ----------
-  function marqueeDismissed() {
-    try { return sessionStorage.getItem(MARQUEE_KEY) === "1"; } catch (e) { return false; }
-  }
+  // ---------- Persistent Sticky Bottom Bar (scroll_marquee), always visible, no close button ----------
   function renderMarquee() {
     if (page !== "rankings") return;
     var el = document.getElementById("ad-marquee-bar");
@@ -423,36 +415,34 @@
     var show = false;
     var inner = "";
 
-    if (ad && (inBrowse ? !marqueeBrowseDismissed : !marqueeDismissed())) {
+    if (ad) {
       show = true;
       inner = '<div class="ad-marquee-in ad-marquee-live">'
         + bannerHtml(ad)
-        + '<button type="button" class="ad-marquee-close" aria-label="Dismiss bottom banner">&times;</button>'
         + '</div>';
-    } else if (inBrowse && !marqueeBrowseDismissed && slots && slots.scroll_marquee) {
+    } else if (inBrowse && slots && slots.scroll_marquee) {
       var s = slots.scroll_marquee;
       show = true;
       if (s.status !== "available") {
         var lbl = s.status === "pending" ? "Pending Review" : s.status === "held" ? "Reserved" : "Taken";
         inner = '<div class="ad-marquee-in ad-marquee-open" data-ad-slot="scroll_marquee">'
           + '<div class="ad-marquee-meta"><span class="ad-marquee-tag">Sticky Bottom Bar</span><strong>Scroll Marquee \u00b7 Site-Wide</strong><span class="ad-taken-tag">' + lbl + '</span></div>'
-          + '<button type="button" class="ad-marquee-close" aria-label="Dismiss bottom banner">&times;</button></div>';
+          + '</div>';
       } else {
         inner = '<div class="ad-marquee-in ad-marquee-open" data-slot="scroll_marquee">'
           + '<div class="ad-marquee-meta">'
           + '<span class="ad-marquee-tag">Open Spot \u00b7 Site-Wide</span>'
-          + '<strong class="ad-marquee-title">Scroll Marquee \u00b7 Dismissible Sticky Bottom Bar</strong>'
+          + '<strong class="ad-marquee-title">Scroll Marquee \u00b7 Persistent Sticky Bottom Bar</strong>'
           + '<span class="ad-marquee-sub">All 7 levels &amp; 5 events \u00b7 <b>' + dollars(s.monthly_cents) + '</b>/mo</span>'
           + '</div>'
           + '<div class="ad-marquee-actions">'
           + '<button type="button" class="ad-claim-btn" data-claim="scroll_marquee">Claim This Spot \u2192</button>'
-          + '<button type="button" class="ad-marquee-close" aria-label="Dismiss bottom banner">&times;</button>'
           + '</div></div>';
       }
     }
 
-    // Normal browsing: while no paid ad is live and the spot is open, show a slim dismissible "Advertise here" bar.
-    if (!show && !inBrowse && !marqueeDismissed() && live !== null && slots && slots.scroll_marquee && slots.scroll_marquee.status === "available") {
+    // Normal browsing: while no paid ad is live and the spot is open, show a slim "Advertise here" bar.
+    if (!show && !inBrowse && live !== null && slots && slots.scroll_marquee && slots.scroll_marquee.status === "available") {
       var so = slots.scroll_marquee;
       show = true;
       inner = '<div class="ad-marquee-in ad-marquee-open ad-marquee-pitch" data-slot="scroll_marquee">'
@@ -462,7 +452,6 @@
         + '</div>'
         + '<div class="ad-marquee-actions">'
         + '<button type="button" class="ad-claim-btn" data-claim="scroll_marquee" aria-label="Claim the Sticky Bottom Bar advertising spot, ' + dollars(so.monthly_cents) + '/mo">Claim Spot \u2192</button>'
-        + '<button type="button" class="ad-marquee-close" aria-label="Dismiss bottom banner">&times;</button>'
         + '</div></div>';
     }
 
@@ -477,14 +466,6 @@
       el.className = "ad-marquee";
       el.setAttribute("aria-label", "Featured site-wide advertisement");
       document.body.appendChild(el);
-      el.addEventListener("click", function (e) {
-        if (e.target.closest(".ad-marquee-close")) {
-          if (browseOn()) marqueeBrowseDismissed = true;
-          else try { sessionStorage.setItem(MARQUEE_KEY, "1"); } catch (err) {}
-          el.hidden = true;
-          body.classList.remove("has-ad-marquee");
-        }
-      });
     }
     if (el.innerHTML !== inner) el.innerHTML = inner;
     el.hidden = false;

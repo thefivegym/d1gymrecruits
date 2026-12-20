@@ -214,7 +214,7 @@ p.ad-plan.ad-plan-monthly {
 }
 p.ad-plan.ad-plan-monthly b { font-weight: 800; margin-right: 4px; }
 
-/* Dismissible Sticky Bottom Bar — scroll_marquee (Dec 20, 2026) */
+/* Persistent Sticky Bottom Bar — scroll_marquee (Dec 20, 2026), always visible */
 body.has-ad-marquee { padding-bottom: 108px; }
 .ad-marquee {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
@@ -248,14 +248,11 @@ body.has-ad-marquee { padding-bottom: 108px; }
 .ad-marquee-sub { font-size: .8rem; font-weight: 600; color: #3f7a5a; }
 .ad-marquee-sub b { color: #1f5c3a; font-weight: 800; }
 .ad-marquee-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.ad-marquee-close {
   flex-shrink: 0; width: 32px; height: 32px; border-radius: 999px;
   border: 1.5px solid rgba(31, 92, 58, .22); background: #ffffff; color: #1f5c3a;
   font-size: 1.25rem; line-height: 1; font-weight: 700; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
 }
-.ad-marquee-close:hover { border-color: #ff4f7b; color: #e63966; background: #fff5f8; }
-.ad-marquee-close:focus-visible { outline: 3px solid #2e9e5b; outline-offset: 2px; }
 .stickit-house-board { margin: 0 auto; }
 @media (max-width: 560px) {
   body.has-ad-marquee { padding-bottom: 92px; }
@@ -264,17 +261,10 @@ body.has-ad-marquee { padding-bottom: 108px; }
   .ad-marquee-title { font-size: .8rem; }
   .ad-marquee-sub { font-size: .72rem; }
   .ad-marquee-actions .ad-claim-btn { padding: 7px 11px; font-size: .75rem; }
-  .ad-marquee-close { width: 28px; height: 28px; font-size: 1.1rem; }
   .ad-marquee-live .ad-banner img { max-height: 58px; }
 }
 .ad-marquee-pitch .ad-marquee-short { display: none; }
 @media (max-width: 560px) {
   .ad-marquee-pitch .ad-marquee-long { display: none; }
   .ad-marquee-pitch .ad-marquee-short { display: inline; }
-}
-/* Keep the sticky bar's close button fully visible on phones (Dec 20, 2026) */
-@media (max-width: 560px) {
-  .ad-marquee-open { position: relative; padding-right: 42px; }
-  .ad-marquee-open .ad-marquee-close { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); }
-  .ad-marquee-actions { gap: 0; }
 }
