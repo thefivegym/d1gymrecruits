@@ -272,3 +272,9 @@ body.has-ad-marquee { padding-bottom: 108px; }
   .ad-marquee-pitch .ad-marquee-long { display: none; }
   .ad-marquee-pitch .ad-marquee-short { display: inline; }
 }
+/* Keep the sticky bar's close button fully visible on phones (Dec 20, 2026) */
+@media (max-width: 560px) {
+  .ad-marquee-open { position: relative; padding-right: 42px; }
+  .ad-marquee-open .ad-marquee-close { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); }
+  .ad-marquee-actions { gap: 0; }
+}
