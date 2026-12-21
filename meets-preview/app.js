@@ -701,7 +701,7 @@
       var card = summarize("Add a Gymnast", {
         "Gymnast name": name.value.trim(),
         "Gym / club": club.value.trim(),
-        "State": state.value,
+        "State or Country": state.value.trim(),
         "Level": lv.value,
         "Graduation year": year,
         "Meet name": meet.value.trim(),

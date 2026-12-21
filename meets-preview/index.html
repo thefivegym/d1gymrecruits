@@ -13,7 +13,7 @@
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/style.css?v=20261220family1">
 <link rel="stylesheet" href="/pb.css?v=20261216club2">
-<link rel="stylesheet" href="/meets-preview/meets.css?v=20261221meets2">
+<link rel="stylesheet" href="/meets-preview/meets.css?v=20261221meets3">
 </head>
 <body class="recruits-page">
 <div class="mp-banner" role="status">PREVIEW — Unlisted feature preview before launch</div>
@@ -194,62 +194,7 @@
       <form id="mp-add-form" class="mp-form" novalidate>
         <div class="mp-field"><label for="add-name">Gymnast name <span class="mp-req">required</span></label><input id="add-name" name="gymnast_name" type="text" maxlength="120" autocomplete="off" required></div>
         <div class="mp-field"><label for="add-club">Gym / club <span class="mp-req">required</span></label><input id="add-club" name="club" type="text" maxlength="160" autocomplete="off" required></div>
-        <div class="mp-field"><label for="add-state">State <span class="mp-req">required</span></label>
-          <select id="add-state" name="state" required>
-            <option value="">Choose a state</option>
-          <option value="AL">AL</option>
-          <option value="AK">AK</option>
-          <option value="AZ">AZ</option>
-          <option value="AR">AR</option>
-          <option value="CA">CA</option>
-          <option value="CO">CO</option>
-          <option value="CT">CT</option>
-          <option value="DE">DE</option>
-          <option value="DC">DC</option>
-          <option value="FL">FL</option>
-          <option value="GA">GA</option>
-          <option value="HI">HI</option>
-          <option value="IA">IA</option>
-          <option value="ID">ID</option>
-          <option value="IL">IL</option>
-          <option value="IN">IN</option>
-          <option value="KS">KS</option>
-          <option value="KY">KY</option>
-          <option value="LA">LA</option>
-          <option value="MA">MA</option>
-          <option value="MD">MD</option>
-          <option value="ME">ME</option>
-          <option value="MI">MI</option>
-          <option value="MN">MN</option>
-          <option value="MO">MO</option>
-          <option value="MS">MS</option>
-          <option value="MT">MT</option>
-          <option value="NC">NC</option>
-          <option value="ND">ND</option>
-          <option value="NE">NE</option>
-          <option value="NH">NH</option>
-          <option value="NJ">NJ</option>
-          <option value="NM">NM</option>
-          <option value="NV">NV</option>
-          <option value="NY">NY</option>
-          <option value="OH">OH</option>
-          <option value="OK">OK</option>
-          <option value="OR">OR</option>
-          <option value="PA">PA</option>
-          <option value="RI">RI</option>
-          <option value="SC">SC</option>
-          <option value="SD">SD</option>
-          <option value="TN">TN</option>
-          <option value="TX">TX</option>
-          <option value="UT">UT</option>
-          <option value="VA">VA</option>
-          <option value="VT">VT</option>
-          <option value="WA">WA</option>
-          <option value="WI">WI</option>
-          <option value="WV">WV</option>
-          <option value="WY">WY</option>
-          </select>
-        </div>
+        <div class="mp-field"><label for="add-state">State or Country <span class="mp-req">required</span></label><input id="add-state" name="state" type="text" maxlength="80" autocomplete="country-name" placeholder="e.g. Texas or Ontario, Canada" required></div>
         <div class="mp-field"><label for="add-level">Level <span class="mp-req">required</span></label>
           <select id="add-level" name="level" required>
             <option value="Level 8">Level 8</option>
@@ -263,6 +208,7 @@
         <div class="mp-field"><label for="add-meet">Meet name <span class="mp-req">required</span></label><input id="add-meet" name="meet_name" type="text" maxlength="160" required></div>
         <div class="mp-field"><label for="add-date">Meet date <span class="mp-req">required</span></label><input id="add-date" name="meet_date" type="date" required></div>
         <div class="mp-field"><span class="mp-req" style="font-size:.8rem;font-weight:800">Scores</span>
+          <p class="mp-proof">Scores should be from USAG-sanctioned meets (or FIG Elite meets) — international athletes competing at U.S. meets are welcome.</p>
           <div class="mp-scores">
             <label>VT<input name="vt" type="number" step="0.001" min="0" max="20" inputmode="decimal"></label>
             <label>UB<input name="ub" type="number" step="0.001" min="0" max="20" inputmode="decimal"></label>
@@ -334,7 +280,7 @@
   </div>
 </footer>
 <script src="/story-card.js?v=20261220family1" defer></script>
-<script src="/meets-preview/app.js?v=20261221meets1" defer></script>
+<script src="/meets-preview/app.js?v=20261221meets3" defer></script>
 <script src="/nav.js?v=20261214nav1" defer></script>
 </body>
 </html>
