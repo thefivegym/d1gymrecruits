@@ -328,6 +328,19 @@
   font-size: .8rem;
   line-height: 1.4;
 }
+.mp-proof-box {
+  padding: 12px;
+  border: 2px solid #16a34a;
+  border-radius: 16px;
+  background: #f3fbf6;
+}
+.mp-proof-box input[type="file"] {
+  min-height: 48px;
+  padding: 10px;
+  border: 1.5px dashed #16a34a;
+  background: #fff;
+  font-weight: 700;
+}
 .mp-file-name {
   margin: 0;
   color: #16a34a;
