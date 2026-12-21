@@ -647,6 +647,10 @@ html.sc-modal-open { overflow: hidden; }
   padding: 9px 6px; min-height: 34px; text-align: center; border-radius: 999px; border: 2px solid var(--green); background: #fff; color: var(--deep);
 }
 .sc-pill[aria-pressed="true"] { background: var(--deep); border-color: var(--deep); color: #fff; }
+.sc-switch-design { margin-bottom: 6px; }
+.sc-switch-events[hidden] { display: none; }
+.sc-pill-design { flex: 1 1 46%; min-width: 7.2rem; font-size: .86rem; min-height: 38px; }
+.sc-pill-design[data-mode="pb"][aria-pressed="true"] { background: var(--pink); border-color: var(--pink); }
 .sc-pill:hover:not(:disabled):not([aria-pressed="true"]) { border-color: var(--pink); }
 .sc-pill:disabled { opacity: .38; cursor: not-allowed; border-style: dashed; }
 .sc-pill:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }

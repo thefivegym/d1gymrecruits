@@ -55,15 +55,18 @@
   }
 
   function loadPb(lv) {
-    if (pbData[lv] || pbLoading[lv]) return;
+    if (pbData[lv]) return Promise.resolve(pbData[lv]);
+    if (pbLoading[lv]) return pbLoading[lv];
     pbLoading[lv] = fetch("../pb/pb-" + lv + ".json?v=" + encodeURIComponent((data && data.updated) || "preview"), { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(function (json) {
         pbData[lv] = (json && json.pb) || {};
         pbRows[lv] = (json && json.rows) || {};
         if (lv === level) { patchPbsInPlace(); if (profileAthlete) fillProfile(profileAthlete); }
+        return pbData[lv];
       })
       .catch(function () { pbLoading[lv] = null; });
+    return pbLoading[lv];
   }
 
   function loadClubs(lv) {
@@ -444,6 +447,7 @@
         unknown: pick.unknown
       };
     });
+    var rec = pbRecord(athlete) || {};
     return {
       name: athlete.name,
       cs: athlete.cs === "C" || athlete.cs === "S" ? athlete.cs : "",
@@ -452,6 +456,7 @@
       club: clubOf(athlete) || athlete._club || "",
       aa: { rank: aaRow ? aaRow.rank : null, stars: aaRow ? aaRow.stars : athlete.stars, total: total },
       events: events,
+      pb: { vt: rec.vt, ub: rec.ub, bb: rec.bb, fx: rec.fx, aa: rec.aa },
       defaultMode: board === "aa" ? "full" : ({ vt: "vault", ub: "bars", bb: "beam", fx: "floor" })[board] || "full"
     };
   }
@@ -555,7 +560,9 @@
     var athlete = profileAthlete;
     var opener = document.getElementById("mp-profile")._opener;
     closeDialog(document.getElementById("mp-profile"));
-    window.D1StoryCard.open(profileFor(athlete), opener);
+    Promise.resolve(loadPb(level)).then(function () {
+      window.D1StoryCard.open(profileFor(athlete), opener);
+    });
   }
 
   function defaultFormLevel() {
