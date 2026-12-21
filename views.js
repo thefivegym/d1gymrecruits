@@ -1,4 +1,4 @@
-/* D1 Gym Recruits: small sitewide view count (total across all tracked pages) in the header circle. Shows only the number.
+/* D1 Gym Recruits: small sitewide view count (total across all tracked pages) in a small fixed circle in the bottom-left corner (moved from the top-right header on Dec 21, 2026). Shows only the number.
    Dec 18, 2026: shows site_views (sum of every tracked page) instead of the per-page count; falls back to views for older responses.
    Counts once per page per browser session (sessionStorage); later loads in the same session just read the total.
    If the count cannot be loaded, the circle stays hidden. */
@@ -96,5 +96,51 @@
     var brand = document.querySelector(".brand-link");
     if (brand) { brand.setAttribute("tabindex", "-1"); brand.focus({ preventScroll: true }); }
   });
+  place();
+})();
+
+/* Bottom-left placement (Dec 21, 2026): move the circle out of the header to <body>, fix it to the bottom-left
+   corner, and lift it above the sticky bottom ad bar (#ad-marquee-bar) when that bar is showing, and above the
+   footer when the footer is on screen so it never covers the footer text or links. */
+(function () {
+  var el = document.getElementById("view-circle");
+  if (!el || !document.body) return;
+  document.body.appendChild(el);
+  el.classList.add("view-circle-corner");
+  var footer = document.querySelector(".site-footer");
+  var ticking = false;
+  function place() {
+    ticking = false;
+    if (mo) mo.disconnect();
+    var vh = window.innerHeight;
+    var lift = 0, safe = true;
+    var bar = document.getElementById("ad-marquee-bar");
+    if (bar && !bar.hidden) {
+      var br = bar.getBoundingClientRect();
+      if (br.height > 0 && br.top < vh) { lift = Math.max(lift, vh - br.top); safe = false; }
+    }
+    if (footer) {
+      var ft = footer.getBoundingClientRect().top;
+      if (ft < vh) { lift = Math.max(lift, vh - ft); safe = false; }
+    }
+    var base = window.innerWidth <= 560 ? 6 : 8;
+    var val = "calc(" + Math.round(lift + base) + "px" + (safe ? " + env(safe-area-inset-bottom, 0px)" : "") + ")";
+    if (el.style.bottom !== val) el.style.bottom = val;
+    observe();
+  }
+  var mo = null;
+  function observe() {
+    if (mo) mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class"] });
+  }
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(place);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  window.addEventListener("load", onScroll);
+  if (window.MutationObserver) { mo = new MutationObserver(onScroll); observe(); }
+  if (window.ResizeObserver && footer) new ResizeObserver(onScroll).observe(document.body);
   place();
 })();
