@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Preview · Meets Counted — D1 Gym Recruits</title>
-<meta name="description" content="Unlisted preview of athlete profiles, meets counted, and score correction forms for D1 Gym Recruits.">
+<meta name="description" content="Unlisted preview of athlete profiles, meets counted, and Personal Best correction forms for D1 Gym Recruits.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#ffe3ea">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -13,7 +13,7 @@
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/style.css?v=20261220family1">
 <link rel="stylesheet" href="/pb.css?v=20261216club2">
-<link rel="stylesheet" href="/meets-preview/meets.css?v=20261221meets3">
+<link rel="stylesheet" href="/meets-preview/meets.css?v=20261221pb1">
 </head>
 <body class="recruits-page">
 <div class="mp-banner" role="status">PREVIEW — Unlisted feature preview before launch</div>
@@ -173,7 +173,7 @@
         <p class="mp-empty" id="mp-meets-empty" hidden>No 2026–27 meets on file yet</p>
         <div id="mp-meets-list"></div>
         <p class="mp-note">Meet names &amp; dates only — individual meet score sheets are not published here.</p>
-        <button type="button" class="mp-fix" id="mp-fix-open">Submit a missing meet or fix a score <span aria-hidden="true">→</span></button>
+        <button type="button" class="mp-fix" id="mp-fix-open">Submit a Missing Meet or Fix a PB <span aria-hidden="true">→</span></button>
       </section>
       <div class="mp-story">
         <button type="button" class="mp-story-free" id="mp-story-free">Create Story Card</button>
@@ -234,21 +234,23 @@
 <dialog class="mp-dialog" id="mp-fix" aria-labelledby="mp-fix-title">
   <div class="mp-sheet">
     <div class="mp-sheet-head">
-      <h2 class="mp-brand" id="mp-fix-title">Submit a missing meet or fix a score</h2>
+      <h2 class="mp-brand" id="mp-fix-title">Submit a Missing Meet or Fix a PB</h2>
       <button type="button" class="mp-close" id="mp-fix-close" aria-label="Close"><span aria-hidden="true">&times;</span></button>
     </div>
     <div class="mp-body">
       <form id="mp-fix-form" class="mp-form" novalidate>
         <div class="mp-toggle" id="mp-fix-toggle" role="group" aria-label="Request type">
           <button type="button" data-kind="missing" aria-pressed="true">Missing Meet</button>
-          <button type="button" data-kind="fix" aria-pressed="false">Fix a Score</button>
+          <button type="button" data-kind="fix" aria-pressed="false">Fix a PB</button>
         </div>
+        <p class="mp-proof" id="mp-fix-help">Add a meet that is missing from Meets Counted. Enter the meet name, date, scores, and proof.</p>
         <div class="mp-field"><label for="fix-name">Gymnast name</label><input id="fix-name" name="gymnast_name" type="text" readonly></div>
         <div class="mp-field"><label for="fix-club">Club</label><input id="fix-club" name="club" type="text" readonly></div>
         <div class="mp-field"><label for="fix-level">Level</label><input id="fix-level" name="level" type="text" readonly></div>
-        <div class="mp-field"><label for="fix-meet">Meet name <span class="mp-req">required</span></label><input id="fix-meet" name="meet_name" type="text" maxlength="160" required></div>
-        <div class="mp-field"><label for="fix-date">Meet date <span class="mp-req">required</span></label><input id="fix-date" name="meet_date" type="date" required></div>
-        <div class="mp-field"><span style="font-size:.8rem;font-weight:800">Scores</span>
+        <div class="mp-field"><label for="fix-meet" id="fix-meet-label">Meet name <span class="mp-req">required</span></label><input id="fix-meet" name="meet_name" type="text" maxlength="160" required></div>
+        <div class="mp-field"><label for="fix-date" id="fix-date-label">Meet date <span class="mp-req">required</span></label><input id="fix-date" name="meet_date" type="date" required></div>
+        <div class="mp-field"><span id="fix-scores-label" style="font-size:.8rem;font-weight:800">Scores</span>
+          <p class="mp-proof" id="fix-scores-help" hidden>Correct a Personal Best on AA, VT, UB, BB, or FX. Enter the corrected PB and the meet where it was set.</p>
           <div class="mp-scores">
             <label>VT<input name="vt" type="number" step="0.001" min="0" max="20" inputmode="decimal"></label>
             <label>UB<input name="ub" type="number" step="0.001" min="0" max="20" inputmode="decimal"></label>
@@ -280,7 +282,7 @@
   </div>
 </footer>
 <script src="/story-card.js?v=20261220family1" defer></script>
-<script src="/meets-preview/app.js?v=20261221meets3" defer></script>
+<script src="/meets-preview/app.js?v=20261221pb1" defer></script>
 <script src="/nav.js?v=20261214nav1" defer></script>
 </body>
 </html>

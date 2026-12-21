@@ -592,6 +592,7 @@
     resetForm(form);
     fixKind = "missing";
     paintFixToggle();
+    paintFixMode();
     document.getElementById("fix-name").value = profileAthlete.name;
     document.getElementById("fix-club").value = profileAthlete._club || clubOf(profileAthlete) || "";
     document.getElementById("fix-level").value = defaultFormLevel();
@@ -604,6 +605,24 @@
     document.querySelectorAll("#mp-fix-toggle button").forEach(function (btn) {
       btn.setAttribute("aria-pressed", btn.getAttribute("data-kind") === fixKind ? "true" : "false");
     });
+  }
+
+  function paintFixMode() {
+    var pb = fixKind === "fix";
+    var help = document.getElementById("mp-fix-help");
+    var meetLabel = document.getElementById("fix-meet-label");
+    var dateLabel = document.getElementById("fix-date-label");
+    var scoresLabel = document.getElementById("fix-scores-label");
+    var scoresHelp = document.getElementById("fix-scores-help");
+    if (help) {
+      help.textContent = pb
+        ? "Correct a Personal Best on AA, VT, UB, BB, or FX. Include the meet name and date where that PB was set."
+        : "Add a meet that is missing from Meets Counted. Enter the meet name, date, scores, and proof.";
+    }
+    if (meetLabel) meetLabel.innerHTML = (pb ? "Meet where this PB was set" : "Meet name") + ' <span class="mp-req">required</span>';
+    if (dateLabel) dateLabel.innerHTML = (pb ? "Date of that meet" : "Meet date") + ' <span class="mp-req">required</span>';
+    if (scoresLabel) scoresLabel.textContent = pb ? "Personal Best to correct" : "Scores";
+    if (scoresHelp) scoresHelp.hidden = !pb;
   }
 
   function validEmail(value) {
@@ -721,6 +740,7 @@
       btn.addEventListener("click", function () {
         fixKind = btn.getAttribute("data-kind");
         paintFixToggle();
+        paintFixMode();
       });
     });
     form.addEventListener("submit", function (e) {
@@ -731,7 +751,7 @@
       var proof = document.getElementById("fix-proof");
       var scores = collectScores(form);
       if (!meet.value.trim() || !date.value || !email.value.trim()) {
-        showFormError(form, "Please fill in the meet name, meet date, and parent/guardian email.", !meet.value.trim() ? meet : (!date.value ? date : email));
+        showFormError(form, fixKind === "fix" ? "Please fill in the meet where this PB was set, the meet date, and parent/guardian email." : "Please fill in the meet name, meet date, and parent/guardian email.", !meet.value.trim() ? meet : (!date.value ? date : email));
         return;
       }
       if (!validEmail(email.value)) {
@@ -742,12 +762,12 @@
       for (var ev in scores) {
         if (scores[ev]) anyScore = true;
         if (!scoreOk(scores[ev], ev === "aa")) {
-          showFormError(form, "Please enter valid scores, or leave a box blank.", form.querySelector('[name="' + ev + '"]'));
+          showFormError(form, fixKind === "fix" ? "Please enter a valid Personal Best, or leave a box blank." : "Please enter valid scores, or leave a box blank.", form.querySelector('[name="' + ev + '"]'));
           return;
         }
       }
       if (!anyScore) {
-        showFormError(form, "Please enter at least one score.", form.querySelector('[name="aa"]'));
+        showFormError(form, fixKind === "fix" ? "Please enter at least one Personal Best to correct." : "Please enter at least one score.", form.querySelector('[name="aa"]'));
         return;
       }
       if (!proof.files || !proof.files[0]) {
@@ -755,8 +775,8 @@
         return;
       }
       form.hidden = true;
-      var card = summarize(fixKind === "fix" ? "Fix a Score" : "Missing Meet", {
-        "Request": fixKind === "fix" ? "Fix a Score" : "Missing Meet",
+      var card = summarize(fixKind === "fix" ? "Fix a PB" : "Missing Meet", {
+        "Request": fixKind === "fix" ? "Fix a PB" : "Missing Meet",
         "Gymnast name": document.getElementById("fix-name").value.trim(),
         "Club": document.getElementById("fix-club").value.trim(),
         "Level": document.getElementById("fix-level").value,
