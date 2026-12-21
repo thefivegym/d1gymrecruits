@@ -42,15 +42,18 @@
   var sentinelIO = null;
 
   function loadPb(lv) {
-    if (pbData[lv] || pbLoading[lv]) return;
+    if (pbData[lv]) return Promise.resolve(pbData[lv]);
+    if (pbLoading[lv]) return pbLoading[lv];
     pbLoading[lv] = fetch("/pb/pb-" + lv + ".json?v=" + encodeURIComponent((data && data.updated) || "20261215pb2"), { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(function (json) {
         pbData[lv] = (json && json.pb) || {};
         pbRows[lv] = (json && json.rows) || {};
         if (lv === level) patchPbsInPlace();
+        return pbData[lv];
       })
       .catch(function () { pbLoading[lv] = null; });
+    return pbLoading[lv];
   }
 
   function loadClubs(lv) {
@@ -437,6 +440,7 @@
         unknown: pick.unknown
       };
     });
+    var rec = pbRecord(athlete) || {};
     return {
       name: athlete.name,
       cs: athlete.cs === "C" || athlete.cs === "S" ? athlete.cs : "",
@@ -446,6 +450,7 @@
       club: clubOf(athlete) || athlete._club || "",
       aa: { rank: aaRow ? aaRow.rank : null, stars: aaRow ? aaRow.stars : athlete.stars, total: total },
       events: events,
+      pb: { vt: rec.vt, ub: rec.ub, bb: rec.bb, fx: rec.fx, aa: rec.aa },
       // Clicked from an event tab: open that event's single-board card; from All-Around: open the full card.
       defaultMode: board === "aa" ? "full" : ({ vt: "vault", ub: "bars", bb: "beam", fx: "floor" })[board] || "full"
     };
@@ -453,7 +458,9 @@
 
   function openStoryCard(athlete, opener) {
     if (!data || !window.D1StoryCard) return;
-    window.D1StoryCard.open(profileFor(athlete), opener);
+    Promise.resolve(loadPb(level)).then(function () {
+      window.D1StoryCard.open(profileFor(athlete), opener);
+    });
   }
 
   function buildRow(athlete) {
