@@ -326,6 +326,18 @@
   }
 
   // ---------- rendering ----------
+  // Paid banners render at their own image proportions (full-bleed) instead of being forced into 5:1. Dec 21, 2026.
+  function fitNative(img) {
+    if (!img || !img.naturalWidth || !img.naturalHeight || img.closest(".ad-marquee")) return;
+    img.style.aspectRatio = img.naturalWidth + " / " + img.naturalHeight;
+    img.style.objectFit = "fill";
+  }
+  function fitNativeAll(root) {
+    Array.prototype.forEach.call((root || document).querySelectorAll(".ad-banner img"), function (img) {
+      if (img.complete) fitNative(img);
+      else img.addEventListener("load", function () { fitNative(img); }, { once: true });
+    });
+  }
   function bannerHtml(ad) {
     return '<a class="ad-banner" href="' + esc(ad.click) + '" target="_blank" rel="sponsored noopener noreferrer" data-ad-id="' + esc(ad.id) + '" data-ad-slot="' + esc(ad.slot_id) + '" aria-label="Advertisement: ' + esc(ad.sponsor) + '">'
       + '<img src="' + esc(ad.image) + '" width="' + BANNER_W + '" height="' + BANNER_H + '" alt="' + esc(ad.sponsor) + '" loading="lazy" decoding="async">'
@@ -591,6 +603,7 @@
     try { fetch(API + "/ads/imp", { method: "POST", body: payload, headers: { "Content-Type": "text/plain" }, keepalive: true, credentials: "omit" }); } catch (e) {}
   }
   function watch(nodes) {
+    nodes.forEach(function (n) { fitNativeAll(n); });
     if (!("IntersectionObserver" in window)) return;
     if (!io) io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {

@@ -31,6 +31,9 @@ body.ad-browse .main-nav a.nav-ad { background: var(--green, #2e9e5b); border-co
 .rk-table tbody tr.ad-row + tr { border-top: 1px solid var(--line, #f6c4d1); }
 .ad-banner { position: relative; display: block; width: 100%; max-width: 900px; margin: 0 auto; border-radius: 10px; overflow: hidden; border: 1px solid #f6c4d1; background: #fff; line-height: 0; box-shadow: 0 1px 6px rgba(255, 79, 123, .12); }
 .ad-banner img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 1; object-fit: cover; }
+/* Paid banners show at their own image proportions (full-bleed, never cropped or letterboxed into 5:1). Dec 21, 2026. */
+.ad-banner img { aspect-ratio: auto; object-fit: contain; height: auto; }
+.ad-marquee-live .ad-banner img { aspect-ratio: 5 / 1; object-fit: cover; }
 .ad-banner:hover { border-color: #ff4f7b; }
 .ad-banner:focus-visible { outline: 3px solid #2e9e5b; outline-offset: 2px; }
 .ad-pill { position: absolute; top: 6px; right: 6px; line-height: 1; font-size: .62rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; padding: 4px 7px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: #1f5c3a; border: 1px solid #f6c4d1; }
