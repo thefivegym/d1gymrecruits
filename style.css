@@ -720,6 +720,15 @@ html.sc-modal-open { overflow: hidden; }
 .rk-story-tip-g { color: #1f5c3a; }
 .rk-story-tip-p { color: #ff4f7b; }
 .rk-story-tip-sub { margin: 5px 0 0; color: #3f7a5a; font-size: .86rem; line-height: 1.35; font-weight: 500; }
+/* Family Sharing note on the Stick It callout (Dec 20, 2026) */
+.rk-story-tip-family {
+  align-self: flex-start; display: inline-block; max-width: 100%;
+  margin: 8px 0 0; padding: 4px 10px; border-radius: 12px;
+  background: #fff0f4; border: 1px solid #ffd3df; color: #1f5c3a;
+  font-size: .76rem; line-height: 1.3; font-weight: 600;
+}
+.rk-story-tip-family span:first-child { color: #e63966; font-weight: 800; }
+.rk-story-tip-family-sep { margin: 0 5px; color: #3f7a5a; }
 .rk-story-tip-side {
   flex: none; display: flex; align-items: center; gap: 18px; padding: 9px 22px 9px 26px;
   border-left: 1px solid rgba(31, 92, 58, .10);
@@ -741,6 +750,9 @@ html.sc-modal-open { overflow: hidden; }
   .rk-story-tip-eyebrow { font-size: .58rem; letter-spacing: .16em; margin-bottom: 3px; }
   .rk-story-tip-title { font-size: 1.22rem; }
   .rk-story-tip-sub { font-size: .76rem; line-height: 1.32; margin-top: 4px; }
+  .rk-story-tip-family { margin-top: 6px; padding: 3px 8px; font-size: .66rem; }
+  .rk-story-tip-family-sep { display: none; }
+  .rk-story-tip-family-2 { display: block; }
   .rk-story-tip-side { flex-direction: column; justify-content: center; gap: 7px; padding: 8px 12px 9px 12px; background-size: 12px 12px; }
   .rk-story-tip-mini svg { width: 30px; }
   .rk-story-tip-pro { font-size: .74rem; padding: 9px 12px; }
@@ -989,6 +1001,8 @@ body.rk-level8 .rk-cs { display: none; }
 .sc-app-launch a.sc-app-btn:hover { background: #f23f6c; color: #fff; }
 .sc-app-btn:focus-visible, .sc-app-more:focus-visible, .lp-btn:focus-visible { outline: 3px solid var(--deep); outline-offset: 3px; }
 .sc-app-launch a.sc-app-more { display: inline-block; margin-top: 9px; font-size: .8rem; font-weight: 800; color: var(--deep); text-decoration: underline; text-underline-offset: 3px; }
+.sc-app-launch .sc-app-family { margin: 10px 0 0; font-size: .8rem; line-height: 1.4; font-weight: 600; color: var(--deep); }
+.sc-app-launch .sc-app-family b { color: #e63966; font-weight: 800; }
 .sc-app-launch .sc-app-credit { margin: 8px 0 0; font-size: .7rem; font-weight: 700; color: var(--muted, #3f7a5a); }
 .sc-app-launch .sc-app-pro { margin-top: 10px; padding-top: 10px; border-top: 1px solid #f6c4d1; font-size: .78rem; line-height: 1.45; text-align: left; }
 
