@@ -13,7 +13,7 @@
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/style.css?v=20261221story3">
 <link rel="stylesheet" href="/pb.css?v=20261216club2">
-<link rel="stylesheet" href="/meets-preview/meets.css?v=20261221info2">
+<link rel="stylesheet" href="/meets-preview/meets.css?v=20261221menu1">
 </head>
 <body class="recruits-page">
 <div class="mp-banner" role="status">PREVIEW — Unlisted feature preview before launch</div>
@@ -28,6 +28,7 @@
       <a href="/meets-preview/" aria-current="page">Recruit Rankings</a>
       <a href="/college-camps/">College Camps</a>
       <a href="/college-tickets/">College Tickets</a>
+      <a href="#add-gymnast" data-mp-add>Add a Gymnast</a>
       <a class="nav-pro" href="https://apps.apple.com/us/app/stick-it-gym-photo-editor/id6848215471" aria-label="Stick It Photo Editor"><img class="nav-stick-ico" src="/pro/app-icon.png" width="22" height="22" alt="" aria-hidden="true"><span class="nav-stick-name">Stick It</span><span class="nav-stick-arrow" aria-hidden="true">Get</span></a>
     </nav>
     <div class="nav-mobile">
@@ -38,6 +39,7 @@
       <a href="/meets-preview/" aria-current="page">Recruit Rankings</a>
       <a href="/college-camps/">College Camps</a>
       <a href="/college-tickets/">College Tickets</a>
+      <a href="#add-gymnast" data-mp-add>Add a Gymnast</a>
       <a href="#how-we-rank" data-hwr-link>How We Rank</a>
     </nav>
   </div>
@@ -62,10 +64,6 @@
       <button type="button" data-level="9" aria-pressed="false" aria-label="Level 9">Level 9</button>
       <button type="button" data-level="8" aria-pressed="false" aria-label="Level 8">Level 8</button>
     </div>
-  </div>
-
-  <div class="mp-add-row">
-    <button type="button" class="mp-add-btn" id="mp-add-open">+ Add a Gymnast</button>
   </div>
 
   <div class="rk-board-tabs" id="rk-board-tabs" role="tablist" aria-label="Ranking board">
@@ -113,7 +111,7 @@
       <tbody id="rk-body"></tbody>
     </table>
   </div>
-  <p class="rk-empty" id="rk-empty" hidden>No gymnasts match that search.</p>
+  <p class="rk-empty" id="rk-empty" hidden>No gymnasts match that search. <a href="#add-gymnast" data-mp-add>Can't find an athlete? Add a gymnast</a></p>
   <p class="rk-pb-note">Personal bests are each gymnast&rsquo;s highest score on each event, and her highest complete all-around, at her current level or higher, from posted meet scores. Meets that were never posted are not included.</p>
 </main>
 
@@ -275,7 +273,7 @@
   </div>
 </footer>
 <script src="/story-card.js?v=20261221story3" defer></script>
-<script src="/meets-preview/app.js?v=20261221info2" defer></script>
+<script src="/meets-preview/app.js?v=20261221menu1" defer></script>
 <script src="/nav.js?v=20261214nav1" defer></script>
 </body>
 </html>
