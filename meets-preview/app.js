@@ -600,9 +600,13 @@
     fixKind = "missing";
     paintFixToggle();
     paintFixMode();
+    var club = profileAthlete._club || clubOf(profileAthlete) || "";
     document.getElementById("fix-name").value = profileAthlete.name;
-    document.getElementById("fix-club").value = profileAthlete._club || clubOf(profileAthlete) || "";
+    document.getElementById("fix-club").value = club;
     document.getElementById("fix-level").value = defaultFormLevel();
+    document.getElementById("info-club").placeholder = club || "Current gym or club";
+    document.getElementById("info-state").placeholder = "TX";
+    document.getElementById("info-year").placeholder = "";
     closeDialog(document.getElementById("mp-profile"));
     openDialog(dialog);
     document.getElementById("fix-meet").focus({ preventScroll: true });
@@ -616,16 +620,25 @@
 
   function paintFixMode() {
     var pb = fixKind === "fix";
+    var info = fixKind === "info";
     var help = document.getElementById("mp-fix-help");
     var meetLabel = document.getElementById("fix-meet-label");
     var dateLabel = document.getElementById("fix-date-label");
+    var clubRow = document.getElementById("fix-club-row");
+    var meetFields = document.getElementById("mp-fix-meet-fields");
+    var infoFields = document.getElementById("mp-fix-info-fields");
     if (help) {
-      help.textContent = pb
-        ? "Correct a Personal Best. Include the meet name and date where that PB was set, then upload proof."
-        : "Add a meet that is missing from Meets Counted. Enter the meet name, date, and proof.";
+      help.textContent = info
+        ? "Only fill in the fields that need to be updated."
+        : pb
+          ? "Correct a Personal Best. Include the meet name and date where that PB was set, then upload proof."
+          : "Add a meet that is missing from Meets Counted. Enter the meet name, date, and proof.";
     }
     if (meetLabel) meetLabel.innerHTML = (pb ? "Meet where this PB was set" : "Meet name") + ' <span class="mp-req">required</span>';
     if (dateLabel) dateLabel.innerHTML = (pb ? "Date of that meet" : "Meet date") + ' <span class="mp-req">required</span>';
+    if (clubRow) clubRow.hidden = info;
+    if (meetFields) meetFields.hidden = info;
+    if (infoFields) infoFields.hidden = !info;
   }
 
   function showFormError(form, msg, field) {
@@ -685,7 +698,7 @@
       var card = summarize("Add a Gymnast", {
         "Gymnast name": name.value.trim(),
         "Gym / club": club.value.trim(),
-        "State or Country": state.value.trim(),
+        "State": state.value.trim(),
         "Level": lv.value,
         "Graduation year": year,
         "Meet name": meet.value.trim(),
@@ -708,6 +721,38 @@
     });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      if (fixKind === "info") {
+        var club = document.getElementById("info-club");
+        var state = document.getElementById("info-state");
+        var year = document.getElementById("info-year");
+        var commit = document.getElementById("info-commit");
+        var infoProof = document.getElementById("info-proof");
+        var filled = [club, state, year, commit].some(function (el) { return el.value.trim() !== ""; });
+        if (!filled) {
+          showFormError(form, "Please fill in at least one field that needs to be updated.", club);
+          return;
+        }
+        if (year.value.trim()) {
+          var y = Number(year.value);
+          if (!isFinite(y) || y < 2026 || y > 2040) {
+            showFormError(form, "Please enter a graduation year from 2026 to 2040.", year);
+            return;
+          }
+        }
+        form.hidden = true;
+        var infoCard = summarize("Update Info", {
+          "Request": "Update Info",
+          "Gymnast name": document.getElementById("fix-name").value.trim(),
+          "Gym / Club": club.value.trim(),
+          "State": state.value.trim(),
+          "Graduation year": year.value.trim(),
+          "College commitment": commit.value.trim(),
+          "Proof file": infoProof.files && infoProof.files[0] ? infoProof.files[0].name : ""
+        });
+        form.insertAdjacentHTML("afterend", infoCard);
+        form.parentNode.querySelector(".mp-confirm").focus();
+        return;
+      }
       var meet = document.getElementById("fix-meet");
       var date = document.getElementById("fix-date");
       var proof = document.getElementById("fix-proof");
@@ -922,6 +967,7 @@
   document.getElementById("mp-story-free").addEventListener("click", openStoryFromProfile);
   bindFileName("add-proof", "add-file-name");
   bindFileName("fix-proof", "fix-file-name");
+  bindFileName("info-proof", "info-file-name");
   bindAddForm();
   bindFixForm();
 

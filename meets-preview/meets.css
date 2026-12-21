@@ -280,6 +280,11 @@
 .mp-form { display: grid; gap: 12px; }
 .mp-form[hidden] { display: none; }
 .mp-field { display: grid; gap: 5px; }
+#mp-fix-meet-fields,
+#mp-fix-info-fields { display: grid; gap: 12px; }
+.mp-field[hidden],
+#mp-fix-meet-fields[hidden],
+#mp-fix-info-fields[hidden] { display: none; }
 .mp-field label { font-size: .8rem; font-weight: 800; color: #163226; }
 .mp-req { color: #e11d74; font-weight: 800; }
 .mp-opt { color: #6b7280; font-weight: 700; }
@@ -306,6 +311,13 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+.mp-toggle-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mp-toggle-3 button {
+  min-width: 0;
+  white-space: nowrap;
+  padding: 9px 4px;
+  font-size: .82rem;
 }
 .mp-toggle button {
   border: 1.5px solid #16a34a;
@@ -387,4 +399,7 @@
   .mp-story { grid-template-columns: 1fr; }
   .mp-add-row { justify-content: stretch; }
   .mp-add-btn { width: 100%; }
+  .mp-toggle-3 { gap: 6px; }
+  .mp-toggle-3 button { font-size: .72rem; padding: 9px 2px; letter-spacing: -.01em; }
+  .mp-fix { font-size: .86rem; }
 }

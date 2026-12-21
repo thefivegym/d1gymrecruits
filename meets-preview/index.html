@@ -13,7 +13,7 @@
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/style.css?v=20261221story3">
 <link rel="stylesheet" href="/pb.css?v=20261216club2">
-<link rel="stylesheet" href="/meets-preview/meets.css?v=20261221fast1">
+<link rel="stylesheet" href="/meets-preview/meets.css?v=20261221info2">
 </head>
 <body class="recruits-page">
 <div class="mp-banner" role="status">PREVIEW — Unlisted feature preview before launch</div>
@@ -173,7 +173,7 @@
         <p class="mp-empty" id="mp-meets-empty" hidden>No 2026–27 meets on file yet</p>
         <div id="mp-meets-list"></div>
         <p class="mp-note">Meet names &amp; dates only — individual meet score sheets are not published here.</p>
-        <button type="button" class="mp-fix" id="mp-fix-open">Submit a Missing Meet or Fix a PB <span aria-hidden="true">→</span></button>
+        <button type="button" class="mp-fix" id="mp-fix-open">Missing Meet, Fix a PB, or Update Info <span aria-hidden="true">→</span></button>
       </section>
       <div class="mp-story">
         <button type="button" class="mp-story-free" id="mp-story-free">Create Story Card</button>
@@ -194,7 +194,7 @@
       <form id="mp-add-form" class="mp-form" novalidate>
         <div class="mp-field"><label for="add-name">Gymnast name <span class="mp-req">required</span></label><input id="add-name" name="gymnast_name" type="text" maxlength="120" autocomplete="off" required></div>
         <div class="mp-field"><label for="add-club">Gym / club <span class="mp-req">required</span></label><input id="add-club" name="club" type="text" maxlength="160" autocomplete="off" required></div>
-        <div class="mp-field"><label for="add-state">State or Country <span class="mp-req">required</span></label><input id="add-state" name="state" type="text" maxlength="80" autocomplete="country-name" placeholder="e.g. Texas or Ontario, Canada" required></div>
+        <div class="mp-field"><label for="add-state">State <span class="mp-req">required</span></label><input id="add-state" name="state" type="text" maxlength="40" autocomplete="address-level1" placeholder="TX" required></div>
         <div class="mp-field"><label for="add-level">Level <span class="mp-req">required</span></label>
           <select id="add-level" name="level" required>
             <option value="Level 8">Level 8</option>
@@ -209,7 +209,7 @@
         <div class="mp-field"><label for="add-date">Meet date <span class="mp-req">required</span></label><input id="add-date" name="meet_date" type="date" required></div>
         <div class="mp-field mp-proof-box">
           <label for="add-proof">Proof upload <span class="mp-req">required</span></label>
-          <p class="mp-proof">Scores should be from USAG-sanctioned meets (or FIG Elite meets) — international athletes competing at U.S. meets are welcome.</p>
+          <p class="mp-proof">Scores should be from USAG-sanctioned meets.</p>
           <p class="mp-proof">Upload a photo of a printed meet sheet, official results PDF, or a screenshot from your meet's scoring app/site (used only for private verification — never published).</p>
           <input id="add-proof" name="proof" type="file" accept="image/*,.pdf,application/pdf" required>
           <p class="mp-file-name" id="add-file-name">No file selected</p>
@@ -224,26 +224,41 @@
 <dialog class="mp-dialog" id="mp-fix" aria-labelledby="mp-fix-title">
   <div class="mp-sheet">
     <div class="mp-sheet-head">
-      <h2 class="mp-brand" id="mp-fix-title">Submit a Missing Meet or Fix a PB</h2>
+      <h2 class="mp-brand" id="mp-fix-title">Missing Meet, Fix a PB, or Update Info</h2>
       <button type="button" class="mp-close" id="mp-fix-close" aria-label="Close"><span aria-hidden="true">&times;</span></button>
     </div>
     <div class="mp-body">
       <form id="mp-fix-form" class="mp-form" novalidate>
-        <div class="mp-toggle" id="mp-fix-toggle" role="group" aria-label="Request type">
+        <div class="mp-toggle mp-toggle-3" id="mp-fix-toggle" role="group" aria-label="Request type">
           <button type="button" data-kind="missing" aria-pressed="true">Missing Meet</button>
           <button type="button" data-kind="fix" aria-pressed="false">Fix a PB</button>
+          <button type="button" data-kind="info" aria-pressed="false">Update Info</button>
         </div>
         <p class="mp-proof" id="mp-fix-help">Add a meet that is missing from Meets Counted. Enter the meet name, date, and proof.</p>
         <div class="mp-field"><label for="fix-name">Gymnast name</label><input id="fix-name" name="gymnast_name" type="text" readonly></div>
-        <div class="mp-field"><label for="fix-club">Club</label><input id="fix-club" name="club" type="text" readonly></div>
+        <div class="mp-field" id="fix-club-row"><label for="fix-club">Club</label><input id="fix-club" name="club" type="text" readonly></div>
         <div class="mp-field"><label for="fix-level">Level</label><input id="fix-level" name="level" type="text" readonly></div>
-        <div class="mp-field"><label for="fix-meet" id="fix-meet-label">Meet name <span class="mp-req">required</span></label><input id="fix-meet" name="meet_name" type="text" maxlength="160" required></div>
-        <div class="mp-field"><label for="fix-date" id="fix-date-label">Meet date <span class="mp-req">required</span></label><input id="fix-date" name="meet_date" type="date" required></div>
-        <div class="mp-field mp-proof-box">
-          <label for="fix-proof">Proof upload <span class="mp-req">required</span></label>
-          <p class="mp-proof">Upload a photo of a printed meet sheet, official results PDF, or a screenshot from your meet's scoring app/site (used only for private verification — never published).</p>
-          <input id="fix-proof" name="proof" type="file" accept="image/*,.pdf,application/pdf" required>
-          <p class="mp-file-name" id="fix-file-name">No file selected</p>
+        <div id="mp-fix-meet-fields">
+          <div class="mp-field"><label for="fix-meet" id="fix-meet-label">Meet name <span class="mp-req">required</span></label><input id="fix-meet" name="meet_name" type="text" maxlength="160" required></div>
+          <div class="mp-field"><label for="fix-date" id="fix-date-label">Meet date <span class="mp-req">required</span></label><input id="fix-date" name="meet_date" type="date" required></div>
+          <div class="mp-field mp-proof-box">
+            <label for="fix-proof">Proof upload <span class="mp-req">required</span></label>
+            <p class="mp-proof">Upload a photo of a printed meet sheet, official results PDF, or a screenshot from your meet's scoring app/site (used only for private verification — never published).</p>
+            <input id="fix-proof" name="proof" type="file" accept="image/*,.pdf,application/pdf" required>
+            <p class="mp-file-name" id="fix-file-name">No file selected</p>
+          </div>
+        </div>
+        <div id="mp-fix-info-fields" hidden>
+          <div class="mp-field"><label for="info-club">Gym / Club <span class="mp-opt">optional</span></label><input id="info-club" name="info_club" type="text" maxlength="160" autocomplete="off"></div>
+          <div class="mp-field"><label for="info-state">State <span class="mp-opt">optional</span></label><input id="info-state" name="info_state" type="text" maxlength="40" autocomplete="address-level1" placeholder="TX"></div>
+          <div class="mp-field"><label for="info-year">Graduation year <span class="mp-opt">optional</span></label><input id="info-year" name="info_year" type="number" min="2026" max="2040" inputmode="numeric"></div>
+          <div class="mp-field"><label for="info-commit">College commitment <span class="mp-opt">optional</span></label><input id="info-commit" name="info_commit" type="text" maxlength="120" placeholder="LSU, Florida, or Uncommitted" autocomplete="off"></div>
+          <div class="mp-field mp-proof-box">
+            <label for="info-proof">Proof or screenshot <span class="mp-opt">optional</span></label>
+            <p class="mp-proof">Upload a photo or PDF if it helps confirm a club switch or commitment. Used only for private verification — never published.</p>
+            <input id="info-proof" name="info_proof" type="file" accept="image/*,.pdf,application/pdf">
+            <p class="mp-file-name" id="info-file-name">No file selected</p>
+          </div>
         </div>
         <p class="mp-error" hidden></p>
         <button class="mp-submit" type="submit">Submit preview</button>
@@ -260,7 +275,7 @@
   </div>
 </footer>
 <script src="/story-card.js?v=20261221story3" defer></script>
-<script src="/meets-preview/app.js?v=20261221story4" defer></script>
+<script src="/meets-preview/app.js?v=20261221info2" defer></script>
 <script src="/nav.js?v=20261214nav1" defer></script>
 </body>
 </html>
