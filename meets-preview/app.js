@@ -605,7 +605,7 @@
     document.getElementById("fix-club").value = club;
     document.getElementById("fix-level").value = defaultFormLevel();
     document.getElementById("info-club").placeholder = club || "Current gym or club";
-    document.getElementById("info-state").placeholder = "TX or Canada";
+    document.getElementById("info-state").placeholder = "TX";
     document.getElementById("info-year").placeholder = "";
     closeDialog(document.getElementById("mp-profile"));
     openDialog(dialog);
@@ -698,7 +698,7 @@
       var card = summarize("Add a Gymnast", {
         "Gymnast name": name.value.trim(),
         "Gym / club": club.value.trim(),
-        "State or Country": state.value.trim(),
+        "State": state.value.trim(),
         "Level": lv.value,
         "Graduation year": year,
         "Meet name": meet.value.trim(),
@@ -744,7 +744,7 @@
           "Request": "Update Info",
           "Gymnast name": document.getElementById("fix-name").value.trim(),
           "Gym / Club": club.value.trim(),
-          "State or Country": state.value.trim(),
+          "State": state.value.trim(),
           "Graduation year": year.value.trim(),
           "College commitment": commit.value.trim(),
           "Proof file": infoProof.files && infoProof.files[0] ? infoProof.files[0].name : ""
