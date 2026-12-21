@@ -599,6 +599,7 @@
     resetForm(form);
     fixKind = "missing";
     paintFixToggle();
+    paintFixMode();
     document.getElementById("fix-name").value = profileAthlete.name;
     document.getElementById("fix-club").value = profileAthlete._club || clubOf(profileAthlete) || "";
     document.getElementById("fix-level").value = defaultFormLevel();
@@ -613,24 +614,18 @@
     });
   }
 
-  function validEmail(value) {
-    return /^\S+@\S+\.\S{2,}$/.test(String(value || "").trim());
-  }
-
-  function scoreOk(value, aa) {
-    if (value === "") return true;
-    var n = Number(value);
-    if (!isFinite(n) || n <= 0) return false;
-    return aa ? n <= 80 : n <= 20;
-  }
-
-  function collectScores(form) {
-    var scores = {};
-    ["vt", "ub", "bb", "fx", "aa"].forEach(function (ev) {
-      var el = form.querySelector('[name="' + ev + '"]');
-      scores[ev] = el ? el.value.trim() : "";
-    });
-    return scores;
+  function paintFixMode() {
+    var pb = fixKind === "fix";
+    var help = document.getElementById("mp-fix-help");
+    var meetLabel = document.getElementById("fix-meet-label");
+    var dateLabel = document.getElementById("fix-date-label");
+    if (help) {
+      help.textContent = pb
+        ? "Correct a Personal Best. Include the meet name and date where that PB was set, then upload proof."
+        : "Add a meet that is missing from Meets Counted. Enter the meet name, date, and proof.";
+    }
+    if (meetLabel) meetLabel.innerHTML = (pb ? "Meet where this PB was set" : "Meet name") + ' <span class="mp-req">required</span>';
+    if (dateLabel) dateLabel.innerHTML = (pb ? "Date of that meet" : "Meet date") + ' <span class="mp-req">required</span>';
   }
 
   function showFormError(form, msg, field) {
@@ -673,31 +668,13 @@
       var lv = document.getElementById("add-level");
       var meet = document.getElementById("add-meet");
       var date = document.getElementById("add-date");
-      var email = document.getElementById("add-email");
       var proof = document.getElementById("add-proof");
-      var scores = collectScores(form);
-      var required = [name, club, state, lv, meet, date, email];
+      var required = [name, club, state, lv, meet, date];
       for (var i = 0; i < required.length; i++) {
         if (!required[i].value.trim()) {
           showFormError(form, "Please fill in every required field.", required[i]);
           return;
         }
-      }
-      if (!validEmail(email.value)) {
-        showFormError(form, "Please enter a valid parent/guardian email.", email);
-        return;
-      }
-      var anyScore = false;
-      for (var ev in scores) {
-        if (scores[ev]) anyScore = true;
-        if (!scoreOk(scores[ev], ev === "aa")) {
-          showFormError(form, "Please enter valid scores, or leave a box blank.", form.querySelector('[name="' + ev + '"]'));
-          return;
-        }
-      }
-      if (!anyScore) {
-        showFormError(form, "Please enter at least one score.", form.querySelector('[name="aa"]'));
-        return;
       }
       if (!proof.files || !proof.files[0]) {
         showFormError(form, "Please upload a photo, PDF, or screenshot for private verification.", proof);
@@ -713,8 +690,6 @@
         "Graduation year": year,
         "Meet name": meet.value.trim(),
         "Meet date": date.value,
-        "VT": scores.vt, "UB": scores.ub, "BB": scores.bb, "FX": scores.fx, "AA": scores.aa,
-        "Parent/guardian email": email.value.trim(),
         "Proof file": proof.files[0].name
       });
       form.insertAdjacentHTML("afterend", card);
@@ -728,33 +703,16 @@
       btn.addEventListener("click", function () {
         fixKind = btn.getAttribute("data-kind");
         paintFixToggle();
+        paintFixMode();
       });
     });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var meet = document.getElementById("fix-meet");
       var date = document.getElementById("fix-date");
-      var email = document.getElementById("fix-email");
       var proof = document.getElementById("fix-proof");
-      var scores = collectScores(form);
-      if (!meet.value.trim() || !date.value || !email.value.trim()) {
-        showFormError(form, "Please fill in the meet name, meet date, and parent/guardian email.", !meet.value.trim() ? meet : (!date.value ? date : email));
-        return;
-      }
-      if (!validEmail(email.value)) {
-        showFormError(form, "Please enter a valid parent/guardian email.", email);
-        return;
-      }
-      var anyScore = false;
-      for (var ev in scores) {
-        if (scores[ev]) anyScore = true;
-        if (!scoreOk(scores[ev], ev === "aa")) {
-          showFormError(form, "Please enter valid scores, or leave a box blank.", form.querySelector('[name="' + ev + '"]'));
-          return;
-        }
-      }
-      if (!anyScore) {
-        showFormError(form, "Please enter at least one score.", form.querySelector('[name="aa"]'));
+      if (!meet.value.trim() || !date.value) {
+        showFormError(form, fixKind === "fix" ? "Please fill in the meet where this PB was set and the meet date." : "Please fill in the meet name and meet date.", !meet.value.trim() ? meet : date);
         return;
       }
       if (!proof.files || !proof.files[0]) {
@@ -762,16 +720,13 @@
         return;
       }
       form.hidden = true;
-      var card = summarize(fixKind === "fix" ? "Fix a Score" : "Missing Meet", {
-        "Request": fixKind === "fix" ? "Fix a Score" : "Missing Meet",
+      var card = summarize(fixKind === "fix" ? "Fix a PB" : "Missing Meet", {
+        "Request": fixKind === "fix" ? "Fix a PB" : "Missing Meet",
         "Gymnast name": document.getElementById("fix-name").value.trim(),
         "Club": document.getElementById("fix-club").value.trim(),
         "Level": document.getElementById("fix-level").value,
         "Meet name": meet.value.trim(),
         "Meet date": date.value,
-        "VT": scores.vt, "UB": scores.ub, "BB": scores.bb, "FX": scores.fx, "AA": scores.aa,
-        "Notes": document.getElementById("fix-notes").value.trim(),
-        "Parent/guardian email": email.value.trim(),
         "Proof file": proof.files[0].name
       });
       form.insertAdjacentHTML("afterend", card);
