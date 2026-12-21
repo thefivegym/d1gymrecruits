@@ -13,7 +13,7 @@
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/style.css?v=20261220family1">
 <link rel="stylesheet" href="/pb.css?v=20261216club2">
-<link rel="stylesheet" href="/meets-preview/meets.css?v=20261221pb1">
+<link rel="stylesheet" href="/meets-preview/meets.css?v=20261221fast1">
 </head>
 <body class="recruits-page">
 <div class="mp-banner" role="status">PREVIEW — Unlisted feature preview before launch</div>
@@ -207,19 +207,9 @@
         <div class="mp-field"><label for="add-year">Graduation year <span class="mp-opt">optional</span></label><input id="add-year" name="grad_year" type="number" min="2026" max="2040" inputmode="numeric"></div>
         <div class="mp-field"><label for="add-meet">Meet name <span class="mp-req">required</span></label><input id="add-meet" name="meet_name" type="text" maxlength="160" required></div>
         <div class="mp-field"><label for="add-date">Meet date <span class="mp-req">required</span></label><input id="add-date" name="meet_date" type="date" required></div>
-        <div class="mp-field"><span class="mp-req" style="font-size:.8rem;font-weight:800">Scores</span>
-          <p class="mp-proof">Scores should be from USAG-sanctioned meets (or FIG Elite meets) — international athletes competing at U.S. meets are welcome.</p>
-          <div class="mp-scores">
-            <label>VT<input name="vt" type="number" step="0.001" min="0" max="20" inputmode="decimal"></label>
-            <label>UB<input name="ub" type="number" step="0.001" min="0" max="20" inputmode="decimal"></label>
-            <label>BB<input name="bb" type="number" step="0.001" min="0" max="20" inputmode="decimal"></label>
-            <label>FX<input name="fx" type="number" step="0.001" min="0" max="20" inputmode="decimal"></label>
-            <label>AA<input name="aa" type="number" step="0.001" min="0" max="80" inputmode="decimal"></label>
-          </div>
-        </div>
-        <div class="mp-field"><label for="add-email">Parent/guardian email <span class="mp-req">required</span></label><input id="add-email" name="email" type="email" maxlength="200" autocomplete="email" required></div>
-        <div class="mp-field">
+        <div class="mp-field mp-proof-box">
           <label for="add-proof">Proof upload <span class="mp-req">required</span></label>
+          <p class="mp-proof">Scores should be from USAG-sanctioned meets (or FIG Elite meets) — international athletes competing at U.S. meets are welcome.</p>
           <p class="mp-proof">Upload a photo of a printed meet sheet, official results PDF, or a screenshot from your meet's scoring app/site (used only for private verification — never published).</p>
           <input id="add-proof" name="proof" type="file" accept="image/*,.pdf,application/pdf" required>
           <p class="mp-file-name" id="add-file-name">No file selected</p>
@@ -243,25 +233,13 @@
           <button type="button" data-kind="missing" aria-pressed="true">Missing Meet</button>
           <button type="button" data-kind="fix" aria-pressed="false">Fix a PB</button>
         </div>
-        <p class="mp-proof" id="mp-fix-help">Add a meet that is missing from Meets Counted. Enter the meet name, date, scores, and proof.</p>
+        <p class="mp-proof" id="mp-fix-help">Add a meet that is missing from Meets Counted. Enter the meet name, date, and proof.</p>
         <div class="mp-field"><label for="fix-name">Gymnast name</label><input id="fix-name" name="gymnast_name" type="text" readonly></div>
         <div class="mp-field"><label for="fix-club">Club</label><input id="fix-club" name="club" type="text" readonly></div>
         <div class="mp-field"><label for="fix-level">Level</label><input id="fix-level" name="level" type="text" readonly></div>
         <div class="mp-field"><label for="fix-meet" id="fix-meet-label">Meet name <span class="mp-req">required</span></label><input id="fix-meet" name="meet_name" type="text" maxlength="160" required></div>
         <div class="mp-field"><label for="fix-date" id="fix-date-label">Meet date <span class="mp-req">required</span></label><input id="fix-date" name="meet_date" type="date" required></div>
-        <div class="mp-field"><span id="fix-scores-label" style="font-size:.8rem;font-weight:800">Scores</span>
-          <p class="mp-proof" id="fix-scores-help" hidden>Correct a Personal Best on AA, VT, UB, BB, or FX. Enter the corrected PB and the meet where it was set.</p>
-          <div class="mp-scores">
-            <label>VT<input name="vt" type="number" step="0.001" min="0" max="20" inputmode="decimal"></label>
-            <label>UB<input name="ub" type="number" step="0.001" min="0" max="20" inputmode="decimal"></label>
-            <label>BB<input name="bb" type="number" step="0.001" min="0" max="20" inputmode="decimal"></label>
-            <label>FX<input name="fx" type="number" step="0.001" min="0" max="20" inputmode="decimal"></label>
-            <label>AA<input name="aa" type="number" step="0.001" min="0" max="80" inputmode="decimal"></label>
-          </div>
-        </div>
-        <div class="mp-field"><label for="fix-notes">Notes <span class="mp-opt">optional</span></label><textarea id="fix-notes" name="notes" rows="3" maxlength="2000"></textarea></div>
-        <div class="mp-field"><label for="fix-email">Parent/guardian email <span class="mp-req">required</span></label><input id="fix-email" name="email" type="email" maxlength="200" autocomplete="email" required></div>
-        <div class="mp-field">
+        <div class="mp-field mp-proof-box">
           <label for="fix-proof">Proof upload <span class="mp-req">required</span></label>
           <p class="mp-proof">Upload a photo of a printed meet sheet, official results PDF, or a screenshot from your meet's scoring app/site (used only for private verification — never published).</p>
           <input id="fix-proof" name="proof" type="file" accept="image/*,.pdf,application/pdf" required>
@@ -282,7 +260,7 @@
   </div>
 </footer>
 <script src="/story-card.js?v=20261220family1" defer></script>
-<script src="/meets-preview/app.js?v=20261221pb1" defer></script>
+<script src="/meets-preview/app.js?v=20261221fast1" defer></script>
 <script src="/nav.js?v=20261214nav1" defer></script>
 </body>
 </html>
