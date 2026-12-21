@@ -569,7 +569,7 @@ html.hwr-modal-open, html.hwr-modal-open body { overflow: hidden; }
   position: fixed;
   right: calc(10px + env(safe-area-inset-right, 0px));
   bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  z-index: 40;
+  z-index: 62;
   width: 42px;
   height: 42px;
   padding: 0;
@@ -847,7 +847,7 @@ html.sc-modal-open { overflow: hidden; }
   .back-to-top {
     right: calc(14px + env(safe-area-inset-right, 0px));
     bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-    z-index: 60;
+    z-index: 62;
   }
 }
 @media (max-width: 360px) {

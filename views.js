@@ -51,7 +51,13 @@
 
 /* Back-to-top button (Dec 9, 2026): appears after about one screen of scrolling; smooth-scrolls to the top
    (instant when the visitor prefers reduced motion). Sits above the iOS safe-area inset, and lifts above the
-   footer when the footer is on screen so it never covers the footer links. */
+   footer when the footer is on screen so it never covers the footer links.
+   Dec 21, 2026 fix (works on every tab):
+   - Rankings: lifts above the sticky bottom ad bar (#ad-marquee-bar), which used to cover the button so taps hit the ad bar.
+   - College Camps / College Tickets on wider screens: the page itself does not scroll; only #tc-scroll does. The button now
+     follows and scrolls that inner scroller, and re-checks its position when the list loads or grows (it used to keep a
+     stale footer lift from before the list rendered, pushing it off screen).
+   - Re-checks on ad bar / DOM changes, resizes, and inner scrolling. */
 (function () {
   if (!document.body) return;
   var btn = document.createElement("button");
@@ -65,21 +71,42 @@
   var reduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
   var ticking = false;
 
+  // The element that actually scrolls: #tc-scroll on College Camps / College Tickets (wider screens), otherwise the window.
+  function innerScroller() {
+    var s = document.getElementById("tc-scroll");
+    if (!s) return null;
+    var oy = window.getComputedStyle(s).overflowY;
+    if ((oy === "auto" || oy === "scroll") && s.scrollHeight > s.clientHeight + 1) return s;
+    return null;
+  }
+
   function place() {
     ticking = false;
-    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-    var show = y > window.innerHeight * 0.9;
+    if (mo) mo.disconnect();
+    var sc = innerScroller();
+    var vh = window.innerHeight;
+    var y = sc ? sc.scrollTop : (window.pageYOffset || document.documentElement.scrollTop || 0);
+    var view = sc ? sc.clientHeight : vh;
+    var show = y > view * 0.9;
     btn.classList.toggle("is-visible", show);
     btn.setAttribute("aria-hidden", show ? "false" : "true");
     btn.tabIndex = show ? 0 : -1;
-    var lift = 0;
+    var lift = 0, safe = true;
+    var bar = document.getElementById("ad-marquee-bar");
+    if (bar && !bar.hidden) {
+      var br = bar.getBoundingClientRect();
+      if (br.height > 0 && br.top < vh) { lift = Math.max(lift, vh - br.top); safe = false; }
+    }
     if (footer) {
       var top = footer.getBoundingClientRect().top;
-      if (top < window.innerHeight) lift = window.innerHeight - top;
+      if (top < vh) { lift = Math.max(lift, vh - top); safe = false; }
     }
     // Dec 13, 2026: on phones sit a little higher (20px) so Safari's bottom bar never covers the button.
     var base = window.innerWidth <= 560 ? 20 : 12;
-    btn.style.bottom = "calc(" + Math.round(lift) + "px + " + base + "px + env(safe-area-inset-bottom, 0px))";
+    var gap = lift > 0 ? 10 : 0;
+    var val = "calc(" + Math.round(lift + gap + base) + "px" + (safe ? " + env(safe-area-inset-bottom, 0px)" : "") + ")";
+    if (btn.style.bottom !== val) btn.style.bottom = val;
+    observe();
   }
   function onScroll() {
     if (ticking) return;
@@ -87,12 +114,32 @@
     window.requestAnimationFrame(place);
   }
   window.addEventListener("scroll", onScroll, { passive: true });
+  // Inner scrollers do not bubble scroll events; listen in the capture phase.
+  document.addEventListener("scroll", onScroll, { passive: true, capture: true });
   window.addEventListener("resize", onScroll);
+  window.addEventListener("load", onScroll);
+  var mo = null;
+  function observe() {
+    if (mo) mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "style"] });
+  }
+  if (window.MutationObserver) {
+    mo = new MutationObserver(function (records) {
+      for (var i = 0; i < records.length; i++) {
+        if (records[i].target === btn) continue; // ignore our own class/style updates
+        onScroll();
+        return;
+      }
+    });
+    observe();
+  }
+  if (window.ResizeObserver) new ResizeObserver(onScroll).observe(document.body);
 
   btn.addEventListener("click", function () {
     var instant = reduce && reduce.matches;
-    try { window.scrollTo({ top: 0, behavior: instant ? "auto" : "smooth" }); }
-    catch (e) { window.scrollTo(0, 0); }
+    var sc = innerScroller();
+    var target = sc || window;
+    try { target.scrollTo({ top: 0, behavior: instant ? "auto" : "smooth" }); }
+    catch (e) { if (sc) sc.scrollTop = 0; else window.scrollTo(0, 0); }
     var brand = document.querySelector(".brand-link");
     if (brand) { brand.setAttribute("tabindex", "-1"); brand.focus({ preventScroll: true }); }
   });
