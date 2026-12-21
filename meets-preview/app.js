@@ -583,7 +583,17 @@
     if (confirm) confirm.hidden = true;
   }
 
+  function closeMobileMenu() {
+    var panel = document.getElementById("nav-menu-panel");
+    var btn = document.getElementById("nav-menu-btn");
+    if (panel && !panel.hidden) {
+      panel.hidden = true;
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    }
+  }
+
   function openAddForm() {
+    closeMobileMenu();
     var dialog = document.getElementById("mp-add");
     var form = document.getElementById("mp-add-form");
     resetForm(form);
@@ -962,7 +972,12 @@
   document.getElementById("mp-fix-close").addEventListener("click", function () {
     closeDialog(document.getElementById("mp-fix"));
   });
-  document.getElementById("mp-add-open").addEventListener("click", openAddForm);
+  document.querySelectorAll("[data-mp-add]").forEach(function (el) {
+    el.addEventListener("click", function (e) {
+      e.preventDefault();
+      openAddForm();
+    });
+  });
   document.getElementById("mp-fix-open").addEventListener("click", openFixForm);
   document.getElementById("mp-story-free").addEventListener("click", openStoryFromProfile);
   bindFileName("add-proof", "add-file-name");
