@@ -40,6 +40,16 @@
   var MORE_CHUNK = 150;
   var sentinel = null;
   var sentinelIO = null;
+  var profileAthlete = null;
+  var fixKind = "missing";
+  var meetData = {};
+  var meetLoading = {};
+  var FORM_LEVEL = {
+    sr: "Elite", jr: "Elite", h1314: "HOPES", h1112: "HOPES",
+    "10": "Level 10", "9": "Level 9", "8": "Level 8"
+  };
+  var SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var SUBMIT_URL = "https://d1gymrecruits-submissions.thefivegym.workers.dev/api/submit";
 
   function loadPb(lv) {
     if (pbData[lv]) return Promise.resolve(pbData[lv]);
@@ -49,11 +59,26 @@
       .then(function (json) {
         pbData[lv] = (json && json.pb) || {};
         pbRows[lv] = (json && json.rows) || {};
-        if (lv === level) patchPbsInPlace();
+        if (lv === level) {
+          patchPbsInPlace();
+          if (profileAthlete) fillProfile(profileAthlete);
+        }
         return pbData[lv];
       })
       .catch(function () { pbLoading[lv] = null; });
     return pbLoading[lv];
+  }
+
+  function loadMeets(lv) {
+    if (meetData[lv] || meetLoading[lv]) return meetLoading[lv] || Promise.resolve();
+    meetLoading[lv] = fetch("/meets/meets-" + lv + ".json?v=20261221meets1", { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then(function (json) {
+        meetData[lv] = (json && json.meets) || {};
+        if (profileAthlete && lv === level) fillProfile(profileAthlete);
+      })
+      .catch(function () { meetLoading[lv] = null; meetData[lv] = {}; });
+    return meetLoading[lv];
   }
 
   function loadClubs(lv) {
@@ -73,6 +98,10 @@
           var q = document.getElementById("rk-search").value.trim();
           if (q) renderTable(true);
           else patchClubsInPlace();
+          if (profileAthlete) {
+            profileAthlete._club = clubOf(profileAthlete) || profileAthlete._club || "";
+            fillProfile(profileAthlete);
+          }
         }
       })
       .catch(function () { clubLoading[lv] = null; });
@@ -463,6 +492,415 @@
     });
   }
 
+  function formatShortDate(value) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
+    if (!m) return String(value || "");
+    return SHORT_MONTHS[Number(m[2]) - 1] + " " + Number(m[3]) + ", " + m[1];
+  }
+
+  function seasonStart(date) {
+    var m = /^(\d{4})-(\d{2})/.exec(String(date || ""));
+    if (!m) return null;
+    var y = Number(m[1]);
+    var mo = Number(m[2]);
+    return mo >= 8 ? y : y - 1;
+  }
+
+  function seasonLabel(start) {
+    if (!start) return "";
+    return start + "–" + String(start + 1).slice(2);
+  }
+
+  function athleteMeets(athlete) {
+    var map = meetData[level] || {};
+    var club = athlete._club || clubOf(athlete) || "";
+    var rows = (club && map[athlete.name + "|" + club]) || map[athlete.name] || [];
+    return rows.map(function (row) {
+      return { date: row[0], meet: row[1], season: seasonStart(row[0]) };
+    }).filter(function (row) { return row.date && row.meet; });
+  }
+
+  function starGlyphs(stars) {
+    var n = starNumber(stars);
+    if (n === null) return "Not Ranked";
+    var out = "";
+    for (var i = 1; i <= 5; i++) {
+      if (n >= i) out += "★";
+      else if (n >= i - 0.5) out += "½";
+      else out += "☆";
+    }
+    return out + " (" + n + "★)";
+  }
+
+  function fillProfile(athlete) {
+    var club = athlete._club || clubOf(athlete) || "";
+    var rec = pbRecord(athlete) || {};
+    var rankText = athlete.rank == null ? "NR" : "#" + athlete.rank;
+    document.getElementById("mp-profile-name").textContent = athlete.name;
+    document.getElementById("mp-profile-meta").textContent =
+      LEVEL_LABELS[level] + (club ? " · " + club : "");
+    document.getElementById("mp-profile-rank").textContent = rankText;
+    document.getElementById("mp-profile-stars").textContent = starGlyphs(athlete.stars);
+    var pbBits = [["aa", "AA"], ["vt", "VT"], ["ub", "UB"], ["bb", "BB"], ["fx", "FX"]].map(function (pair) {
+      var raw = rec[pair[0]];
+      var val = Array.isArray(raw) ? raw[0] : raw;
+      var text = pbScore(val) || "—";
+      return '<div class="mp-pb' + (pair[0] === "aa" ? " mp-pb-aa" : "") + '"><span class="ev">' + pair[1] +
+        '</span><span class="val">' + escapeText(text) + "</span></div>";
+    }).join("");
+    document.getElementById("mp-pb-grid").innerHTML = pbBits;
+
+    var meets = athleteMeets(athlete);
+    var current = meets.filter(function (m) { return m.season === 2026; });
+    var title = document.getElementById("mp-meets-title");
+    var count = document.getElementById("mp-meets-count");
+    var list = document.getElementById("mp-meets-list");
+    var empty = document.getElementById("mp-meets-empty");
+    var shown = current;
+    if (current.length) {
+      title.textContent = "2026–27 Meets Counted";
+      empty.hidden = true;
+      empty.textContent = "";
+    } else {
+      var seasons = {};
+      meets.forEach(function (m) { if (m.season) seasons[m.season] = true; });
+      var latest = Object.keys(seasons).map(Number).sort(function (a, b) { return b - a; })[0];
+      shown = latest ? meets.filter(function (m) { return m.season === latest; }) : [];
+      title.textContent = latest ? seasonLabel(latest) + " Meets Counted" : "Meets Counted";
+      empty.hidden = false;
+      empty.textContent = "No 2026–27 meets on file yet";
+    }
+    count.textContent = shown.length + (shown.length === 1 ? " Meet" : " Meets");
+    list.innerHTML = shown.map(function (m) {
+      return '<div class="mp-meet"><span class="mp-meet-name">' + escapeText(m.meet) +
+        '</span><span class="mp-meet-date">' + escapeText(formatShortDate(m.date)) + "</span></div>";
+    }).join("");
+  }
+
+  function openDialog(dialog) {
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+    document.documentElement.classList.add("hwr-modal-open");
+  }
+
+  function closeDialog(dialog) {
+    if (!dialog.open) return;
+    if (typeof dialog.close === "function") dialog.close();
+    else dialog.removeAttribute("open");
+  }
+
+  function openProfile(athlete, opener) {
+    profileAthlete = athlete;
+    athlete._club = athlete._club || clubOf(athlete);
+    loadPb(level);
+    loadMeets(level);
+    fillProfile(athlete);
+    var dialog = document.getElementById("mp-profile");
+    dialog._opener = opener || document.activeElement;
+    openDialog(dialog);
+    document.getElementById("mp-profile-close").focus({ preventScroll: true });
+  }
+
+  function openStoryFromProfile() {
+    if (!profileAthlete || !window.D1StoryCard) return;
+    var athlete = profileAthlete;
+    var opener = document.getElementById("mp-profile")._opener;
+    closeDialog(document.getElementById("mp-profile"));
+    Promise.resolve(loadPb(level)).then(function () {
+      window.D1StoryCard.open(profileFor(athlete), opener);
+    });
+  }
+
+  function defaultFormLevel() {
+    return FORM_LEVEL[level] || "Level 10";
+  }
+
+  function resetForm(form) {
+    form.reset();
+    form.hidden = false;
+    Array.prototype.forEach.call(form.querySelectorAll("[aria-invalid]"), function (el) {
+      el.setAttribute("aria-invalid", "false");
+    });
+    var err = form.querySelector(".mp-error");
+    if (err) { err.hidden = true; err.textContent = ""; }
+    var fileName = form.querySelector(".mp-file-name");
+    if (fileName) fileName.textContent = "No file selected";
+    var submit = form.querySelector(".mp-submit");
+    if (submit) { submit.disabled = false; submit.textContent = "Submit"; }
+    var confirm = form.parentNode.querySelector(".mp-confirm");
+    if (confirm) confirm.remove();
+  }
+
+  function closeMobileMenu() {
+    var panel = document.getElementById("nav-menu-panel");
+    var btn = document.getElementById("nav-menu-btn");
+    if (panel && !panel.hidden) {
+      panel.hidden = true;
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  function openAddForm() {
+    closeMobileMenu();
+    var dialog = document.getElementById("mp-add");
+    var form = document.getElementById("mp-add-form");
+    resetForm(form);
+    document.getElementById("add-level").value = defaultFormLevel();
+    openDialog(dialog);
+    document.getElementById("add-name").focus({ preventScroll: true });
+  }
+
+  function openFixForm() {
+    if (!profileAthlete) return;
+    var dialog = document.getElementById("mp-fix");
+    var form = document.getElementById("mp-fix-form");
+    resetForm(form);
+    fixKind = "missing";
+    paintFixToggle();
+    paintFixMode();
+    var club = profileAthlete._club || clubOf(profileAthlete) || "";
+    document.getElementById("fix-name").value = profileAthlete.name;
+    document.getElementById("fix-club").value = club;
+    document.getElementById("fix-level").value = defaultFormLevel();
+    document.getElementById("info-club").placeholder = club || "Current gym or club";
+    document.getElementById("info-state").placeholder = "TX";
+    closeDialog(document.getElementById("mp-profile"));
+    openDialog(dialog);
+    document.getElementById("fix-meet").focus({ preventScroll: true });
+  }
+
+  function paintFixToggle() {
+    document.querySelectorAll("#mp-fix-toggle button").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-kind") === fixKind ? "true" : "false");
+    });
+  }
+
+  function paintFixMode() {
+    var pb = fixKind === "fix";
+    var info = fixKind === "info";
+    var help = document.getElementById("mp-fix-help");
+    var meetLabel = document.getElementById("fix-meet-label");
+    var dateLabel = document.getElementById("fix-date-label");
+    var clubRow = document.getElementById("fix-club-row");
+    var meetFields = document.getElementById("mp-fix-meet-fields");
+    var infoFields = document.getElementById("mp-fix-info-fields");
+    if (help) {
+      help.textContent = info
+        ? "Only fill in the fields that need to be updated."
+        : pb
+          ? "Correct a Personal Best. Include the meet name and date where that PB was set, then upload proof."
+          : "Add a meet that is missing from Meets Counted. Enter the meet name, date, and proof.";
+    }
+    if (meetLabel) meetLabel.innerHTML = (pb ? "Meet where this PB was set" : "Meet name") + ' <span class="mp-req">required</span>';
+    if (dateLabel) dateLabel.innerHTML = (pb ? "Date of that meet" : "Meet date") + ' <span class="mp-req">required</span>';
+    if (clubRow) clubRow.hidden = info;
+    if (meetFields) meetFields.hidden = info;
+    if (infoFields) infoFields.hidden = !info;
+  }
+
+  function showFormError(form, msg, field) {
+    var err = form.querySelector(".mp-error");
+    err.hidden = false;
+    err.textContent = msg;
+    if (field) {
+      field.setAttribute("aria-invalid", "true");
+      field.focus();
+    }
+  }
+
+  function showConfirm(form, dialog) {
+    form.hidden = true;
+    var card = document.createElement("div");
+    card.className = "mp-confirm";
+    card.setAttribute("role", "status");
+    card.tabIndex = -1;
+    card.innerHTML = "<h3>Submitted for verification</h3>" +
+      "<p>Thanks! We'll review your submission and update the board once verified. Uploaded proof is used only for private verification and deleted after review.</p>" +
+      '<button type="button" class="mp-confirm-close">Close</button>';
+    form.parentNode.appendChild(card);
+    card.querySelector(".mp-confirm-close").addEventListener("click", function () { closeDialog(dialog); });
+    card.focus();
+  }
+
+  function setSubmitting(form, on) {
+    var submit = form.querySelector(".mp-submit");
+    if (!submit) return;
+    submit.disabled = !!on;
+    submit.textContent = on ? "Submitting..." : "Submit";
+  }
+
+  function postSubmission(form, dialog, body) {
+    setSubmitting(form, true);
+    var err = form.querySelector(".mp-error");
+    if (err) { err.hidden = true; err.textContent = ""; }
+    return fetch(SUBMIT_URL, { method: "POST", body: body })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (json) {
+          return { okHttp: r.ok, status: r.status, json: json || {} };
+        });
+      })
+      .then(function (res) {
+        if (res.okHttp && res.json && res.json.ok === true) {
+          showConfirm(form, dialog);
+          return;
+        }
+        setSubmitting(form, false);
+        showFormError(form, (res.json && res.json.error) || "Could not submit. Please try again.");
+      })
+      .catch(function () {
+        setSubmitting(form, false);
+        showFormError(form, "Could not submit. Please try again.");
+      });
+  }
+
+  function bindFileName(inputId, labelId) {
+    var input = document.getElementById(inputId);
+    var label = document.getElementById(labelId);
+    input.addEventListener("change", function () {
+      label.textContent = input.files && input.files[0] ? input.files[0].name : "No file selected";
+    });
+  }
+
+  function bindAddForm() {
+    var form = document.getElementById("mp-add-form");
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var name = document.getElementById("add-name");
+      var club = document.getElementById("add-club");
+      var state = document.getElementById("add-state");
+      var lv = document.getElementById("add-level");
+      var meet = document.getElementById("add-meet");
+      var date = document.getElementById("add-date");
+      var proof = document.getElementById("add-proof");
+      var required = [name, club, state, lv, meet, date];
+      for (var i = 0; i < required.length; i++) {
+        if (!required[i].value.trim()) {
+          showFormError(form, "Please fill in every required field.", required[i]);
+          return;
+        }
+      }
+      if (!proof.files || !proof.files[0]) {
+        showFormError(form, "Please upload a photo, PDF, or screenshot for private verification.", proof);
+        return;
+      }
+      var body = new FormData();
+      body.append("kind", "add_gymnast");
+      body.append("website", document.getElementById("add-website").value);
+      body.append("gymnast_name", name.value.trim());
+      body.append("club", club.value.trim());
+      body.append("state", state.value.trim());
+      body.append("level", lv.value);
+      body.append("grad_year", document.getElementById("add-year").value.trim());
+      body.append("meet_name", meet.value.trim());
+      body.append("meet_date", date.value);
+      body.append("proof", proof.files[0], proof.files[0].name);
+      postSubmission(form, document.getElementById("mp-add"), body);
+    });
+  }
+
+  function bindFixForm() {
+    var form = document.getElementById("mp-fix-form");
+    document.querySelectorAll("#mp-fix-toggle button").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        fixKind = btn.getAttribute("data-kind");
+        paintFixToggle();
+        paintFixMode();
+      });
+    });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var body = new FormData();
+      body.append("website", document.getElementById("fix-website").value);
+      body.append("gymnast_name", document.getElementById("fix-name").value.trim());
+      body.append("level", document.getElementById("fix-level").value);
+      if (fixKind === "info") {
+        var club = document.getElementById("info-club");
+        var state = document.getElementById("info-state");
+        var year = document.getElementById("info-year");
+        var commit = document.getElementById("info-commit");
+        var infoProof = document.getElementById("info-proof");
+        var filled = [club, state, year, commit].some(function (el) { return el.value.trim() !== ""; });
+        if (!filled) {
+          showFormError(form, "Please fill in at least one field that needs to be updated.", club);
+          return;
+        }
+        if (year.value.trim()) {
+          var y = Number(year.value);
+          if (!isFinite(y) || y < 2026 || y > 2040) {
+            showFormError(form, "Please enter a graduation year from 2026 to 2040.", year);
+            return;
+          }
+        }
+        body.append("kind", "update_info");
+        body.append("club", club.value.trim());
+        body.append("state", state.value.trim());
+        body.append("grad_year", year.value.trim());
+        body.append("commitment", commit.value.trim());
+        if (infoProof.files && infoProof.files[0]) body.append("info_proof", infoProof.files[0], infoProof.files[0].name);
+        postSubmission(form, document.getElementById("mp-fix"), body);
+        return;
+      }
+      var meet = document.getElementById("fix-meet");
+      var date = document.getElementById("fix-date");
+      var proof = document.getElementById("fix-proof");
+      if (!meet.value.trim() || !date.value) {
+        showFormError(form, fixKind === "fix" ? "Please fill in the meet where this PB was set and the meet date." : "Please fill in the meet name and meet date.", !meet.value.trim() ? meet : date);
+        return;
+      }
+      if (!proof.files || !proof.files[0]) {
+        showFormError(form, "Please upload a photo, PDF, or screenshot for private verification.", proof);
+        return;
+      }
+      body.append("kind", fixKind === "fix" ? "fix_pb" : "missing_meet");
+      body.append("club", document.getElementById("fix-club").value.trim());
+      body.append("meet_name", meet.value.trim());
+      body.append("meet_date", date.value);
+      body.append("proof", proof.files[0], proof.files[0].name);
+      postSubmission(form, document.getElementById("mp-fix"), body);
+    });
+  }
+
+  function bindProfileChrome() {
+    ["mp-profile", "mp-add", "mp-fix"].forEach(function (id) {
+      var dialog = document.getElementById(id);
+      dialog.addEventListener("cancel", function (e) { e.preventDefault(); closeDialog(dialog); });
+      dialog.addEventListener("click", function (e) {
+        if (e.target !== dialog) return;
+        var r = dialog.getBoundingClientRect();
+        var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        if (!inside) closeDialog(dialog);
+      });
+      dialog.addEventListener("close", function () {
+        document.documentElement.classList.remove("hwr-modal-open");
+        if (dialog._opener && dialog._opener.isConnected && typeof dialog._opener.focus === "function") {
+          dialog._opener.focus({ preventScroll: true });
+        }
+      });
+    });
+    document.getElementById("mp-profile-close").addEventListener("click", function () {
+      closeDialog(document.getElementById("mp-profile"));
+    });
+    document.getElementById("mp-add-close").addEventListener("click", function () {
+      closeDialog(document.getElementById("mp-add"));
+    });
+    document.getElementById("mp-fix-close").addEventListener("click", function () {
+      closeDialog(document.getElementById("mp-fix"));
+    });
+    document.querySelectorAll("[data-mp-add]").forEach(function (el) {
+      el.addEventListener("click", function (e) {
+        e.preventDefault();
+        openAddForm();
+      });
+    });
+    document.getElementById("mp-fix-open").addEventListener("click", openFixForm);
+    document.getElementById("mp-story-free").addEventListener("click", openStoryFromProfile);
+    bindFileName("add-proof", "add-file-name");
+    bindFileName("fix-proof", "fix-file-name");
+    bindFileName("info-proof", "info-file-name");
+    bindAddForm();
+    bindFixForm();
+  }
+
   function buildRow(athlete) {
     var club = clubOf(athlete);
     athlete._club = club;
@@ -474,7 +912,7 @@
     tr.innerHTML =
       '<td class="rk-rank">' + (athlete.rank == null ? "\u2014" : athlete.rank) + "</td>" +
       '<td class="rk-name' + (pb ? " rk-has-pb" : "") + '">' +
-        '<button type="button" class="rk-name-btn" aria-label="Open Instagram Story card for ' + nameEsc + '" aria-haspopup="dialog">' + nameEsc + "</button>" +
+        '<button type="button" class="rk-name-btn" aria-label="Open profile for ' + nameEsc + '" aria-haspopup="dialog">' + nameEsc + "</button>" +
         statusBadgeHtml(athlete.cs) + clubHtml + pb +
       "</td>" +
       "<td>" + starHtml(athlete.stars) + "</td>";
@@ -609,7 +1047,7 @@
       var btn = e.target.closest && e.target.closest(".rk-name-btn");
       if (btn) {
         var tr = btn.closest("tr");
-        if (tr && tr._athlete) openStoryCard(tr._athlete, btn);
+        if (tr && tr._athlete) openProfile(tr._athlete, btn);
       }
     });
   }
@@ -746,6 +1184,8 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
   }
+
+  bindProfileChrome();
 
   var searchTimer = 0;
   document.getElementById("rk-search").addEventListener("input", function () {

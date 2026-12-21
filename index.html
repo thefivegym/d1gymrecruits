@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="/style.css?v=20261221story3">
 <link rel="stylesheet" href="/ads.css?v=20261220stickyfix">
 <link rel="stylesheet" href="/pb.css?v=20261216club2">
+<link rel="stylesheet" href="/meets.css?v=20261221live1">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://d1gymrecruits.com/#website","name":"D1 Gym Recruits","url":"https://d1gymrecruits.com/"},{"@type":"WebPage","name":"Recruit rankings","url":"https://d1gymrecruits.com/","description":"All-Around and per-event recruit rankings of women's senior elite, junior elite, HOPES 13–14, HOPES 11–12, Level 10, Level 9, and Level 8 gymnasts on separate tabs, ranked using D1 Gym Recruits' own unique criteria and ranking system.","isPartOf":{"@id":"https://d1gymrecruits.com/#website"}}]}</script>
 </head>
 <body class="recruits-page">
@@ -40,6 +41,7 @@
       <a href="/" aria-current="page">Recruit Rankings</a>
       <a href="/college-camps/">College Camps</a>
       <a href="/college-tickets/">College Tickets</a>
+      <a href="#add-gymnast" data-mp-add>Add a Gymnast</a>
       <a class="nav-pro" href="https://apps.apple.com/us/app/stick-it-gym-photo-editor/id6848215471" aria-label="Stick It Photo Editor"><img class="nav-stick-ico" src="/pro/app-icon.png" width="22" height="22" alt="" aria-hidden="true"><span class="nav-stick-name">Stick It</span><span class="nav-stick-arrow" aria-hidden="true">Get</span></a>
       <a class="nav-ad" href="/?advertise=1" data-ad-advertise>Advertise Here</a>
     </nav>
@@ -51,6 +53,7 @@
       <a href="/" aria-current="page">Recruit Rankings</a>
       <a href="/college-camps/">College Camps</a>
       <a href="/college-tickets/">College Tickets</a>
+      <a href="#add-gymnast" data-mp-add>Add a Gymnast</a>
       <a href="/?info=1" data-hwr-link>How We Rank</a>
       <a class="nav-p-ad nav-p-sep" href="/?advertise=1" data-ad-advertise>Advertise Here</a>
     </nav>
@@ -137,7 +140,7 @@
       <tbody id="rk-body"></tbody>
     </table>
   </div>
-  <p class="rk-empty" id="rk-empty" hidden>No gymnasts match that search.</p>
+  <p class="rk-empty" id="rk-empty" hidden>No gymnasts match that search. <a href="#add-gymnast" data-mp-add>Can't find an athlete? Add a gymnast</a></p>
   <p class="rk-pb-note">Personal bests are each gymnast&rsquo;s highest score on each event, and her highest complete all-around, at her current level or higher, from posted meet scores. Meets that were never posted are not included. <a class="rk-pb-corr" href="/terms/#pb-corrections">Corrections</a></p>
 
 </main>
@@ -214,6 +217,129 @@
     </div>
   </dialog>
 
+<dialog class="mp-dialog" id="mp-profile" aria-labelledby="mp-profile-name">
+  <div class="mp-sheet">
+    <div class="mp-sheet-head">
+      <p class="mp-brand">D1 GYM <span>RECRUITS</span></p>
+      <button type="button" class="mp-close" id="mp-profile-close" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+    </div>
+    <div class="mp-body">
+      <div class="mp-hero">
+        <div>
+          <h2 class="mp-name" id="mp-profile-name">Athlete</h2>
+          <p class="mp-meta" id="mp-profile-meta"></p>
+        </div>
+        <div class="mp-rankbox">
+          <div class="mp-rank" id="mp-profile-rank">#</div>
+          <p class="mp-stars" id="mp-profile-stars"></p>
+        </div>
+      </div>
+      <div class="mp-pb-head"><span>Personal bests</span><span>All-time highs</span></div>
+      <div class="mp-pb-grid" id="mp-pb-grid"></div>
+      <section class="mp-meets" aria-labelledby="mp-meets-title">
+        <div class="mp-meets-head">
+          <h3 class="mp-meets-title" id="mp-meets-title">Meets Counted</h3>
+          <span class="mp-meets-count" id="mp-meets-count">0 Meets</span>
+        </div>
+        <p class="mp-empty" id="mp-meets-empty" hidden>No 2026–27 meets on file yet</p>
+        <div id="mp-meets-list"></div>
+        <p class="mp-note">Meet names &amp; dates only — individual meet score sheets are not published here.</p>
+        <button type="button" class="mp-fix" id="mp-fix-open">Missing Meet, Fix a PB, or Update Info <span aria-hidden="true">→</span></button>
+      </section>
+      <div class="mp-story">
+        <button type="button" class="mp-story-free" id="mp-story-free">Create Story Card</button>
+        <a class="mp-story-pro" href="https://apps.apple.com/us/app/stick-it-gym-photo-editor/id6848215471">PRO Story Card</a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="mp-dialog" id="mp-add" aria-labelledby="mp-add-title">
+  <div class="mp-sheet">
+    <div class="mp-sheet-head">
+      <h2 class="mp-brand" id="mp-add-title">Add a Gymnast</h2>
+      <button type="button" class="mp-close" id="mp-add-close" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+    </div>
+    <div class="mp-body">
+      <p class="mp-hint">For Level 8, Level 9, Level 10, HOPES, and Elite gymnasts who are not on the board yet.</p>
+      <form id="mp-add-form" class="mp-form" novalidate>
+        <div class="mp-hp" aria-hidden="true"><label for="add-website">Website</label><input id="add-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <div class="mp-field"><label for="add-name">Gymnast name <span class="mp-req">required</span></label><input id="add-name" name="gymnast_name" type="text" maxlength="120" autocomplete="off" required></div>
+        <div class="mp-field"><label for="add-club">Gym / club <span class="mp-req">required</span></label><input id="add-club" name="club" type="text" maxlength="160" autocomplete="off" required></div>
+        <div class="mp-field"><label for="add-state">State <span class="mp-req">required</span></label><input id="add-state" name="state" type="text" maxlength="40" autocomplete="address-level1" placeholder="TX" required></div>
+        <div class="mp-field"><label for="add-level">Level <span class="mp-req">required</span></label>
+          <select id="add-level" name="level" required>
+            <option value="Level 8">Level 8</option>
+            <option value="Level 9">Level 9</option>
+            <option value="Level 10">Level 10</option>
+            <option value="HOPES">HOPES</option>
+            <option value="Elite">Elite</option>
+          </select>
+        </div>
+        <div class="mp-field"><label for="add-year">Graduation year <span class="mp-opt">optional</span></label><input id="add-year" name="grad_year" type="number" min="2026" max="2040" inputmode="numeric"></div>
+        <div class="mp-field"><label for="add-meet">Meet name <span class="mp-req">required</span></label><input id="add-meet" name="meet_name" type="text" maxlength="160" required></div>
+        <div class="mp-field"><label for="add-date">Meet date <span class="mp-req">required</span></label><input id="add-date" name="meet_date" type="date" required></div>
+        <div class="mp-field mp-proof-box">
+          <label for="add-proof">Proof upload <span class="mp-req">required</span></label>
+          <p class="mp-proof">Scores should be from USAG-sanctioned meets.</p>
+          <p class="mp-proof">Upload a photo of a printed meet sheet, official results PDF, or a screenshot from your meet's scoring app/site (used only for private verification — never published).</p>
+          <input id="add-proof" name="proof" type="file" accept="image/*,.pdf,application/pdf" required>
+          <p class="mp-file-name" id="add-file-name">No file selected</p>
+        </div>
+        <p class="mp-error" hidden></p>
+        <button class="mp-submit" type="submit">Submit</button>
+      </form>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="mp-dialog" id="mp-fix" aria-labelledby="mp-fix-title">
+  <div class="mp-sheet">
+    <div class="mp-sheet-head">
+      <h2 class="mp-brand" id="mp-fix-title">Missing Meet, Fix a PB, or Update Info</h2>
+      <button type="button" class="mp-close" id="mp-fix-close" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+    </div>
+    <div class="mp-body">
+      <form id="mp-fix-form" class="mp-form" novalidate>
+        <div class="mp-hp" aria-hidden="true"><label for="fix-website">Website</label><input id="fix-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <div class="mp-toggle mp-toggle-3" id="mp-fix-toggle" role="group" aria-label="Request type">
+          <button type="button" data-kind="missing" aria-pressed="true">Missing Meet</button>
+          <button type="button" data-kind="fix" aria-pressed="false">Fix a PB</button>
+          <button type="button" data-kind="info" aria-pressed="false">Update Info</button>
+        </div>
+        <p class="mp-proof" id="mp-fix-help">Add a meet that is missing from Meets Counted. Enter the meet name, date, and proof.</p>
+        <div class="mp-field"><label for="fix-name">Gymnast name</label><input id="fix-name" name="gymnast_name" type="text" readonly></div>
+        <div class="mp-field" id="fix-club-row"><label for="fix-club">Club</label><input id="fix-club" name="club" type="text" readonly></div>
+        <div class="mp-field"><label for="fix-level">Level</label><input id="fix-level" name="level" type="text" readonly></div>
+        <div id="mp-fix-meet-fields">
+          <div class="mp-field"><label for="fix-meet" id="fix-meet-label">Meet name <span class="mp-req">required</span></label><input id="fix-meet" name="meet_name" type="text" maxlength="160" required></div>
+          <div class="mp-field"><label for="fix-date" id="fix-date-label">Meet date <span class="mp-req">required</span></label><input id="fix-date" name="meet_date" type="date" required></div>
+          <div class="mp-field mp-proof-box">
+            <label for="fix-proof">Proof upload <span class="mp-req">required</span></label>
+            <p class="mp-proof">Upload a photo of a printed meet sheet, official results PDF, or a screenshot from your meet's scoring app/site (used only for private verification — never published).</p>
+            <input id="fix-proof" name="proof" type="file" accept="image/*,.pdf,application/pdf" required>
+            <p class="mp-file-name" id="fix-file-name">No file selected</p>
+          </div>
+        </div>
+        <div id="mp-fix-info-fields" hidden>
+          <div class="mp-field"><label for="info-club">Gym / Club <span class="mp-opt">optional</span></label><input id="info-club" name="info_club" type="text" maxlength="160" autocomplete="off"></div>
+          <div class="mp-field"><label for="info-state">State <span class="mp-opt">optional</span></label><input id="info-state" name="info_state" type="text" maxlength="40" autocomplete="address-level1" placeholder="TX"></div>
+          <div class="mp-field"><label for="info-year">Graduation year <span class="mp-opt">optional</span></label><input id="info-year" name="info_year" type="number" min="2026" max="2040" inputmode="numeric"></div>
+          <div class="mp-field"><label for="info-commit">College commitment <span class="mp-opt">optional</span></label><input id="info-commit" name="info_commit" type="text" maxlength="120" placeholder="LSU, Florida, or Uncommitted" autocomplete="off"></div>
+          <div class="mp-field mp-proof-box">
+            <label for="info-proof">Proof or screenshot <span class="mp-opt">optional</span></label>
+            <p class="mp-proof">Upload a photo or PDF if it helps confirm a club switch or commitment. Used only for private verification — never published.</p>
+            <input id="info-proof" name="info_proof" type="file" accept="image/*,.pdf,application/pdf">
+            <p class="mp-file-name" id="info-file-name">No file selected</p>
+          </div>
+        </div>
+        <p class="mp-error" hidden></p>
+        <button class="mp-submit" type="submit">Submit</button>
+      </form>
+    </div>
+  </div>
+</dialog>
+
 <footer class="site-footer">
   <div class="wrap">
     <p class="footer-brand">D1 Gym Recruits</p>
@@ -224,7 +350,7 @@
 <script src="/story-card.js?v=20261221story3" defer></script>
 <script src="/ads.js?v=20261220always" defer></script>
 <script src="/stickit-house.js?v=20261220ads14" defer></script>
-<script src="/app.js?v=20261221story2" defer></script>
+<script src="/app.js?v=20261221live1" defer></script>
 <script src="/views.js?v=20261218sitewide1" defer></script>
 <script src="/nav.js?v=20261214nav1" defer></script>
 </body>
