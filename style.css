@@ -1115,3 +1115,7 @@ body.rk-level8 .rk-cs { display: none; }
 .stickit-house:focus-visible { outline: 3px solid #2e9e5b; outline-offset: 2px; }
 .stickit-house-page { margin: 0 auto 12px; }
 .stickit-house-rankings { margin: 16px auto 4px; }
+
+/* Header criteria block moved into the "How we rank" popup (Dec 21, 2026). */
+.hwr-criteria { margin: 0 0 4px; color: var(--ink); font-weight: 800; line-height: 1.4; }
+.hwr-updated { margin: 0 0 12px; color: var(--muted); font-size: .82rem; line-height: 1.5; }
