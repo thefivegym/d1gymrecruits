@@ -1119,3 +1119,18 @@ body.rk-level8 .rk-cs { display: none; }
 /* Header criteria block moved into the "How we rank" popup (Dec 21, 2026). */
 .hwr-criteria { margin: 0 0 4px; color: var(--ink); font-weight: 800; line-height: 1.4; }
 .hwr-updated { margin: 0 0 12px; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+
+/* Name-tap hint (Dec 21, 2026): tells visitors gymnast names open a profile */
+.rk-name-hint {
+  display: flex; align-items: flex-start; gap: 8px;
+  margin: 0 0 10px; padding: 9px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: #f4faf6;
+  color: var(--deep); font-size: .86rem; line-height: 1.45;
+}
+.rk-name-hint b { color: var(--accent); font-weight: 800; }
+.rk-name-hint-ico { flex: 0 0 auto; display: inline-flex; margin-top: 2px; color: var(--green); }
+@media (max-width: 480px) { .rk-name-hint { font-size: .82rem; padding: 8px 10px; } }
+/* Touch screens: faint dotted underline shows names can be tapped */
+@media (hover: none) {
+  .rk-name-btn { text-decoration: underline dotted; text-decoration-color: rgba(255, 79, 123, .6); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+}
