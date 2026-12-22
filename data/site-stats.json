@@ -1,0 +1,21 @@
+{
+  "updated": "2026-12-22",
+  "gymnasts_ranked": 24439,
+  "meets_nationwide": 3369,
+  "levels": 12,
+  "gymnasts_by_level": {
+    "3": 2925,
+    "4": 2600,
+    "5": 879,
+    "6": 2945,
+    "7": 2926,
+    "8": 6033,
+    "9": 3005,
+    "10": 3018,
+    "sr": 19,
+    "jr": 33,
+    "h1314": 24,
+    "h1112": 32
+  },
+  "meets_method": "Unique meet date + meet name across all 12 levels, multi-level meets counted once, spelling variants of the same meet on the same date merged, parse artifacts dropped."
+}
