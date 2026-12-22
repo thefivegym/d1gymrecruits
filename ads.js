@@ -99,7 +99,7 @@
     bar.className = "ad-bar";
     bar.setAttribute("role", "region");
     bar.setAttribute("aria-label", "Advertising Browse Mode");
-    bar.innerHTML = '<div class="ad-bar-in"><div class="ad-bar-copy"><p class="ad-bar-text"><strong>Advertising Browse Mode</strong><span> \u2014 scroll and tap any open spot to see monthly pricing &amp; claim it. Board spots cover all 12 levels.</span></p><p class="ad-bar-size">Banner size: 1200 \u00d7 240 px (5:1)</p></div>'
+    bar.innerHTML = '<div class="ad-bar-in"><div class="ad-bar-copy"><p class="ad-bar-text"><strong>Advertising Browse Mode</strong><span> \u2014 scroll and tap any open spot to see monthly pricing &amp; claim it. Board spots cover all levels (Level 3 through Elite).</span></p><p class="ad-bar-size">Banner size: 1200 \u00d7 240 px (5:1)</p></div>'
       + '<div class="ad-bar-actions"><button type="button" class="ad-bar-list" data-ad-list>\u2190 All 16 Spots</button><a class="ad-bar-login" href="/ads/">Advertiser Login</a><button type="button" class="ad-bar-exit">Exit</button></div></div>';
     body.insertBefore(bar, body.firstChild);
     bar.querySelector(".ad-bar-exit").addEventListener("click", function () { setBrowse(false); });
@@ -120,19 +120,19 @@
   var listDlg = null, listOpener = null, slotsWaiters = [];
   var LIST_GROUPS = [
     ["specialty", "Site-Wide & Specialty", "(4 flagship spots)"],
-    ["aa", "All-Around Board", "(6 spots \u00b7 all 12 level tabs)"],
-    ["events", "4-Event Bundle \u2014 Vault, Bars, Beam & Floor", "(6 spots \u00b7 1 buy covers all 4 events & all 12 levels)"]
+    ["aa", "All-Around Board", "(6 spots \u00b7 all levels, Level 3 through Elite)"],
+    ["events", "4-Event Bundle \u2014 Vault, Bars, Beam & Floor", "(6 spots \u00b7 1 buy covers all 4 events across all levels, Level 3 through Elite)"]
   ];
   function groupMatch(gKey, s) {
     if (gKey === "specialty") return s.event === "search" || s.event === "marquee" || s.event === "camps" || s.event === "tickets";
     return s.event === gKey;
   }
   function pickSub(s) {
-    if (s.event === "search") return "Shows under every name search \u00b7 All 7 levels & 5 events";
+    if (s.event === "search") return "Shows under every name search \u00b7 All levels (Level 3 through Elite) & 5 events";
     if (s.event === "marquee") return "Always-showing sticky bottom bar across all rankings boards";
     if (s.event === "camps" || s.event === "tickets") return coverage(s);
-    if (s.event === "events") return "Vault, Bars, Beam & Floor \u00b7 All 7 level tabs" + (trialEligible(s) ? " \u00b7 3-mo free trial" : "");
-    return "All-Around board \u00b7 All 7 level tabs" + (trialEligible(s) ? " \u00b7 3-mo free trial" : "");
+    if (s.event === "events") return "Vault, Bars, Beam & Floor \u00b7 All levels (Level 3 through Elite)" + (trialEligible(s) ? " \u00b7 3-mo free trial" : "");
+    return "All-Around board \u00b7 All levels (Level 3 through Elite)" + (trialEligible(s) ? " \u00b7 3-mo free trial" : "");
   }
   function whenSlots(cb) {
     if (slots) { cb(); return; }
@@ -351,7 +351,7 @@
       + '</a>';
   }
   function coverage(slot) {
-    if (slot.event === "search") return "Every name search (all 12 levels & 5 events)";
+    if (slot.event === "search") return "Every name search (all levels, Level 3 through Elite & 5 events)";
     if (slot.event === "marquee") return "Always-showing sticky bottom bar across all rankings boards";
     if (slot.event === "camps" || slot.event === "tickets") return "Top of the " + EVENT_LABEL[slot.event] + " page";
     if (slot.event === "events") return "4-Event Bundle: Vault, Bars, Beam & Floor";
@@ -363,11 +363,11 @@
     return t === coverage(slot) ? "" : t;
   }
   function levelsBadge(slot) {
-    if (slot.event === "search") return '<span class="ad-levels">\u2713 Shows up under <b>every name search</b> across all 12 levels &amp; 5 events</span>';
-    if (slot.event === "marquee") return '<span class="ad-levels">\u2713 Site-wide, always-showing sticky bottom bar across <b>all 12 levels &amp; 5 events</b></span>';
+    if (slot.event === "search") return '<span class="ad-levels">\u2713 Shows up under <b>every name search</b> across all levels (Level 3 through Elite) &amp; 5 events</span>';
+    if (slot.event === "marquee") return '<span class="ad-levels">\u2713 Site-wide, always-showing sticky bottom bar across <b>all levels (Level 3 through Elite) &amp; 5 events</b></span>';
     if (slot.event === "camps" || slot.event === "tickets") return "";
-    if (slot.event === "events") return '<span class="ad-levels">\u2713 One buy covers <b>Vault, Bars, Beam &amp; Floor</b> across <b>all 12 level tabs</b></span>';
-    return '<span class="ad-levels">\u2713 Includes this spot across <b>all 12 level tabs</b>: Sr Elite, Jr Elite, HOPES &amp; Levels 3\u201310</span>';
+    if (slot.event === "events") return '<span class="ad-levels">\u2713 One buy covers <b>Vault, Bars, Beam &amp; Floor</b> across <b>all levels (Level 3 through Elite)</b></span>';
+    return '<span class="ad-levels">\u2713 Includes this spot across <b>all levels (Level 3 through Elite)</b></span>';
   }
   function openHtml(slot) {
     var title = slot.id === "scroll_marquee" ? "Sticky Bottom Bar (Always Showing)" : slot.name.split(" \u00b7 ")[0];
@@ -392,11 +392,11 @@
       return '<button type="button" class="ad-slim ad-slim-search" data-claim="search_exclusive" aria-label="Marquee Advertising Every Search — lock it in before it is gone, ' + price + '">'
         + '<span class="ad-slim-copy">'
         + '<span class="ad-slim-title"><span class="ad-slim-long">Marquee Advertising \u00b7 Every Search — lock it in before it\u2019s gone</span><span class="ad-slim-short">Marquee Advertising \u00b7 Every Search</span></span>'
-        + '<span class="ad-slim-sub"><span class="ad-slim-long">Exclusive across all 12 levels &amp; 5 events \u00b7 ' + price + '</span><span class="ad-slim-short">Lock it in before it\u2019s gone \u00b7 ' + price + '</span></span>'
+        + '<span class="ad-slim-sub"><span class="ad-slim-long">Exclusive across all levels (Level 3 through Elite) &amp; 5 events \u00b7 ' + price + '</span><span class="ad-slim-short">Lock it in before it\u2019s gone \u00b7 ' + price + '</span></span>'
         + '</span>'
         + '<span class="ad-slim-cta"><span class="ad-slim-long">Claim This Spot \u2192</span><span class="ad-slim-short">Claim \u2192</span></span></button>';
     }
-    var scopeLong = slot.event === "events" ? "4-Event Bundle \u00b7 All 7 Levels" : isPg ? "1200\u00d7240 Banner" : "All-Around \u00b7 All 7 Levels";
+    var scopeLong = slot.event === "events" ? "4-Event Bundle \u00b7 All Levels (3\u2013Elite)" : isPg ? "1200\u00d7240 Banner" : "All-Around \u00b7 All Levels (3\u2013Elite)";
     var subLong = esc(short) + " \u00b7 " + scopeLong + " \u00b7 " + price + (trialEligible(slot) ? " \u00b7 3-Mo Free Trial" : "");
     var subShort = esc(short) + " \u00b7 " + price;
     return '<button type="button" class="ad-slim" data-claim="' + esc(slot.id) + '" aria-label="Lock in this advertisement: ' + esc(slot.name) + ', ' + price + '">'
@@ -445,7 +445,7 @@
           + '<div class="ad-marquee-meta">'
           + '<span class="ad-marquee-tag">Open Spot \u00b7 Site-Wide</span>'
           + '<strong class="ad-marquee-title">Sticky Bottom Bar (Always Showing)</strong>'
-          + '<span class="ad-marquee-sub">All 7 levels &amp; 5 events \u00b7 <b>' + dollars(s.monthly_cents) + '</b>/mo</span>'
+          + '<span class="ad-marquee-sub">All levels (Level 3 through Elite) &amp; 5 events \u00b7 <b>' + dollars(s.monthly_cents) + '</b>/mo</span>'
           + '</div>'
           + '<div class="ad-marquee-actions">'
           + '<button type="button" class="ad-claim-btn" data-claim="scroll_marquee">Claim This Spot \u2192</button>'
