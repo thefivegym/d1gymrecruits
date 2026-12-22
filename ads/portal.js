@@ -172,8 +172,8 @@
   // ---------- Public 14-spot advertising directory on /ads/ ----------
   var CAT_GROUPS = [
     ["specialty", "Site-Wide & Specialty (4 spots)", "Flagship placements across search, rankings, camps & tickets"],
-    ["aa", "All-Around Board (6 spots)", "Covers all 7 level tabs: Sr Elite, Jr Elite, HOPES 13–14, HOPES 11–12, L10, L9 & L8"],
-    ["events", "4-Event Bundle — Vault, Bars, Beam & Floor (6 spots)", "One monthly buy covers all 4 event tabs across all 7 level tabs"]
+    ["aa", "All-Around Board (6 spots)", "Covers all levels (Level 3 through Elite)"],
+    ["events", "4-Event Bundle — Vault, Bars, Beam & Floor (6 spots)", "One monthly buy covers all 4 event tabs across all levels (Level 3 through Elite)"]
   ];
   function catMatch(gKey, s) {
     if (gKey === "specialty") return s.event === "search" || s.event === "marquee" || s.event === "camps" || s.event === "tickets";
