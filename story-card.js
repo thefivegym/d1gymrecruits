@@ -806,7 +806,7 @@
         '<p class="sc-note" role="status" aria-live="polite"></p>' +
         '<section class="sc-app sc-app-launch sc-app-compact" aria-labelledby="sc-app-title">' +
           '<a class="sc-app-logo-link" href="https://apps.apple.com/app/id6848215471" target="_blank" rel="noopener" aria-label="Get Stick It on the App Store">' +
-            '<img class="sc-app-logo" src="/stickit/stick-it-logo.png" width="76" height="76" alt="Stick It — Gym Photo Editor">' +
+            '<img class="sc-app-logo" src="/stickit/stick-it-logo.png?v=20261222logo2" width="76" height="76" alt="Stick It — Gym Photo Editor">' +
           '</a>' +
           '<h3 class="sc-app-title" id="sc-app-title">Want to make customizable story cards?</h3>' +
           '<p class="sc-app-text">Add her own photos, scores, badges, stickers, collages, and custom colors in the Stick It iPhone app.</p>' +
