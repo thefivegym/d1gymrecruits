@@ -86,7 +86,7 @@
       .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(function (json) {
         meetData[lv] = (json && json.meets) || {};
-        if (lv === level) { if (!starsOn()) patchPbsInPlace(); if (profileAthlete) fillProfile(profileAthlete); }
+        if (lv === level) { patchMeetsInPlace(); if (profileAthlete) fillProfile(profileAthlete); }
       })
       .catch(function () { meetLoading[lv] = null; meetData[lv] = {}; });
     return meetLoading[lv];
@@ -209,6 +209,26 @@
   function patchBestCell(tr, athlete) {
     if (starsOn() || !tr.children[2]) return;
     tr.children[2].innerHTML = bestScoreHtml(athlete);
+  }
+
+  function patchMeetsInPlace() {
+    var body = document.getElementById("rk-body");
+    if (!body) return;
+    var trs = body.children;
+    for (var i = 0; i < trs.length; i++) {
+      var tr = trs[i];
+      var athlete = tr._athlete;
+      if (!athlete || !tr.children[2]) continue;
+      var lbl = tr.children[2].querySelector(".rk-best-meets");
+      if (!lbl) continue;
+      var subText = meetsSubText(athlete);
+      lbl.innerHTML = subText + ' <span class="rk-best-chev" aria-hidden="true">&#8250;</span>';
+      var wrap = tr.children[2].querySelector(".rk-best-wrap");
+      if (wrap) {
+        var base = wrap.getAttribute("data-aria-base");
+        if (base) wrap.setAttribute("aria-label", base + ", " + subText);
+      }
+    }
   }
 
   function patchClubsInPlace() {
@@ -339,14 +359,35 @@
     return isFinite(n) && n > 0 ? n : null;
   }
 
+  function meetsSubText(athlete) {
+    var mCount = athleteMeets(athlete).length;
+    return mCount > 0 ? (mCount === 1 ? "1 meet" : mCount + " meets") : "View meets";
+  }
+
   function bestScoreHtml(athlete) {
     var n = bestScoreValue(athlete);
     var text = n === null ? "\u2014" : pbScore(n);
     var label = board === "aa" ? "Best all-around" : "Best " + BOARDS[board].label.toLowerCase() + " score";
-    var mCount = athleteMeets(athlete).length;
-    var subText = mCount > 0 ? (mCount === 1 ? "1 meet" : mCount + " meets") : "View meets";
-    return '<button type="button" class="rk-best-wrap" aria-label="' + label + " " + text + ", " + subText + '">' +
+    var base = label + " " + text;
+    var subText = meetsSubText(athlete);
+    return '<button type="button" class="rk-best-wrap" data-aria-base="' + escapeText(base) + '" aria-label="' + escapeText(base + ", " + subText) + '">' +
       '<span class="rk-best">' + text + '</span>' +
+      '<span class="rk-best-meets">' + subText + ' <span class="rk-best-chev" aria-hidden="true">&#8250;</span></span>' +
+      '</button>';
+  }
+
+  function starCellHtml(athlete) {
+    var subText = meetsSubText(athlete);
+    var n = starNumber(athlete.stars);
+    if (n === null) {
+      return '<div class="rk-star-cell"><div class="rk-nr-row">' + starHtml(athlete.stars) + '</div>' +
+        '<button type="button" class="rk-best-wrap rk-star-meets-btn" data-aria-base="Not Ranked" aria-label="Not Ranked, ' + subText + '">' +
+        '<span class="rk-best-meets">' + subText + ' <span class="rk-best-chev" aria-hidden="true">&#8250;</span></span>' +
+        '</button></div>';
+    }
+    var base = starLabel(n);
+    return '<button type="button" class="rk-best-wrap rk-star-wrap" data-aria-base="' + escapeText(base) + '" aria-label="' + escapeText(base + ", " + subText) + '">' +
+      starHtml(athlete.stars) +
       '<span class="rk-best-meets">' + subText + ' <span class="rk-best-chev" aria-hidden="true">&#8250;</span></span>' +
       '</button>';
   }
@@ -1079,7 +1120,7 @@
         '<button type="button" class="rk-name-btn" aria-label="Open profile for ' + nameEsc + '" aria-haspopup="dialog">' + nameEsc + "</button>" +
         statusBadgeHtml(athlete.cs) + clubHtml + pb +
       "</td>" +
-      "<td>" + (starsOn() ? starHtml(athlete.stars) : bestScoreHtml(athlete)) + "</td>";
+      "<td>" + (starsOn() ? starCellHtml(athlete) : bestScoreHtml(athlete)) + "</td>";
     return tr;
   }
 
@@ -1148,6 +1189,7 @@
     if (!data) return;
     loadPb(level);
     loadClubs(level);
+    loadMeets(level);
     var query = document.getElementById("rk-search").value.trim().toLowerCase();
     var star = document.getElementById("rk-stars").value;
     var rows = boardRows().filter(function (a) { return matches(a, query, star); });

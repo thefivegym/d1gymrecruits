@@ -1384,3 +1384,8 @@ body.rk-lower .rk-cs-key, body.rk-lower .rk-cs { display: none; }
 .sc-app-logo { display: block; width: 76px; height: 76px; border-radius: 18px; background: #fff; border: 1.5px solid rgba(31, 92, 58, .14); box-shadow: 0 4px 12px rgba(22, 48, 34, .10); }
 .sc-app-compact .sc-app-title { margin: 0 0 5px; font-size: 1.04rem; }
 .sc-app-compact .sc-app-text { margin: 0 auto 12px; max-width: 34ch; font-size: .84rem; line-height: 1.4; }
+
+/* Consistent meet counts under Stars on Level 10 / HOPES / Elite (Dec 22, 2026) */
+.rk-star-cell { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.rk-nr-row { display: inline-flex; align-items: center; gap: 4px; }
+.rk-star-wrap .rk-stars { display: block; line-height: 1; }
