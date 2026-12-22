@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/style.css?v=20261222stats1">
+<link rel="stylesheet" href="/style.css?v=20261222compact1">
 <link rel="stylesheet" href="/ads.css?v=20261221dazzle">
 <link rel="stylesheet" href="/pb.css?v=20261222ngrdemo5">
 <link rel="stylesheet" href="/meets.css?v=20261221live1">
@@ -69,21 +69,20 @@
     <p class="ngr-stats" id="ngr-stats" aria-label="National totals"><span class="ngr-stat"><b id="ngr-stat-gymnasts">24,439</b> Gymnasts Ranked</span><span class="ngr-stat-sep" aria-hidden="true">&middot;</span><span class="ngr-stat"><b id="ngr-stat-meets">3,369</b> Meets Nationwide</span></p>
   </section>
 
-  <aside class="ngr-why" aria-labelledby="ngr-why-title">
-    <div class="ngr-why-copy">
-      <p class="ngr-why-kicker">Why National Gymnastics Rankings</p>
-      <h2 class="ngr-why-title" id="ngr-why-title">Working toward the most complete picture of every gymnast&rsquo;s season</h2>
-      <p>Scoring platforms only rank gymnasts on the meets their own system scores, and they don&rsquo;t share results across platforms. We bring results from across platforms together into one national ranking, so every meet counts.</p>
+  <aside class="ngr-why ngr-why-compact" aria-label="Submit scores or athletes and ranking notes">
+    <div class="ngr-cta-bar">
+      <button type="button" class="ngr-cta" data-ngr-missing>Submit a Score <span aria-hidden="true">&rarr;</span></button>
+      <button type="button" class="ngr-cta ngr-cta-alt" data-mp-add>Submit an Athlete <span aria-hidden="true">&rarr;</span></button>
     </div>
-    <div class="ngr-why-cta">
-      <p class="ngr-why-q">Missing a score or athlete?</p>
-      <div class="ngr-cta-row">
-        <button type="button" class="ngr-cta" data-ngr-missing>Submit a Score <span aria-hidden="true">&rarr;</span></button>
-        <button type="button" class="ngr-cta ngr-cta-alt" data-mp-add>Submit an Athlete <span aria-hidden="true">&rarr;</span></button>
+    <details class="ngr-why-details">
+      <summary class="ngr-why-summary"><span>Rankings aren&rsquo;t complete yet &mdash; <b>Why &amp; Honest Note</b></span><span class="ngr-why-chev" aria-hidden="true">&#9662;</span></summary>
+      <div class="ngr-why-body">
+        <p class="ngr-why-kicker">Why National Gymnastics Rankings</p>
+        <h2 class="ngr-why-title" id="ngr-why-title">Working toward the most complete picture of every gymnast&rsquo;s season</h2>
+        <p class="ngr-why-text">Scoring platforms only rank gymnasts on the meets their own system scores, and they don&rsquo;t share results across platforms. We bring results from across platforms together into one national ranking, so every meet counts.</p>
+        <p class="ngr-disclaimer"><b>Honest note:</b> Our rankings aren&rsquo;t perfect or complete yet, and won&rsquo;t be until we can get the scoring companies on board. <span class="ngr-submit-rules"><b>Parents and coaches (18+) can submit meet scores directly</b> right here on the site. Meet scores are easily verifiable against official posted results, and any ranking with false scores or fabricated data will be flagged for removal. Submissions are for parents, coaches, and adults 18+ only.</span> Scoring companies can <a href="/partners/">become a Results Partner</a>.</p>
       </div>
-      <p class="ngr-why-note">Parents and coaches (18+) can submit any missing meet or athlete from any scoring platform.</p>
-    </div>
-    <p class="ngr-disclaimer"><b>Honest note:</b> Our rankings aren&rsquo;t perfect or complete yet, and won&rsquo;t be until we can get the scoring companies on board. <span class="ngr-submit-rules"><b>Parents and coaches (18+) can submit meet scores directly</b> right here on the site. Meet scores are easily verifiable against official posted results, and any ranking with false scores or fabricated data will be flagged for removal. Submissions are for parents, coaches, and adults 18+ only.</span> Scoring companies can <a href="/partners/">become a Results Partner</a>.</p>
+    </details>
   </aside>
 
   <section class="rk-filterbar" id="methodology" aria-label="Rankings filters">
