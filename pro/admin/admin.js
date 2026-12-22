@@ -1,4 +1,4 @@
-/* D1 Gym Recruits — Free PRO codes admin (FIRST100). Admin login = the same one-time email link as the advertising admin. */
+/* National Gymnastics Rankings — Free PRO codes admin (FIRST100). Admin login = the same one-time email link as the advertising admin. */
 (function () {
   "use strict";
   var API = "https://api.d1gymrecruits.com", TK = "d1gr_ads_token";

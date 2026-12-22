@@ -1,4 +1,4 @@
-/* D1 Gym Recruits: small sitewide view count (total across all tracked pages) in a small fixed circle in the bottom-left corner (moved from the top-right header on Dec 21, 2026). Shows only the number.
+/* National Gymnastics Rankings: small sitewide view count (total across all tracked pages) in a small fixed circle in the bottom-left corner (moved from the top-right header on Dec 21, 2026). Shows only the number.
    Dec 18, 2026: shows site_views (sum of every tracked page) instead of the per-page count; falls back to views for older responses.
    Counts once per page per browser session (sessionStorage); later loads in the same session just read the total.
    If the count cannot be loaded, the circle stays hidden. */

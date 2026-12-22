@@ -191,7 +191,7 @@
     ctx.lineWidth = 2; ctx.strokeStyle = PINK_LINE;
     ctx.beginPath(); ctx.moveTo(L, fy); ctx.lineTo(R, fy); ctx.stroke();
     ctx.font = "800 30px " + BODY;
-    var url = "d1gymrecruits.com", uw = spacedWidth(ctx, url.toUpperCase(), 2) + 64;
+    var url = "nationalgymnasticsrankings.com", uw = spacedWidth(ctx, url.toUpperCase(), 2) + 64;
     // Preview (Dec 16, 2026): pink pill centered; no @d1gymrecruits handle and no "Updated" line.
     pill(ctx, url.toUpperCase(), L + CW / 2, fy + 26, 60, { size: 30, sp: 2, padX: 32, fill: PINK, color: "#ffffff", align: "center" });
   }
@@ -290,7 +290,7 @@
       ctx.beginPath(); ctx.arc(cx, cy, 55, 0, Math.PI * 2); ctx.fillStyle = PINK; ctx.fill();
     }
     ctx.fillStyle = PINK; ctx.font = "800 50px " + DISPLAY; ctx.textAlign = "left";
-    ctx.fillText("D1 GYM RECRUITS", L + 135, cy + 2);
+    ctx.fillText("NATIONAL GYMNASTICS RANKINGS", L + 135, cy + 2);
     ctx.fillStyle = GREEN; ctx.font = "800 22px " + BODY;
     spaced(ctx, "WOMEN\u2019S GYMNASTICS RECRUITING", L + 137, cy + 38, 3.2, "left");
 
@@ -543,7 +543,7 @@
     ctx.beginPath(); ctx.arc(cx, cy, 60, 0, Math.PI * 2); ctx.fillStyle = "#ffffff"; ctx.fill();
     if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, 55, 0, Math.PI * 2); ctx.closePath(); ctx.clip(); ctx.drawImage(logo, cx - 55, cy - 55, 110, 110); ctx.restore(); }
     ctx.fillStyle = "#ffffff"; ctx.font = "800 50px " + DISPLAY; ctx.textAlign = "left";
-    ctx.fillText("D1 GYM RECRUITS", L + 135, cy + 2);
+    ctx.fillText("NATIONAL GYMNASTICS RANKINGS", L + 135, cy + 2);
     ctx.fillStyle = PRO.accent; ctx.font = "800 22px " + BODY;
     spaced(ctx, "WOMEN\u2019S GYMNASTICS RECRUITING", L + 137, cy + 38, 3.2, "left");
 
@@ -613,8 +613,8 @@
 
     // Footer
     ctx.lineWidth = 2; ctx.strokeStyle = PRO.hair; ctx.beginPath(); ctx.moveTo(L, FY); ctx.lineTo(R, FY); ctx.stroke();
-    pill(ctx, "D1GYMRECRUITS.COM", L, FY + 26, 60, { size: 30, sp: 2, padX: 32, fill: PRO.accent, color: PRO.onAccent });
-    ctx.fillStyle = PRO.ink; ctx.font = "800 32px " + BODY; ctx.textAlign = "right"; ctx.fillText("@d1gymrecruits", R, FY + 66);
+    pill(ctx, "NATIONALGYMNASTICSRANKINGS.COM", L, FY + 26, 60, { size: 30, sp: 2, padX: 32, fill: PRO.accent, color: PRO.onAccent });
+    ctx.fillStyle = PRO.ink; ctx.font = "800 32px " + BODY; ctx.textAlign = "right";
     ctx.fillStyle = PRO.ink2; ctx.font = "600 24px " + BODY; ctx.textAlign = "center";
     var lvw = LEVEL_WORDS[profile.level] || "LEVEL 10";
     ctx.fillText("Updated " + formatDate(profile.updated) + "  \u00b7  " + lvw.charAt(0) + lvw.slice(1).toLowerCase() + " board", L + CW / 2, FY + 124);
@@ -673,8 +673,8 @@
           '<ul class="sc-app-row" aria-label="Example Stick It cards"><li><img src="/app-samples/meet-score.webp" width="540" height="960" loading="lazy" alt="Meet Score story card example, sample gymnast Maya Collins"><span>Meet Score</span></li><li><img src="/app-samples/star-card.webp" width="540" height="960" loading="lazy" alt="Star Card story card example, sample gymnast Maya Collins"><span>Star Card</span></li><li><img src="/app-samples/photo-score.webp" width="540" height="960" loading="lazy" alt="Photo + Score story card example, sample gymnast Maya Collins"><span>Photo + Score</span></li><li><img src="/app-samples/season-recap.webp" width="540" height="960" loading="lazy" alt="Season Recap story card example, sample gymnast Maya Collins"><span>Season Recap</span></li><li><img src="/app-samples/personal-best.webp" width="540" height="960" loading="lazy" alt="Personal Best story card example, sample gymnast Maya Collins"><span>Personal Best</span></li><li><img src="/app-samples/just-her-photo.webp" width="540" height="960" loading="lazy" alt="Just her photo story card example, sample gymnast Maya Collins"><span>Just her photo</span></li></ul>' +
           '<a class="sc-app-btn" href="https://apps.apple.com/us/app/stick-it-gym-photo-editor/id6848215471">Get Stick It on the App Store</a>' +
           '<a class="sc-app-more" href="https://apps.apple.com/us/app/stick-it-gym-photo-editor/id6848215471">See all the card styles</a>' +
-          '<p class="sc-app-credit">Brought to you by D1 Gym Recruits</p>' +
-          '<p class="sc-app-pro"><b>Signed up for PRO on the website?</b> Reach out to us at <a href="mailto:support@d1gymrecruits.com">support@d1gymrecruits.com</a> or DM <a href="https://www.instagram.com/d1gymrecruits/" target="_blank" rel="noopener">@d1gymrecruits</a>. Once we confirm your account, we’ll send you a code for your first year of Stick It PRO free.</p>' +
+          '<p class="sc-app-credit">Brought to you by National Gymnastics Rankings</p>' +
+          '<p class="sc-app-pro"><b>Signed up for PRO on the website?</b> Reach out to us at <a href="mailto:support@nationalgymnasticsrankings.com">support@nationalgymnasticsrankings.com</a> or DM us on <a href="https://www.instagram.com/d1gymrecruits/" target="_blank" rel="noopener">Instagram</a>. Once we confirm your account, we’ll send you a code for your first year of Stick It PRO free.</p>' +
         '</section>' +
       '</div>';
     document.body.appendChild(dialog);
@@ -711,7 +711,7 @@
     els.save.addEventListener("click", function () {
       if (!current) return;
       download(current.blob, current.filename);
-      note("Saved! Open Instagram Stories, add it from your camera roll and tag @d1gymrecruits.");
+      note("Saved! Open Instagram Stories, add it from your camera roll and tag us on Instagram.");
     });
     els.share.addEventListener("click", share);
   }
@@ -732,19 +732,19 @@
     var file;
     try { file = new File([current.blob], current.filename, { type: "image/png" }); } catch (e) { file = null; }
     var one = current.mode !== "full" ? spotlightData(p, current.mode) : null;
-    var text = p.name + (String(p.club || "").trim() ? " (" + String(p.club).trim() + ")" : "") + (one ? " " + one.label + " star rating" : " star ratings") + " on D1 Gym Recruits. d1gymrecruits.com";
-    var data = file ? { files: [file], title: p.name + " | D1 Gym Recruits Star Ratings", text: text } : null;
+    var text = p.name + (String(p.club || "").trim() ? " (" + String(p.club).trim() + ")" : "") + (one ? " " + one.label + " star rating" : " star ratings") + " on National Gymnastics Rankings. nationalgymnasticsrankings.com";
+    var data = file ? { files: [file], title: p.name + " | National Gymnastics Rankings Star Ratings", text: text } : null;
     if (data && navigator.share && navigator.canShare && navigator.canShare({ files: data.files })) {
       navigator.share(data).then(function () {
-        note("Shared! Tag @d1gymrecruits on your story.");
+        note("Shared! Tag us on Instagram on your story.");
       }).catch(function (err) {
         if (err && err.name === "AbortError") return;
         download(current.blob, current.filename);
-        note("Saved! Open Instagram Stories to share and tag @d1gymrecruits");
+        note("Saved! Open Instagram Stories to share and tag us on Instagram");
       });
     } else {
       download(current.blob, current.filename);
-      note("Saved! Open Instagram Stories to share and tag @d1gymrecruits");
+      note("Saved! Open Instagram Stories to share and tag us on Instagram");
     }
   }
 
@@ -775,7 +775,7 @@
       if (mine !== token || !dialog.open) return;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
       objectUrl = URL.createObjectURL(res.blob);
-      current = { blob: res.blob, profile: profile, mode: key, filename: "d1gymrecruits-" + slug(profile.name) + "-" + MODE_FILE[key] + "story.png" };
+      current = { blob: res.blob, profile: profile, mode: key, filename: "nationalgymnasticsrankings-" + slug(profile.name) + "-" + MODE_FILE[key] + "story.png" };
       els.img.src = objectUrl; els.img.alt = altText(profile, key);
       els.img.hidden = false; els.loading.hidden = true;
       els.share.disabled = false; els.save.disabled = false;

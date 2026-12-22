@@ -1,9 +1,9 @@
-/* D1 Gym Recruits: athlete Instagram Story card (Dec 12, 2026).
+/* National Gymnastics Rankings: athlete Instagram Story card (Dec 12, 2026).
    Click a gymnast's name in the rankings to open a 1080x1920 National Rankings story card drawn on a canvas,
    with "Share to IG Story" (native share sheet) and "Save Image" buttons. Shows only name, level, the public
    C / S status (never a school), and the All-Around and event ranks and stars.
    Dec 16, 2026 (approved by Zachary): Adds her gym under her name, drops the "Updated" line
-   and the small @d1gymrecruits handle, and centers the d1gymrecruits.com pill.
+   and the small @d1gymrecruits handle, and centers the nationalgymnasticsrankings.com pill.
    Dec 21, 2026: Two free cards the gymnast can toggle — Star Card (rank + stars) and PB Card
    (personal bests). PRO example drawing below is unchanged. */
 (function () {
@@ -14,7 +14,9 @@
   var DISPLAY = '"Bricolage Grotesque", "DM Sans", system-ui, sans-serif';
   var BODY = '"DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   var STAR_PTS = [[12, 1.8], [14.94, 8.26], [21.82, 9.27], [16.86, 14.06], [18.04, 20.91], [12, 17.7], [5.96, 20.91], [7.14, 14.06], [2.18, 9.27], [9.06, 8.26]];
-  var LEVEL_WORDS = { sr: "SENIOR ELITE", jr: "JUNIOR ELITE", h1314: "HOPES 13\u201314", h1112: "HOPES 11\u201312", "10": "LEVEL 10", "9": "LEVEL 9", "8": "LEVEL 8" };
+  var LEVEL_WORDS = { sr: "SENIOR ELITE", jr: "JUNIOR ELITE", h1314: "HOPES 13\u201314", h1112: "HOPES 11\u201312", "10": "LEVEL 10", "9": "LEVEL 9", "8": "LEVEL 8", "7": "LEVEL 7", "6": "LEVEL 6", "5": "LEVEL 5", "4": "LEVEL 4", "3": "LEVEL 3" };
+  var EVENT_KEY = { aa: "aa", vault: "vt", bars: "ub", beam: "bb", floor: "fx" };
+  var EVENT_SHORT = { aa: "AA", vault: "VT", bars: "UB", beam: "BB", floor: "FX" };
   var PB_KEYS = { Vault: "vt", Bars: "ub", Beam: "bb", Floor: "fx", "All-Around": "aa" };
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -25,7 +27,7 @@
         var img = new Image();
         img.onload = function () { resolve(img); };
         img.onerror = function () { resolve(null); };
-        img.src = "/logo-512.png";
+        img.src = "/logo-shield.png";
       });
     }
     return logoPromise;
@@ -243,9 +245,8 @@
   function drawFooter(ctx, profile, fy, L, R, CW) {
     ctx.lineWidth = 3; ctx.strokeStyle = PINK_LINE;
     ctx.beginPath(); ctx.moveTo(L, fy); ctx.lineTo(R, fy); ctx.stroke();
-    pill(ctx, "D1GYMRECRUITS.COM", L, fy + 22, 62, { size: 28, sp: 1.8, padX: 28, fill: PINK, color: "#ffffff" });
+    pill(ctx, "NATIONALGYMNASTICSRANKINGS.COM", L, fy + 22, 62, { size: 28, sp: 1.8, padX: 28, fill: PINK, color: "#ffffff" });
     ctx.fillStyle = DEEP; ctx.font = "800 32px " + BODY; ctx.textAlign = "right";
-    ctx.fillText("@d1gymrecruits", R, fy + 64);
   }
 
   function glowCard(ctx, x, y, w, h, r, fill, stroke, glow) {
@@ -279,33 +280,63 @@
   }
 
   function spotlightData(profile, mode) {
-    var row = null;
-    if (mode === "aa") row = { label: "All-Around", rank: profile.aa && profile.aa.rank, stars: profile.aa && profile.aa.stars, total: profile.aa && profile.aa.total };
-    else (profile.events || []).forEach(function (ev) { if (String(ev.label).toLowerCase() === mode) row = ev; });
-    return row && row.rank != null ? row : null;
+    if (!mode || mode === "star" || mode === "full") mode = "aa";
+    if (mode === "aa") return { mode: "aa", key: "aa", label: "All-Around", rank: profile.aa ? profile.aa.rank : null, stars: profile.aa && profile.aa.stars, total: profile.aa && profile.aa.total };
+    var found = null;
+    (profile.events || []).forEach(function (ev) { if (String(ev.label).toLowerCase() === mode) found = ev; });
+    return { mode: mode, key: EVENT_KEY[mode], label: found ? found.label : mode.charAt(0).toUpperCase() + mode.slice(1), rank: found ? found.rank : null, stars: found ? found.stars : null, total: found ? found.total : null, unknown: found ? found.unknown : false };
   }
 
-  // Single-board Star Card spotlight: rank and stars only.
+  // Rank Card (Dec 22, 2026 demo): her Level + # National Rank for the chosen event, prominent.
+  // Stars only on Level 10 and up; Levels 3-9 show her best score instead, with zero stars.
   function drawSpotlight(ctx, profile, one, nameBottom, fy, L, R, CW) {
-    var y0 = Math.round(nameBottom + 36), y1 = fy - 28, h = y1 - y0;
-    glowCard(ctx, L, y0, CW, h, 40, "#ffffff", PINK, "rgba(255,79,123,.28)");
-    parallelogram(ctx, L, y0, CW, 78, 28);
-    ctx.fillStyle = DEEP; ctx.fill();
-    ctx.fillStyle = "#ffffff"; ctx.font = "800 30px " + BODY;
-    spaced(ctx, String(one.label).toUpperCase() + "  \u00b7  NATIONAL RANKING", L + CW / 2, y0 + 50, 3.4, "center");
-
+    var withStars = starsForLevel(profile.level);
+    var y0 = Math.round(Math.max(nameBottom + 36, 690)), y1 = fy - 28, h = y1 - y0;
     var cxm = L + CW / 2;
-    rankBadge(ctx, one.rank, cxm - 160, y0 + 130, 320, 180);
+    glowCard(ctx, L, y0, CW, h, 40, "#ffffff", PINK, "rgba(255,79,123,.28)");
+    parallelogram(ctx, L, y0, CW, 84, 28);
+    ctx.fillStyle = DEEP; ctx.fill();
+    ctx.fillStyle = "#ffffff"; ctx.font = "800 32px " + BODY;
+    spaced(ctx, String(one.label).toUpperCase() + "  \u00b7  NATIONAL RANK", cxm, y0 + 54, 3.6, "center");
 
-    var starSize = 96, starGap = 16;
-    var starW = 5 * starSize + 4 * starGap;
-    stars(ctx, cxm - starW / 2, y0 + 350, starSize, starGap, one.stars);
-    ctx.fillStyle = PINK; ctx.textAlign = "center";
-    ctx.font = "800 38px " + BODY;
-    ctx.fillText(starLabel(one.stars), cxm, y0 + 500);
-    ctx.fillStyle = DEEP; ctx.textAlign = "center";
-    ctx.font = "800 " + fitFont(ctx, String(one.label), 800, DISPLAY, 72, 40, CW - 120) + "px " + DISPLAY;
-    ctx.fillText(String(one.label), cxm, y1 - 56);
+    var ranked = one.rank != null;
+    // Level line
+    var lvl = LEVEL_WORDS[profile.level] || ("LEVEL " + profile.level);
+    ctx.fillStyle = GREEN; ctx.font = "800 44px " + BODY; ctx.textAlign = "center";
+    spaced(ctx, lvl, cxm, y0 + 176, 6, "center");
+    ctx.fillStyle = DEEP2; ctx.font = "800 28px " + BODY;
+    spaced(ctx, "NATIONAL RANK", cxm, y0 + 226, 5, "center");
+
+    // Big # rank
+    var label = ranked ? "#" + fmtInt(one.rank) : "NR";
+    var size = fitFont(ctx, label, 800, DISPLAY, 250, 90, CW - 160);
+    ctx.font = "800 " + size + "px " + DISPLAY;
+    ctx.fillStyle = ranked ? HOT : PINK;
+    ctx.textAlign = "center";
+    ctx.fillText(label, cxm, y0 + 226 + size * 0.92 + 14);
+    var afterRank = y0 + 226 + size * 0.92 + 14;
+    ctx.fillStyle = DEEP2; ctx.font = "700 30px " + BODY;
+    var sub = ranked ? (one.total ? "of " + fmtInt(one.total) + " ranked" : "") : (one.unknown ? "Not available" : "Not ranked on " + one.label);
+    if (sub) ctx.fillText(sub, cxm, afterRank + 52);
+
+    // Bottom block: stars (Level 10+) or best score (Levels 3-9)
+    var by = y1 - 250;
+    ctx.lineWidth = 3; ctx.strokeStyle = PINK_LINE;
+    ctx.beginPath(); ctx.moveTo(L + 90, by); ctx.lineTo(R - 90, by); ctx.stroke();
+    if (withStars) {
+      var starSize = 92, starGap = 16;
+      var starW = 5 * starSize + 4 * starGap;
+      stars(ctx, cxm - starW / 2, by + 44, starSize, starGap, ranked ? one.stars : null);
+      ctx.fillStyle = PINK; ctx.textAlign = "center"; ctx.font = "800 38px " + BODY;
+      ctx.fillText(ranked ? starLabel(one.stars) : "NOT RANKED", cxm, by + 196);
+    } else {
+      var sc = pbScore(profile, one.key);
+      ctx.fillStyle = DEEP2; ctx.textAlign = "center"; ctx.font = "800 26px " + BODY;
+      spaced(ctx, one.mode === "aa" ? "BEST ALL-AROUND" : "BEST " + String(one.label).toUpperCase() + " SCORE", cxm, by + 56, 4, "center");
+      ctx.fillStyle = sc ? DEEP : PINK;
+      ctx.font = "800 112px " + DISPLAY;
+      ctx.fillText(sc || "\u2014", cxm, by + 176);
+    }
   }
 
   // Preview (Dec 16, 2026): her gym under her name, in the muted green club style of the rankings row.
@@ -379,11 +410,10 @@
       ctx.beginPath(); ctx.arc(cx, cy, 52, 0, Math.PI * 2); ctx.fillStyle = PINK; ctx.fill();
     }
     ctx.fillStyle = PINK; ctx.font = "800 46px " + DISPLAY; ctx.textAlign = "left";
-    ctx.fillText("D1 GYM RECRUITS", L + 128, cy - 2);
+    ctx.fillText("NATIONAL GYMNASTICS RANKINGS", L + 128, cy - 2);
     ctx.fillStyle = GREEN; ctx.font = "800 20px " + BODY;
     spaced(ctx, "WOMEN\u2019S GYMNASTICS RECRUITING", L + 130, cy + 32, 2.8, "left");
     ctx.fillStyle = DEEP; ctx.font = "800 22px " + BODY; ctx.textAlign = "right";
-    ctx.fillText("@d1gymrecruits", R, cy + 8);
 
     var ky = 368, kh = 68;
     parallelogram(ctx, L, ky, CW, kh, 26);
@@ -523,21 +553,18 @@
     background(ctx, pbMode ? "pb" : "star");
     var banner = pbMode
       ? seasonLabel(profile.updated) + "   PERSONAL BESTS"
-      : seasonLabel(profile.updated) + "   STAR RATINGS";
+      : seasonLabel(profile.updated) + (starsForLevel(profile.level) ? "   NATIONAL RANKINGS & STARS" : "   NATIONAL RANKINGS");
     var box = drawIdentity(ctx, profile, logo, banner);
     var FY = 1562; // footer line stays inside the story safe zone
 
-    if (!pbMode && mode && mode !== "full" && mode !== "star") {
-      var one = spotlightData(profile, mode);
-      if (one) {
-        drawSpotlight(ctx, profile, one, box.nameBottom, FY, box.L, box.R, box.CW);
-        drawFooter(ctx, profile, FY, box.L, box.R, box.CW);
-        return canvas;
-      }
+    if (!pbMode) {
+      // Every rank view is the Level + # National Rank card for the chosen event (AA by default).
+      drawSpotlight(ctx, profile, spotlightData(profile, mode), box.nameBottom, FY, box.L, box.R, box.CW);
+      drawFooter(ctx, profile, FY, box.L, box.R, box.CW);
+      return canvas;
     }
 
-    if (pbMode) drawPbBody(ctx, profile, box, FY);
-    else drawStarBody(ctx, profile, box, FY);
+    drawPbBody(ctx, profile, box, FY);
     drawFooter(ctx, profile, FY, box.L, box.R, box.CW);
     return canvas;
   }
@@ -649,7 +676,7 @@
     ctx.beginPath(); ctx.arc(cx, cy, 60, 0, Math.PI * 2); ctx.fillStyle = "#ffffff"; ctx.fill();
     if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, 55, 0, Math.PI * 2); ctx.closePath(); ctx.clip(); ctx.drawImage(logo, cx - 55, cy - 55, 110, 110); ctx.restore(); }
     ctx.fillStyle = "#ffffff"; ctx.font = "800 50px " + DISPLAY; ctx.textAlign = "left";
-    ctx.fillText("D1 GYM RECRUITS", L + 135, cy + 2);
+    ctx.fillText("NATIONAL GYMNASTICS RANKINGS", L + 135, cy + 2);
     ctx.fillStyle = PRO.accent; ctx.font = "800 22px " + BODY;
     spaced(ctx, "WOMEN\u2019S GYMNASTICS RECRUITING", L + 137, cy + 38, 3.2, "left");
 
@@ -719,8 +746,8 @@
 
     // Footer
     ctx.lineWidth = 2; ctx.strokeStyle = PRO.hair; ctx.beginPath(); ctx.moveTo(L, FY); ctx.lineTo(R, FY); ctx.stroke();
-    pill(ctx, "D1GYMRECRUITS.COM", L, FY + 26, 60, { size: 30, sp: 2, padX: 32, fill: PRO.accent, color: PRO.onAccent });
-    ctx.fillStyle = PRO.ink; ctx.font = "800 32px " + BODY; ctx.textAlign = "right"; ctx.fillText("@d1gymrecruits", R, FY + 66);
+    pill(ctx, "NATIONALGYMNASTICSRANKINGS.COM", L, FY + 26, 60, { size: 30, sp: 2, padX: 32, fill: PRO.accent, color: PRO.onAccent });
+    ctx.fillStyle = PRO.ink; ctx.font = "800 32px " + BODY; ctx.textAlign = "right";
     ctx.fillStyle = PRO.ink2; ctx.font = "600 24px " + BODY; ctx.textAlign = "center";
     var lvw = LEVEL_WORDS[profile.level] || "LEVEL 10";
     ctx.fillText("Updated " + formatDate(profile.updated) + "  \u00b7  " + lvw.charAt(0) + lvw.slice(1).toLowerCase() + " board", L + CW / 2, FY + 124);
@@ -741,26 +768,21 @@
       });
       return bitsPb.join(" ");
     }
-    var one = mode && mode !== "full" && mode !== "star" ? spotlightData(p, mode) : null;
-    if (one) {
-      return who + ", " + lvl + " star rating card. " + one.label + " rank " + one.rank + ", " + starWord(one.stars) + ".";
-    }
-    var bits = [who + ", " + lvl + " star card."];
-    if (p.aa && p.aa.rank != null) bits.push("All-Around rank " + p.aa.rank + ", " + starWord(p.aa.stars) + ".");
-    else bits.push("All-Around not ranked.");
-    (p.events || []).forEach(function (ev) {
-      bits.push(ev.label + (ev.rank != null ? " rank " + ev.rank + ", " + starWord(ev.stars) : " no score") + ".");
-    });
-    return bits.join(" ");
+    var one = spotlightData(p, mode);
+    var bits = [who + ", " + lvl + " rank card. " + one.label + " national rank " + (one.rank != null ? one.rank + (one.total ? " of " + one.total : "") : "not ranked") + "."];
+    if (starsForLevel(p.level)) bits.push(one.rank != null ? starWord(one.stars) + "." : "");
+    else { var sc = pbScore(p, one.key); bits.push(sc ? "Best score " + sc + "." : ""); }
+    return bits.filter(Boolean).join(" ");
   }
 
 
   // ---- Modal ----
   var MODES = [
-    { key: "star", label: "Star Card" }, { key: "pb", label: "PB Card" },
-    { key: "aa", label: "All-Around" }, { key: "vault", label: "Vault" },
-    { key: "bars", label: "Bars" }, { key: "beam", label: "Beam" }, { key: "floor", label: "Floor" }
+    { key: "star", label: "Rank Card" }, { key: "pb", label: "PB Card" },
+    { key: "aa", label: "AA" }, { key: "vault", label: "VT" },
+    { key: "bars", label: "UB" }, { key: "beam", label: "BB" }, { key: "floor", label: "FX" }
   ];
+  var EVENT_FULL = { aa: "All-Around", vault: "Vault", bars: "Bars", beam: "Beam", floor: "Floor" };
   var MODE_FILE = { star: "star-", full: "star-", pb: "pb-", aa: "all-around-", vault: "vault-", bars: "bars-", beam: "beam-", floor: "floor-" };
   var dialog = null, session = null, els = {}, opener = null, current = null, objectUrl = null, token = 0;
 
@@ -773,8 +795,8 @@
       '<div class="sc-card">' +
         '<div class="sc-head"><h2 class="sc-title" id="sc-title">Instagram Story card</h2>' +
         '<button type="button" class="sc-close" aria-label="Close"><span aria-hidden="true">&times;</span></button></div>' +
-        '<div class="sc-switch sc-switch-design" role="group" aria-label="Choose Star Card or PB Card"></div>' +
-        '<div class="sc-switch sc-switch-events" role="group" aria-label="Choose a star ranking view"></div>' +
+        '<div class="sc-switch sc-switch-design" role="group" aria-label="Choose Rank Card or PB Card"></div>' +
+        '<div class="sc-events-wrap"><p class="sc-events-label">Choose Event</p><div class="sc-switch sc-switch-events" role="group" aria-label="Choose Event"></div></div>' +
         '<div class="sc-stage"><div class="sc-loading" role="status">Building her card…</div>' +
         '<img class="sc-img" alt="" width="1080" height="1920" hidden></div>' +
         '<div class="sc-actions">' +
@@ -784,13 +806,13 @@
         '<p class="sc-note" role="status" aria-live="polite"></p>' +
         '<section class="sc-app sc-app-launch" aria-labelledby="sc-app-title">' +
           '<h3 class="sc-app-title" id="sc-app-title">Want more customization options?</h3>' +
-          '<p class="sc-app-text">Make Meet Score, Star Card, Photo + Score, Season Recap and Personal Best cards with her own photo, 25 custom colors, Seal badges, Starburst stickers and Story videos in the Stick It iPhone app.</p>' +
+          '<p class="sc-app-text">Make Meet Score, <span class="sc-app-starcard">Star Card, </span>Photo + Score, Season Recap and Personal Best cards with her own photo, 25 custom colors, Seal badges, Starburst stickers and Story videos in the Stick It iPhone app.</p>' +
           '<ul class="sc-app-row" aria-label="Example Stick It cards"><li><img src="/app-samples/meet-score.webp" width="540" height="960" loading="lazy" alt="Meet Score story card example, sample gymnast Maya Collins"><span>Meet Score</span></li><li><img src="/app-samples/star-card.webp" width="540" height="960" loading="lazy" alt="Star Card story card example, sample gymnast Maya Collins"><span>Star Card</span></li><li><img src="/app-samples/photo-score.webp" width="540" height="960" loading="lazy" alt="Photo + Score story card example, sample gymnast Maya Collins"><span>Photo + Score</span></li><li><img src="/app-samples/season-recap.webp" width="540" height="960" loading="lazy" alt="Season Recap story card example, sample gymnast Maya Collins"><span>Season Recap</span></li><li><img src="/app-samples/personal-best.webp" width="540" height="960" loading="lazy" alt="Personal Best story card example, sample gymnast Maya Collins"><span>Personal Best</span></li><li><img src="/app-samples/just-her-photo.webp" width="540" height="960" loading="lazy" alt="Just her photo story card example, sample gymnast Maya Collins"><span>Just her photo</span></li></ul>' +
           '<a class="sc-app-btn" href="https://apps.apple.com/us/app/stick-it-gym-photo-editor/id6848215471">Get Stick It on the App Store</a>' +
           '<a class="sc-app-more" href="https://apps.apple.com/us/app/stick-it-gym-photo-editor/id6848215471">See all the card styles</a>' +
-          '<p class="sc-app-credit">Brought to you by D1 Gym Recruits</p>' +
+          '<p class="sc-app-credit">Brought to you by National Gymnastics Rankings</p>' +
           '<p class="sc-app-family"><b>One subscription</b> &mdash; share across your family with Apple Family Sharing (up to 6 people).</p>' +
-          '<p class="sc-app-pro"><b>Signed up for PRO on the website?</b> Reach out to us at <a href="mailto:support@d1gymrecruits.com">support@d1gymrecruits.com</a> or DM <a href="https://www.instagram.com/d1gymrecruits/" target="_blank" rel="noopener">@d1gymrecruits</a>. Once we confirm your account, we’ll send you a code for your first year of Stick It PRO free.</p>' +
+          '<p class="sc-app-pro"><b>Signed up for PRO on the website?</b> Reach out to us at <a href="mailto:support@nationalgymnasticsrankings.com">support@nationalgymnasticsrankings.com</a> or DM us on <a href="https://www.instagram.com/d1gymrecruits/" target="_blank" rel="noopener">Instagram</a>. Once we confirm your account, we’ll send you a code for your first year of Stick It PRO free.</p>' +
         '</section>' +
       '</div>';
     document.body.appendChild(dialog);
@@ -804,6 +826,7 @@
     MODES.forEach(function (m) {
       var b = document.createElement("button");
       b.type = "button"; b.className = "sc-pill"; b.setAttribute("data-mode", m.key); b.textContent = m.label;
+      if (EVENT_FULL[m.key]) { b.setAttribute("aria-label", EVENT_FULL[m.key]); b.title = EVENT_FULL[m.key]; }
       b.addEventListener("click", function () { if (!b.disabled) showMode(m.key); });
       (m.key === "star" || m.key === "pb" ? els.sw : els.swEvents).appendChild(b);
     });
@@ -828,7 +851,7 @@
     els.save.addEventListener("click", function () {
       if (!current) return;
       download(current.blob, current.filename);
-      note("Saved! Open Instagram Stories, add it from your camera roll and tag @d1gymrecruits.");
+      note("Saved! Open Instagram Stories, add it from your camera roll and tag us on Instagram.");
     });
     els.share.addEventListener("click", share);
   }
@@ -849,20 +872,20 @@
     var file;
     try { file = new File([current.blob], current.filename, { type: "image/png" }); } catch (e) { file = null; }
     var one = current.mode !== "star" && current.mode !== "full" && current.mode !== "pb" ? spotlightData(p, current.mode) : null;
-    var kind = current.mode === "pb" ? " personal bests" : (one ? " " + one.label + " star rating" : " star ratings");
-    var text = p.name + (String(p.club || "").trim() ? " (" + String(p.club).trim() + ")" : "") + kind + " on D1 Gym Recruits. d1gymrecruits.com";
-    var data = file ? { files: [file], title: p.name + " | D1 Gym Recruits " + (current.mode === "pb" ? "Personal Bests" : "Star Ratings"), text: text } : null;
+    var kind = current.mode === "pb" ? " personal bests" : " " + (one ? one.label : "All-Around") + " national ranking";
+    var text = p.name + (String(p.club || "").trim() ? " (" + String(p.club).trim() + ")" : "") + kind + " on National Gymnastics Rankings. nationalgymnasticsrankings.com";
+    var data = file ? { files: [file], title: p.name + " | National Gymnastics Rankings " + (current.mode === "pb" ? "Personal Bests" : "National Rankings"), text: text } : null;
     if (data && navigator.share && navigator.canShare && navigator.canShare({ files: data.files })) {
       navigator.share(data).then(function () {
-        note("Shared! Tag @d1gymrecruits on your story.");
+        note("Shared! Tag us on your story.");
       }).catch(function (err) {
         if (err && err.name === "AbortError") return;
         download(current.blob, current.filename);
-        note("Saved! Open Instagram Stories to share and tag @d1gymrecruits");
+        note("Saved! Open Instagram Stories to share and tag us on Instagram");
       });
     } else {
       download(current.blob, current.filename);
-      note("Saved! Open Instagram Stories to share and tag @d1gymrecruits");
+      note("Saved! Open Instagram Stories to share and tag us on Instagram");
     }
   }
 
@@ -871,8 +894,14 @@
     if (typeof dialog.close === "function") dialog.close(); else dialog.removeAttribute("open");
   }
 
+  // Stars only on Level 10 and up (Level 10, HOPES 11-12, HOPES 13-14, Jr Elite, Sr Elite).
+  // Levels 3-9 Rank Cards show Level + # National Rank + best score, with zero stars (Dec 22, 2026 demo).
+  var STAR_LEVELS = ["10", "h1112", "h1314", "jr", "sr"];
+  function starsForLevel(lv) { return STAR_LEVELS.indexOf(String(lv)) !== -1; }
+  function isEventMode(key) { return key === "aa" || key === "vault" || key === "bars" || key === "beam" || key === "floor"; }
+
   function modeAvailable(profile, key) {
-    return key === "full" || key === "star" || key === "pb" || !!spotlightData(profile, key);
+    return key === "full" || key === "star" || key === "pb" || isEventMode(key);
   }
 
   function showMode(key) {
@@ -880,10 +909,17 @@
     var mine = ++token;
     session.mode = key;
     var profile = session.profile;
+    var rankView = key !== "pb";
+    var evKey = isEventMode(key) ? key : (session.event || "aa");
+    if (rankView) { session.event = evKey; if (!isEventMode(key)) key = evKey; session.mode = key; }
     dialog.querySelectorAll(".sc-pill").forEach(function (b) {
-      b.setAttribute("aria-pressed", b.getAttribute("data-mode") === key ? "true" : "false");
+      var m = b.getAttribute("data-mode");
+      var on = m === "pb" ? !rankView : m === "star" ? rankView : (rankView && m === evKey);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
     });
-    if (els.swEvents) els.swEvents.hidden = key === "pb";
+    var wrap = els.swEvents && els.swEvents.parentNode;
+    if (wrap && wrap.classList.contains("sc-events-wrap")) wrap.hidden = !rankView;
+    else if (els.swEvents) els.swEvents.hidden = !rankView;
     note(key === "pb" && !hasAnyPb(profile) ? "No personal bests on file yet. Missing scores show as —." : "");
     current = null;
     els.share.disabled = true; els.save.disabled = true;
@@ -894,7 +930,7 @@
       if (mine !== token || !dialog.open) return;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
       objectUrl = URL.createObjectURL(res.blob);
-      current = { blob: res.blob, profile: profile, mode: key, filename: "d1gymrecruits-" + slug(profile.name) + "-" + (MODE_FILE[key] || "") + "story.png" };
+      current = { blob: res.blob, profile: profile, mode: key, filename: "nationalgymnasticsrankings-" + slug(profile.name) + "-" + (MODE_FILE[key] || "") + "story.png" };
       els.img.src = objectUrl; els.img.alt = altText(profile, key);
       els.img.hidden = false; els.loading.hidden = true;
       els.share.disabled = false; els.save.disabled = false;
@@ -954,9 +990,16 @@
   function open(profile, from) {
     build();
     opener = from || document.activeElement;
-    var start = profile.defaultMode && modeAvailable(profile, profile.defaultMode) ? profile.defaultMode : "star";
-    if (start === "full") start = "star";
-    session = { profile: profile, mode: start, cache: {} };
+    var noStars = !starsForLevel(profile.level);
+    // Open on the Rank Card for the board she was tapped from (AA by default), all 12 levels.
+    var start = profile.defaultMode && isEventMode(profile.defaultMode) ? profile.defaultMode : "aa";
+    if (profile.defaultMode === "pb") start = "pb";
+    // Levels 3-9: leave "Star Card" out of the Stick It app blurb (Dec 22, 2026 demo).
+    var starMention = dialog.querySelector(".sc-app-starcard");
+    if (starMention) starMention.hidden = noStars;
+    session = { profile: profile, mode: start, event: isEventMode(start) ? start : "aa", cache: {} };
+    var rankPill = dialog.querySelector('.sc-pill[data-mode="star"]');
+    if (rankPill) rankPill.textContent = noStars ? "Rank Card" : "Rank & Star Card";
     proCanvas = null; proKey = "";
     if (els.proThumb) els.proThumb.classList.remove("is-ready");
     if (els.proThumbCv) els.proThumbCv.getContext("2d").clearRect(0, 0, 270, 480);
@@ -965,7 +1008,9 @@
     dialog.querySelectorAll(".sc-pill").forEach(function (b) {
       var ok = modeAvailable(profile, b.getAttribute("data-mode"));
       b.disabled = !ok;
-      b.title = ok ? "" : "No score on this board yet";
+      var mk = b.getAttribute("data-mode");
+      b.title = ok ? (EVENT_FULL[mk] || "") : "No score on this board yet";
+      b.hidden = false;
       if (b.getAttribute("data-mode") === "star" || b.getAttribute("data-mode") === "pb") b.classList.add("sc-pill-design");
     });
     if (!dialog.open) {

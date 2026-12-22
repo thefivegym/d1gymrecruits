@@ -15,7 +15,15 @@
   // Dec 9, 2026: four tabs, left to right Sr Elite, Jr Elite, Level 10, Level 9.
   // ?level=sr, ?level=jr, ?level=10, ?level=9; no ?level= opens Level 10 (the main board).
   var level = "10";
-  var LEVEL_LABELS = { sr: "Senior Elite", jr: "Junior Elite", h1314: "HOPES 13\u201314", h1112: "HOPES 11\u201312", "10": "Level 10", "9": "Level 9", "8": "Level 8" };
+  var LEVEL_LABELS = { sr: "Senior Elite", jr: "Junior Elite", h1314: "HOPES 13\u201314", h1112: "HOPES 11\u201312", "10": "Level 10", "9": "Level 9", "8": "Level 8", "7": "Level 7", "6": "Level 6", "5": "Level 5", "4": "Level 4", "3": "Level 3" };
+  // Levels 3-7 (Dec 22, 2026 demo): launch-ready boards in rankings-l3.json ... rankings-l7.json, loaded when the tab is opened.
+  var LOWER = ["7", "6", "5", "4", "3"];
+  var lowerData = {};
+  var lowerLoading = {};
+  function isLower(lv) { return LOWER.indexOf(lv) !== -1; }
+  // Stars + Star Card for Level 10 and up (Level 10, HOPES 11-12, HOPES 13-14, Jr Elite, Sr Elite); Levels 3-9 are pure score rankings.
+  var STAR_LEVELS = ["10", "h1112", "h1314", "jr", "sr"];
+  function starsOn() { return STAR_LEVELS.indexOf(level) !== -1; }
   // Level 8 (Dec 14, 2026): its own file, rankings-l8.json, loaded only when the Level 8 tab is opened.
   var level8 = null;
   var level8Loading = null;
@@ -46,12 +54,14 @@
   var meetLoading = {};
   var FORM_LEVEL = {
     sr: "Elite", jr: "Elite", h1314: "HOPES", h1112: "HOPES",
-    "10": "Level 10", "9": "Level 9", "8": "Level 8"
+    "10": "Level 10", "9": "Level 9", "8": "Level 8",
+    "7": "Level 7", "6": "Level 6", "5": "Level 5", "4": "Level 4", "3": "Level 3"
   };
   var SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var SUBMIT_URL = "https://d1gymrecruits-submissions.thefivegym.workers.dev/api/submit";
 
   function loadPb(lv) {
+    if (isLower(lv)) return Promise.resolve(null);
     if (pbData[lv]) return Promise.resolve(pbData[lv]);
     if (pbLoading[lv]) return pbLoading[lv];
     pbLoading[lv] = fetch("/pb/pb-" + lv + ".json?v=" + encodeURIComponent((data && data.updated) || "20261215pb2"), { cache: "no-cache" })
@@ -70,18 +80,20 @@
   }
 
   function loadMeets(lv) {
+    if (isLower(lv)) return Promise.resolve();
     if (meetData[lv] || meetLoading[lv]) return meetLoading[lv] || Promise.resolve();
     meetLoading[lv] = fetch("/meets/meets-" + lv + ".json?v=20261221meets1", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then(function (json) {
         meetData[lv] = (json && json.meets) || {};
-        if (profileAthlete && lv === level) fillProfile(profileAthlete);
+        if (lv === level) { if (!starsOn()) patchPbsInPlace(); if (profileAthlete) fillProfile(profileAthlete); }
       })
       .catch(function () { meetLoading[lv] = null; meetData[lv] = {}; });
     return meetLoading[lv];
   }
 
   function loadClubs(lv) {
+    if (isLower(lv)) return;
     if (clubLoaded[lv] || clubLoading[lv]) return;
     var ver = encodeURIComponent((data && data.updated) || "20261217club");
     clubLoading[lv] = fetch("/clubs/clubs-" + lv + ".json?v=" + ver, { cache: "no-cache" })
@@ -108,6 +120,8 @@
   }
 
   function clubOf(athlete) {
+    // Levels 3-7 (Dec 22, 2026 demo): club, personal bests and meets are written on each row of rankings-l3..l7.json.
+    if (isLower(level) && athlete && typeof athlete.club === "string") return athlete.club;
     var m = clubMaps[level + "|" + (board === "aa" ? "aa" : BOARDS[board].key)];
     if (!m) return "";
     return m[athlete.name + "|" + athlete.rank + "|" + athlete.stars] || "";
@@ -121,6 +135,7 @@
   }
 
   function pbRecord(athlete) {
+    if (isLower(level)) return (athlete && athlete.pb) || null;
     var map = pbData[level];
     var rec = map && map[athlete.name];
     // Shared names: her own line, keyed by name + club (then by her row if the club is missing).
@@ -187,7 +202,13 @@
       if (existing) nameTd.replaceChild(pb, existing);
       else nameTd.appendChild(pb);
       nameTd.classList.add("rk-has-pb");
+      patchBestCell(tr, athlete);
     }
+  }
+
+  function patchBestCell(tr, athlete) {
+    if (starsOn() || !tr.children[2]) return;
+    tr.children[2].innerHTML = bestScoreHtml(athlete);
   }
 
   function patchClubsInPlace() {
@@ -227,6 +248,7 @@
           nameTd.classList.add("rk-has-pb");
         }
       }
+      patchBestCell(tr, athlete);
     }
   }
 
@@ -241,8 +263,19 @@
     return level8Loading;
   }
 
+  function loadLower(lv) {
+    if (lowerData[lv]) return Promise.resolve(lowerData[lv]);
+    if (lowerLoading[lv]) return lowerLoading[lv];
+    lowerLoading[lv] = fetch("/rankings-l" + lv + ".json", { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then(function (json) { lowerData[lv] = json; return json; })
+      .catch(function () { lowerLoading[lv] = null; lowerData[lv] = { athletes: [], event_boards: {} }; return lowerData[lv]; });
+    return lowerLoading[lv];
+  }
+
   function cleanLevel(value) {
     value = String(value || "").toLowerCase();
+    if (isLower(value)) return value;
     return value === "h1314" || value === "h1112" || value === "9" || value === "8" || value === "sr" || value === "jr" ? value : "10";
   }
 
@@ -258,6 +291,7 @@
     var empty = { athletes: [], event_boards: {} };
     if (level === "9") return (data && data.level9) || empty;
     if (level === "8") return level8 || empty;
+    if (isLower(level)) return lowerData[level] || empty;
     if (level === "sr") return (data && data.senior_elite) || empty;
     if (level === "jr") return (data && data.junior_elite) || empty;
     if (level === "h1314") return (data && data.hopes_1314) || empty;
@@ -269,12 +303,72 @@
     document.querySelectorAll("#rk-level-tabs button").forEach(function (btn) {
       btn.setAttribute("aria-pressed", btn.getAttribute("data-level") === level ? "true" : "false");
     });
+    var levelSelect = document.getElementById("rk-level-select");
+    if (levelSelect && levelSelect.value !== level) levelSelect.value = level;
     document.body.classList.toggle("rk-level9", level === "9");
     document.body.classList.toggle("rk-level8", level === "8");
     document.body.classList.toggle("rk-senior", level === "sr");
     document.body.classList.toggle("rk-junior", level === "jr");
     document.body.classList.toggle("rk-h1314", level === "h1314");
     document.body.classList.toggle("rk-h1112", level === "h1112");
+    LOWER.forEach(function (lv) { document.body.classList.toggle("rk-level" + lv, level === lv); });
+    document.body.classList.toggle("rk-lower", isLower(level));
+    document.body.classList.toggle("rk-nostars", !starsOn());
+    paintStarsUi();
+  }
+
+  // Stars only on Level 10 (Dec 22, 2026 demo). Other boards show her best score instead.
+  function paintStarsUi() {
+    var filter = document.getElementById("rk-stars-filter");
+    if (filter) filter.hidden = !starsOn();
+    var sel = document.getElementById("rk-stars");
+    if (!starsOn() && sel && sel.value !== "all") sel.value = "all";
+    if (!starsOn() && sortKey === "stars" && sortDir === "desc") { /* keep */ }
+    var col = document.getElementById("rk-col3");
+    if (col) col.textContent = starsOn() ? "Stars" : (board === "aa" ? "Best AA" : "Best Score");
+    var ps = document.getElementById("mp-profile-stars");
+    if (ps) ps.hidden = !starsOn();
+  }
+
+  function bestScoreValue(athlete) {
+    var rec = pbRecord(athlete);
+    if (!rec) return null;
+    var raw = rec[board === "aa" ? "aa" : board];
+    var val = Array.isArray(raw) ? raw[0] : raw;
+    var n = Number(val);
+    return isFinite(n) && n > 0 ? n : null;
+  }
+
+  function bestScoreHtml(athlete) {
+    var n = bestScoreValue(athlete);
+    var text = n === null ? "\u2014" : pbScore(n);
+    var label = board === "aa" ? "Best all-around" : "Best " + BOARDS[board].label.toLowerCase() + " score";
+    var mCount = athleteMeets(athlete).length;
+    var subText = mCount > 0 ? (mCount === 1 ? "1 meet" : mCount + " meets") : "View meets";
+    return '<button type="button" class="rk-best-wrap" aria-label="' + label + " " + text + ", " + subText + '">' +
+      '<span class="rk-best">' + text + '</span>' +
+      '<span class="rk-best-meets">' + subText + ' <span class="rk-best-chev" aria-hidden="true">&#8250;</span></span>' +
+      '</button>';
+  }
+
+  function paintLaunch() {
+    var box = document.getElementById("rk-launch");
+    if (!box) return;
+    var sec = section();
+    var show = isLower(level) && !((sec.athletes && sec.athletes.length) || false);
+    box.hidden = !show;
+    var wrap = document.getElementById("rk-board");
+    if (wrap) wrap.hidden = show;
+    var hint = document.querySelector(".rk-name-hint");
+    if (hint) hint.hidden = show;
+    if (!show) return;
+    var label = LEVEL_LABELS[level];
+    document.getElementById("rk-launch-kicker").textContent = label + " \u00b7 National score rankings";
+    document.getElementById("rk-launch-title").textContent = "The " + label + " board is ready for scores";
+    document.getElementById("rk-launch-copy").textContent = "No " + label + " results are on the board yet. Parents and coaches (18+) can add a " + label + " meet directly, and gymnasts will be ranked here by score as results come in.";
+    var btn = document.getElementById("rk-launch-btn");
+    btn.setAttribute("data-level-pick", label);
+    btn.innerHTML = "Missing a score? Submit a " + label + " meet <span aria-hidden=\"true\">&rarr;</span>";
   }
 
   function selectLevel(next, push) {
@@ -288,6 +382,7 @@
     paintLevels();
     renderTable(true);
     if (level === "8" && !level8 && data) showLevel8();
+    if (isLower(level) && !lowerData[level] && data) loadLower(level).then(function () { if (isLower(level)) renderTable(true); });
   }
 
   function showLevel8() {
@@ -386,6 +481,7 @@
   }
 
   function matches(athlete, query, star) {
+    if (!starsOn()) star = "all";
     if (star === "NR" && starNumber(athlete.stars) !== null) return false;
     if (star !== "all" && star !== "NR" && starNumber(athlete.stars) !== Number(star)) return false;
     if (!query) return true;
@@ -403,6 +499,13 @@
   function compare(a, b) {
     var dir = sortDir === "asc" ? 1 : -1;
     if (sortKey === "name") return dir * a.name.localeCompare(b.name);
+    if (sortKey === "stars" && !starsOn()) {
+      var av = bestScoreValue(a), bv = bestScoreValue(b);
+      var ds = (bv === null ? -1 : bv) - (av === null ? -1 : av);
+      if (sortDir === "asc") ds = -ds;
+      if (ds) return ds;
+      return a.name.localeCompare(b.name);
+    }
     if (sortKey === "stars") {
       var d = starValue(a.stars) - starValue(b.stars);
       if (d) return dir * d;
@@ -422,7 +525,7 @@
   };
 
   function statusBadgeHtml(cs) {
-    if (level === "8") return ""; // Level 8 has no C/S marks (Dec 14, 2026)
+    if (level === "8" || isLower(level)) return ""; // Level 8 and Levels 3-7 have no C/S marks
     if (cs !== "C" && cs !== "S") return "";
     return '<span class="rk-cs rk-cs-' + cs.toLowerCase() + '" role="img" aria-label="' + STATUS[cs] + '" title="' + STATUS[cs] + '">' + cs + "</span>";
   }
@@ -512,6 +615,11 @@
   }
 
   function athleteMeets(athlete) {
+    if (isLower(level)) {
+      return ((athlete && athlete.meets) || []).map(function (row) {
+        return { date: row[0], meet: row[1], season: seasonStart(row[0]) };
+      }).filter(function (row) { return row.date && row.meet; });
+    }
     var map = meetData[level] || {};
     var club = athlete._club || clubOf(athlete) || "";
     var rows = (club && map[athlete.name + "|" + club]) || map[athlete.name] || [];
@@ -541,6 +649,7 @@
       LEVEL_LABELS[level] + (club ? " · " + club : "");
     document.getElementById("mp-profile-rank").textContent = rankText;
     document.getElementById("mp-profile-stars").textContent = starGlyphs(athlete.stars);
+    document.getElementById("mp-profile-stars").hidden = !starsOn();
     var pbBits = [["aa", "AA"], ["vt", "VT"], ["ub", "UB"], ["bb", "BB"], ["fx", "FX"]].map(function (pair) {
       var raw = rec[pair[0]];
       var val = Array.isArray(raw) ? raw[0] : raw;
@@ -640,14 +749,17 @@
     }
   }
 
-  function openAddForm() {
+  function openAddForm(prefillName) {
     closeMobileMenu();
     var dialog = document.getElementById("mp-add");
     var form = document.getElementById("mp-add-form");
     resetForm(form);
     document.getElementById("add-level").value = defaultFormLevel();
+    paintRecruitFields();
+    var nameInput = document.getElementById("add-name");
+    if (prefillName && nameInput) nameInput.value = prefillName;
     openDialog(dialog);
-    document.getElementById("add-name").focus({ preventScroll: true });
+    (prefillName ? document.getElementById("add-club") : nameInput).focus({ preventScroll: true });
   }
 
   function openFixForm() {
@@ -662,6 +774,7 @@
     document.getElementById("fix-name").value = profileAthlete.name;
     document.getElementById("fix-club").value = club;
     document.getElementById("fix-level").value = defaultFormLevel();
+    paintRecruitFields();
     document.getElementById("info-club").placeholder = club || "Current gym or club";
     document.getElementById("info-state").placeholder = "TX";
     closeDialog(document.getElementById("mp-profile"));
@@ -688,14 +801,15 @@
       help.textContent = info
         ? "Only fill in the fields that need to be updated."
         : pb
-          ? "Correct a Personal Best. Include the meet name and date where that PB was set, then upload proof."
-          : "Add a meet that is missing from Meets Counted. Enter the meet name, date, and proof.";
+          ? "Correct a Personal Best. Include the meet name and the month and year where that PB was set."
+          : "Add a meet that is missing from Meets Counted. Enter the meet name, month and year, and her scores.";
     }
     if (meetLabel) meetLabel.innerHTML = (pb ? "Meet where this PB was set" : "Meet name") + ' <span class="mp-req">required</span>';
-    if (dateLabel) dateLabel.innerHTML = (pb ? "Date of that meet" : "Meet date") + ' <span class="mp-req">required</span>';
+    if (dateLabel) dateLabel.innerHTML = (pb ? "Month & year of that meet" : "Meet month & year") + ' <span class="mp-req">required</span>';
     if (clubRow) clubRow.hidden = info;
     if (meetFields) meetFields.hidden = info;
     if (infoFields) infoFields.hidden = !info;
+    paintRecruitFields();
   }
 
   function showFormError(form, msg, field) {
@@ -714,8 +828,8 @@
     card.className = "mp-confirm";
     card.setAttribute("role", "status");
     card.tabIndex = -1;
-    card.innerHTML = "<h3>Submitted for verification</h3>" +
-      "<p>Thanks! We'll review your submission and update the board once verified. Uploaded proof is used only for private verification and deleted after review.</p>" +
+    card.innerHTML = "<h3>Thanks, we got your submission</h3>" +
+      "<p>Meet scores are easily verifiable against official posted results, and any ranking with false scores or fabricated data will be flagged for removal.</p>" +
       '<button type="button" class="mp-confirm-close">Close</button>';
     form.parentNode.appendChild(card);
     card.querySelector(".mp-confirm-close").addEventListener("click", function () { closeDialog(dialog); });
@@ -761,6 +875,46 @@
     });
   }
 
+
+  // Month + Year meet date (Dec 22, 2026 demo): parents often don't remember the exact day.
+  function syncMonthYear(prefix, form) {
+    var m = document.getElementById(prefix + "-month");
+    var y = document.getElementById(prefix + "-year");
+    var hidden = document.getElementById(prefix + "-date");
+    if (!m || !y || !hidden) return true;
+    if (!m.value || !y.value) {
+      hidden.value = "";
+      showFormError(form, "Please choose the meet month and year.", !m.value ? m : y);
+      return false;
+    }
+    hidden.value = y.value + "-" + m.value;
+    return true;
+  }
+
+  function appendScores(body, prefix) {
+    ["vt", "ub", "bb", "fx", "aa"].forEach(function (k) {
+      var el = document.getElementById(prefix + "-score-" + k);
+      if (el && el.value.trim()) body.append("score_" + k, el.value.trim());
+    });
+  }
+
+  // Graduating class and college commitment only apply to recruiting-age levels.
+  function recruitLevel(value) {
+    return /Level 9|Level 10|HOPES|Elite/i.test(String(value || ""));
+  }
+
+  function paintRecruitFields() {
+    var addLv = document.getElementById("add-level");
+    var addRow = document.getElementById("add-year-row");
+    if (addLv && addRow) addRow.hidden = !recruitLevel(addLv.value);
+    var fixLv = document.getElementById("fix-level");
+    var show = !fixLv || recruitLevel(fixLv.value);
+    ["info-year-row", "info-commit-row"].forEach(function (id) {
+      var row = document.getElementById(id);
+      if (row) row.hidden = !show;
+    });
+  }
+
   function bindAddForm() {
     var form = document.getElementById("mp-add-form");
     form.addEventListener("submit", function (e) {
@@ -772,15 +926,17 @@
       var meet = document.getElementById("add-meet");
       var date = document.getElementById("add-date");
       var proof = document.getElementById("add-proof");
-      var required = [name, club, state, lv, meet, date];
+      var required = [name, club, state, lv, meet];
       for (var i = 0; i < required.length; i++) {
         if (!required[i].value.trim()) {
           showFormError(form, "Please fill in every required field.", required[i]);
           return;
         }
       }
-      if (!proof.files || !proof.files[0]) {
-        showFormError(form, "Please upload a photo, PDF, or screenshot for private verification.", proof);
+      if (!syncMonthYear("add", form)) return;
+      var ageOk = document.getElementById("add-age-ok");
+      if (ageOk && !ageOk.checked) {
+        showFormError(form, "Please confirm you are a parent, guardian, coach, or adult (18+).", ageOk);
         return;
       }
       var body = new FormData();
@@ -790,10 +946,12 @@
       body.append("club", club.value.trim());
       body.append("state", state.value.trim());
       body.append("level", lv.value);
-      body.append("grad_year", document.getElementById("add-year").value.trim());
+      var gyEl = document.getElementById("add-grad-year");
+      body.append("grad_year", gyEl ? gyEl.value.trim() : "");
       body.append("meet_name", meet.value.trim());
       body.append("meet_date", date.value);
-      body.append("proof", proof.files[0], proof.files[0].name);
+      if (proof.files && proof.files[0]) body.append("proof", proof.files[0], proof.files[0].name);
+      appendScores(body, "add");
       postSubmission(form, document.getElementById("mp-add"), body);
     });
   }
@@ -831,6 +989,9 @@
             return;
           }
         }
+        var infoName = document.getElementById("info-name");
+        if (infoName && infoName.value.trim()) body.append("info_name", infoName.value.trim());
+        if (!recruitLevel(document.getElementById("fix-level").value)) { year.value = ""; commit.value = ""; }
         body.append("kind", "update_info");
         body.append("club", club.value.trim());
         body.append("state", state.value.trim());
@@ -843,19 +1004,17 @@
       var meet = document.getElementById("fix-meet");
       var date = document.getElementById("fix-date");
       var proof = document.getElementById("fix-proof");
-      if (!meet.value.trim() || !date.value) {
-        showFormError(form, fixKind === "fix" ? "Please fill in the meet where this PB was set and the meet date." : "Please fill in the meet name and meet date.", !meet.value.trim() ? meet : date);
+      if (!meet.value.trim()) {
+        showFormError(form, fixKind === "fix" ? "Please fill in the meet where this PB was set." : "Please fill in the meet name.", meet);
         return;
       }
-      if (!proof.files || !proof.files[0]) {
-        showFormError(form, "Please upload a photo, PDF, or screenshot for private verification.", proof);
-        return;
-      }
+      if (!syncMonthYear("fix", form)) return;
       body.append("kind", fixKind === "fix" ? "fix_pb" : "missing_meet");
       body.append("club", document.getElementById("fix-club").value.trim());
       body.append("meet_name", meet.value.trim());
       body.append("meet_date", date.value);
-      body.append("proof", proof.files[0], proof.files[0].name);
+      if (proof.files && proof.files[0]) body.append("proof", proof.files[0], proof.files[0].name);
+      appendScores(body, "fix");
       postSubmission(form, document.getElementById("mp-fix"), body);
     });
   }
@@ -889,7 +1048,12 @@
     document.querySelectorAll("[data-mp-add]").forEach(function (el) {
       el.addEventListener("click", function (e) {
         e.preventDefault();
-        openAddForm();
+        var prefill = "";
+        if (el.hasAttribute("data-prefill-search")) {
+          var qEl = document.getElementById("rk-search");
+          if (qEl && qEl.value.trim()) prefill = qEl.value.trim();
+        }
+        openAddForm(prefill);
       });
     });
     document.getElementById("mp-fix-open").addEventListener("click", openFixForm);
@@ -915,7 +1079,7 @@
         '<button type="button" class="rk-name-btn" aria-label="Open profile for ' + nameEsc + '" aria-haspopup="dialog">' + nameEsc + "</button>" +
         statusBadgeHtml(athlete.cs) + clubHtml + pb +
       "</td>" +
-      "<td>" + starHtml(athlete.stars) + "</td>";
+      "<td>" + (starsOn() ? starHtml(athlete.stars) : bestScoreHtml(athlete)) + "</td>";
     return tr;
   }
 
@@ -1018,7 +1182,9 @@
     ensureSentinel(body);
     if (sentinel) sentinel.hidden = renderedCount >= rows.length;
 
-    document.getElementById("rk-empty").hidden = rows.length !== 0;
+    document.getElementById("rk-empty").hidden = rows.length !== 0 || (isLower(level) && !query);
+    paintLaunch();
+    paintStarsUi();
     // Sponsor banners (Dec 13, 2026): place visible ads right away (and remaining tier ads as rows load on scroll).
     decorateAds(body, rows, query, star);
 
@@ -1044,7 +1210,7 @@
         openNotRankedInfo(info);
         return;
       }
-      var btn = e.target.closest && e.target.closest(".rk-name-btn");
+      var btn = e.target.closest && e.target.closest(".rk-name-btn, .rk-best-wrap");
       if (btn) {
         var tr = btn.closest("tr");
         if (tr && tr._athlete) openProfile(tr._athlete, btn);
@@ -1185,6 +1351,21 @@
       .replace(/"/g, "&quot;");
   }
 
+  ["add-level", "fix-level"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener("change", paintRecruitFields);
+  });
+  ["add", "fix"].forEach(function (prefix) {
+    ["-month", "-year"].forEach(function (suffix) {
+      var el = document.getElementById(prefix + suffix);
+      if (el) el.addEventListener("change", function () {
+        var m = document.getElementById(prefix + "-month"), y = document.getElementById(prefix + "-year"), h = document.getElementById(prefix + "-date");
+        if (h) h.value = m.value && y.value ? y.value + "-" + m.value : "";
+      });
+    });
+  });
+  paintRecruitFields();
+
   bindProfileChrome();
 
   var searchTimer = 0;
@@ -1224,11 +1405,19 @@
       selectLevel(btn.getAttribute("data-level"), true);
     });
   });
+  // Unified filter bar (Dec 22, 2026 demo): the Level dropdown drives the same level switch as the old tabs.
+  var levelSelectEl = document.getElementById("rk-level-select");
+  if (levelSelectEl) {
+    levelSelectEl.addEventListener("change", function () {
+      selectLevel(levelSelectEl.value, true);
+    });
+  }
   window.addEventListener("popstate", function () {
     level = levelFromUrl();
     paintLevels();
     if (data) selectBoard(boardFromUrl(), false);
     if (data && level === "8" && !level8) showLevel8();
+    if (data && isLower(level) && !lowerData[level]) loadLower(level).then(function () { renderTable(true); });
   });
   level = levelFromUrl();
   paintLevels();
@@ -1253,7 +1442,8 @@
         jr: !!(data.junior_elite && data.junior_elite.athletes && data.junior_elite.athletes.length),
         h1314: !!(data.hopes_1314 && data.hopes_1314.athletes && data.hopes_1314.athletes.length),
         h1112: !!(data.hopes_1112 && data.hopes_1112.athletes && data.hopes_1112.athletes.length),
-        "8": true
+        "8": true,
+        "7": true, "6": true, "5": true, "4": true, "3": true
       };
       var count = 0;
       document.querySelectorAll("#rk-level-tabs button").forEach(function (btn) {
@@ -1261,17 +1451,27 @@
         btn.hidden = !ok;
         if (ok) count += 1;
       });
+      document.querySelectorAll("#rk-level-select option").forEach(function (opt) {
+        var ok = !!present[opt.value];
+        opt.hidden = !ok;
+        opt.disabled = !ok;
+      });
+      document.querySelectorAll("#rk-level-select optgroup").forEach(function (g) {
+        g.hidden = !Array.prototype.some.call(g.querySelectorAll("option"), function (o) { return !o.hidden; });
+      });
       if (switcher) {
         switcher.hidden = count < 2;
         switcher.style.gridTemplateColumns = "repeat(" + Math.max(count, 1) + ", 1fr)";
         switcher.classList.toggle("rk-level-tabs-4", count >= 4);
         switcher.classList.toggle("rk-level-tabs-5", count >= 5);
-        switcher.classList.toggle("rk-level-tabs-7", count >= 7);
+        switcher.classList.toggle("rk-level-tabs-7", count >= 7 && count < 12);
+        switcher.classList.toggle("rk-level-tabs-12", count >= 12);
       }
       if (!present[level]) { level = "10"; paintLevels(); }
       renderTable(true);
       renderMethod();
       if (level === "8") showLevel8();
+      if (isLower(level)) loadLower(level).then(function () { renderTable(true); });
     })
     .catch(function () {
       var countEl = document.getElementById("rk-count"); if (countEl) { countEl.hidden = false; countEl.textContent = "The rankings could not be loaded."; }

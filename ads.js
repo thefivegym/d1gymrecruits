@@ -1,4 +1,4 @@
-/* D1 Gym Recruits advertising banners — 16-slot rank-based layout (Dec 20, 2026).
+/* National Gymnastics Rankings advertising banners — 16-slot rank-based layout (Dec 20, 2026).
    Normal browsing: live paid ads show in place; Stick It fills Under Top 10 (rotating by event)
    and Camps/Tickets top banners while unsold; other open board slots show a slim claim bar.
    Ad Browse Mode (?advertise=1 or "Advertise Here", kept in sessionStorage): every open slot
@@ -47,7 +47,7 @@
     ["top100", 100]
   ];
   var POLICY_CANCEL = "Cancel anytime \u2014 your subscription ends at the end of your current billing cycle. No pausing; once your cycle ends, the spot reopens for sale.";
-  var POLICY_CHARGE = "$0 charged today. Your card is saved on file and only charged once D1 Gym Recruits approves your ad.";
+  var POLICY_CHARGE = "$0 charged today. Your card is saved on file and only charged once National Gymnastics Rankings approves your ad.";
   function trialEligible(s) {
     if (!s) return false;
     if (typeof s.trial_eligible === "boolean") return s.trial_eligible;
@@ -99,7 +99,7 @@
     bar.className = "ad-bar";
     bar.setAttribute("role", "region");
     bar.setAttribute("aria-label", "Advertising Browse Mode");
-    bar.innerHTML = '<div class="ad-bar-in"><div class="ad-bar-copy"><p class="ad-bar-text"><strong>Advertising Browse Mode</strong><span> \u2014 scroll and tap any open spot to see monthly pricing &amp; claim it. Board spots cover all 7 levels.</span></p><p class="ad-bar-size">Banner size: 1200 \u00d7 240 px (5:1)</p></div>'
+    bar.innerHTML = '<div class="ad-bar-in"><div class="ad-bar-copy"><p class="ad-bar-text"><strong>Advertising Browse Mode</strong><span> \u2014 scroll and tap any open spot to see monthly pricing &amp; claim it. Board spots cover all 12 levels.</span></p><p class="ad-bar-size">Banner size: 1200 \u00d7 240 px (5:1)</p></div>'
       + '<div class="ad-bar-actions"><button type="button" class="ad-bar-list" data-ad-list>\u2190 All 16 Spots</button><a class="ad-bar-login" href="/ads/">Advertiser Login</a><button type="button" class="ad-bar-exit">Exit</button></div></div>';
     body.insertBefore(bar, body.firstChild);
     bar.querySelector(".ad-bar-exit").addEventListener("click", function () { setBrowse(false); });
@@ -120,8 +120,8 @@
   var listDlg = null, listOpener = null, slotsWaiters = [];
   var LIST_GROUPS = [
     ["specialty", "Site-Wide & Specialty", "(4 flagship spots)"],
-    ["aa", "All-Around Board", "(6 spots \u00b7 all 7 level tabs)"],
-    ["events", "4-Event Bundle \u2014 Vault, Bars, Beam & Floor", "(6 spots \u00b7 1 buy covers all 4 events & all 7 levels)"]
+    ["aa", "All-Around Board", "(6 spots \u00b7 all 12 level tabs)"],
+    ["events", "4-Event Bundle \u2014 Vault, Bars, Beam & Floor", "(6 spots \u00b7 1 buy covers all 4 events & all 12 levels)"]
   ];
   function groupMatch(gKey, s) {
     if (gKey === "specialty") return s.event === "search" || s.event === "marquee" || s.event === "camps" || s.event === "tickets";
@@ -154,13 +154,13 @@
   }
   function listHtml() {
     var avail = Object.keys(slots || {}).map(function (k) { return slots[k]; }).sort(function (a, b) { return a.sort - b.sort; });
-    var h = '<div class="ad-list-head"><div><p class="ad-kicker">Advertise with D1 Gym Recruits</p><h2 class="ad-form-title" id="ad-list-title">Advertising Spots (16 Total)</h2>'
+    var h = '<div class="ad-list-head"><div><p class="ad-kicker">Advertise with National Gymnastics Rankings</p><h2 class="ad-form-title" id="ad-list-title">Advertising Spots (16 Total)</h2>'
       + '<p class="ad-list-sub">Tap any spot to jump straight to where it appears on the site \u00b7 Monthly billing \u00b7 1200 \u00d7 240 px (5:1)</p>'
       + '<p class="ad-list-links"><a href="/ads/">Advertiser Portal</a> \u00b7 <a href="/terms/#advertising">Advertising spots &amp; terms</a></p></div>'
       + '<button type="button" class="ad-x" aria-label="Close">&times;</button></div><div class="ad-list-body">';
     if (!slots) return h + '<p class="ad-list-empty">Loading open spots\u2026</p></div>';
-    if (!avail.length) return h + '<p class="ad-list-empty">No spots to show right now. Check back soon, or DM <a href="https://ig.me/m/d1gymrecruits" target="_blank" rel="noopener">@d1gymrecruits</a> on Instagram.</p></div>';
-    if (!avail.some(function (s) { return s.status === "available"; })) h += '<p class="ad-list-empty">All spots are currently taken. Check back soon, or DM <a href="https://ig.me/m/d1gymrecruits" target="_blank" rel="noopener">@d1gymrecruits</a> on Instagram.</p>';
+    if (!avail.length) return h + '<p class="ad-list-empty">No spots to show right now. Check back soon, or DM us on <a href="https://ig.me/m/d1gymrecruits" target="_blank" rel="noopener">Instagram</a>.</p></div>';
+    if (!avail.some(function (s) { return s.status === "available"; })) h += '<p class="ad-list-empty">All spots are currently taken. Check back soon, or DM us on <a href="https://ig.me/m/d1gymrecruits" target="_blank" rel="noopener">Instagram</a>.</p>';
     LIST_GROUPS.forEach(function (g) {
       var list = avail.filter(function (s) { return groupMatch(g[0], s); });
       if (!list.length) return;
@@ -351,7 +351,7 @@
       + '</a>';
   }
   function coverage(slot) {
-    if (slot.event === "search") return "Every name search (all 7 levels & 5 events)";
+    if (slot.event === "search") return "Every name search (all 12 levels & 5 events)";
     if (slot.event === "marquee") return "Always-showing sticky bottom bar across all rankings boards";
     if (slot.event === "camps" || slot.event === "tickets") return "Top of the " + EVENT_LABEL[slot.event] + " page";
     if (slot.event === "events") return "4-Event Bundle: Vault, Bars, Beam & Floor";
@@ -363,11 +363,11 @@
     return t === coverage(slot) ? "" : t;
   }
   function levelsBadge(slot) {
-    if (slot.event === "search") return '<span class="ad-levels">\u2713 Shows up under <b>every name search</b> across all 7 levels &amp; 5 events</span>';
-    if (slot.event === "marquee") return '<span class="ad-levels">\u2713 Site-wide, always-showing sticky bottom bar across <b>all 7 levels &amp; 5 events</b></span>';
+    if (slot.event === "search") return '<span class="ad-levels">\u2713 Shows up under <b>every name search</b> across all 12 levels &amp; 5 events</span>';
+    if (slot.event === "marquee") return '<span class="ad-levels">\u2713 Site-wide, always-showing sticky bottom bar across <b>all 12 levels &amp; 5 events</b></span>';
     if (slot.event === "camps" || slot.event === "tickets") return "";
-    if (slot.event === "events") return '<span class="ad-levels">\u2713 One buy covers <b>Vault, Bars, Beam &amp; Floor</b> across <b>all 7 level tabs</b></span>';
-    return '<span class="ad-levels">\u2713 Includes this spot across <b>all 7 level tabs</b>: Sr Elite, Jr Elite, HOPES 13\u201314, HOPES 11\u201312, L10, L9 &amp; L8</span>';
+    if (slot.event === "events") return '<span class="ad-levels">\u2713 One buy covers <b>Vault, Bars, Beam &amp; Floor</b> across <b>all 12 level tabs</b></span>';
+    return '<span class="ad-levels">\u2713 Includes this spot across <b>all 12 level tabs</b>: Sr Elite, Jr Elite, HOPES &amp; Levels 3\u201310</span>';
   }
   function openHtml(slot) {
     var title = slot.id === "scroll_marquee" ? "Sticky Bottom Bar (Always Showing)" : slot.name.split(" \u00b7 ")[0];
@@ -392,7 +392,7 @@
       return '<button type="button" class="ad-slim ad-slim-search" data-claim="search_exclusive" aria-label="Marquee Advertising Every Search — lock it in before it is gone, ' + price + '">'
         + '<span class="ad-slim-copy">'
         + '<span class="ad-slim-title"><span class="ad-slim-long">Marquee Advertising \u00b7 Every Search — lock it in before it\u2019s gone</span><span class="ad-slim-short">Marquee Advertising \u00b7 Every Search</span></span>'
-        + '<span class="ad-slim-sub"><span class="ad-slim-long">Exclusive across all 7 levels &amp; 5 events \u00b7 ' + price + '</span><span class="ad-slim-short">Lock it in before it\u2019s gone \u00b7 ' + price + '</span></span>'
+        + '<span class="ad-slim-sub"><span class="ad-slim-long">Exclusive across all 12 levels &amp; 5 events \u00b7 ' + price + '</span><span class="ad-slim-short">Lock it in before it\u2019s gone \u00b7 ' + price + '</span></span>'
         + '</span>'
         + '<span class="ad-slim-cta"><span class="ad-slim-long">Claim This Spot \u2192</span><span class="ad-slim-short">Claim \u2192</span></span></button>';
     }

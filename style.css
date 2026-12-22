@@ -1,4 +1,4 @@
-/* D1 Gym Recruits - watermelon: white, pink #ff4f7b, rind green #2e9e5b, deep green #1b5e3a (no black) */
+/* National Gymnastics Rankings - watermelon: white, pink #ff4f7b, rind green #2e9e5b, deep green #1b5e3a (no black) */
 :root {
   --bg: #fff; --card: #fff; --ink: #1b5e3a; --muted: #3f7a5a; --line: #f6c4d1; --tint: #ffe3ea;
   --brand: #1b5e3a; --accent: #ff4f7b; --pink: #ff4f7b; --green: #2e9e5b; --deep: #1b5e3a;
@@ -1154,4 +1154,193 @@ body.rk-level8 .rk-cs { display: none; }
 /* Touch screens: faint dotted underline shows names can be tapped */
 @media (hover: none) {
   .rk-name-btn { text-decoration: underline dotted; text-decoration-color: rgba(255, 79, 123, .6); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+}
+
+/* National Gymnastics Rankings demo: longer wordmark fits beside the nav pills and on phones */
+.site-header .brand-name { font-size: clamp(1.1rem, 2vw, 1.3rem); }
+@media (min-width: 1101px) {
+  .site-header .brand-name { font-size: 1.2rem; }
+  .site-header .wrap { max-width: 1240px; }
+}
+/* National Gymnastics Rankings demo: 1001-1100px uses the stacked logo row + pills row, so the longer wordmark never runs into the pills */
+@media (min-width: 1001px) and (max-width: 1100px) {
+  .site-header .wrap { grid-template-columns: minmax(0, 1fr) auto; row-gap: 10px; }
+  .site-header .wrap .view-circle { grid-column: 2; grid-row: 1; }
+  .site-header .wrap .main-nav { grid-column: 1 / -1; grid-row: 2; width: 100%; justify-content: stretch; }
+  .site-header .wrap .main-nav a { flex: 1 1 0; min-width: 0; padding: 8px 6px; font-size: .84rem; }
+}
+@media (max-width: 420px) {
+  .site-header .brand-name { font-size: 1.08rem; }
+  .site-header .brand-link { gap: 8px; }
+}
+
+/* NGR Sports Shield logo (Dec 22, 2026): full shield, uncropped, no circle mask */
+.brand-link img { width: auto; height: 64px; border-radius: 0; object-fit: contain; }
+@media (max-width: 700px) {
+  .brand-link img { height: 56px; }
+}
+
+
+/* Levels 3-10 selector (Dec 22, 2026 demo): 12 tabs. Desktop 6 + 6, phones 4 + 4 + 4. */
+.rk-level-tabs.rk-level-tabs-12 {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 6px;
+}
+.rk-level-tabs.rk-level-tabs-12 button {
+  font-size: .84rem;
+  padding: 8px 3px;
+  line-height: 1.15;
+  white-space: nowrap;
+  min-height: 42px;
+}
+@media (max-width: 720px) {
+  .rk-level-tabs.rk-level-tabs-12 {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 6px;
+  }
+  .rk-level-tabs.rk-level-tabs-12 button { font-size: .76rem; padding: 7px 2px; min-height: 40px; }
+}
+@media (max-width: 360px) {
+  .rk-level-tabs.rk-level-tabs-12 button { font-size: .7rem; }
+}
+
+/* Score-only boards: Best AA / Best Score column */
+.rk-best { font-variant-numeric: tabular-nums; font-weight: 800; color: var(--deep, #1f5c3a); font-size: 1rem; }
+#rk-col3 { white-space: nowrap; }
+body.rk-nostars .rk-table th:last-child, body.rk-nostars .rk-table td:last-child { width: 92px; }
+
+/* Levels 3-7 have no committed/signed marks */
+body.rk-lower .rk-cs-key, body.rk-lower .rk-cs { display: none; }
+
+/* Launch-ready empty board for Levels 3-7 */
+.rk-launch {
+  margin: 14px 0 6px;
+  padding: 26px 20px;
+  border-radius: 18px;
+  border: 1.5px solid #f6c4d1;
+  background: linear-gradient(180deg, #fff7f9 0%, #ffffff 100%);
+  text-align: center;
+}
+.rk-launch[hidden] { display: none; }
+.rk-launch-kicker { margin: 0 0 6px; font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #2e9e5b; }
+.rk-launch-title { margin: 0 0 8px; font-family: var(--display); font-size: 1.35rem; color: #1f5c3a; }
+.rk-launch-copy { margin: 0 auto 16px; max-width: 520px; font-size: .95rem; line-height: 1.5; }
+.rk-launch-btn { display: inline-flex; align-items: center; gap: 6px; }
+.rk-launch-note { margin: 12px 0 0; font-size: .78rem; color: #5b6b61; }
+@media (max-width: 420px) { .rk-launch { padding: 22px 14px; } .rk-launch-title { font-size: 1.15rem; } }
+
+/* Submission forms: Month + Year, scores, disclaimers */
+.mp-my { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; }
+.mp-label { display: block; font-weight: 700; margin-bottom: 6px; font-size: .92rem; }
+.mp-score-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.mp-score { display: flex; flex-direction: column; gap: 3px; font-size: .72rem; font-weight: 700; text-align: center; min-width: 0; }
+.mp-score input { width: 100%; box-sizing: border-box; text-align: center; padding: 9px 2px !important; }
+.mp-disclaimer { margin: 12px 0 4px; padding: 10px 12px; border-radius: 12px; background: #edf8f1; border: 1px solid #bfe3cd; font-size: .82rem; line-height: 1.45; color: #1f5c3a; }
+.mp-coppa { margin: 0 0 10px; padding: 9px 12px; border-radius: 12px; background: #fff7f4; border: 1px solid #f6c4d1; font-size: .82rem; line-height: 1.45; }
+.mp-field[hidden], .mp-disclaimer[hidden] { display: none; }
+#fix-level:disabled { opacity: 1; color: inherit; background: #f6f7f6; }
+
+.rk-filter[hidden] { display: none !important; }
+
+.rk-launch-btn { max-width: 100%; box-sizing: border-box; white-space: normal; }
+
+/* Unified Rankings Filter Bar (Dec 22, 2026 demo): Level dropdown + event tabs + search + Stars in one card. */
+.rk-level-row-legacy, .rk-level-row-legacy[hidden] { display: none !important; }
+.rk-filterbar {
+  margin: 18px 0 12px;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #f1d3dd;
+  border-radius: 18px;
+  box-shadow: 0 6px 22px rgba(27, 94, 58, .06), 0 1px 2px rgba(27, 94, 58, .04);
+  scroll-margin-top: 12px;
+}
+.rk-fb-top { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 10px; align-items: end; }
+.rk-levelpick { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rk-fb-eyebrow, .rk-filterbar .rk-label {
+  font-size: .66rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #3f7a5a; padding-left: 4px;
+}
+.rk-levelpick-box { position: relative; display: block; }
+.rk-levelpick select {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; box-sizing: border-box; height: 46px;
+  padding: 0 40px 0 16px;
+  border: 2px solid var(--pink); border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #fff5f8 100%);
+  color: #1b5e3a; font: inherit; font-family: var(--display); font-size: 1.02rem; font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(255, 79, 123, .12);
+}
+.rk-levelpick select:hover { background: #fff0f4; }
+.rk-levelpick select:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.rk-levelpick-chev { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--pink); pointer-events: none; }
+.rk-filterbar .rk-board-tabs { margin: 0; min-width: 0; background: #f7f8f7; border-color: #e6ece8; border-radius: 999px; padding: 3px; }
+.rk-filterbar .rk-board-tabs button { border-radius: 999px; min-height: 38px; }
+.rk-filterbar .rk-tools { margin-top: 10px; gap: 10px; align-items: end; }
+.rk-filterbar .rk-tools input, .rk-filterbar .rk-tools select { height: 40px; border-radius: 999px; background: #fff; }
+.rk-filterbar .rk-search { flex: 1 1 240px; }
+.rk-filterbar .rk-filter { flex: 0 1 170px; }
+.rk-filterbar .rk-cs-key { margin: 9px 0 0; padding: 0 4px; font-size: .78rem; }
+@media (max-width: 640px) {
+  .rk-filterbar { padding: 10px; border-radius: 16px; margin-top: 14px; }
+  .rk-fb-top { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .rk-levelpick select { height: 44px; }
+  .rk-filterbar .rk-tools { margin-top: 8px; gap: 8px; flex-wrap: nowrap; }
+  .rk-filterbar .rk-search { flex: 1 1 auto; min-width: 0; }
+  .rk-filterbar .rk-filter { flex: 0 0 124px; }
+}
+
+/* Above-the-fold polish (Dec 22, 2026 demo): compact hero + Why strip so the top rankings show sooner. */
+.rk-main { padding-top: 10px; }
+.rk-hero .rk-kicker { margin-bottom: 3px; font-size: .72rem; }
+.rk-hero .rk-title { font-size: clamp(1.8rem, 5.2vw, 2.5rem); }
+.ngr-sub { margin-top: 5px; font-size: .92rem; line-height: 1.35; }
+.ngr-why { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 18px; margin: 10px 0 0; padding: 10px 14px; border-radius: 14px; }
+.ngr-why-kicker { margin-bottom: 2px; font-size: .68rem; }
+.ngr-why-title { margin-bottom: 3px; font-size: 1.02rem; }
+.ngr-why-copy p:last-child { font-size: .84rem; line-height: 1.38; }
+.ngr-why-cta { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ngr-why-q { margin: 0; font-size: .95rem; white-space: nowrap; }
+.ngr-cta { padding: 9px 18px; font-size: .95rem; }
+.ngr-why-note { display: none; }
+.ngr-disclaimer { margin: 2px 0 0; padding: 6px 10px; font-size: .76rem; line-height: 1.38; }
+.rk-filterbar { margin-top: 10px; }
+@media (max-width: 640px) {
+  .rk-main { padding-top: 8px; }
+  .rk-hero .rk-title { font-size: 1.75rem; }
+  .ngr-sub { font-size: .86rem; }
+  .ngr-why { grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 9px 11px; margin-top: 8px; }
+  .ngr-why-title { font-size: .98rem; }
+  .ngr-why-copy p:last-child { font-size: .8rem; line-height: 1.35; }
+  .ngr-why-cta { justify-content: flex-start; gap: 10px; }
+  .ngr-cta { padding: 8px 16px; font-size: .9rem; }
+  .ngr-disclaimer { font-size: .72rem; line-height: 1.35; padding: 6px 8px; }
+  .rk-filterbar { margin-top: 8px; padding: 8px; }
+  .rk-filterbar .rk-cs-key { margin-top: 6px; }
+}
+
+/* Story Card: Choose Event row (Dec 22, 2026 demo) */
+.sc-events-wrap { flex: none; display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.sc-events-wrap[hidden] { display: none; }
+.sc-events-label { flex: none; margin: 0; font: 800 .74rem/1 "DM Sans", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--deep, #1f5c3a); white-space: nowrap; }
+.sc-events-wrap .sc-switch-events { flex: 1 1 auto; margin: 0; }
+.sc-switch-events .sc-pill { flex: 1 1 0; min-width: 2.6rem; font-weight: 800; }
+
+/* Submit a Score + Submit an Athlete CTA pair & empty search card (Dec 22, 2026) */
+.ngr-why-cta { flex-direction: column; align-items: flex-end; gap: 6px; }
+.ngr-cta-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.ngr-cta-alt { background: #1f5c3a; color: #fff; box-shadow: 0 3px 10px rgba(31, 92, 58, .22); }
+.ngr-cta-alt:hover, .ngr-cta-alt:focus-visible { background: #16472c; }
+.rk-empty { margin: 14px 0 8px; padding: 20px 18px; border-radius: 16px; background: linear-gradient(180deg, #fff5f8 0%, #f5fbf7 100%); border: 1.5px solid rgba(217, 27, 108, .18); text-align: center; }
+.rk-empty[hidden] { display: none; }
+.rk-empty-title { margin: 0 0 6px; font-weight: 800; font-size: 1.02rem; color: #163022; }
+.rk-empty-copy { margin: 0 auto 14px; max-width: 46ch; font-size: .88rem; line-height: 1.45; color: #476355; }
+.rk-empty-btn { display: inline-flex; align-items: center; gap: 6px; }
+.mp-check { display: flex; align-items: flex-start; gap: 9px; margin: 4px 0 2px; padding: 9px 11px; border-radius: 10px; background: #f4faf6; border: 1px solid rgba(31, 92, 58, .18); font-size: .84rem; line-height: 1.38; color: #163022; cursor: pointer; }
+.mp-check input { margin-top: 2px; width: 17px; height: 17px; accent-color: #1f5c3a; flex: none; }
+@media (max-width: 640px) {
+  .ngr-why-cta { align-items: flex-start; }
+  .ngr-cta-row { justify-content: flex-start; width: 100%; }
+  .ngr-cta-row .ngr-cta { flex: 1 1 auto; justify-content: center; text-align: center; }
 }

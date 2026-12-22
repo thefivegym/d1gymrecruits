@@ -1,4 +1,4 @@
-/* D1 Gym Recruits advertising banners (Dec 13, 2026). Brand: white, pink #ff4f7b, green #2e9e5b, dark green #1f5c3a. No black. */
+/* National Gymnastics Rankings advertising banners (Dec 13, 2026). Brand: white, pink #ff4f7b, green #2e9e5b, dark green #1f5c3a. No black. */
 .main-nav a.nav-ad { background: #fff; border-color: var(--pink, #ff4f7b); color: var(--pink, #ff4f7b); }
 .main-nav a.nav-ad:hover { background: #fff0f4; }
 body.ad-browse .main-nav a.nav-ad { background: var(--green, #2e9e5b); border-color: var(--green, #2e9e5b); color: #fff; }
