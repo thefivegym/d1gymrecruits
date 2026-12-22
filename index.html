@@ -66,7 +66,7 @@
     <p class="rk-kicker">Women's Elite, HOPES &amp; Levels&nbsp;3–10</p>
     <h1 class="rk-title">National Gymnastics Rankings</h1>
     <p class="ngr-sub">One national ranking across every meet, on every scoring platform. New and growing toward becoming the main source of youth gymnastics rankings.</p>
-    <p class="ngr-stats" id="ngr-stats" aria-label="National totals"><span class="ngr-stat"><b id="ngr-stat-gymnasts">24,439</b> Gymnasts Ranked</span><span class="ngr-stat-sep" aria-hidden="true">&middot;</span><span class="ngr-stat"><b id="ngr-stat-meets">3,369</b> Meets Nationwide</span><span class="ngr-stat-sep" aria-hidden="true">&middot;</span><span class="ngr-stat"><b id="ngr-stat-levels">12</b> Levels</span></p>
+    <p class="ngr-stats" id="ngr-stats" aria-label="National totals"><span class="ngr-stat"><b id="ngr-stat-gymnasts">24,439</b> Gymnasts Ranked</span><span class="ngr-stat-sep" aria-hidden="true">&middot;</span><span class="ngr-stat"><b id="ngr-stat-meets">3,369</b> Meets Nationwide</span></p>
   </section>
 
   <aside class="ngr-why" aria-labelledby="ngr-why-title">
@@ -492,10 +492,8 @@
     if (!s) return;
     var g = document.getElementById("ngr-stat-gymnasts");
     var m = document.getElementById("ngr-stat-meets");
-    var l = document.getElementById("ngr-stat-levels");
     if (g && s.gymnasts_ranked) g.textContent = fmt(s.gymnasts_ranked);
     if (m && s.meets_nationwide) m.textContent = fmt(s.meets_nationwide);
-    if (l && s.levels) l.textContent = fmt(s.levels);
   }).catch(function () {});
 })();
 </script>
