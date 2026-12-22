@@ -1377,3 +1377,10 @@ body.rk-lower .rk-cs-key, body.rk-lower .rk-cs { display: none; }
   .ngr-why-details { margin-top: 7px; padding-top: 6px; }
   .ngr-why-summary { font-size: .76rem; }
 }
+
+/* Compact standalone Stick It promo box in Story Card modal (Dec 22, 2026) */
+.sc-app.sc-app-compact { padding: 14px 14px 12px; }
+.sc-app-logo-link { display: inline-block; margin: 0 auto 8px; border-radius: 18px; text-decoration: none; }
+.sc-app-logo { display: block; width: 76px; height: 76px; border-radius: 18px; background: #fff; border: 1.5px solid rgba(31, 92, 58, .14); box-shadow: 0 4px 12px rgba(22, 48, 34, .10); }
+.sc-app-compact .sc-app-title { margin: 0 0 5px; font-size: 1.04rem; }
+.sc-app-compact .sc-app-text { margin: 0 auto 12px; max-width: 34ch; font-size: .84rem; line-height: 1.4; }
