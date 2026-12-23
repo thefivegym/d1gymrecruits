@@ -530,7 +530,7 @@
     nr.hidden = eventBoard;
     nr.disabled = eventBoard;
     var select = document.getElementById("rk-stars");
-    if (eventBoard && select.value === "NR") select.value = "all";
+    if (eventBoard && select && select.value === "NR") select.value = "all";
   }
 
   // Stars come in half steps (5, 4.5, 4 ... 1). "NR" or null means Not Ranked.
