@@ -1634,3 +1634,91 @@ body.rk-searching .ngr-rp-strip { display: none !important; }
   #mp-pb-grid .spb-pval { font-size: .74rem; }
   #mp-pb-grid .spb-yr { font-size: .52rem; }
 }
+
+
+/* Homepage above-the-fold tightening (Dec 23, 2026): level selector, event tabs, search and the top
+   ranked gymnasts on the first mobile screen. Loaded after pb.css so these win on equal specificity. */
+@media (max-width: 640px) {
+  /* The header already shows the shield + "National Gymnastics Rankings"; keep the H1/kicker for SEO
+     and screen readers but don't repeat them visually on phones. */
+  body.ngr-home .rk-hero .rk-kicker,
+  body.ngr-home .rk-hero .rk-title {
+    position: absolute !important; width: 1px !important; height: 1px !important;
+    margin: -1px !important; padding: 0 !important; overflow: hidden !important;
+    clip: rect(0 0 0 0) !important; white-space: nowrap !important; border: 0 !important;
+  }
+  body.ngr-home .rk-main { padding-top: 8px; }
+  body.ngr-home .ngr-sub { margin-top: 0; font-size: .8rem; line-height: 1.3; text-align: center; }
+  body.ngr-home .ngr-stats { margin-top: 6px; padding: 3px 11px; font-size: .76rem; }
+  body.ngr-home .ngr-why.ngr-why-compact { margin-top: 6px; padding: 6px 10px 5px; }
+  body.ngr-home .ngr-cta-bar .ngr-cta { padding: 6px 10px; min-height: 34px; }
+  body.ngr-home .ngr-why-details { margin-top: 5px; padding-top: 4px; }
+  body.ngr-home .rk-filterbar { margin-top: 6px; margin-bottom: 8px; padding: 7px 8px 6px; }
+  body.ngr-home .rk-fb-top { gap: 5px; }
+  body.ngr-home .rk-levelpick select { height: 40px; }
+  body.ngr-home .rk-filterbar .rk-board-tabs { height: 40px; }
+  body.ngr-home .rk-filterbar .rk-tools { margin-top: 5px; }
+  body.ngr-home .rk-filterbar .rk-tools input,
+  body.ngr-home .rk-filterbar .rk-tools select { height: 38px; }
+  body.ngr-home .rk-filterbar .rk-tools input,
+  body.ngr-home #rk-search { font-size: 16px; }
+  body.ngr-home .rk-filterbar .rk-cs-key { margin-top: 4px; font-size: .68rem; line-height: 1.35; }
+  body.ngr-home .rk-filterbar .rk-cs-key .rk-cs-item { display: inline; }
+  body.ngr-home .rk-filterbar .rk-cs-key .rk-cs-sep { display: inline; }
+  body.ngr-home p.rk-count { margin: 6px 0 4px; font-size: .8rem; }
+
+  /* Official Results Partners: one sleek line instead of the tall card. */
+  body.ngr-home .ngr-rp-strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin: 0 0 6px; padding: 5px 6px 5px 11px; border-radius: 999px;
+  }
+  body.ngr-home .ngr-rp-head { margin: 0; gap: 6px; flex-wrap: nowrap; min-width: 0; }
+  body.ngr-home .ngr-rp-kicker { font-size: .64rem; letter-spacing: .05em; white-space: nowrap; }
+  body.ngr-home .ngr-rp-badge { font-size: .6rem; padding: 1px 6px; white-space: nowrap; }
+  body.ngr-home .ngr-rp-card { display: contents; }
+  body.ngr-home .ngr-rp-mark,
+  body.ngr-home .ngr-rp-body { display: none; }
+  body.ngr-home .ngr-rp-visit { width: auto; flex: none; padding: 6px 10px; font-size: .72rem; min-height: 30px; box-sizing: border-box; }
+  /* Phone widths: keep the "Partner Spot Open" badge on the line; shorten the button label visually. */
+  body.ngr-home .ngr-rp-badge { font-size: .58rem; padding: 1px 5px; }
+  body.ngr-home .ngr-rp-kicker { font-size: .62rem; }
+  body.ngr-home .ngr-rp-visit { font-size: 0; gap: 0; padding: 6px 11px; }
+  body.ngr-home .ngr-rp-visit::after { content: "Partner \2192"; font-size: .72rem; }
+  body.ngr-home .ngr-rp-head { flex: 1 1 auto; }
+}
+@media (max-width: 360px) {
+  body.ngr-home .ngr-rp-strip { padding-left: 9px; }
+  body.ngr-home .ngr-rp-kicker { font-size: .58rem; letter-spacing: .03em; }
+  body.ngr-home .ngr-rp-head { gap: 4px; }
+  body.ngr-home .ngr-rp-badge { font-size: .54rem; padding: 1px 4px; letter-spacing: .02em; }
+}
+@media (min-width: 641px) {
+  body.ngr-home .rk-main { padding-top: 8px; }
+  body.ngr-home .ngr-sub { margin-top: 4px; }
+  body.ngr-home .ngr-stats { margin-top: 7px; padding: 5px 14px; }
+  body.ngr-home .ngr-why.ngr-why-compact { margin-top: 8px; padding: 8px 12px; }
+  body.ngr-home .ngr-why-details { margin-top: 6px; padding-top: 5px; }
+  body.ngr-home .rk-filterbar { margin-top: 8px; }
+  body.ngr-home .rk-filterbar .rk-tools input,
+  body.ngr-home #rk-search { font-size: 16px; }
+  body.ngr-home p.rk-count { margin: 6px 0 5px; }
+  body.ngr-home .ngr-rp-strip {
+    display: flex; align-items: center; gap: 14px;
+    margin: 0 0 8px; padding: 6px 8px 6px 14px; border-radius: 999px;
+  }
+  body.ngr-home .ngr-rp-head { margin: 0; flex-wrap: nowrap; flex: none; }
+  body.ngr-home .ngr-rp-card { flex: 1 1 auto; padding: 0; border: 0; background: transparent; gap: 10px; }
+  body.ngr-home .ngr-rp-mark { display: none; }
+  body.ngr-home .ngr-rp-name { display: none; }
+  body.ngr-home .ngr-rp-desc { display: none; }
+  body.ngr-home .ngr-rp-card { justify-content: flex-end; }
+  body.ngr-home .ngr-rp-visit { margin-left: auto; }
+  body.ngr-home .ngr-rp-visit { padding: 6px 12px; font-size: .78rem; }
+}
+@media (max-width: 480px) {
+  /* Keep the C / S key on one line on phones. */
+  body.ngr-home .rk-filterbar .rk-cs-key { font-size: .64rem; letter-spacing: -.005em; padding: 0 2px; }
+  body.ngr-home .rk-filterbar .rk-cs-key .rk-cs-item { display: inline; white-space: nowrap; }
+  body.ngr-home .rk-filterbar .rk-cs-key .rk-cs-sep { display: inline; padding: 0 .15rem; }
+  body.ngr-home .rk-filterbar .rk-cs-key .rk-cs { margin-right: .15rem; }
+}
