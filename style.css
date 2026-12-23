@@ -676,14 +676,14 @@ html.sc-modal-open { overflow: hidden; }
 .sc-pill:disabled { opacity: .38; cursor: not-allowed; border-style: dashed; }
 .sc-pill:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
 
-/* Pro Story Studio links (Dec 12, 2026) */
+/* Stick It app links (Dec 12, 2026) */
 .main-nav a.nav-pro { background: var(--pink); border-color: var(--pink); color: #fff; }
 .main-nav a.nav-pro:hover { background: #ff3a6b; border-color: #ff3a6b; }
 @media (max-width: 760px) {
   .site-header .main-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .site-header .main-nav a.nav-pro { grid-column: 1 / -1; padding: 7px 6px; }
 }
-/* Pro Story Studio upgrade card + header pill in the Story card modal (Dec 12, 2026) */
+/* Stick It upgrade card + header pill in the Story card modal (Dec 12, 2026) */
 .sc-pro-jump {
   flex: none; margin-left: auto; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; text-decoration: none;
   font-weight: 800; font-size: .74rem; line-height: 1; padding: 8px 10px; min-height: 34px; border-radius: 999px;
@@ -888,7 +888,7 @@ html.sc-modal-open { overflow: hidden; }
 /* Site header (Dec 14, 2026).
    >1000px: one tidy row (logo, five pills, visitor count) in a wider header so nothing is clipped.
    701-1000px: logo row, then the pills as an even row beneath.
-   <=700px: logo row (counter at right), then compact pink Pro Story Studio + Menu button; the Menu opens a dropdown panel. */
+   <=700px: logo row (counter at right), then compact pink Stick It + Menu button; the Menu opens a dropdown panel. */
 .nav-mobile, .nav-panel { display: none; }
 .site-header .wrap { position: relative; max-width: 1040px; }
 .site-header .wrap .main-nav { display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: 6px; width: auto; }

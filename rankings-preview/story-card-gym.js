@@ -447,7 +447,7 @@
 
 
   // ---- PRO example card (Dec 14, 2026): a Photo Overlay style PRO card for THIS gymnast, shown in the popup's
-  // "Make it PRO" section. Uses the Pro Story Studio sample action photo and a college color theme (Purple & Gold).
+  // "Make it PRO" section. Uses the sample action photo and a college color theme (Purple & Gold).
   // Rank boxes follow the Dec 14 rule: stars, "<Level> National Ranking", event. No # rank number, no "of N ranked".
   var samplePromise = null;
   function loadSamplePhoto() {
