@@ -1722,3 +1722,21 @@ body.rk-searching .ngr-rp-strip { display: none !important; }
   body.ngr-home .rk-filterbar .rk-cs-key .rk-cs-sep { display: inline; padding: 0 .15rem; }
   body.ngr-home .rk-filterbar .rk-cs-key .rk-cs { margin-right: .15rem; }
 }
+
+/* Homepage, round 2 (Dec 23, 2026): live pages also show a Top of Board ad row above #1 and the sticky
+   bottom ad bar, so the C / S key moves below the rankings table and phone spacing tightens a bit more,
+   letting #1 and #2 show above the bottom ad bar. */
+body.ngr-home .rk-main > .rk-cs-key { margin: 10px 4px 0; font-size: .76rem; }
+@media (max-width: 640px) {
+  body.ngr-home .site-header .wrap { padding-top: 4px; padding-bottom: 4px; row-gap: 4px; }
+  body.ngr-home .site-header .brand-link img { height: 46px; }
+  body.ngr-home .nav-mobile .nav-m-pro, body.ngr-home .nav-mobile .nav-m-btn { min-height: 40px; }
+  body.ngr-home .rk-main { padding-top: 6px; }
+  body.ngr-home .ngr-why.ngr-why-compact { margin-top: 5px; padding: 5px 10px 4px; }
+  body.ngr-home .ngr-cta-bar .ngr-cta { min-height: 32px; padding: 5px 10px; }
+  body.ngr-home .ngr-why-details { margin-top: 4px; padding-top: 3px; }
+  body.ngr-home .rk-filterbar { margin-top: 5px; margin-bottom: 6px; padding: 6px 8px; }
+  body.ngr-home .ngr-rp-strip { padding-top: 4px; padding-bottom: 4px; margin-bottom: 4px; }
+  body.ngr-home p.rk-count { margin: 4px 0 3px; }
+  body.ngr-home .rk-main > .rk-cs-key { font-size: .72rem; }
+}
