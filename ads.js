@@ -47,7 +47,7 @@
     ["top100", 100]
   ];
   var POLICY_CANCEL = "Cancel anytime \u2014 your subscription ends at the end of your current billing cycle. No pausing; once your cycle ends, the spot reopens for sale.";
-  var POLICY_CHARGE = "$0 charged today. Your card is saved on file and only charged once National Gymnastics Rankings approves your ad.";
+  var POLICY_CHARGE = "$0 charged today. Your card is saved on file and only charged once National Gymnastics Rankings\u2122 approves your ad.";
   function trialEligible(s) {
     if (!s) return false;
     if (typeof s.trial_eligible === "boolean") return s.trial_eligible;
@@ -154,7 +154,7 @@
   }
   function listHtml() {
     var avail = Object.keys(slots || {}).map(function (k) { return slots[k]; }).sort(function (a, b) { return a.sort - b.sort; });
-    var h = '<div class="ad-list-head"><div><p class="ad-kicker">Advertise with National Gymnastics Rankings</p><h2 class="ad-form-title" id="ad-list-title">Advertising Spots (16 Total)</h2>'
+    var h = '<div class="ad-list-head"><div><p class="ad-kicker">Advertise with National Gymnastics Rankings\u2122</p><h2 class="ad-form-title" id="ad-list-title">Advertising Spots (16 Total)</h2>'
       + '<p class="ad-list-sub">Tap any spot to jump straight to where it appears on the site \u00b7 Monthly billing \u00b7 1200 \u00d7 240 px (5:1)</p>'
       + '<p class="ad-list-links"><a href="/ads/">Advertiser Portal</a> \u00b7 <a href="/terms/#advertising">Advertising spots &amp; terms</a></p></div>'
       + '<button type="button" class="ad-x" aria-label="Close">&times;</button></div><div class="ad-list-body">';

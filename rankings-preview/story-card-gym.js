@@ -673,7 +673,7 @@
           '<ul class="sc-app-row" aria-label="Example Stick It cards"><li><img src="/app-samples/meet-score.webp" width="540" height="960" loading="lazy" alt="Meet Score story card example, sample gymnast Maya Collins"><span>Meet Score</span></li><li><img src="/app-samples/star-card.webp" width="540" height="960" loading="lazy" alt="Star Card story card example, sample gymnast Maya Collins"><span>Star Card</span></li><li><img src="/app-samples/photo-score.webp" width="540" height="960" loading="lazy" alt="Photo + Score story card example, sample gymnast Maya Collins"><span>Photo + Score</span></li><li><img src="/app-samples/season-recap.webp" width="540" height="960" loading="lazy" alt="Season Recap story card example, sample gymnast Maya Collins"><span>Season Recap</span></li><li><img src="/app-samples/personal-best.webp" width="540" height="960" loading="lazy" alt="Personal Best story card example, sample gymnast Maya Collins"><span>Personal Best</span></li><li><img src="/app-samples/just-her-photo.webp" width="540" height="960" loading="lazy" alt="Just her photo story card example, sample gymnast Maya Collins"><span>Just her photo</span></li></ul>' +
           '<a class="sc-app-btn" href="https://apps.apple.com/us/app/stick-it-gym-photo-editor/id6848215471">Get Stick It on the App Store</a>' +
           '<a class="sc-app-more" href="https://apps.apple.com/us/app/stick-it-gym-photo-editor/id6848215471">See all the card styles</a>' +
-          '<p class="sc-app-credit">Brought to you by National Gymnastics Rankings</p>' +
+          '<p class="sc-app-credit">Brought to you by National Gymnastics Rankings\u2122</p>' +
           '<p class="sc-app-pro"><b>Signed up for PRO on the website?</b> Reach out to us at <a href="mailto:support@nationalgymnasticsrankings.com">support@nationalgymnasticsrankings.com</a> or DM us on <a href="https://www.instagram.com/d1gymrecruits/" target="_blank" rel="noopener">Instagram</a>. Once we confirm your account, we’ll send you a code for your first year of Stick It PRO free.</p>' +
         '</section>' +
       '</div>';
@@ -732,8 +732,8 @@
     var file;
     try { file = new File([current.blob], current.filename, { type: "image/png" }); } catch (e) { file = null; }
     var one = current.mode !== "full" ? spotlightData(p, current.mode) : null;
-    var text = p.name + (String(p.club || "").trim() ? " (" + String(p.club).trim() + ")" : "") + (one ? " " + one.label + " star rating" : " star ratings") + " on National Gymnastics Rankings. nationalgymnasticsrankings.com";
-    var data = file ? { files: [file], title: p.name + " | National Gymnastics Rankings Star Ratings", text: text } : null;
+    var text = p.name + (String(p.club || "").trim() ? " (" + String(p.club).trim() + ")" : "") + (one ? " " + one.label + " star rating" : " star ratings") + " on National Gymnastics Rankings\u2122. nationalgymnasticsrankings.com";
+    var data = file ? { files: [file], title: p.name + " | National Gymnastics Rankings\u2122 Star Ratings", text: text } : null;
     if (data && navigator.share && navigator.canShare && navigator.canShare({ files: data.files })) {
       navigator.share(data).then(function () {
         note("Shared! Tag us on Instagram on your story.");

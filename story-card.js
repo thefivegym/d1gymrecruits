@@ -871,8 +871,8 @@
     try { file = new File([current.blob], current.filename, { type: "image/png" }); } catch (e) { file = null; }
     var one = current.mode !== "star" && current.mode !== "full" && current.mode !== "pb" ? spotlightData(p, current.mode) : null;
     var kind = current.mode === "pb" ? " personal bests" : " " + (one ? one.label : "All-Around") + " national ranking";
-    var text = p.name + (String(p.club || "").trim() ? " (" + String(p.club).trim() + ")" : "") + kind + " on National Gymnastics Rankings. nationalgymnasticsrankings.com";
-    var data = file ? { files: [file], title: p.name + " | National Gymnastics Rankings " + (current.mode === "pb" ? "Personal Bests" : "National Rankings"), text: text } : null;
+    var text = p.name + (String(p.club || "").trim() ? " (" + String(p.club).trim() + ")" : "") + kind + " on National Gymnastics Rankings\u2122. nationalgymnasticsrankings.com";
+    var data = file ? { files: [file], title: p.name + " | National Gymnastics Rankings\u2122 " + (current.mode === "pb" ? "Personal Bests" : "National Rankings"), text: text } : null;
     if (data && navigator.share && navigator.canShare && navigator.canShare({ files: data.files })) {
       navigator.share(data).then(function () {
         note("Shared! Tag us on your story.");
