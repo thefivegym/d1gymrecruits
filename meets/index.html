@@ -89,6 +89,54 @@
     .md-btn-alt{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:999px;background:#fff;color:#1b5e3a;border:1.5px solid #1b5e3a;font-weight:800;font-size:14px;text-decoration:none}
     .md-btn-alt:hover{background:#edf7f1}
     @media (max-width:640px){.md-tiers{grid-template-columns:1fr}}
+
+    /* State sections + jump bar (Dec 23, 2026) */
+    .md-grid { display: block; }
+    .md-state { margin: 0 0 18px; scroll-margin-top: 14px; }
+    .md-state-h { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; padding: 0 0 6px; border-bottom: 2px solid #bfe3cc; font-family: var(--display); font-weight: 800; color: var(--deep); font-size: 1.2rem; }
+    .md-state-h small { font-size: .8rem; font-weight: 700; color: #4a6b59; }
+    .md-state-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .md-jump { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -6px 0 16px; }
+    .md-jump-label { font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--deep); margin-right: 2px; }
+    .md-jump-btn { font: inherit; font-size: .82rem; font-weight: 800; color: var(--deep); background: #fff; border: 1.5px solid var(--green); border-radius: 999px; padding: 6px 11px; min-height: 34px; cursor: pointer; }
+    .md-jump-btn:hover, .md-jump-btn:focus-visible { background: #edf8f1; }
+    .md-jump-btn span { color: #4a6b59; font-weight: 700; }
+    /* Return banners */
+    .md-banner { border-radius: 16px; padding: 14px 16px; margin: 0 0 16px; font-weight: 700; line-height: 1.5; }
+    .md-banner-ok { background: #edf8f1; border: 1.5px solid var(--green); color: var(--deep); }
+    .md-banner-cancel { background: #fff; border: 1.5px dashed #f6c4d1; color: var(--deep); font-weight: 600; }
+    /* Paid listing form */
+    .md-tier-btn { display: inline-block; margin-top: 10px; font: inherit; font-family: var(--display); font-weight: 800; font-size: .92rem; padding: 10px 18px; border-radius: 999px; border: 0; background: var(--deep); color: #fff; cursor: pointer; text-decoration: none; }
+    .md-tier-btn:hover { background: #163226; }
+    .md-form-sec { background: #fff; border: 1.5px solid #bfe3cc; border-radius: 18px; padding: 20px 18px; margin: 0 0 16px; scroll-margin-top: 14px; box-shadow: 0 1px 2px rgba(27,94,58,.06), 0 6px 20px rgba(27,94,58,.08); }
+    .md-form-sec h2 { font-family: var(--display); font-weight: 800; color: var(--deep); font-size: 1.35rem; margin: 0 0 6px; text-align: center; }
+    .md-form-sec > p { color: var(--deep); line-height: 1.55; font-size: .95rem; margin: 0 0 12px; text-align: center; }
+    .md-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 720px; margin: 0 auto; }
+    .md-form .md-f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .md-form .md-f-wide { grid-column: 1 / -1; }
+    .md-form label { font-size: .74rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--deep); }
+    .md-form label .md-opt { text-transform: none; letter-spacing: 0; font-weight: 600; color: #4a6b59; }
+    .md-form input, .md-form select { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; color: var(--deep); background: #fff; border: 1.5px solid var(--green); border-radius: 12px; padding: 10px 12px; min-height: 46px; }
+    .md-form input[type=file] { padding: 8px 10px; }
+    .md-form input:focus-visible, .md-form select:focus-visible { outline: 2px solid var(--pink); outline-offset: 1px; }
+    .md-form .md-hint { font-size: .78rem; color: #4a6b59; margin: 0; }
+    .md-logo-prev { display: flex; align-items: center; gap: 10px; }
+    .md-logo-prev img { width: 64px; height: 64px; object-fit: contain; border: 1.5px solid #f6c4d1; border-radius: 12px; background: #fff7f9; }
+    .md-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+    .md-form-actions { grid-column: 1 / -1; text-align: center; }
+    .md-submit { font: inherit; font-family: var(--display); font-weight: 800; font-size: 1.02rem; padding: 13px 28px; border-radius: 999px; border: 0; background: var(--deep); color: #fff; cursor: pointer; box-shadow: 0 4px 14px rgba(27,94,58,.25); }
+    .md-submit[disabled] { opacity: .6; cursor: progress; }
+    .md-form-msg { grid-column: 1 / -1; margin: 0; text-align: center; font-weight: 700; color: #b3261e; min-height: 1.2em; }
+    .md-form-fine { grid-column: 1 / -1; margin: 0; text-align: center; font-size: .8rem; color: var(--deep); line-height: 1.5; }
+    /* Back to top (dark green), /meets/ only */
+    .back-to-top { background: var(--deep) !important; box-shadow: 0 3px 12px rgba(27,94,58,.35) !important; }
+    .back-to-top:focus-visible { outline-color: var(--pink) !important; }
+    @media (max-width: 620px) {
+      .md-state-grid { grid-template-columns: 1fr; }
+      .md-form { grid-template-columns: 1fr 1fr; }
+      .md-form .md-f-wide, .md-form .md-f-full-sm { grid-column: 1 / -1; }
+      .md-submit { width: 100%; }
+    }
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"National Gymnastics Rankings","item":"https://nationalgymnasticsrankings.com/"},{"@type":"ListItem","position":2,"name":"Youth Meet Directory","item":"https://nationalgymnasticsrankings.com/meets/"}]}]}</script>
 </head>
@@ -129,6 +177,9 @@
     <p class="md-lede">Participating meets and host gyms that share their meet results with National Gymnastics Rankings&trade; get a free featured listing here, with their meet logo, dates, levels offered, and a direct link to next season&rsquo;s registration page. National Gymnastics Rankings&trade; is new and growing toward becoming the main source of youth gymnastics rankings, and every meet that shares its results helps more gymnasts&rsquo; scores count.</p>
   </section>
 
+  <div class="md-banner md-banner-ok" id="md-listed" role="status" hidden><b>Thank you! Your meet is now live in the Youth Meet Directory.</b> Your $199/year listing is published below, and a confirmation email is on its way. Need to change your details or logo? Email <a class="md-email" href="mailto:support@nationalgymnasticsrankings.com">support@nationalgymnasticsrankings.com</a>.</div>
+  <div class="md-banner md-banner-cancel" id="md-canceled" role="status" hidden>Checkout was canceled and nothing was charged. You can fill in the form again whenever you&rsquo;re ready.</div>
+
   <form class="md-filters" id="md-filters" role="search" aria-label="Filter meets">
     <div class="md-field">
       <label for="md-state">State</label>
@@ -144,6 +195,8 @@
     </div>
     <p class="md-count" id="md-count" role="status" aria-live="polite">Loading directory&hellip;</p>
   </form>
+
+  <nav class="md-jump" id="md-jump" aria-label="Jump to a state" hidden></nav>
 
   <div class="md-grid" id="md-grid" hidden></div>
 
@@ -184,20 +237,42 @@
       <div class="md-tier md-tier-paid">
         <span class="md-tier-badge">Directory Only</span>
         <h3>Standard Listing</h3>
-        <p class="md-tier-price">$199 <span style="font-size:13px;font-weight:700;color:#4a6b59">/ season</span></p>
-        <p>Prefer not to share meet results? You can still feature your meet logo, dates, levels, and next-season registration link in the Youth Meet Directory for a flat $199 listing fee.</p>
+        <p class="md-tier-price">$199 <span style="font-size:13px;font-weight:700;color:#4a6b59">/ year</span></p>
+        <p>Prefer not to share meet results? You can still feature your meet logo, dates, levels, and next-season registration link in the Youth Meet Directory. Standard Listing &mdash; $199 / year: an annual subscription billed at $199/year, cancel anytime. Fill in the form and your meet is listed automatically as soon as checkout is complete.</p>
+        <a class="md-tier-btn" href="#list-meet-form" data-md-open-form>List Your Meet ($199/year) &rarr;</a>
       </div>
     </div>
     <ol class="md-steps">
       <li><b>Email your meet details</b> (meet name, host gym, city/state, dates, levels offered, meet logo, and next-season registration link) to <a class="md-email" href="mailto:support@nationalgymnasticsrankings.com">support@nationalgymnasticsrankings.com</a>.</li>
-      <li><b>Attach or link your results for a free listing</b> (if your meet is upcoming, send last year&rsquo;s results to get listed free for this year&rsquo;s meet) &mdash; or let us know you&rsquo;d like the <b>$199 directory-only listing</b> and we&rsquo;ll send a quick payment link.</li>
-      <li><b>We publish your meet card</b> with your logo and direct link to your registration page for next season.</li>
+      <li><b>Attach or link your results for a free listing</b> (if your meet is upcoming, send last year&rsquo;s results to get listed free for this year&rsquo;s meet) &mdash; or choose the <b>$199/year directory-only listing</b> and fill in the <a href="#list-meet-form" data-md-open-form>List Your Meet form</a>.</li>
+      <li><b>Your meet card goes live</b> with your logo and direct link to your registration page for next season &mdash; free listings once we add your results, $199/year listings automatically after checkout.</li>
     </ol>
     <div class="md-cta-btns">
       <a class="md-btn" id="md-mailto" href="mailto:support@nationalgymnasticsrankings.com?subject=Free%20Youth%20Meet%20Directory%20Listing%20(Sharing%20Results)&amp;body=Hi%20National%20Gymnastics%20Rankings%2C%0D%0A%0D%0AWe%27d%20like%20a%20free%20listing%20in%20the%20Youth%20Meet%20Directory%20and%20are%20sharing%20our%20meet%20results.%0D%0A%0D%0AMeet%20name%3A%0D%0AHost%20gym%3A%0D%0ACity%2C%20State%3A%0D%0AMeet%20dates%3A%0D%0ALevels%20offered%3A%0D%0ANext-season%20registration%20link%3A%0D%0A%0D%0AOur%20meet%20results%20are%20attached%20(or%20here%20is%20the%20public%20results%20link)%3A%0D%0AOur%20meet%20logo%20is%20attached.%0D%0A%0D%0AThank%20you!">List Free (Share Results) &rarr;</a>
-      <a class="md-btn-alt" id="md-mailto-paid" href="mailto:support@nationalgymnasticsrankings.com?subject=Youth%20Meet%20Directory%20Listing%20(%24199%2Fseason)&amp;body=Hi%20National%20Gymnastics%20Rankings%2C%0D%0A%0D%0AWe%27d%20like%20to%20book%20a%20%24199%20directory-only%20listing%20in%20the%20Youth%20Meet%20Directory.%0D%0A%0D%0AMeet%20name%3A%0D%0AHost%20gym%3A%0D%0ACity%2C%20State%3A%0D%0AMeet%20dates%3A%0D%0ALevels%20offered%3A%0D%0ANext-season%20registration%20link%3A%0D%0AOur%20meet%20logo%20is%20attached.%0D%0A%0D%0AThank%20you!">Book $199 Listing &rarr;</a>
+      <a class="md-btn-alt" id="md-open-paid" href="#list-meet-form" data-md-open-form>List Your Meet ($199/year) &rarr;</a>
     </div>
-    <p class="md-fine">Free for meets sharing results; $199/season for directory-only listings. You can ask us to update or remove your listing anytime.</p>
+    <p class="md-fine">Free for meets sharing results; $199/year for directory-only listings (annual subscription, cancel anytime). You can ask us to update or remove your listing anytime.</p>
+  </section>
+
+  <section class="md-form-sec" id="list-meet-form" aria-labelledby="md-form-title">
+    <h2 id="md-form-title">List Your Meet ($199/year)</h2>
+    <p>Fill in your meet details, then check out securely with Stripe. This is an annual subscription billed at $199/year; cancel anytime. Your listing goes live in the directory automatically as soon as checkout is complete.</p>
+    <form class="md-form" id="md-paid-form" novalidate>
+      <div class="md-f md-f-wide"><label for="mf-name">Meet Name *</label><input id="mf-name" name="meet_name" maxlength="120" required autocomplete="off"></div>
+      <div class="md-f md-f-wide"><label for="mf-host">Host Gym *</label><input id="mf-host" name="host_gym" maxlength="120" required autocomplete="organization"></div>
+      <div class="md-f"><label for="mf-city">City *</label><input id="mf-city" name="city" maxlength="80" required autocomplete="address-level2"></div>
+      <div class="md-f"><label for="mf-state">State *</label><select id="mf-state" name="state" required><option value="">Select state</option></select></div>
+      <div class="md-f"><label for="mf-month">Month *</label><select id="mf-month" name="month" required><option value="">Select month</option></select></div>
+      <div class="md-f"><label for="mf-dates">Meet Dates *</label><input id="mf-dates" name="dates" maxlength="60" required placeholder="Jan 16&ndash;18, 2027" autocomplete="off"></div>
+      <div class="md-f md-f-wide"><label for="mf-levels">Levels Offered *</label><input id="mf-levels" name="levels" maxlength="80" required placeholder="Levels 3&ndash;10" autocomplete="off"></div>
+      <div class="md-f md-f-wide"><label for="mf-url">Registration / Meet Website URL *</label><input id="mf-url" name="register_url" type="url" inputmode="url" maxlength="500" required placeholder="https://" autocomplete="url"></div>
+      <div class="md-f md-f-wide"><label for="mf-logo">Meet Logo <span class="md-opt">(optional, recommended &mdash; PNG, JPG, or WebP)</span></label><input id="mf-logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp"><p class="md-hint">Square logos look best. We resize it automatically.</p><div class="md-logo-prev" id="mf-logo-prev" hidden><img id="mf-logo-img" alt="Meet logo preview"><button type="button" class="md-jump-btn" id="mf-logo-clear">Remove logo</button></div></div>
+      <div class="md-f md-f-wide"><label for="mf-email">Contact Email *</label><input id="mf-email" name="email" type="email" inputmode="email" maxlength="254" required autocomplete="email"><p class="md-hint">Used for your receipt and to manage your subscription.</p></div>
+      <div class="md-hp" aria-hidden="true"><label for="mf-hp">Website</label><input id="mf-hp" name="website_hp" tabindex="-1" autocomplete="off"></div>
+      <div class="md-form-actions"><button type="submit" class="md-submit" id="mf-submit">Continue to Secure Checkout &mdash; $199/year &rarr;</button></div>
+      <p class="md-form-msg" id="mf-msg" role="alert" aria-live="polite"></p>
+      <p class="md-form-fine">$199 per year, billed annually by Stripe. Cancel anytime by emailing <a class="md-email" href="mailto:support@nationalgymnasticsrankings.com">support@nationalgymnasticsrankings.com</a>; your listing stays live through the end of the paid year. Sharing your results instead? <a href="#list-your-meet">Get a free listing</a>.</p>
+    </form>
   </section>
 
   <p class="md-back"><a href="/">&larr; Back to Rankings</a></p>
@@ -212,6 +287,7 @@
 <script>
 (function () {
   "use strict";
+  var API = "https://api.d1gymrecruits.com";
   var STATES = [["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],["CA","California"],["CO","Colorado"],["CT","Connecticut"],["DE","Delaware"],["DC","District of Columbia"],["FL","Florida"],["GA","Georgia"],["HI","Hawaii"],["ID","Idaho"],["IL","Illinois"],["IN","Indiana"],["IA","Iowa"],["KS","Kansas"],["KY","Kentucky"],["LA","Louisiana"],["ME","Maine"],["MD","Maryland"],["MA","Massachusetts"],["MI","Michigan"],["MN","Minnesota"],["MS","Mississippi"],["MO","Missouri"],["MT","Montana"],["NE","Nebraska"],["NV","Nevada"],["NH","New Hampshire"],["NJ","New Jersey"],["NM","New Mexico"],["NY","New York"],["NC","North Carolina"],["ND","North Dakota"],["OH","Ohio"],["OK","Oklahoma"],["OR","Oregon"],["PA","Pennsylvania"],["RI","Rhode Island"],["SC","South Carolina"],["SD","South Dakota"],["TN","Tennessee"],["TX","Texas"],["UT","Utah"],["VT","Vermont"],["VA","Virginia"],["WA","Washington"],["WV","West Virginia"],["WI","Wisconsin"],["WY","Wyoming"]];
   var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   var SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -219,10 +295,12 @@
   var monthSel = document.getElementById("md-month");
   var search = document.getElementById("md-search");
   var grid = document.getElementById("md-grid");
+  var jump = document.getElementById("md-jump");
   var early = document.getElementById("md-early");
   var nomatch = document.getElementById("md-nomatch");
   var count = document.getElementById("md-count");
   var meets = [];
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   STATES.forEach(function (s) { var o = document.createElement("option"); o.value = s[0]; o.textContent = s[1]; stateSel.appendChild(o); });
   MONTHS.forEach(function (m, i) { var o = document.createElement("option"); o.value = String(i + 1); o.textContent = m; monthSel.appendChild(o); });
@@ -239,7 +317,7 @@
   }
   function stateName(code) {
     for (var i = 0; i < STATES.length; i++) if (STATES[i][0] === code) return STATES[i][1];
-    return code;
+    return code || "Other";
   }
   function fmtDates(a, b) {
     var s = parseDate(a), e = parseDate(b) || s;
@@ -268,6 +346,16 @@
     return "";
   }
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function meetMonth(m) {
+    var s = parseDate(m.start_date) || parseDate(m.end_date);
+    if (s) return s.m;
+    var mo = +m.month;
+    return mo >= 1 && mo <= 12 ? mo : 0;
+  }
+  function smoothScrollTo(node) {
+    if (!node) return;
+    try { node.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); } catch (e) { node.scrollIntoView(); }
+  }
 
   function card(m) {
     var c = el("article", "md-card");
@@ -288,12 +376,13 @@
     top.appendChild(logo); top.appendChild(names);
     c.appendChild(top);
     var meta = el("div", "md-meta");
-    var dates = fmtDates(m.start_date, m.end_date);
+    var dates = fmtDates(m.start_date, m.end_date) || String(m.dates_text || "").trim();
+    if (!dates && meetMonth(m)) dates = MONTHS[meetMonth(m) - 1];
     if (dates) meta.appendChild(el("span", "md-pill md-date", dates));
     var code = stateCode(m.state);
     var loc = [m.city, code].filter(Boolean).join(", ");
     if (loc) { var lp = el("span", "md-pill md-loc", loc); if (code) lp.title = stateName(code); meta.appendChild(lp); }
-    var lv = fmtLevels(m.levels);
+    var lv = fmtLevels(m.levels) || String(m.levels_text || "").trim();
     if (lv) meta.appendChild(el("span", "md-pill md-levels", lv));
     if (m.season) meta.appendChild(el("span", "md-pill md-season", m.season + " Season"));
     if (meta.childNodes.length) c.appendChild(meta);
@@ -308,49 +397,247 @@
     return c;
   }
 
-  function render() {
+  function sortKey(m) { return String(m.start_date || "9999") + "|" + String(m.name || "").toLowerCase(); }
+
+  // Renders matches grouped by state, states alphabetical by full name, meets inside by date then name.
+  function render(scrollTo) {
     var st = stateSel.value, mo = monthSel.value, q = search.value.trim().toLowerCase();
+    jump.hidden = true; jump.textContent = "";
     if (!meets.length) {
       grid.hidden = true; nomatch.hidden = true; early.hidden = false;
-      count.textContent = (st || mo || q) ? "No participating meets are listed yet \u2014 be the first!" : "No participating meets listed yet \u2014 spots are open.";
+      count.textContent = (st || mo || q) ? "No meets are listed yet \u2014 be the first!" : "No meets listed yet \u2014 spots are open.";
       return;
     }
     early.hidden = true;
     var list = meets.filter(function (m) {
       if (st && stateCode(m.state) !== st) return false;
-      if (mo) {
-        var s = parseDate(m.start_date) || parseDate(m.end_date);
-        if (!s || String(s.m) !== mo) return false;
-      }
+      if (mo && String(meetMonth(m)) !== mo) return false;
       if (q) {
-        var hay = [m.name, m.host, m.city].join(" ").toLowerCase();
+        var code = stateCode(m.state);
+        var hay = [m.name, m.host, m.city, code, stateName(code)].join(" ").toLowerCase();
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
     });
     grid.textContent = "";
-    list.forEach(function (m) { grid.appendChild(card(m)); });
+    var groups = {};
+    list.forEach(function (m) { var c = stateCode(m.state) || ""; (groups[c] = groups[c] || []).push(m); });
+    var codes = Object.keys(groups).sort(function (a, b) { return stateName(a).localeCompare(stateName(b)); });
+    codes.forEach(function (c) {
+      var sec = el("section", "md-state");
+      sec.id = "md-state-" + (c || "other").toLowerCase();
+      var h = el("h2", "md-state-h", stateName(c) + (c && stateName(c) !== c ? " (" + c + ")" : ""));
+      var n = groups[c].length;
+      h.appendChild(el("small", "", "\u00b7 " + n + (n === 1 ? " meet" : " meets")));
+      sec.appendChild(h);
+      var g = el("div", "md-state-grid");
+      groups[c].sort(function (a, b) { return sortKey(a).localeCompare(sortKey(b)); }).forEach(function (m) { g.appendChild(card(m)); });
+      sec.appendChild(g);
+      grid.appendChild(sec);
+    });
     grid.hidden = !list.length;
     nomatch.hidden = !!list.length;
     count.textContent = list.length === meets.length
-      ? meets.length + (meets.length === 1 ? " participating meet" : " participating meets")
-      : "Showing " + list.length + " of " + meets.length + " participating meets";
+      ? meets.length + (meets.length === 1 ? " meet" : " meets") + " in the directory, listed alphabetically by state"
+      : "Showing " + list.length + " of " + meets.length + " meets in the directory";
+    if (codes.length > 1) {
+      jump.appendChild(el("span", "md-jump-label", "Jump to state:"));
+      codes.forEach(function (c) {
+        var b = el("button", "md-jump-btn");
+        b.type = "button";
+        b.appendChild(document.createTextNode(stateName(c) + " "));
+        b.appendChild(el("span", "", "(" + groups[c].length + ")"));
+        b.addEventListener("click", function () { smoothScrollTo(document.getElementById("md-state-" + (c || "other").toLowerCase())); });
+        jump.appendChild(b);
+      });
+      jump.hidden = false;
+    }
+    if (scrollTo && list.length) {
+      if (st) smoothScrollTo(document.getElementById("md-state-" + st.toLowerCase()) || grid);
+      else if (q) smoothScrollTo(jump.hidden ? grid : jump);
+    }
   }
 
-  [stateSel, monthSel].forEach(function (n) { n.addEventListener("change", render); });
-  search.addEventListener("input", render);
+  stateSel.addEventListener("change", function () { render(!!stateSel.value); });
+  monthSel.addEventListener("change", function () { render(false); });
+  var searchTimer = null;
+  search.addEventListener("input", function () {
+    render(false);
+    clearTimeout(searchTimer);
+    if (search.value.trim()) searchTimer = setTimeout(function () { render(true); }, 450);
+  });
+  search.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); clearTimeout(searchTimer); render(true); search.blur(); } });
   document.getElementById("md-filters").addEventListener("submit", function (e) { e.preventDefault(); });
 
-  fetch("/data/meet-directory.json", { cache: "no-cache" })
-    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-    .then(function (data) {
-      var arr = Array.isArray(data) ? data : (data && Array.isArray(data.meets) ? data.meets : []);
-      meets = arr.filter(function (m) { return m && typeof m === "object"; }).slice().sort(function (a, b) {
-        return String(a.start_date || "").localeCompare(String(b.start_date || ""));
+  function dedupeKey(m) {
+    return [String(m.name || "").toLowerCase().replace(/[^a-z0-9]+/g, ""), stateCode(m.state), String(m.start_date || m.dates_text || "").slice(0, 10)].join("|");
+  }
+  function loadJson(url) {
+    return fetch(url, { cache: "no-cache", credentials: "omit" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (data) { var arr = Array.isArray(data) ? data : (data && Array.isArray(data.meets) ? data.meets : []); return arr.filter(function (m) { return m && typeof m === "object"; }); })
+      .catch(function () { return []; });
+  }
+  Promise.all([loadJson("/data/meet-directory.json"), loadJson(API + "/meet-directory/listings")]).then(function (res) {
+    var seen = {}, out = [];
+    res[0].concat(res[1]).forEach(function (m) { var k = dedupeKey(m); if (seen[k]) return; seen[k] = 1; out.push(m); });
+    meets = out;
+    render(false);
+  });
+
+  // ---------- return from Stripe Checkout ----------
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var ok = document.getElementById("md-listed"), no = document.getElementById("md-canceled");
+    if (params.get("listed") === "1") {
+      ok.hidden = false;
+      var sid = params.get("session_id");
+      if (sid && /^cs_[A-Za-z0-9_]+$/.test(sid)) {
+        // Fallback in case the Stripe webhook is a moment behind: confirm server-side, then refresh the listings.
+        fetch(API + "/meet-directory/confirm?session_id=" + encodeURIComponent(sid), { credentials: "omit", cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (d && d.status === "active") return loadJson(API + "/meet-directory/listings").then(function (live) {
+              var seen = {}; meets.forEach(function (m) { seen[dedupeKey(m)] = 1; });
+              live.forEach(function (m) { var k = dedupeKey(m); if (!seen[k]) { seen[k] = 1; meets.push(m); } });
+              render(false);
+            });
+          }).catch(function () {});
+      }
+      setTimeout(function () { smoothScrollTo(ok); }, 50);
+    } else if (params.get("canceled") === "1") {
+      no.hidden = false;
+    }
+    if (params.get("listed") === "1" || params.get("canceled") === "1") {
+      try { history.replaceState(null, "", location.pathname + (params.get("canceled") === "1" ? "#list-meet-form" : "")); } catch (e) {}
+    }
+  })();
+
+  // ---------- List Your Meet ($199/year) form ----------
+  (function () {
+    var form = document.getElementById("md-paid-form");
+    if (!form) return;
+    var fState = document.getElementById("mf-state"), fMonth = document.getElementById("mf-month");
+    STATES.forEach(function (s) { var o = document.createElement("option"); o.value = s[0]; o.textContent = s[1]; fState.appendChild(o); });
+    MONTHS.forEach(function (m, i) { var o = document.createElement("option"); o.value = String(i + 1); o.textContent = m; fMonth.appendChild(o); });
+    var fileInput = document.getElementById("mf-logo"), prev = document.getElementById("mf-logo-prev"), prevImg = document.getElementById("mf-logo-img");
+    var msg = document.getElementById("mf-msg"), submit = document.getElementById("mf-submit");
+    var logoData = "";
+
+    document.querySelectorAll("[data-md-open-form]").forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        smoothScrollTo(document.getElementById("list-meet-form"));
+        setTimeout(function () { try { document.getElementById("mf-name").focus({ preventScroll: true }); } catch (x) {} }, reduceMotion ? 0 : 500);
       });
-      render();
-    })
-    .catch(function () { meets = []; render(); });
+    });
+
+    function shrinkLogo(file) {
+      return new Promise(function (resolve, reject) {
+        if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return reject(new Error("Please choose a PNG, JPG, or WebP logo."));
+        if (file.size > 20 * 1024 * 1024) return reject(new Error("That image is over 20 MB. Please choose a smaller one."));
+        var url = URL.createObjectURL(file), img = new Image();
+        img.onload = function () {
+          URL.revokeObjectURL(url);
+          var max = 512, w = img.naturalWidth, h = img.naturalHeight;
+          var s = Math.min(1, max / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(h * s));
+          var canvas = document.createElement("canvas"); canvas.width = cw; canvas.height = ch;
+          var ctx = canvas.getContext("2d"); ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(img, 0, 0, cw, ch);
+          var types = ["image/webp", "image/png", "image/jpeg"], qs = [0.92, 0.85, 0.78, 0.7];
+          for (var t = 0; t < types.length; t++) for (var q = 0; q < qs.length; q++) {
+            var d = canvas.toDataURL(types[t], qs[q]);
+            if (d.indexOf("data:" + types[t]) !== 0) break;
+            if ((d.length - d.indexOf(",") - 1) * 0.75 < 380 * 1024) return resolve(d);
+          }
+          reject(new Error("That logo is too large even after resizing. Please choose a simpler image."));
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("That image could not be read. Please try another file.")); };
+        img.src = url;
+      });
+    }
+    fileInput.addEventListener("change", function () {
+      var f = fileInput.files && fileInput.files[0];
+      if (!f) return;
+      msg.textContent = "";
+      shrinkLogo(f).then(function (d) { logoData = d; prevImg.src = d; prev.hidden = false; })
+        .catch(function (e) { logoData = ""; fileInput.value = ""; prev.hidden = true; msg.textContent = e.message; });
+    });
+    document.getElementById("mf-logo-clear").addEventListener("click", function () { logoData = ""; fileInput.value = ""; prev.hidden = true; });
+
+    function normUrl(u) {
+      u = String(u || "").trim();
+      if (/^http:\/\//i.test(u)) u = "https://" + u.slice(7);
+      else if (/^\/\//.test(u)) u = "https:" + u;
+      else if (u && !/^[a-z][a-z0-9+.-]*:/i.test(u)) u = "https://" + u;
+      try { var x = new URL(u); return x.protocol === "https:" && x.hostname.indexOf(".") > 0 ? x.toString() : ""; } catch (e) { return ""; }
+    }
+    var ERRORS = {
+      meet_name_required: "Please enter the meet name.", host_gym_required: "Please enter the host gym.", city_required: "Please enter the city.",
+      invalid_state: "Please choose a state.", invalid_month: "Please choose a month.", dates_required: "Please enter the meet dates.",
+      levels_required: "Please enter the levels offered.", invalid_url: "Please enter a valid registration or meet website link (https://...).",
+      invalid_email: "Please enter a valid contact email.", invalid_logo: "That logo could not be read. Please try a PNG, JPG, or WebP image.",
+      logo_too_large: "That logo is too large. Please choose a smaller image.", too_many_requests: "Too many attempts. Please wait a bit and try again, or email support@nationalgymnasticsrankings.com."
+    };
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      msg.textContent = "";
+      var v = function (id) { return document.getElementById(id).value.trim(); };
+      var data = {
+        meet_name: v("mf-name"), host_gym: v("mf-host"), city: v("mf-city"), state: fState.value, month: +fMonth.value,
+        dates: v("mf-dates"), levels: v("mf-levels"), register_url: normUrl(v("mf-url")), email: v("mf-email").toLowerCase(),
+        website_hp: v("mf-hp")
+      };
+      if (logoData) data.logo = logoData;
+      var problem = "", focusId = "";
+      if (!data.meet_name) { problem = ERRORS.meet_name_required; focusId = "mf-name"; }
+      else if (!data.host_gym) { problem = ERRORS.host_gym_required; focusId = "mf-host"; }
+      else if (!data.city) { problem = ERRORS.city_required; focusId = "mf-city"; }
+      else if (!data.state) { problem = ERRORS.invalid_state; focusId = "mf-state"; }
+      else if (!(data.month >= 1 && data.month <= 12)) { problem = ERRORS.invalid_month; focusId = "mf-month"; }
+      else if (!data.dates) { problem = ERRORS.dates_required; focusId = "mf-dates"; }
+      else if (!data.levels) { problem = ERRORS.levels_required; focusId = "mf-levels"; }
+      else if (!data.register_url) { problem = ERRORS.invalid_url; focusId = "mf-url"; }
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) { problem = ERRORS.invalid_email; focusId = "mf-email"; }
+      if (problem) { msg.textContent = problem; var f = document.getElementById(focusId); if (f) f.focus(); return; }
+      submit.disabled = true; submit.textContent = "Opening secure checkout\u2026";
+      fetch(API + "/meet-directory/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit", body: JSON.stringify(data) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+          if (res.ok && res.d && res.d.url) { location.href = res.d.url; return; }
+          throw new Error(ERRORS[res.d && res.d.error] || "Sorry, checkout could not be started. Please try again, or email support@nationalgymnasticsrankings.com.");
+        })
+        .catch(function (err) {
+          submit.disabled = false; submit.innerHTML = "Continue to Secure Checkout &mdash; $199/year &rarr;";
+          msg.textContent = err && err.message && !/fetch/i.test(err.message) ? err.message : "Sorry, checkout could not be started. Please check your connection and try again.";
+        });
+    });
+  })();
+
+  // ---------- Back to top: show after ~300px of scrolling ----------
+  (function () {
+    function tune() {
+      var btn = document.querySelector(".back-to-top");
+      if (!btn) return false;
+      var ticking = false;
+      function check() {
+        ticking = false;
+        var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+        var show = y > 300;
+        btn.classList.toggle("is-visible", show);
+        btn.setAttribute("aria-hidden", show ? "false" : "true");
+        btn.tabIndex = show ? 0 : -1;
+      }
+      function soon() { if (!ticking) { ticking = true; requestAnimationFrame(function () { setTimeout(check, 0); }); } }
+      window.addEventListener("scroll", soon, { passive: true });
+      window.addEventListener("resize", soon);
+      new MutationObserver(function () { if (!btn.classList.contains("is-visible") && (window.pageYOffset || 0) > 300) check(); }).observe(btn, { attributes: true, attributeFilter: ["class"] });
+      check();
+      return true;
+    }
+    if (!tune()) window.addEventListener("load", tune);
+  })();
 })();
 </script>
 <script src="/views.js?v=20261221topfix" defer></script>
