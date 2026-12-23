@@ -971,6 +971,16 @@
     });
   }
 
+  var EMAIL_RE = /^[^\s@<>()\[\],;:"]+@[^\s@<>()\[\],;:"]+\.[A-Za-z]{2,}$/;
+  function checkEmail(form, id) {
+    var el = document.getElementById(id);
+    if (!el) return true;
+    var v = el.value.trim();
+    if (!v) { showFormError(form, "Please enter your email address so we can follow up if needed.", el); return false; }
+    if (v.length > 254 || !EMAIL_RE.test(v)) { showFormError(form, "Please enter a valid email address, like name@example.com.", el); return false; }
+    return true;
+  }
+
   function bindAddForm() {
     var form = document.getElementById("mp-add-form");
     form.addEventListener("submit", function (e) {
@@ -990,6 +1000,7 @@
         }
       }
       if (!syncMonthYear("add", form)) return;
+      if (!checkEmail(form, "add-email")) return;
       var ageOk = document.getElementById("add-age-ok");
       if (ageOk && !ageOk.checked) {
         showFormError(form, "Please confirm you are a parent, guardian, coach, or adult (18+).", ageOk);
@@ -1008,6 +1019,7 @@
       body.append("meet_date", date.value);
       if (proof.files && proof.files[0]) body.append("proof", proof.files[0], proof.files[0].name);
       appendScores(body, "add");
+      body.append("submitter_email", document.getElementById("add-email").value.trim());
       postSubmission(form, document.getElementById("mp-add"), body);
     });
   }
@@ -1038,6 +1050,7 @@
           showFormError(form, "Please fill in at least one field that needs to be updated.", club);
           return;
         }
+        if (!checkEmail(form, "fix-email")) return;
         if (year.value.trim()) {
           var y = Number(year.value);
           if (!isFinite(y) || y < 2026 || y > 2040) {
@@ -1054,6 +1067,7 @@
         body.append("grad_year", year.value.trim());
         body.append("commitment", commit.value.trim());
         if (infoProof.files && infoProof.files[0]) body.append("info_proof", infoProof.files[0], infoProof.files[0].name);
+        body.append("submitter_email", document.getElementById("fix-email").value.trim());
         postSubmission(form, document.getElementById("mp-fix"), body);
         return;
       }
@@ -1065,12 +1079,14 @@
         return;
       }
       if (!syncMonthYear("fix", form)) return;
+      if (!checkEmail(form, "fix-email")) return;
       body.append("kind", fixKind === "fix" ? "fix_pb" : "missing_meet");
       body.append("club", document.getElementById("fix-club").value.trim());
       body.append("meet_name", meet.value.trim());
       body.append("meet_date", date.value);
       if (proof.files && proof.files[0]) body.append("proof", proof.files[0], proof.files[0].name);
       appendScores(body, "fix");
+      body.append("submitter_email", document.getElementById("fix-email").value.trim());
       postSubmission(form, document.getElementById("mp-fix"), body);
     });
   }

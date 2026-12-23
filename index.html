@@ -392,10 +392,12 @@
         <div class="mp-field mp-proof-box">
           <label for="add-proof">Results photo or PDF <span class="mp-opt">optional</span></label>
           <p class="mp-proof">Scores should be from USAG-sanctioned meets.</p>
+          <p class="mp-proof mp-proof-must"><b>Proof must show the meet name, date, and level.</b></p>
           <p class="mp-proof">If you like, attach a photo of a printed meet sheet, official results PDF, or a screenshot from your meet's scoring app/site. Attachments are kept private and never published.</p>
           <input id="add-proof" name="proof" type="file" accept="image/*,.pdf,application/pdf">
           <p class="mp-file-name" id="add-file-name">No file selected</p>
         </div>
+        <div class="mp-field"><label for="add-email">Your email <span class="mp-req">required</span></label><input id="add-email" name="submitter_email" type="email" inputmode="email" maxlength="254" autocomplete="email" required><p class="mp-proof">Required &mdash; only used if we need to follow up on your submission. Please use a parent, guardian, or coach (18+) email, not an athlete&rsquo;s.</p></div>
         <label class="mp-check"><input id="add-age-ok" name="age_confirm" type="checkbox" required><span>I confirm I am a parent, guardian, coach, or adult (18+).</span></label>
         <p class="mp-disclaimer"><b>Parents and coaches (18+) can submit meet scores directly.</b> Meet scores are easily verifiable against official posted results, and any ranking with false scores or fabricated data will be flagged for removal. Submissions are for parents, coaches, and adults 18+ only.</p>
         <p class="mp-error" hidden></p>
@@ -453,6 +455,7 @@
         </div>
           <div class="mp-field mp-proof-box">
             <label for="fix-proof">Results photo or PDF <span class="mp-opt">optional</span></label>
+            <p class="mp-proof mp-proof-must"><b>Proof must show the meet name, date, and level.</b></p>
             <p class="mp-proof">If you like, attach a photo of a printed meet sheet, official results PDF, or a screenshot from your meet's scoring app/site. Attachments are kept private and never published.</p>
             <input id="fix-proof" name="proof" type="file" accept="image/*,.pdf,application/pdf">
             <p class="mp-file-name" id="fix-file-name">No file selected</p>
@@ -471,6 +474,7 @@
             <p class="mp-file-name" id="info-file-name">No file selected</p>
           </div>
         </div>
+        <div class="mp-field"><label for="fix-email">Your email <span class="mp-req">required</span></label><input id="fix-email" name="submitter_email" type="email" inputmode="email" maxlength="254" autocomplete="email" required><p class="mp-proof">Required &mdash; only used if we need to follow up on your submission. Please use a parent, guardian, or coach (18+) email, not an athlete&rsquo;s.</p></div>
         <p class="mp-disclaimer" id="mp-fix-disclaimer"><b>Parents and coaches (18+) can submit meet scores directly.</b> Meet scores are easily verifiable against official posted results, and any ranking with false scores or fabricated data will be flagged for removal. Submissions are for parents, coaches, and adults 18+ only.</p>
         <p class="mp-error" hidden></p>
         <button class="mp-submit" type="submit">Submit</button>
@@ -501,7 +505,7 @@
   }).catch(function () {});
 })();
 </script>
-<script src="/app.js?v=20261223clubroster1" defer></script>
+<script src="/app.js?v=20261223email1" defer></script>
 <script src="/views.js?v=20261221topfix" defer></script>
 <script src="/nav.js?v=20261214nav1" defer></script>
 <script>
