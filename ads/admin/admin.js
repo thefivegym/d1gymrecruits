@@ -78,23 +78,26 @@
       + '<button type="button" class="ap-btn ap-btn-danger" data-act="decline">Decline' + (upd ? " update" : " ($0 charged)") + "</button></div>"
       + '<p class="ap-msg" data-msg role="status"></p></article>';
   }
+  // CTR = clicks / impressions, one decimal (e.g. 31.9%); "—" when there are no impressions yet.
+  function ctr(clicks, imps) { clicks = clicks || 0; imps = imps || 0; return imps > 0 ? (clicks / imps * 100).toFixed(1) + "%" : "—"; }
   function render() {
     var d = data;
     var active = d.slots.filter(function (s) { return s.ad && s.ad.status === "active"; });
     var mrr = active.reduce(function (t, s) { if (s.ad.comped || inTrial(s.ad)) return t; return t + (s.ad.plan === "yearly" ? s.ad.price_cents / 12 : s.ad.price_cents); }, 0);
     var full = d.slots.reduce(function (t, s) { return t + s.monthly_cents; }, 0);
     var clicks = active.reduce(function (t, s) { return t + (s.ad.clicks || 0); }, 0);
-    $("ap-stats").innerHTML = [["" + d.pending.length, "Pending approvals"], [active.length + " / " + d.slots.length, "Slots live"], [dollars(Math.round(mrr)), "Monthly revenue"], [dollars(full), "Full sell-out / month"], ["" + clicks, "Clicks on live ads"]]
+    var imps = active.reduce(function (t, s) { return t + (s.ad.impressions || 0); }, 0);
+    $("ap-stats").innerHTML = [["" + d.pending.length, "Pending approvals"], [active.length + " / " + d.slots.length, "Slots live"], [dollars(Math.round(mrr)), "Monthly revenue"], [dollars(full), "Full sell-out / month"], [imps.toLocaleString("en-US"), "Impressions on live ads"], ["" + clicks, "Clicks on live ads"], [ctr(clicks, imps), "Avg CTR"]]
       .map(function (x) { return '<div class="ap-stat"><b>' + x[0] + "</b><span>" + x[1] + "</span></div>"; }).join("");
     $("ap-pending").innerHTML = d.pending.length ? d.pending.map(pendingCard).join("") : '<p class="ap-empty">Nothing waiting for approval. 🎉</p>';
     $("ap-slots").innerHTML = GROUPS.map(function (g) {
       var rows = d.slots.filter(function (s) { return g[0] === "specialty" ? (s.event === "search" || s.event === "marquee" || s.event === "camps" || s.event === "tickets") : s.event === g[0]; });
-      return '<div class="ap-group"><h3>' + g[1] + '</h3><div class="ap-table-wrap"><table class="ap-table"><thead><tr><th>Slot</th><th>Status</th><th>Advertiser</th><th>Clicks</th><th>Monthly</th><th></th></tr></thead><tbody>'
+      return '<div class="ap-group"><h3>' + g[1] + '</h3><div class="ap-table-wrap"><table class="ap-table"><thead><tr><th>Slot</th><th>Status</th><th>Advertiser</th><th>Impressions</th><th>Clicks</th><th>CTR</th><th>Monthly</th><th></th></tr></thead><tbody>'
         + rows.map(function (s) {
           var ad = s.ad;
           return '<tr data-slot="' + esc(s.id) + '"><td>' + esc(s.name.split(" · ")[0]) + "</td><td>" + slotStatus(s)
             + (ad && ad.cancel_at_period_end ? '<div class="ap-small">ends ' + fmtDate(ad.current_period_end) + "</div>" : "") + (ad && ad.status === "active" && !ad.cancel_at_period_end && !inTrial(ad) ? '<div class="ap-small">renews ' + fmtDate(ad.current_period_end) + "</div>" : "") + (ad && inTrial(ad) ? '<div class="ap-small">trial ends ' + fmtDate(trialEndTs(ad)) + (ad.cancel_at_period_end ? " (canceled)" : "") + "</div>" : "") + "</td>"
-            + "<td>" + (ad ? esc(ad.sponsor_name) + (ad.comped ? '<span class="ap-badge" style="background:#ff4f7b;color:#fff;margin-left:6px">Free</span>' : "") + (inTrial(ad) ? '<span class="ap-badge" style="background:#2e9e5b;color:#fff;margin-left:6px">3-Month Free Trial</span>' : "") + (ad.status === "pending_approval" && ad.trial_requested ? '<span class="ap-badge" style="background:#2e9e5b;color:#fff;margin-left:6px">Requested 3-month free trial</span>' : "") + '<div class="ap-small">' + esc(ad.email) + "</div>" : "—") + "</td><td>" + (ad && ad.status === "active" ? ad.clicks : "—") + "</td>"
+            + "<td>" + (ad ? esc(ad.sponsor_name) + (ad.comped ? '<span class="ap-badge" style="background:#ff4f7b;color:#fff;margin-left:6px">Free</span>' : "") + (inTrial(ad) ? '<span class="ap-badge" style="background:#2e9e5b;color:#fff;margin-left:6px">3-Month Free Trial</span>' : "") + (ad.status === "pending_approval" && ad.trial_requested ? '<span class="ap-badge" style="background:#2e9e5b;color:#fff;margin-left:6px">Requested 3-month free trial</span>' : "") + '<div class="ap-small">' + esc(ad.email) + "</div>" : "—") + "</td><td>" + (ad && ad.status === "active" ? (ad.impressions || 0) : "—") + "</td><td>" + (ad && ad.status === "active" ? (ad.clicks || 0) : "—") + "</td><td>" + (ad && ad.status === "active" ? ctr(ad.clicks, ad.impressions) : "—") + "</td>"
             + '<td>$<input class="ap-price" data-m type="number" min="1" step="1" value="' + s.monthly_cents / 100 + '"></td>'
             
             + '<td><button type="button" class="ap-btn ap-btn-sm ap-btn-ghost" data-act="price">Save price</button>'

@@ -89,7 +89,7 @@
       + '<div class="ap-preview"><img src="' + esc(a.image) + '" alt="Your banner"><span class="ad-pill">Advertisement</span></div>'
       + '<div class="ap-meta"><div><b>Advertiser</b>' + esc(a.sponsor_name) + '</div><div><b>Link</b><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.url) + "</a></div>"
       + "<div><b>Plan</b>" + (a.comped ? "Complimentary — $0, never charged" : a.plan === "yearly" ? "Yearly " + dollars(a.price_cents) + "/yr" : "Monthly " + dollars(a.price_cents) + "/mo") + "</div>"
-      + "<div><b>Billing</b>" + esc(end) + "</div><div><b>Clicks</b>" + (a.clicks || 0) + "</div><div><b>Impressions</b>" + (a.impressions || 0) + "</div></div>";
+      + "<div><b>Billing</b>" + esc(end) + "</div><div><b>Clicks</b>" + (a.clicks || 0) + "</div><div><b>Impressions</b>" + (a.impressions || 0) + "</div><div><b>CTR</b>" + ((a.impressions || 0) > 0 ? ((a.clicks || 0) / a.impressions * 100).toFixed(1) + "%" : "—") + "</div></div>";
     if (trialLive && !a.cancel_at_period_end) h += '<p class="ap-small"><strong>You’re on the 3-month free trial.</strong> $0 is charged during the trial. Billing at ' + (a.plan === "yearly" ? dollars(a.price_cents) + "/yr" : dollars(a.price_cents) + "/mo") + ' starts when the trial ends on ' + esc(fmtDate(trialEndTs(a))) + ', unless you cancel anytime before then.</p>';
     if (a.comped && live && !a.cancel_at_period_end) h += '<p class="ap-small"><strong>This advertising spot is complimentary — you will not be charged.</strong> You can still update the graphic or link, or cancel anytime.</p>';
     if (a.status === "pending_approval") h += '<p class="ap-small"><strong>$0 charged so far.</strong> Your card is only charged once we approve your ad.</p>';
