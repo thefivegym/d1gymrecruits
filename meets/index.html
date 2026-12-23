@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Youth Meet Directory — National Gymnastics Rankings&trade;</title>
+<meta name="description" content="The Youth Meet Directory from National Gymnastics Rankings&trade;: participating youth gymnastics meets and host gyms that share their meet results get a free featured listing with their logo, dates, levels offered, and a direct link to next season's registration.">
+<link rel="canonical" href="https://nationalgymnasticsrankings.com/meets/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:site_name" content="National Gymnastics Rankings&trade;">
+<meta property="og:title" content="Youth Meet Directory — National Gymnastics Rankings&trade;">
+<meta property="og:description" content="Participating meets and host gyms that share their results with National Gymnastics Rankings&trade; get a free featured listing with their logo, dates, levels, and a link to next season's registration.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nationalgymnasticsrankings.com/meets/">
+<meta property="og:image" content="https://nationalgymnasticsrankings.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffe3ea">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/style.css?v=20261223meetdir">
+<style>
+.md-hero { margin-bottom: 16px; }
+.md-lede { color: var(--deep); line-height: 1.6; font-size: 1rem; margin: 12px 0 0; }
+.md-filters { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 10px; background: #fff; border: 1.5px solid #f6c4d1; border-radius: 18px; padding: 12px; margin: 0 0 16px; box-shadow: 0 1px 2px rgba(27,94,58,.06), 0 6px 20px rgba(255,79,123,.10); }
+.md-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.md-field label { font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--deep); }
+.md-field select, .md-field input { width: 100%; box-sizing: border-box; font: inherit; font-size: .95rem; color: var(--deep); background: #fff; border: 1.5px solid var(--green); border-radius: 12px; padding: 10px 12px; min-height: 44px; }
+.md-field select:focus-visible, .md-field input:focus-visible { outline: 2px solid var(--pink); outline-offset: 1px; }
+.md-count { grid-column: 1 / -1; margin: 0; font-size: .82rem; color: var(--deep); font-weight: 700; }
+.md-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 16px; }
+.md-card { background: #fff; border: 1.5px solid #f6c4d1; border-radius: 18px; padding: 16px; box-shadow: 0 1px 2px rgba(27,94,58,.06), 0 6px 20px rgba(255,79,123,.10); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.md-top { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.md-logo { flex: none; width: 72px; height: 72px; border-radius: 14px; border: 1.5px solid #f6c4d1; background: #fff7f9; display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--pink); font-family: var(--display); font-weight: 800; font-size: .72rem; text-align: center; line-height: 1.15; padding: 4px; box-sizing: border-box; }
+.md-logo img { width: 100%; height: 100%; object-fit: contain; }
+.md-names { min-width: 0; }
+.md-names h3 { margin: 0 0 3px; font-family: var(--display); font-weight: 800; color: var(--pink); font-size: 1.12rem; line-height: 1.15; overflow-wrap: anywhere; }
+.md-names .md-host { margin: 0; color: var(--deep); font-size: .88rem; font-weight: 700; overflow-wrap: anywhere; }
+.md-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.md-pill { display: inline-block; border-radius: 999px; padding: 4px 10px; font-size: .78rem; font-weight: 700; line-height: 1.3; }
+.md-date { background: #edf8f1; color: var(--deep); border: 1px solid #bfe3cc; }
+.md-loc { background: #fff0f4; color: var(--deep); border: 1px solid #f6c4d1; }
+.md-levels { background: #fff; color: var(--deep); border: 1.5px solid var(--green); }
+.md-season { background: var(--deep); color: #fff; }
+.md-notes { margin: 0; color: var(--deep); font-size: .88rem; line-height: 1.5; }
+.md-btn { display: inline-block; align-self: flex-start; margin-top: auto; font-family: var(--display); font-weight: 800; font-size: .95rem; padding: 11px 18px; border-radius: 999px; background: var(--pink); color: #fff !important; text-decoration: none; box-shadow: 0 4px 14px rgba(255,79,123,.28); text-align: center; }
+.md-btn:hover { background: #e8426d; }
+.md-btn:focus-visible, .md-btn-ghost:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
+.md-btn-ghost { display: inline-block; font-family: var(--display); font-weight: 800; font-size: .92rem; padding: 10px 18px; border-radius: 999px; border: 1.5px solid var(--green); background: #fff; color: var(--deep) !important; text-decoration: none; }
+.md-early { background: #fff; border: 1.5px solid #f6c4d1; border-radius: 18px; padding: 18px; margin: 0 0 16px; box-shadow: 0 1px 2px rgba(27,94,58,.06), 0 6px 20px rgba(255,79,123,.10); }
+.md-early h2 { font-family: var(--display); font-weight: 800; color: var(--pink); font-size: 1.35rem; margin: 0 0 8px; line-height: 1.15; }
+.md-early p { color: var(--deep); line-height: 1.55; font-size: .95rem; margin: 0 0 12px; }
+.md-ex-label { display: inline-block; background: #fff0f4; color: var(--pink); border: 1px solid #f6c4d1; border-radius: 999px; padding: 3px 10px; font-size: .7rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; margin: 4px 0 8px; }
+.md-example { max-width: 420px; border-style: dashed; border-color: var(--green); background: linear-gradient(180deg, #fff 0%, #f5fbf7 100%); }
+.md-example .md-btn { pointer-events: none; opacity: .9; }
+.md-nomatch { background: #fff; border: 1.5px dashed #f6c4d1; border-radius: 18px; padding: 18px; margin: 0 0 16px; text-align: center; color: var(--deep); font-weight: 700; }
+.md-cta { text-align: center; background: linear-gradient(180deg, #fff 0%, #edf8f1 100%); border: 1.5px solid #bfe3cc; border-radius: 18px; padding: 22px 18px 20px; margin: 0 0 16px; scroll-margin-top: 16px; }
+.md-cta h2 { font-family: var(--display); font-weight: 800; color: var(--pink); font-size: 1.35rem; margin: 0 0 8px; }
+.md-cta .md-for { margin: 0 0 4px; font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--deep); }
+.md-cta p { color: var(--deep); line-height: 1.55; font-size: .95rem; margin: 0 0 10px; }
+.md-steps { list-style: none; padding: 0; margin: 12px auto 12px; counter-reset: mdstep; text-align: left; max-width: 560px; }
+.md-steps li { counter-increment: mdstep; position: relative; padding: 4px 0 12px 48px; min-height: 40px; color: var(--deep); line-height: 1.5; font-size: .95rem; }
+.md-steps li::before { content: counter(mdstep); position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-radius: 50%; background: var(--green); color: #fff; font-family: var(--display); font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.md-steps li:not(:last-child)::after { content: ""; position: absolute; left: 16px; top: 38px; bottom: 2px; width: 2px; background: #bfe3cc; }
+.md-email { display: inline-block; font-weight: 700; color: #163226; overflow-wrap: anywhere; }
+.md-cta .md-btn { align-self: center; margin: 6px 0 8px; font-size: 1.02rem; padding: 13px 26px; }
+.md-fine { font-size: .82rem !important; }
+.md-back { text-align: center; margin: 6px 0 0; font-size: .9rem; }
+[hidden] { display: none !important; }
+@media (max-width: 620px) {
+  .md-filters { grid-template-columns: 1fr 1fr; }
+  .md-field-search { grid-column: 1 / -1; }
+  .md-grid { grid-template-columns: 1fr; }
+  .md-btn { align-self: stretch; }
+}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"National Gymnastics Rankings","item":"https://nationalgymnasticsrankings.com/"},{"@type":"ListItem","position":2,"name":"Youth Meet Directory","item":"https://nationalgymnasticsrankings.com/meets/"}]}]}</script>
+</head>
+<body class="recruits-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand-link" href="/" aria-label="National Gymnastics Rankings home">
+      <img src="/logo-96.png" width="54" height="64" alt="National Gymnastics Rankings logo">
+      <span class="brand-name">National Gymnastics Rankings&trade;<small>Women's Gymnastics</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Site">
+      <a href="/">Rankings</a>
+      <a href="/college-camps/">College Camps</a>
+      <a href="/college-tickets/">College Tickets</a>
+      <a href="/meets/" aria-current="page">Youth Meet Directory</a>
+      <a class="nav-pro" href="https://apps.apple.com/us/app/stick-it-gym-photo-editor/id6848215471" aria-label="Stick It Photo Editor"><img class="nav-stick-ico" src="/pro/app-icon.png?v=20261222logo3" width="22" height="22" alt="" aria-hidden="true"><span class="nav-stick-name">Stick It</span><span class="nav-stick-arrow" aria-hidden="true">Get</span></a>
+    </nav>
+    <div class="nav-mobile">
+      <a class="nav-m-pro" href="https://apps.apple.com/us/app/stick-it-gym-photo-editor/id6848215471" aria-label="Stick It Photo Editor"><img class="nav-stick-ico" src="/pro/app-icon.png?v=20261222logo3" width="32" height="32" alt="" aria-hidden="true"><span class="nav-stick-copy"><span class="nav-stick-name">Stick It</span><span class="nav-stick-sub">Pro IG Story Posts</span></span><span class="nav-stick-go" aria-hidden="true">Get</span></a>
+      <button type="button" class="nav-m-btn" id="nav-menu-btn" aria-expanded="false" aria-controls="nav-menu-panel"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Menu</button>
+    </div>
+    <nav class="nav-panel" id="nav-menu-panel" aria-label="Menu" hidden>
+      <a href="/">Rankings</a>
+      <a href="/college-camps/">College Camps</a>
+      <a href="/college-tickets/">College Tickets</a>
+      <a href="/meets/" aria-current="page">Youth Meet Directory</a>
+      <a href="/?info=1">How We Rank</a>
+      <a class="nav-p-ad nav-p-sep" href="/?advertise=1" data-ad-advertise>Advertise Here</a>
+    </nav>
+    <span class="view-circle" id="view-circle" role="status" hidden></span>
+  </div>
+</header>
+
+<main class="rk-main">
+  <section class="rk-hero md-hero">
+    <p class="rk-kicker">Youth Meet Directory</p>
+    <h1 class="rk-title">Youth Meet Directory</h1>
+    <p class="md-lede">Participating meets and host gyms that share their meet results with National Gymnastics Rankings&trade; get a free featured listing here, with their meet logo, dates, levels offered, and a direct link to next season&rsquo;s registration page. National Gymnastics Rankings&trade; is new and growing toward becoming the main source of youth gymnastics rankings, and every meet that shares its results helps more gymnasts&rsquo; scores count.</p>
+  </section>
+
+  <form class="md-filters" id="md-filters" role="search" aria-label="Filter meets">
+    <div class="md-field">
+      <label for="md-state">State</label>
+      <select id="md-state"><option value="">All States</option></select>
+    </div>
+    <div class="md-field">
+      <label for="md-month">Month</label>
+      <select id="md-month"><option value="">All Months</option></select>
+    </div>
+    <div class="md-field md-field-search">
+      <label for="md-search">Search</label>
+      <input id="md-search" type="search" placeholder="Meet name, host gym, or city" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    </div>
+    <p class="md-count" id="md-count" role="status" aria-live="polite">Loading directory&hellip;</p>
+  </form>
+
+  <div class="md-grid" id="md-grid" hidden></div>
+
+  <p class="md-nomatch" id="md-nomatch" hidden>No meets match those filters yet. Try another state, month, or search.</p>
+
+  <section class="md-early" id="md-early" hidden>
+    <h2>Meet Directory Spots Open &mdash; Free for Participating Meets</h2>
+    <p>The Youth Meet Directory is brand new, and the first participating meets will be featured right here. If you direct a meet or run a host gym, your meet can be one of the first listed.</p>
+    <span class="md-ex-label">Example Listing Preview</span>
+    <article class="md-card md-example" aria-label="Example listing preview (not a real meet)">
+      <div class="md-top">
+        <div class="md-logo" aria-hidden="true">Your<br>Meet<br>Logo</div>
+        <div class="md-names">
+          <h3>Your Meet Name</h3>
+          <p class="md-host">Your Host Gym</p>
+        </div>
+      </div>
+      <div class="md-meta">
+        <span class="md-pill md-date">Meet dates</span>
+        <span class="md-pill md-loc">City, State</span>
+        <span class="md-pill md-levels">Levels 3&ndash;10</span>
+      </div>
+      <span class="md-btn" aria-hidden="true">Register / Visit Meet Site &rarr;</span>
+    </article>
+  </section>
+
+  <section class="md-cta" id="list-your-meet">
+    <p class="md-for">For Meet Directors &amp; Host Gyms</p>
+    <h2>List Your Meet &amp; Share Results &rarr;</h2>
+    <p>It&rsquo;s a simple exchange that takes about 30 seconds:</p>
+    <ol class="md-steps">
+      <li><b>You send us your results.</b> Email your meet&rsquo;s exported results (ProScore CSV, XML, or PDF) or a public results link, along with your meet logo and your next-season registration link, to <a class="md-email" href="mailto:support@d1gymrecruits.com">support@d1gymrecruits.com</a>.</li>
+      <li><b>We add your meet&rsquo;s scores</b> to the national rankings (Level 3 through Elite), so every gymnast who competed gets credit for your meet.</li>
+      <li><b>Your meet gets a free listing</b> in the Youth Meet Directory with your logo, dates, and levels, plus a direct link to your registration page for next year.</li>
+    </ol>
+    <a class="md-btn" id="md-mailto" href="mailto:support@d1gymrecruits.com?subject=List%20Our%20Meet%20in%20the%20Youth%20Meet%20Directory&amp;body=Hi%20National%20Gymnastics%20Rankings%2C%0D%0A%0D%0AWe%27d%20like%20to%20list%20our%20meet%20in%20the%20Youth%20Meet%20Directory.%0D%0A%0D%0AMeet%20name%3A%0D%0AHost%20gym%3A%0D%0ACity%2C%20State%3A%0D%0AMeet%20dates%3A%0D%0ALevels%20offered%3A%0D%0ANext-season%20registration%20link%3A%0D%0A%0D%0AOur%20meet%20results%20are%20attached%20(or%20here%20is%20the%20public%20results%20link)%3A%0D%0AOur%20meet%20logo%20is%20attached.%0D%0A%0D%0AThank%20you!">List Your Meet &amp; Share Results &rarr;</a>
+    <p class="md-fine">Listings are free for participating meets. You can ask us to update or remove your listing anytime.</p>
+  </section>
+
+  <p class="md-back"><a href="/">&larr; Back to Rankings</a></p>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="footer-brand">National Gymnastics Rankings&trade;</p>
+    <p>Meet listings, logos, dates, and registration links belong to each meet and host gym &mdash; confirm details on the meet&rsquo;s site before you register. &middot; <a href="/">Rankings</a> &middot; <a href="/college-camps/">College Camps</a> &middot; <a href="/college-tickets/">College Tickets</a> &middot; <a href="/meets/">Youth Meet Directory</a> &middot; <a href="/partners/">Scoring Partners</a> &middot; <a href="/terms/">Terms &amp; Privacy</a></p>
+  </div>
+</footer>
+<script>
+(function () {
+  "use strict";
+  var STATES = [["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],["CA","California"],["CO","Colorado"],["CT","Connecticut"],["DE","Delaware"],["DC","District of Columbia"],["FL","Florida"],["GA","Georgia"],["HI","Hawaii"],["ID","Idaho"],["IL","Illinois"],["IN","Indiana"],["IA","Iowa"],["KS","Kansas"],["KY","Kentucky"],["LA","Louisiana"],["ME","Maine"],["MD","Maryland"],["MA","Massachusetts"],["MI","Michigan"],["MN","Minnesota"],["MS","Mississippi"],["MO","Missouri"],["MT","Montana"],["NE","Nebraska"],["NV","Nevada"],["NH","New Hampshire"],["NJ","New Jersey"],["NM","New Mexico"],["NY","New York"],["NC","North Carolina"],["ND","North Dakota"],["OH","Ohio"],["OK","Oklahoma"],["OR","Oregon"],["PA","Pennsylvania"],["RI","Rhode Island"],["SC","South Carolina"],["SD","South Dakota"],["TN","Tennessee"],["TX","Texas"],["UT","Utah"],["VT","Vermont"],["VA","Virginia"],["WA","Washington"],["WV","West Virginia"],["WI","Wisconsin"],["WY","Wyoming"]];
+  var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var stateSel = document.getElementById("md-state");
+  var monthSel = document.getElementById("md-month");
+  var search = document.getElementById("md-search");
+  var grid = document.getElementById("md-grid");
+  var early = document.getElementById("md-early");
+  var nomatch = document.getElementById("md-nomatch");
+  var count = document.getElementById("md-count");
+  var meets = [];
+
+  STATES.forEach(function (s) { var o = document.createElement("option"); o.value = s[0]; o.textContent = s[1]; stateSel.appendChild(o); });
+  MONTHS.forEach(function (m, i) { var o = document.createElement("option"); o.value = String(i + 1); o.textContent = m; monthSel.appendChild(o); });
+
+  function parseDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ""));
+    return m ? { y: +m[1], m: +m[2], d: +m[3] } : null;
+  }
+  function stateCode(v) {
+    v = String(v || "").trim();
+    if (v.length === 2) return v.toUpperCase();
+    for (var i = 0; i < STATES.length; i++) if (STATES[i][1].toLowerCase() === v.toLowerCase()) return STATES[i][0];
+    return v.toUpperCase();
+  }
+  function stateName(code) {
+    for (var i = 0; i < STATES.length; i++) if (STATES[i][0] === code) return STATES[i][1];
+    return code;
+  }
+  function fmtDates(a, b) {
+    var s = parseDate(a), e = parseDate(b) || s;
+    if (!s) return e ? fmtDates(b, b) : "";
+    if (!e || (s.y === e.y && s.m === e.m && s.d === e.d)) return SHORT[s.m - 1] + " " + s.d + ", " + s.y;
+    if (s.y === e.y && s.m === e.m) return SHORT[s.m - 1] + " " + s.d + "\u2013" + e.d + ", " + s.y;
+    if (s.y === e.y) return SHORT[s.m - 1] + " " + s.d + " \u2013 " + SHORT[e.m - 1] + " " + e.d + ", " + s.y;
+    return SHORT[s.m - 1] + " " + s.d + ", " + s.y + " \u2013 " + SHORT[e.m - 1] + " " + e.d + ", " + e.y;
+  }
+  function fmtLevels(list) {
+    if (!Array.isArray(list) || !list.length) return "";
+    var nums = [], other = [];
+    list.forEach(function (l) { var t = String(l).trim(); if (/^\d+$/.test(t)) nums.push(+t); else if (t) other.push(t); });
+    nums.sort(function (a, b) { return a - b; });
+    var parts = [];
+    if (nums.length) {
+      var run = nums.length > 1 && nums[nums.length - 1] - nums[0] === nums.length - 1;
+      parts.push((nums.length > 1 ? "Levels " : "Level ") + (run ? nums[0] + "\u2013" + nums[nums.length - 1] : nums.join(", ")));
+    }
+    return parts.concat(other).join(" \u00b7 ");
+  }
+  function safeUrl(u) {
+    u = String(u || "").trim();
+    if (!u) return "";
+    if (/^https?:\/\//i.test(u) || /^\/[^\/]/.test(u)) return u;
+    return "";
+  }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+
+  function card(m) {
+    var c = el("article", "md-card");
+    var top = el("div", "md-top");
+    var logo = el("div", "md-logo");
+    var logoUrl = safeUrl(m.logo_url);
+    if (logoUrl) {
+      var img = document.createElement("img");
+      img.src = logoUrl; img.alt = (m.name || "Meet") + " logo"; img.loading = "lazy"; img.decoding = "async";
+      img.addEventListener("error", function () { logo.removeChild(img); logo.textContent = "Meet Logo"; });
+      logo.appendChild(img);
+    } else {
+      logo.textContent = "Meet Logo"; logo.setAttribute("aria-hidden", "true");
+    }
+    var names = el("div", "md-names");
+    names.appendChild(el("h3", "", m.name || "Meet"));
+    if (m.host) names.appendChild(el("p", "md-host", m.host));
+    top.appendChild(logo); top.appendChild(names);
+    c.appendChild(top);
+    var meta = el("div", "md-meta");
+    var dates = fmtDates(m.start_date, m.end_date);
+    if (dates) meta.appendChild(el("span", "md-pill md-date", dates));
+    var code = stateCode(m.state);
+    var loc = [m.city, code].filter(Boolean).join(", ");
+    if (loc) { var lp = el("span", "md-pill md-loc", loc); if (code) lp.title = stateName(code); meta.appendChild(lp); }
+    var lv = fmtLevels(m.levels);
+    if (lv) meta.appendChild(el("span", "md-pill md-levels", lv));
+    if (m.season) meta.appendChild(el("span", "md-pill md-season", m.season + " Season"));
+    if (meta.childNodes.length) c.appendChild(meta);
+    if (m.notes) c.appendChild(el("p", "md-notes", m.notes));
+    var reg = safeUrl(m.register_url);
+    if (reg) {
+      var a = el("a", "md-btn", "Register / Visit Meet Site \u2192");
+      a.href = reg; a.target = "_blank"; a.rel = "noopener";
+      a.setAttribute("aria-label", "Register / Visit Meet Site: " + (m.name || "meet") + " (opens in a new tab)");
+      c.appendChild(a);
+    }
+    return c;
+  }
+
+  function render() {
+    var st = stateSel.value, mo = monthSel.value, q = search.value.trim().toLowerCase();
+    if (!meets.length) {
+      grid.hidden = true; nomatch.hidden = true; early.hidden = false;
+      count.textContent = (st || mo || q) ? "No participating meets are listed yet \u2014 be the first!" : "No participating meets listed yet \u2014 spots are open.";
+      return;
+    }
+    early.hidden = true;
+    var list = meets.filter(function (m) {
+      if (st && stateCode(m.state) !== st) return false;
+      if (mo) {
+        var s = parseDate(m.start_date) || parseDate(m.end_date);
+        if (!s || String(s.m) !== mo) return false;
+      }
+      if (q) {
+        var hay = [m.name, m.host, m.city].join(" ").toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    grid.textContent = "";
+    list.forEach(function (m) { grid.appendChild(card(m)); });
+    grid.hidden = !list.length;
+    nomatch.hidden = !!list.length;
+    count.textContent = list.length === meets.length
+      ? meets.length + (meets.length === 1 ? " participating meet" : " participating meets")
+      : "Showing " + list.length + " of " + meets.length + " participating meets";
+  }
+
+  [stateSel, monthSel].forEach(function (n) { n.addEventListener("change", render); });
+  search.addEventListener("input", render);
+  document.getElementById("md-filters").addEventListener("submit", function (e) { e.preventDefault(); });
+
+  fetch("/data/meet-directory.json", { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (data) {
+      var arr = Array.isArray(data) ? data : (data && Array.isArray(data.meets) ? data.meets : []);
+      meets = arr.filter(function (m) { return m && typeof m === "object"; }).slice().sort(function (a, b) {
+        return String(a.start_date || "").localeCompare(String(b.start_date || ""));
+      });
+      render();
+    })
+    .catch(function () { meets = []; render(); });
+})();
+</script>
+<script src="/ads.js?v=20261223tm1" defer></script>
+<script src="/views.js?v=20261221topfix" defer></script>
+<script src="/nav.js?v=20261214nav1" defer></script>
+</body>
+</html>

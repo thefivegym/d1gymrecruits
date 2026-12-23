@@ -1,0 +1,19 @@
+{
+  "_about": "Youth Meet Directory listings for National Gymnastics Rankings (https://nationalgymnasticsrankings.com/meets/). Add one object to \"meets\" for each participating meet that shares its results. The page reads this file and renders one card per meet; when \"meets\" is empty it shows the early-launch state with an example preview.",
+  "_fields": {
+    "id": "Short unique slug, e.g. \"spring-classic-2027\"",
+    "name": "Meet name as the host wants it shown",
+    "host": "Host gym or club name",
+    "city": "City",
+    "state": "Two-letter state code, e.g. \"TX\" (used by the State filter)",
+    "start_date": "YYYY-MM-DD (used by the Month filter and card order)",
+    "end_date": "YYYY-MM-DD, or same as start_date for a one-day meet",
+    "season": "Season label, e.g. \"2026-27\"",
+    "levels": "Array of level strings, e.g. [\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\",\"10\"]; \"Elite\" and \"HOPES\" are allowed",
+    "logo_url": "Meet logo image URL or site path such as \"/meets/logos/spring-classic.png\"; leave \"\" to show a placeholder",
+    "register_url": "Next season's registration page or meet website (https://...)",
+    "notes": "Optional short note shown on the card"
+  },
+  "updated": "2026-12-23",
+  "meets": []
+}

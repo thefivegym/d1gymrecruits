@@ -1389,3 +1389,10 @@ body.rk-lower .rk-cs-key, body.rk-lower .rk-cs { display: none; }
 .rk-star-cell { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .rk-nr-row { display: inline-flex; align-items: center; gap: 4px; }
 .rk-star-wrap .rk-stars { display: block; line-height: 1; }
+
+/* Youth Meet Directory nav link (Dec 23, 2026): on tablet / small-laptop widths the pills share the row
+   evenly, so let the nav wrap onto a second tidy row instead of labels spilling into the next pill. */
+@media (min-width: 701px) and (max-width: 1179px) {
+  .site-header .wrap .main-nav { flex-wrap: wrap; justify-content: center; row-gap: 6px; }
+  .site-header .wrap .main-nav a { flex: 0 1 auto; min-width: max-content; padding-left: 12px; padding-right: 12px; }
+}
