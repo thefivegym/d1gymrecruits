@@ -145,14 +145,6 @@
     .md-auto:nth-child(even) { background: #fffafb; }
     .md-auto-name { font-weight: 800; color: #163226; font-size: .96rem; line-height: 1.3; overflow-wrap: anywhere; }
     .md-auto-meta { grid-column: 1; color: #4a6b59; font-size: .82rem; line-height: 1.35; }
-    .md-auto-name a.md-auto-link { color: inherit; text-decoration: none; }
-    .md-auto-name a.md-auto-link:hover, .md-auto-name a.md-auto-link:focus-visible { color: var(--pink); text-decoration: underline; text-underline-offset: 2px; }
-    .md-auto-links { grid-column: 1; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin-top: 3px; }
-    .md-site { display: inline-block; font-size: .78rem; font-weight: 800; color: var(--deep); background: #e8f8ee; border: 1px solid #bfe3cc; border-radius: 999px; padding: 2px 10px; text-decoration: none; line-height: 1.4; }
-    .md-site:hover { border-color: var(--green); text-decoration: underline; }
-    .md-site:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
-    .md-auto-links .md-claim { grid-column: auto; grid-row: auto; font-size: .76rem; padding: 3px 10px; max-width: none; }
-    .md-auto:has(.md-auto-links) > .md-claim { display: none; }
     .md-claim { grid-column: 2; grid-row: 1 / span 2; font: inherit; font-size: .8rem; font-weight: 800; color: var(--pink); background: #fff; border: 1.5px solid #f6c4d1; border-radius: 999px; padding: 7px 12px; cursor: pointer; text-align: center; line-height: 1.25; max-width: 210px; }
     .md-claim:hover { background: #fff0f4; border-color: var(--pink); }
     .md-claim:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
@@ -541,39 +533,13 @@
         return out;
       }).catch(function () { return []; });
   }
-  // ---------- Verified official meet websites (data/meet-links.json) ----------
-  var meetLinks = {};
-  function linkKey(name, state) { return (String(name || "").trim() + "|" + String(state || "").trim()).toLowerCase(); }
-  function loadLinks() {
-    return fetch("/data/meet-links.json", { cache: "no-cache", credentials: "omit" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (d) {
-        var src = d && d.links && typeof d.links === "object" ? d.links : {};
-        var out = {};
-        Object.keys(src).forEach(function (k) {
-          var v = src[k], u = v && typeof v === "object" ? v.url : v;
-          if (typeof u === "string" && /^https:\/\//i.test(u)) out[String(k).trim().toLowerCase()] = u;
-        });
-        return out;
-      }).catch(function () { return {}; });
-  }
-  function meetSite(m) { return meetLinks[linkKey(m.name, stateCode(m.state) || m.state)] || ""; }
   function normName(s) {
     return String(s || "").toLowerCase().replace(/\b(19|20)\d\d\b/g, " ").replace(/[^a-z0-9]+/g, "");
   }
   var claimIndex = {};
   function autoRow(m) {
     var li = el("li", "md-auto");
-    var site = meetSite(m);
-    if (site) {
-      var nd = el("div", "md-auto-name");
-      var na = el("a", "md-auto-link", m.name);
-      na.href = site; na.target = "_blank"; na.rel = "noopener noreferrer";
-      na.setAttribute("aria-label", m.name + " (official meet website, opens in a new tab)");
-      nd.appendChild(na);
-      li.appendChild(nd);
-    } else {
-      li.appendChild(el("div", "md-auto-name", m.name));
-    }
+    li.appendChild(el("div", "md-auto-name", m.name));
     var code = stateCode(m.state);
     var bits = [];
     var dates = fmtDates(m.start_date, m.end_date);
@@ -587,20 +553,6 @@
     b.type = "button";
     b.setAttribute("aria-label", "Is this your meet? Claim free & share results: " + m.name);
     b.setAttribute("data-claim", String(m._ci));
-    if (site) {
-      var lw = el("div", "md-auto-links");
-      var sa = el("a", "md-site", "Meet Website ↗");
-      sa.href = site; sa.target = "_blank"; sa.rel = "noopener noreferrer";
-      sa.setAttribute("aria-label", "Meet Website: " + m.name + " (opens in a new tab)");
-      lw.appendChild(sa);
-      var cb = b.cloneNode(false);
-      cb.type = "button";
-      cb.textContent = "Claim & share results →";
-      cb.setAttribute("aria-label", "Is this your meet? Claim free & share results: " + m.name);
-      cb.setAttribute("data-claim", String(m._ci));
-      lw.appendChild(cb);
-      li.appendChild(lw);
-    }
     li.appendChild(b);
     return li;
   }
@@ -711,8 +663,7 @@
     return out;
   }
   var autoMeets = [];
-  Promise.all([loadJson("/data/meet-directory.json"), loadJson(API + "/meet-directory/listings"), loadAuto(), loadLinks()]).then(function (res) {
-    meetLinks = res[3] || {};
+  Promise.all([loadJson("/data/meet-directory.json"), loadJson(API + "/meet-directory/listings"), loadAuto()]).then(function (res) {
     var seen = {}, out = [];
     res[0].concat(res[1]).forEach(function (m) { var k = dedupeKey(m); if (seen[k]) return; seen[k] = 1; out.push(m); });
     featuredMeets = out;
