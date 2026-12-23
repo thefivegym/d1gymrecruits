@@ -23,10 +23,10 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/fonts/display-800.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/style.css?v=20261223clubroster1">
+<link rel="stylesheet" href="/style.css?v=20261223modal1">
 <link rel="stylesheet" href="/ads.css?v=20261221dazzle">
 <link rel="stylesheet" href="/pb.css?v=20261222ngrdemo5">
-<link rel="stylesheet" href="/meets.css?v=20261223seasons1">
+<link rel="stylesheet" href="/meets.css?v=20261223modal1">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://nationalgymnasticsrankings.com/#website","name":"National Gymnastics Rankings&trade;","url":"https://nationalgymnasticsrankings.com/"},{"@type":"WebPage","name":"Recruit rankings","url":"https://nationalgymnasticsrankings.com/","description":"All-Around and per-event recruit rankings of women's senior elite, junior elite, HOPES 13–14, HOPES 11–12, and Level 10 through Level 3 gymnasts on separate tabs, ranked using National Gymnastics Rankings&trade;' own unique criteria and ranking system.","isPartOf":{"@id":"https://nationalgymnasticsrankings.com/#website"}}]}</script>
 </head>
 <body class="recruits-page">
@@ -321,6 +321,7 @@
         <div>
           <h2 class="mp-name" id="mp-profile-name">Athlete</h2>
           <p class="mp-meta" id="mp-profile-meta"></p>
+          <p class="mp-levelrow"><span class="mp-level-badge" id="mp-profile-level"></span></p>
         </div>
         <div class="mp-rankbox">
           <div class="mp-rank" id="mp-profile-rank">#</div>
@@ -328,7 +329,7 @@
           <p class="mp-stars" id="mp-profile-stars"></p>
         </div>
       </div>
-      <div class="mp-pb-head"><span>Personal bests</span><span>All-time highs</span></div>
+      <div class="mp-pb-head"><span>Personal bests</span><span>At her current level</span></div>
       <div class="mp-pb-grid" id="mp-pb-grid"></div>
       <section class="mp-meets" aria-labelledby="mp-meets-title">
         <div class="mp-meets-head">
@@ -344,6 +345,7 @@
         <button type="button" class="mp-story-free" id="mp-story-free">Create Story Card</button>
         <a class="mp-story-pro" href="https://apps.apple.com/us/app/stick-it-gym-photo-editor/id6848215471">PRO Story Card</a>
       </div>
+      <div class="mp-ad" id="mp-profile-ad" hidden aria-label="Advertising"></div>
     </div>
   </div>
 </dialog>
@@ -491,7 +493,7 @@
   </div>
 </footer>
 <script src="/story-card.js?v=20261223tm1" defer></script>
-<script src="/ads.js?v=20261223tm1" defer></script>
+<script src="/ads.js?v=20261223modal1" defer></script>
 <script src="/stickit-house.js?v=20261220ads14" defer></script>
 <script>
 (function () {
@@ -505,7 +507,7 @@
   }).catch(function () {});
 })();
 </script>
-<script src="/app.js?v=20261223email1" defer></script>
+<script src="/app.js?v=20261223modal1" defer></script>
 <script src="/views.js?v=20261221topfix" defer></script>
 <script src="/nav.js?v=20261214nav1" defer></script>
 <script>

@@ -392,3 +392,35 @@
   .mp-toggle-3 button { font-size: .72rem; padding: 9px 2px; letter-spacing: -.01em; }
   .mp-fix { font-size: .86rem; }
 }
+
+/* Athlete pop-up polish + Marquee Advertising footer (Dec 23, 2026) */
+.mp-levelrow { margin: 7px 0 0; }
+.mp-levelrow:empty { display: none; }
+.mp-level-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #e8f8ee;
+  border: 1.5px solid #16a34a;
+  color: #14713a;
+  font-size: .74rem;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+.mp-level-badge:empty { display: none; }
+.mp-ad {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed #f3d5e0;
+}
+.mp-ad[hidden] { display: none; }
+.mp-ad .ad-slim { min-height: 0; padding: 8px 10px; border-radius: 12px; gap: 8px; }
+.mp-ad .ad-slim-title { font-size: .8rem; white-space: normal; }
+.mp-ad .ad-slim-sub { font-size: .7rem; white-space: normal; }
+.mp-ad .ad-slim-cta { padding: 6px 11px; font-size: .74rem; }
+.mp-ad .ad-banner img { width: 100%; height: auto; border-radius: 10px; display: block; }
+.mp-ad .ad-taken, .mp-ad .ad-open { font-size: .82rem; }
+@media (max-width: 520px) {
+  .mp-pb-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+  .mp-pb-aa { grid-column: auto; order: 5; }
+}

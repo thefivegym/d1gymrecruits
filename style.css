@@ -1555,3 +1555,6 @@ p.rk-count {
 @media (max-width: 560px) {
   .rk-club-scroll { max-height: 58vh; padding-right: 2px; }
 }
+
+/* Official Results Partners card hides while searching (Dec 23, 2026) */
+body.rk-searching .ngr-rp-strip { display: none !important; }

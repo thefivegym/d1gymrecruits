@@ -689,8 +689,10 @@
     var rec = pbRecord(athlete) || {};
     var rankText = athlete.rank == null ? "NR" : "#" + athlete.rank;
     document.getElementById("mp-profile-name").textContent = athlete.name;
-    document.getElementById("mp-profile-meta").textContent =
-      LEVEL_LABELS[level] + (club ? " · " + club : "");
+    document.getElementById("mp-profile-meta").textContent = club || "";
+    document.getElementById("mp-profile-meta").hidden = !club;
+    var lvlBadge = document.getElementById("mp-profile-level");
+    if (lvlBadge) lvlBadge.textContent = LEVEL_LABELS[level] || "";
     document.getElementById("mp-profile-rank").textContent = rankText;
     // "of X" under her rank, for the board she was opened from (All-Around or event).
     var rankOf = document.getElementById("mp-profile-rank-of");
@@ -754,12 +756,32 @@
     else dialog.removeAttribute("open");
   }
 
+  // Marquee Advertising footer inside the athlete pop-up (Dec 23, 2026): the $499/mo "Every Search" spot
+  // moved from the search results row into the bottom of her profile card, so search results stay clean.
+  function fillProfileAd(tries) {
+    var box = document.getElementById("mp-profile-ad");
+    if (!box) return;
+    var html = "";
+    if (window.D1Ads && typeof window.D1Ads.searchSpotHtml === "function") {
+      try { html = window.D1Ads.searchSpotHtml(board) || ""; } catch (e) { html = ""; }
+    }
+    if (!html && !(window.D1Ads && window.D1Ads.searchSpotHtml) && (tries || 0) < 20) {
+      setTimeout(function () { fillProfileAd((tries || 0) + 1); }, 150);
+    }
+    if (box.innerHTML !== html) box.innerHTML = html;
+    box.hidden = !html;
+    if (html && window.D1Ads && typeof window.D1Ads.watchNode === "function") {
+      try { window.D1Ads.watchNode(box); } catch (e) {}
+    }
+  }
+
   function openProfile(athlete, opener) {
     profileAthlete = athlete;
     athlete._club = athlete._club || clubOf(athlete);
     loadPb(level);
     loadMeets(level);
     fillProfile(athlete);
+    fillProfileAd();
     var dialog = document.getElementById("mp-profile");
     dialog._opener = opener || document.activeElement;
     openDialog(dialog);
@@ -1477,6 +1499,17 @@
 
   bindProfileChrome();
 
+  // Official Results Partners card hides while the search box has text (Dec 23, 2026), so matches sit
+  // right under the search box; it comes back as soon as the search is cleared.
+  function syncSearching() {
+    var el = document.getElementById("rk-search");
+    document.body.classList.toggle("rk-searching", !!(el && el.value.trim()));
+  }
+  ["input", "search", "change"].forEach(function (evt) {
+    document.getElementById("rk-search").addEventListener(evt, syncSearching);
+  });
+  syncSearching();
+
   var searchTimer = 0;
   document.getElementById("rk-search").addEventListener("input", function () {
     clearTimeout(searchTimer);
@@ -1947,6 +1980,12 @@
     setTimeout(function () { tr.classList.remove("rk-jump-hit"); jumpHighlight = null; }, 3200);
     var btn = tr.querySelector(".rk-name-btn");
     if (btn) { try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); } }
+    if (tr._athlete && hit.openProfile !== false) {
+      var row = tr, opener = btn || tr;
+      Promise.all([Promise.resolve(loadPb(level)), Promise.resolve(loadMeets(level))]).catch(function () {}).then(function () {
+        if (row._athlete && !document.getElementById("mp-profile").open) openProfile(row._athlete, opener);
+      });
+    }
   }
 
   function jumpToHit(hit) {
@@ -1955,6 +1994,7 @@
     var stars = document.getElementById("rk-stars");
     if (stars && stars.value !== "all") stars.value = "all";
     pendingJump = hit;
+    syncSearching();
     if (board !== "aa") selectBoard("aa", false);
     if (level !== hit.level) selectLevel(hit.level, true);
     else renderTable(true);

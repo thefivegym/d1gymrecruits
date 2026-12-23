@@ -492,7 +492,9 @@
     Array.prototype.slice.call(tbody.querySelectorAll("tr.ad-row")).forEach(function (r) { r.remove(); });
     renderSearchTop(ctx);
     renderMarquee();
-    if (ctx.query) { placeSearchRow(ctx); return; }
+    // Dec 23, 2026: during a search the "Every Search" Marquee Advertising spot shows as a tidy footer
+    // inside the athlete pop-up instead of a row under the matching gymnasts, so results stay clean.
+    if (ctx.query) { return; }
     var rankOrder = ctx.sortKey === "rank" && ctx.sortDir === "asc";
     var noStarFilter = !ctx.star || ctx.star === "all";
     if (!rankOrder || !noStarFilter) return;
@@ -827,7 +829,13 @@
     if (b) { e.preventDefault(); openClaim(b.getAttribute("data-claim")); }
   });
 
-  window.D1Ads = { decorateTable: decorateTable, CropTool: CropTool, API: API };
+  window.D1Ads = {
+    decorateTable: decorateTable,
+    CropTool: CropTool,
+    API: API,
+    searchSpotHtml: function (board) { return slotContent("search_exclusive", board || "aa"); },
+    watchNode: function (node) { watch([node]); }
+  };
   if (page !== "other") {
     paintBar();
     loadLive();
