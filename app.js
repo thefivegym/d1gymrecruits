@@ -689,6 +689,14 @@
     document.getElementById("mp-profile-meta").textContent =
       LEVEL_LABELS[level] + (club ? " · " + club : "");
     document.getElementById("mp-profile-rank").textContent = rankText;
+    // "of X" under her rank, for the board she was opened from (All-Around or event).
+    var rankOf = document.getElementById("mp-profile-rank-of");
+    if (rankOf) {
+      var profTotal = rankedTotalOnBoard();
+      var showOf = athlete.rank != null && profTotal > 0;
+      rankOf.hidden = !showOf;
+      rankOf.textContent = showOf ? "of " + fmtInt(profTotal) + " ranked" + (board === "aa" ? "" : " on " + BOARDS[board].label) : "";
+    }
     document.getElementById("mp-profile-stars").textContent = starGlyphs(athlete.stars);
     document.getElementById("mp-profile-stars").hidden = !starsOn();
     var pbBits = [["aa", "AA"], ["vt", "VT"], ["ub", "UB"], ["bb", "BB"], ["fx", "FX"]].map(function (pair) {
@@ -1106,6 +1114,41 @@
     bindFixForm();
   }
 
+  // "Out of X" context (Dec 23, 2026): X = gymnasts with a numeric rank on the active level + board.
+  var currentRankedTotal = 0;
+  function rankedTotalOnBoard() {
+    return boardRows().filter(function (a) { return a.rank != null && isFinite(Number(a.rank)); }).length;
+  }
+  function fmtInt(n) { return Number(n).toLocaleString("en-US"); }
+  function boardStillLoading() {
+    return (level === "8" && !level8) || (isLower(level) && !lowerData[level]);
+  }
+  function paintRankedCount(rows, query, star) {
+    var countEl = document.getElementById("rk-count");
+    if (!countEl) return;
+    if (boardStillLoading()) {
+      countEl.hidden = false;
+      countEl.textContent = "Loading " + LEVEL_LABELS[level] + "\u2026";
+      return;
+    }
+    var all = boardRows();
+    if (!all.length) { countEl.textContent = ""; countEl.hidden = true; return; }
+    var total = currentRankedTotal;
+    var label = LEVEL_LABELS[level];
+    var boardBit = board === "aa" ? "" : " on " + BOARDS[board].label;
+    var noun = total === 1 ? " gymnast currently ranked" : " gymnasts currently ranked";
+    var filtered = !!query || (starsOn() && star && star !== "all");
+    var text;
+    if (filtered) {
+      var shown = rows.filter(function (a) { return a.rank != null && isFinite(Number(a.rank)); }).length;
+      text = "Showing " + fmtInt(shown) + " of " + fmtInt(total) + " " + label + noun + boardBit;
+    } else {
+      text = fmtInt(total) + " " + label + noun + boardBit;
+    }
+    countEl.textContent = text;
+    countEl.hidden = false;
+  }
+
   function buildRow(athlete) {
     var club = clubOf(athlete);
     athlete._club = club;
@@ -1115,7 +1158,8 @@
     var tr = document.createElement("tr");
     tr._athlete = athlete;
     tr.innerHTML =
-      '<td class="rk-rank">' + (athlete.rank == null ? "\u2014" : athlete.rank) + "</td>" +
+      '<td class="rk-rank">' + (athlete.rank == null ? "\u2014" : athlete.rank +
+        (currentRankedTotal > 0 ? '<span class="rk-rank-of">of ' + fmtInt(currentRankedTotal) + "</span>" : "")) + "</td>" +
       '<td class="rk-name' + (pb ? " rk-has-pb" : "") + '">' +
         '<button type="button" class="rk-name-btn" aria-label="Open profile for ' + nameEsc + '" aria-haspopup="dialog">' + nameEsc + "</button>" +
         statusBadgeHtml(athlete.cs) + clubHtml + pb +
@@ -1210,6 +1254,7 @@
     currentRows = rows;
     currentQuery = query;
     currentStar = star;
+    currentRankedTotal = boardStillLoading() ? 0 : rankedTotalOnBoard();
 
     var body = document.getElementById("rk-body");
     body.innerHTML = "";
@@ -1230,11 +1275,7 @@
     // Sponsor banners (Dec 13, 2026): place visible ads right away (and remaining tier ads as rows load on scroll).
     decorateAds(body, rows, query, star);
 
-    var countEl = document.getElementById("rk-count");
-    if (countEl) {
-      countEl.textContent = "";
-      countEl.hidden = true;
-    }
+    paintRankedCount(rows, query, star);
     document.querySelectorAll(".rk-table th").forEach(function (th) {
       var key = th.querySelector("button").getAttribute("data-sort");
       th.setAttribute("aria-sort", key === sortKey ? (sortDir === "asc" ? "ascending" : "descending") : "none");
