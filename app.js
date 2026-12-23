@@ -711,30 +711,34 @@
     }).join("");
     document.getElementById("mp-pb-grid").innerHTML = pbBits;
 
-    var meets = athleteMeets(athlete);
-    var current = meets.filter(function (m) { return m.season === 2026; });
+    // Meets Counted (Dec 23, 2026): every counted season, grouped by season, newest season first and newest meet
+    // first inside each season, so earlier seasons stay visible once a new season starts. The total matches
+    // the "X meets" count on her row.
+    var meets = athleteMeets(athlete).slice().sort(function (a, b) {
+      return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
+    });
     var title = document.getElementById("mp-meets-title");
     var count = document.getElementById("mp-meets-count");
     var list = document.getElementById("mp-meets-list");
     var empty = document.getElementById("mp-meets-empty");
-    var shown = current;
-    if (current.length) {
-      title.textContent = "2026–27 Meets Counted";
-      empty.hidden = true;
-      empty.textContent = "";
-    } else {
-      var seasons = {};
-      meets.forEach(function (m) { if (m.season) seasons[m.season] = true; });
-      var latest = Object.keys(seasons).map(Number).sort(function (a, b) { return b - a; })[0];
-      shown = latest ? meets.filter(function (m) { return m.season === latest; }) : [];
-      title.textContent = latest ? seasonLabel(latest) + " Meets Counted" : "Meets Counted";
-      empty.hidden = false;
-      empty.textContent = "No 2026–27 meets on file yet";
-    }
-    count.textContent = shown.length + (shown.length === 1 ? " Meet" : " Meets");
-    list.innerHTML = shown.map(function (m) {
-      return '<div class="mp-meet"><span class="mp-meet-name">' + escapeText(m.meet) +
-        '</span><span class="mp-meet-date">' + escapeText(formatShortDate(m.date)) + "</span></div>";
+    var groups = [];
+    var bySeason = {};
+    meets.forEach(function (m) {
+      var s = m.season || 0;
+      if (!bySeason[s]) { bySeason[s] = []; groups.push(s); }
+      bySeason[s].push(m);
+    });
+    groups.sort(function (a, b) { return b - a; });
+    title.textContent = meets.length ? "Meets Counted (" + meets.length + ")" : "Meets Counted";
+    count.textContent = meets.length + (meets.length === 1 ? " Meet" : " Meets");
+    empty.hidden = meets.length > 0;
+    empty.textContent = meets.length ? "" : "No meets on file yet";
+    list.innerHTML = groups.map(function (s) {
+      var head = s ? '<div class="mp-season">' + escapeText(seasonLabel(s)) + " Season</div>" : "";
+      return '<div class="mp-season-group">' + head + bySeason[s].map(function (m) {
+        return '<div class="mp-meet"><span class="mp-meet-name">' + escapeText(m.meet) +
+          '</span><span class="mp-meet-date">' + escapeText(formatShortDate(m.date)) + "</span></div>";
+      }).join("") + "</div>";
     }).join("");
   }
 

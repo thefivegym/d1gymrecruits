@@ -184,6 +184,18 @@
   font-size: .9rem;
 }
 .mp-meet:first-of-type { border-top: 0; }
+/* Season subheadings inside Meets Counted (Dec 23, 2026): all seasons, newest first. */
+.mp-season {
+  margin: 10px 0 0;
+  padding: 6px 2px 2px;
+  color: #047857;
+  font-weight: 800;
+  font-size: .74rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.mp-season-group:first-child .mp-season { margin-top: 0; }
+.mp-season + .mp-meet { border-top: 0; }
 .mp-meet-name { color: #111827; font-weight: 700; min-width: 0; }
 .mp-meet-date { color: #6b7280; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mp-empty {
