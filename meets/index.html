@@ -96,8 +96,6 @@
     .md-state-h { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; padding: 0 0 6px; border-bottom: 2px solid #bfe3cc; font-family: var(--display); font-weight: 800; color: var(--deep); font-size: 1.2rem; }
     .md-state-h small { font-size: .8rem; font-weight: 700; color: #4a6b59; }
     .md-state-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .md-jump { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -6px 0 16px; }
-    .md-jump-label { font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--deep); margin-right: 2px; }
     .md-jump-btn { font: inherit; font-size: .82rem; font-weight: 800; color: var(--deep); background: #fff; border: 1.5px solid var(--green); border-radius: 999px; padding: 6px 11px; min-height: 34px; cursor: pointer; }
     .md-jump-btn:hover, .md-jump-btn:focus-visible { background: #edf8f1; }
     .md-jump-btn span { color: #4a6b59; font-weight: 700; }
@@ -225,7 +223,7 @@
     <p class="md-lede">The Youth Meet Directory lists youth gymnastics meets from across the country, grouped alphabetically by state, and every listing is free. Meet directors and host gyms who share their meet results get a free featured listing with their meet logo, dates, levels offered, and a direct link to next season&rsquo;s registration page. National Gymnastics Rankings&trade; is new and growing toward becoming the main source of youth gymnastics rankings, and every meet that shares its results helps more gymnasts&rsquo; scores count.</p>
   </section>
 
-  <div class="md-banner md-banner-ok" id="md-listed" role="status" hidden><b>Thank you! Your meet is now live in the Youth Meet Directory.</b> Your $199/year listing is published below, and a confirmation email is on its way. Need to change your details or logo? Email <a class="md-email" href="mailto:support@nationalgymnasticsrankings.com">support@nationalgymnasticsrankings.com</a>.</div>
+  <div class="md-banner md-banner-ok" id="md-listed" role="status" hidden><b>Thank you! Your payment is received.</b> Your $199/year listing now goes into a quick review to verify your registration link and logo before it appears live in the Youth Meet Directory, and a confirmation email is on its way. Need to change your details or logo? Email <a class="md-email" href="mailto:support@nationalgymnasticsrankings.com">support@nationalgymnasticsrankings.com</a>.</div>
   <div class="md-banner md-banner-cancel" id="md-canceled" role="status" hidden>Checkout was canceled and nothing was charged. You can fill in the form again whenever you&rsquo;re ready.</div>
 
   <div class="md-free" id="md-free">
@@ -248,8 +246,6 @@
     </div>
     <p class="md-count" id="md-count" role="status" aria-live="polite">Loading directory&hellip;</p>
   </form>
-
-  <nav class="md-jump" id="md-jump" aria-label="Jump to a state" hidden></nav>
 
   <div class="md-grid" id="md-grid" hidden></div>
 
@@ -291,14 +287,14 @@
         <span class="md-tier-badge">Directory Only</span>
         <h3>Standard Listing</h3>
         <p class="md-tier-price">$199 <span style="font-size:13px;font-weight:700;color:#4a6b59">/ year</span></p>
-        <p>Prefer not to share meet results? You can still feature your meet logo, dates, levels, and next-season registration link in the Youth Meet Directory. Standard Listing &mdash; $199 / year: an annual subscription billed at $199/year, cancel anytime. Fill in the form and your meet is listed automatically as soon as checkout is complete.</p>
+        <p>Prefer not to share meet results? You can still feature your meet logo, dates, levels, and next-season registration link in the Youth Meet Directory. Standard Listing &mdash; $199 / year: an annual subscription billed at $199/year, cancel anytime. Fill in the form, and after checkout your meet goes into a quick review to verify your registration link and logo before it appears live.</p>
         <a class="md-tier-btn" href="#list-meet-form" data-md-open-form>List Your Meet ($199/year) &rarr;</a>
       </div>
     </div>
     <ol class="md-steps">
       <li><b>Email your meet details</b> (meet name, host gym, city/state, dates, levels offered, meet logo, and next-season registration link) to <a class="md-email" href="mailto:support@nationalgymnasticsrankings.com">support@nationalgymnasticsrankings.com</a>.</li>
       <li><b>Attach or link your results for a free listing</b> (if your meet is upcoming, send last year&rsquo;s results to get listed free for this year&rsquo;s meet) &mdash; or choose the <b>$199/year directory-only listing</b> and fill in the <a href="#list-meet-form" data-md-open-form>List Your Meet form</a>.</li>
-      <li><b>Your meet card goes live</b> with your logo and direct link to your registration page for next season &mdash; free listings once we add your results, $199/year listings automatically after checkout.</li>
+      <li><b>Your meet card goes live</b> with your logo and direct link to your registration page for next season &mdash; free listings once we add your results, $199/year listings after checkout and a quick review of your link and logo.</li>
     </ol>
     <div class="md-cta-btns">
       <a class="md-btn" id="md-mailto" data-md-claim-open href="mailto:support@nationalgymnasticsrankings.com?subject=Free%20Youth%20Meet%20Directory%20Listing%20(Sharing%20Results)&amp;body=Hi%20National%20Gymnastics%20Rankings%2C%0D%0A%0D%0AWe%27d%20like%20a%20free%20listing%20in%20the%20Youth%20Meet%20Directory%20and%20are%20sharing%20our%20meet%20results.%0D%0A%0D%0AMeet%20name%3A%0D%0AHost%20gym%3A%0D%0ACity%2C%20State%3A%0D%0AMeet%20dates%3A%0D%0ALevels%20offered%3A%0D%0ANext-season%20registration%20link%3A%0D%0A%0D%0AOur%20meet%20results%20are%20attached%20(or%20here%20is%20the%20public%20results%20link)%3A%0D%0AOur%20meet%20logo%20is%20attached.%0D%0A%0D%0AThank%20you!">List Free (Share Results) &rarr;</a>
@@ -343,7 +339,7 @@
 
   <section class="md-form-sec" id="list-meet-form" aria-labelledby="md-form-title">
     <h2 id="md-form-title">List Your Meet ($199/year)</h2>
-    <p>Fill in your meet details, then check out securely with Stripe. This is an annual subscription billed at $199/year; cancel anytime. Your listing goes live in the directory automatically as soon as checkout is complete.</p>
+    <p>Fill in your meet details, then check out securely with Stripe. This is an annual subscription billed at $199/year; cancel anytime. After checkout, your listing goes into a quick review to verify your registration link and logo before it appears live in the directory.</p>
     <form class="md-form" id="md-paid-form" novalidate>
       <div class="md-f md-f-wide"><label for="mf-name">Meet Name *</label><input id="mf-name" name="meet_name" maxlength="120" required autocomplete="off"></div>
       <div class="md-f md-f-wide"><label for="mf-host">Host Gym *</label><input id="mf-host" name="host_gym" maxlength="120" required autocomplete="organization"></div>
@@ -382,7 +378,6 @@
   var monthSel = document.getElementById("md-month");
   var search = document.getElementById("md-search");
   var grid = document.getElementById("md-grid");
-  var jump = document.getElementById("md-jump");
   var early = document.getElementById("md-early");
   var nomatch = document.getElementById("md-nomatch");
   var count = document.getElementById("md-count");
@@ -548,7 +543,6 @@
   // Renders matches grouped by state, states alphabetical by full name, meets inside by date then name.
   function render(scrollTo) {
     var st = stateSel.value, mo = monthSel.value, q = search.value.trim().toLowerCase();
-    jump.hidden = true; jump.textContent = "";
     if (!meets.length) {
       grid.hidden = true; nomatch.hidden = true; early.hidden = false;
       count.textContent = (st || mo || q) ? "No meets are listed yet \u2014 be the first!" : "No meets listed yet \u2014 spots are open.";
@@ -606,21 +600,9 @@
     count.textContent = list.length === meets.length
       ? meets.length + (meets.length === 1 ? " meet" : " meets") + " in the directory, listed alphabetically by state"
       : "Showing " + list.length + " of " + meets.length + " meets in the directory";
-    if (codes.length > 1) {
-      jump.appendChild(el("span", "md-jump-label", "Jump to state:"));
-      codes.forEach(function (c) {
-        var b = el("button", "md-jump-btn");
-        b.type = "button";
-        b.appendChild(document.createTextNode(stateLabel(c) + " "));
-        b.appendChild(el("span", "", "(" + groups[c].length + ")"));
-        b.addEventListener("click", function () { smoothScrollTo(document.getElementById("md-state-" + (c || "other").toLowerCase())); });
-        jump.appendChild(b);
-      });
-      jump.hidden = false;
-    }
     if (scrollTo && list.length) {
       if (st) smoothScrollTo(document.getElementById("md-state-" + st.toLowerCase()) || grid);
-      else if (q) smoothScrollTo(jump.hidden ? grid : jump);
+      else if (q) smoothScrollTo(grid);
     }
   }
 
