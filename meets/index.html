@@ -75,6 +75,20 @@
   .md-grid { grid-template-columns: 1fr; }
   .md-btn { align-self: stretch; }
 }
+    .md-tiers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 16px}
+    .md-tier{background:#fff;border:1.5px solid rgba(27,94,58,.16);border-radius:14px;padding:14px 16px}
+    .md-tier-free{border-color:#e91e63;background:linear-gradient(180deg,#fff9fb,#fff)}
+    .md-tier-badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px;margin-bottom:6px}
+    .md-tier-free .md-tier-badge{background:#ffe3ea;color:#c2185b}
+    .md-tier-paid .md-tier-badge{background:#edf7f1;color:#1b5e3a}
+    .md-tier h3{margin:0 0 4px;font-size:17px;font-weight:800;color:#153d28}
+    .md-tier-price{font-size:22px;font-weight:900;color:#e91e63;margin:0 0 6px}
+    .md-tier-paid .md-tier-price{color:#1b5e3a}
+    .md-tier p{margin:0;font-size:13.5px;line-height:1.45;color:#2e4a3b}
+    .md-cta-btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .md-btn-alt{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:999px;background:#fff;color:#1b5e3a;border:1.5px solid #1b5e3a;font-weight:800;font-size:14px;text-decoration:none}
+    .md-btn-alt:hover{background:#edf7f1}
+    @media (max-width:640px){.md-tiers{grid-template-columns:1fr}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"National Gymnastics Rankings","item":"https://nationalgymnasticsrankings.com/"},{"@type":"ListItem","position":2,"name":"Youth Meet Directory","item":"https://nationalgymnasticsrankings.com/meets/"}]}]}</script>
 </head>
@@ -158,15 +172,32 @@
 
   <section class="md-cta" id="list-your-meet">
     <p class="md-for">For Meet Directors &amp; Host Gyms</p>
-    <h2>List Your Meet &amp; Share Results &rarr;</h2>
-    <p>It&rsquo;s a simple exchange that takes about 30 seconds:</p>
+    <h2>List Your Meet in the Directory &rarr;</h2>
+    <p>Two simple ways to get your meet logo, dates, levels, and next-season registration link featured here:</p>
+    <div class="md-tiers">
+      <div class="md-tier md-tier-free">
+        <span class="md-tier-badge">Most Popular</span>
+        <h3>Participating Meet</h3>
+        <p class="md-tier-price">Free</p>
+        <p>Share your meet&rsquo;s exported results (ProScore CSV, XML, or PDF) or public results link after your meet, and your featured listing is 100% free &mdash; plus every gymnast who competed gets credit in the rankings.</p>
+      </div>
+      <div class="md-tier md-tier-paid">
+        <span class="md-tier-badge">Directory Only</span>
+        <h3>Standard Listing</h3>
+        <p class="md-tier-price">$199 <span style="font-size:13px;font-weight:700;color:#4a6b59">/ season</span></p>
+        <p>Prefer not to share meet results? You can still feature your meet logo, dates, levels, and next-season registration link in the Youth Meet Directory for a flat $199 listing fee.</p>
+      </div>
+    </div>
     <ol class="md-steps">
-      <li><b>You send us your results.</b> Email your meet&rsquo;s exported results (ProScore CSV, XML, or PDF) or a public results link, along with your meet logo and your next-season registration link, to <a class="md-email" href="mailto:support@nationalgymnasticsrankings.com">support@nationalgymnasticsrankings.com</a>.</li>
-      <li><b>We add your meet&rsquo;s scores</b> to the national rankings (Level 3 through Elite), so every gymnast who competed gets credit for your meet.</li>
-      <li><b>Your meet gets a free listing</b> in the Youth Meet Directory with your logo, dates, and levels, plus a direct link to your registration page for next year.</li>
+      <li><b>Email your meet details</b> (meet name, host gym, city/state, dates, levels offered, meet logo, and next-season registration link) to <a class="md-email" href="mailto:support@nationalgymnasticsrankings.com">support@nationalgymnasticsrankings.com</a>.</li>
+      <li><b>Attach or link your results for a free listing</b> &mdash; or let us know you&rsquo;d like the <b>$199 directory-only listing</b> and we&rsquo;ll send a quick payment link.</li>
+      <li><b>We publish your meet card</b> with your logo and direct link to your registration page for next season.</li>
     </ol>
-    <a class="md-btn" id="md-mailto" href="mailto:support@nationalgymnasticsrankings.com?subject=List%20Our%20Meet%20in%20the%20Youth%20Meet%20Directory&amp;body=Hi%20National%20Gymnastics%20Rankings%2C%0D%0A%0D%0AWe%27d%20like%20to%20list%20our%20meet%20in%20the%20Youth%20Meet%20Directory.%0D%0A%0D%0AMeet%20name%3A%0D%0AHost%20gym%3A%0D%0ACity%2C%20State%3A%0D%0AMeet%20dates%3A%0D%0ALevels%20offered%3A%0D%0ANext-season%20registration%20link%3A%0D%0A%0D%0AOur%20meet%20results%20are%20attached%20(or%20here%20is%20the%20public%20results%20link)%3A%0D%0AOur%20meet%20logo%20is%20attached.%0D%0A%0D%0AThank%20you!">List Your Meet &amp; Share Results &rarr;</a>
-    <p class="md-fine">Listings are free for participating meets. You can ask us to update or remove your listing anytime.</p>
+    <div class="md-cta-btns">
+      <a class="md-btn" id="md-mailto" href="mailto:support@nationalgymnasticsrankings.com?subject=Free%20Youth%20Meet%20Directory%20Listing%20(Sharing%20Results)&amp;body=Hi%20National%20Gymnastics%20Rankings%2C%0D%0A%0D%0AWe%27d%20like%20a%20free%20listing%20in%20the%20Youth%20Meet%20Directory%20and%20are%20sharing%20our%20meet%20results.%0D%0A%0D%0AMeet%20name%3A%0D%0AHost%20gym%3A%0D%0ACity%2C%20State%3A%0D%0AMeet%20dates%3A%0D%0ALevels%20offered%3A%0D%0ANext-season%20registration%20link%3A%0D%0A%0D%0AOur%20meet%20results%20are%20attached%20(or%20here%20is%20the%20public%20results%20link)%3A%0D%0AOur%20meet%20logo%20is%20attached.%0D%0A%0D%0AThank%20you!">List Free (Share Results) &rarr;</a>
+      <a class="md-btn-alt" id="md-mailto-paid" href="mailto:support@nationalgymnasticsrankings.com?subject=Youth%20Meet%20Directory%20Listing%20(%24199%2Fseason)&amp;body=Hi%20National%20Gymnastics%20Rankings%2C%0D%0A%0D%0AWe%27d%20like%20to%20book%20a%20%24199%20directory-only%20listing%20in%20the%20Youth%20Meet%20Directory.%0D%0A%0D%0AMeet%20name%3A%0D%0AHost%20gym%3A%0D%0ACity%2C%20State%3A%0D%0AMeet%20dates%3A%0D%0ALevels%20offered%3A%0D%0ANext-season%20registration%20link%3A%0D%0AOur%20meet%20logo%20is%20attached.%0D%0A%0D%0AThank%20you!">Book $199 Listing &rarr;</a>
+    </div>
+    <p class="md-fine">Free for meets sharing results; $199/season for directory-only listings. You can ask us to update or remove your listing anytime.</p>
   </section>
 
   <p class="md-back"><a href="/">&larr; Back to Rankings</a></p>
