@@ -122,6 +122,9 @@
   function clubOf(athlete) {
     // Levels 3-7 (Dec 22, 2026 demo): club, personal bests and meets are written on each row of rankings-l3..l7.json.
     if (isLower(level) && athlete && typeof athlete.club === "string") return athlete.club;
+    // Levels 8-9 (Dec 23, 2026): ranked by Personal Best, so tied gymnasts can share a rank; each row carries her
+    // own club, which keeps same-name gymnasts apart where name + rank + stars would not.
+    if ((level === "8" || level === "9") && athlete && typeof athlete.club === "string") return athlete.club;
     var m = clubMaps[level + "|" + (board === "aa" ? "aa" : BOARDS[board].key)];
     if (!m) return "";
     return m[athlete.name + "|" + athlete.rank + "|" + athlete.stars] || "";
