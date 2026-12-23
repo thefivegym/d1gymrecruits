@@ -684,39 +684,105 @@
     return out + " (" + n + "★)";
   }
 
+  // Event rank switcher inside the athlete pop-up (Dec 23, 2026): the rank shown is read straight from the
+  // published board for that event (the same rows and precomputed ranks the main table displays), so it
+  // matches the table 1-for-1 for every level, including ties.
+  var profileEvent = "aa";
+  var profileBoard = "aa";
+  function rowsForBoard(b) {
+    var src = section();
+    if (b !== "aa" && src.event_boards && src.event_boards[BOARDS[b].key]) return src.event_boards[BOARDS[b].key];
+    return src.athletes || [];
+  }
+  function clubOnBoard(row, b) {
+    if (!row) return "";
+    if (typeof row.club === "string") return row.club;
+    var m = clubMaps[level + "|" + (b === "aa" ? "aa" : BOARDS[b].key)];
+    if (!m) return "";
+    return m[row.name + "|" + row.rank + "|" + row.stars] || "";
+  }
+  function rowOnBoard(athlete, b) {
+    var list = rowsForBoard(b);
+    if (b === profileBoard && list.indexOf(athlete) !== -1) return athlete;
+    var same = list.filter(function (a) { return a.name === athlete.name; });
+    if (same.length === 1) return same[0];
+    if (!same.length) return null;
+    var club = athlete._club || clubOnBoard(athlete, profileBoard) || "";
+    if (club) {
+      var byClub = same.filter(function (a) { return clubOnBoard(a, b) === club; });
+      if (byClub.length === 1) return byClub[0];
+      if (byClub.length > 1) same = byClub;
+    }
+    var byCs = same.filter(function (a) { return (a.cs || "") === (athlete.cs || ""); });
+    if (byCs.length === 1) return byCs[0];
+    return null;
+  }
+  function paintProfileRank(athlete) {
+    var b = profileEvent;
+    var row = rowOnBoard(athlete, b);
+    var rank = row && row.rank != null && isFinite(Number(row.rank)) ? row.rank : null;
+    var total = rowsForBoard(b).filter(function (a) { return a.rank != null && isFinite(Number(a.rank)); }).length;
+    var short = b === "aa" ? "AA" : b.toUpperCase();
+    document.getElementById("mp-profile-rank").textContent = rank == null ? "\u2014" : "#" + rank;
+    var rankOf = document.getElementById("mp-profile-rank-of");
+    if (rankOf) {
+      rankOf.hidden = total <= 0;
+      rankOf.textContent = total > 0 ? "of " + fmtInt(total) + " ranked \u00b7 " + short : "";
+      if (rank == null && total > 0) rankOf.textContent = "Unranked \u00b7 of " + fmtInt(total) + " ranked \u00b7 " + short;
+    }
+  }
+  var pbGrid = document.getElementById("mp-pb-grid");
+  if (pbGrid) {
+    pbGrid.addEventListener("click", function (e) {
+      var btn = e.target.closest && e.target.closest("button[data-event]");
+      if (!btn || !profileAthlete) return;
+      var ev = btn.getAttribute("data-event");
+      if (!BOARDS[ev]) return;
+      profileEvent = ev;
+      Array.prototype.forEach.call(pbGrid.querySelectorAll("button[data-event]"), function (x) {
+        var on = x === btn;
+        x.classList.toggle("mp-pb-on", on);
+        x.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      paintProfileRank(profileAthlete);
+    });
+  }
+
   function fillProfile(athlete) {
     var club = athlete._club || clubOf(athlete) || "";
     var rec = pbRecord(athlete) || {};
-    var rankText = athlete.rank == null ? "NR" : "#" + athlete.rank;
+    // Levels 3-7 event-board rows carry no pb; use her All-Around row so the boxes show her scores there too.
+    var lowerEventRow = null;
+    if (isLower(level) && profileBoard !== "aa" && (!athlete.pb || !athlete.meets)) {
+      lowerEventRow = rowOnBoard(athlete, "aa");
+      if (!athlete.pb && lowerEventRow && lowerEventRow.pb) rec = lowerEventRow.pb;
+    }
     document.getElementById("mp-profile-name").textContent = athlete.name;
     document.getElementById("mp-profile-meta").textContent = club || "";
     document.getElementById("mp-profile-meta").hidden = !club;
     var lvlBadge = document.getElementById("mp-profile-level");
     if (lvlBadge) lvlBadge.textContent = LEVEL_LABELS[level] || "";
-    document.getElementById("mp-profile-rank").textContent = rankText;
-    // "of X" under her rank, for the board she was opened from (All-Around or event).
-    var rankOf = document.getElementById("mp-profile-rank-of");
-    if (rankOf) {
-      var profTotal = rankedTotalOnBoard();
-      var showOf = athlete.rank != null && profTotal > 0;
-      rankOf.hidden = !showOf;
-      rankOf.textContent = showOf ? "of " + fmtInt(profTotal) + " ranked" + (board === "aa" ? "" : " on " + BOARDS[board].label) : "";
-    }
     document.getElementById("mp-profile-stars").textContent = starGlyphs(athlete.stars);
     document.getElementById("mp-profile-stars").hidden = !starsOn();
-    var pbBits = [["aa", "AA"], ["vt", "VT"], ["ub", "UB"], ["bb", "BB"], ["fx", "FX"]].map(function (pair) {
+    // Event rank switcher (Dec 23, 2026): each PB box is a button; the tapped event's rank shows top-right.
+    var pbBits = [["vt", "VT"], ["ub", "UB"], ["bb", "BB"], ["fx", "FX"], ["aa", "AA"]].map(function (pair) {
       var raw = rec[pair[0]];
       var val = Array.isArray(raw) ? raw[0] : raw;
-      var text = pbScore(val) || "—";
-      return '<div class="mp-pb' + (pair[0] === "aa" ? " mp-pb-aa" : "") + '"><span class="ev">' + pair[1] +
-        '</span><span class="val">' + escapeText(text) + "</span></div>";
+      var text = pbScore(val) || "\u2014";
+      var on = pair[0] === profileEvent;
+      return '<button type="button" class="mp-pb' + (pair[0] === "aa" ? " mp-pb-aa" : "") + (on ? " mp-pb-on" : "") +
+        '" data-event="' + pair[0] + '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="' +
+        escapeText(BOARDS[pair[0]].label + " personal best " + text + ". Show her " + BOARDS[pair[0]].label + " rank") +
+        '"><span class="ev">' + pair[1] +
+        '</span><span class="val">' + escapeText(text) + "</span></button>";
     }).join("");
     document.getElementById("mp-pb-grid").innerHTML = pbBits;
+    paintProfileRank(athlete);
 
     // Meets Counted (Dec 23, 2026): every counted season, grouped by season, newest season first and newest meet
     // first inside each season, so earlier seasons stay visible once a new season starts. The total matches
     // the "X meets" count on her row.
-    var meets = athleteMeets(athlete).slice().sort(function (a, b) {
+    var meets = athleteMeets(lowerEventRow && !athlete.meets && lowerEventRow.meets ? lowerEventRow : athlete).slice().sort(function (a, b) {
       return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
     });
     var title = document.getElementById("mp-meets-title");
@@ -777,6 +843,8 @@
 
   function openProfile(athlete, opener) {
     profileAthlete = athlete;
+    profileBoard = board;
+    profileEvent = BOARDS[board] ? board : "aa";
     athlete._club = athlete._club || clubOf(athlete);
     loadPb(level);
     loadMeets(level);

@@ -1558,3 +1558,38 @@ p.rk-count {
 
 /* Official Results Partners card hides while searching (Dec 23, 2026) */
 body.rk-searching .ngr-rp-strip { display: none !important; }
+
+/* Athlete pop-up event rank switcher (Dec 23, 2026): the 5 PB boxes are buttons; the tapped one gets the pink highlight. */
+#mp-pb-grid .mp-pb {
+  -webkit-appearance: none;
+  appearance: none;
+  font: inherit;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  cursor: pointer;
+  border: 1.5px solid #e3e7ec;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, .05);
+  transition: background .12s ease, border-color .12s ease, transform .08s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+#mp-pb-grid .mp-pb .ev { color: #6b7280; }
+#mp-pb-grid .mp-pb-aa { background: #fff; border-color: #e3e7ec; }
+#mp-pb-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+#mp-pb-grid .mp-pb-aa { grid-column: auto; order: 5; }
+@media (hover: hover) {
+  #mp-pb-grid .mp-pb:hover { border-color: #f6a8c3; background: #fff5f9; }
+}
+#mp-pb-grid .mp-pb:active { transform: scale(.96); }
+#mp-pb-grid .mp-pb:focus-visible { outline: 2px solid #16a34a; outline-offset: 2px; }
+#mp-pb-grid .mp-pb.mp-pb-on,
+#mp-pb-grid .mp-pb.mp-pb-on:hover {
+  background: #fde7f0;
+  border-color: #e11d74;
+  box-shadow: 0 0 0 1px #e11d74 inset;
+}
+#mp-pb-grid .mp-pb.mp-pb-on .ev { color: #e11d74; }
+#mp-profile .mp-pb-head span:last-child { color: #e11d74; }
