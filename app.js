@@ -1408,7 +1408,8 @@
     loadClubs(level);
     loadMeets(level);
     var query = document.getElementById("rk-search").value.trim().toLowerCase();
-    var star = document.getElementById("rk-stars").value;
+    var starEl = document.getElementById("rk-stars");
+    var star = starEl ? starEl.value : "all";
     var rows = boardRows().filter(function (a) { return matches(a, query, star); });
     rows.sort(compare);
 
@@ -1647,7 +1648,8 @@
   ["focus", "input"].forEach(function (evt) {
     document.getElementById("rk-search").addEventListener(evt, function () { loadAllIndex(); }, { passive: true });
   });
-  document.getElementById("rk-stars").addEventListener("change", function () { renderTable(false); });
+  var rkStarsEl = document.getElementById("rk-stars");
+  if (rkStarsEl) rkStarsEl.addEventListener("change", function () { renderTable(false); });
   document.querySelectorAll(".rk-table th button").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var key = btn.getAttribute("data-sort");
