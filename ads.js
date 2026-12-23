@@ -401,7 +401,7 @@
     var subShort = esc(short) + " \u00b7 " + price;
     return '<button type="button" class="ad-slim" data-claim="' + esc(slot.id) + '" aria-label="Lock in this advertisement: ' + esc(slot.name) + ', ' + price + '">'
       + '<span class="ad-slim-copy">'
-      + '<span class="ad-slim-title">' + (slot.id === "aa_top10" || slot.id === "events_top10" ? '<span class="ad-slim-long">Advertise here</span><span class="ad-slim-short">Advertise here</span>' : '<span class="ad-slim-long">Your ad here — lock in this advertisement</span><span class="ad-slim-short">Lock in this advertisement</span>') + '</span>'
+      + '<span class="ad-slim-title">' + (slot.id === "aa_top10" || slot.id === "events_top10" || slot.id === "page_camps" || slot.id === "page_tickets" ? '<span class="ad-slim-long">Advertise here</span><span class="ad-slim-short">Advertise here</span>' : '<span class="ad-slim-long">Your ad here — lock in this advertisement</span><span class="ad-slim-short">Lock in this advertisement</span>') + '</span>'
       + '<span class="ad-slim-sub"><span class="ad-slim-long">' + subLong + '</span><span class="ad-slim-short">' + subShort + '</span></span>'
       + '</span>'
       + '<span class="ad-slim-cta"><span class="ad-slim-long">Claim This Spot \u2192</span><span class="ad-slim-short">Claim \u2192</span></span></button>';
