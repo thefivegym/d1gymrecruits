@@ -1285,6 +1285,7 @@
     paintRankedCount(rows, query, star);
     paintAllLevels();
     if (pendingJump) finishJump();
+    else restoreJumpHighlight();
     document.querySelectorAll(".rk-table th").forEach(function (th) {
       var key = th.querySelector("button").getAttribute("data-sort");
       th.setAttribute("aria-sort", key === sortKey ? (sortDir === "asc" ? "ascending" : "descending") : "none");
@@ -1689,6 +1690,131 @@
     return escapeText(v).replace(/"/g, "&quot;");
   }
 
+
+  // Club search (Dec 23, 2026): typing a club brings up every gymnast in that club across all 12 levels,
+  // Senior Elite down to Level 3, grouped by level and ordered by All-Around rank inside each level.
+  var clubNames = null;
+  function clubMatchKind(club, q) {
+    // 3 = club is exactly the query, 2 = club starts with it, 1 = a word in the club starts with it, 0 = no
+    if (!club) return 0;
+    if (club === q) return 3;
+    if (club.indexOf(q) === 0) return 2;
+    if ((" " + club.replace(/[-\/]+/g, " ")).indexOf(" " + q) !== -1) return 1;
+    return 0;
+  }
+
+  function clubSearch(query) {
+    if (!allIndex) return null;
+    var q = foldText(query);
+    if (q.length < ALL_MIN_CHARS) return null;
+    if (!clubNames) {
+      var seen = {};
+      clubNames = [];
+      allIndex.forEach(function (e) { if (e.c && !seen[e.c]) { seen[e.c] = true; clubNames.push(e.c); } });
+    }
+    var exact = false, prefix = false;
+    for (var i = 0; i < clubNames.length; i++) {
+      var k = clubMatchKind(clubNames[i], q);
+      if (k === 3) exact = true;
+      if (k >= 1) prefix = true;
+    }
+    // Clear club intent: the query starts a club name or a word in it ("WOGA", "Orlando Metro", "metro").
+    // Two-letter queries only count when they are a whole club name ("DC"), so short name searches stay name searches.
+    if (!(exact || (prefix && q.length >= 3))) return null;
+    var members = allIndex.filter(function (e) { return clubMatchKind(e.c, q) >= 1; });
+    if (!members.length) return null;
+    var clubsHit = {};
+    members.forEach(function (e) { clubsHit[e.club] = true; });
+    var clubs = Object.keys(clubsHit);
+    members.sort(function (a, b) {
+      var la = ALL_LEVEL_ORDER.indexOf(a.level), lb = ALL_LEVEL_ORDER.indexOf(b.level);
+      if (la !== lb) return la - lb;
+      var ar = a.rank == null, br = b.rank == null;
+      if (ar !== br) return ar ? 1 : -1;
+      if (!ar && a.rank !== b.rank) return a.rank - b.rank;
+      return a.name.localeCompare(b.name);
+    });
+    // Name matches anywhere (any level), so a query that is also a gymnast name keeps those easy to reach.
+    var tokens = q.split(" ");
+    var names = allIndex.filter(function (e) {
+      if (e.n === q || e.n.indexOf(q) === 0 || (" " + e.n).indexOf(" " + q) !== -1 || e.n.indexOf(q) !== -1) return true;
+      return tokens.length > 1 && tokens.every(function (t) { return (" " + e.n).indexOf(" " + t) !== -1; });
+    });
+    names.sort(function (a, b) {
+      function tier(e) { return e.n === q ? 0 : (e.n.indexOf(q) === 0 ? 1 : ((" " + e.n).indexOf(" " + q) !== -1 ? 2 : 3)); }
+      var d = tier(a) - tier(b);
+      if (d) return d;
+      var ar = a.rank == null ? Infinity : a.rank, br = b.rank == null ? Infinity : b.rank;
+      if (ar !== br) return ar - br;
+      return ALL_LEVEL_ORDER.indexOf(a.level) - ALL_LEVEL_ORDER.indexOf(b.level);
+    });
+    return { members: members, clubs: clubs, names: names, exact: exact };
+  }
+
+  function hitButtonHtml(e, showClub) {
+    var rankText = e.rank == null ? "NR" : "#" + fmtInt(e.rank);
+    var label = LEVEL_LABELS[e.level] || e.level;
+    return '<li><button type="button" class="rk-all-hit" data-name="' + attrEsc(e.name) + '" data-club="' + attrEsc(e.club) +
+      '" data-level="' + attrEsc(e.level) + '" data-rank="' + (e.rank == null ? "" : e.rank) + '"' +
+      ' aria-label="' + attrEsc(e.name + (e.club ? ", " + e.club : "") + ", " + label + ", " + (e.rank == null ? "Not Ranked" : "rank " + e.rank) + ". Go to her level.") + '">' +
+      '<span class="rk-all-rank">' + escapeText(rankText) + '</span>' +
+      '<span class="rk-all-who"><span class="rk-all-name">' + escapeText(e.name) + '</span>' +
+      (showClub && e.club ? '<span class="rk-all-club">' + escapeText(e.club) + '</span>' : "") + '</span>' +
+      '<span class="rk-all-badge">' + escapeText(label) + '</span>' +
+      '<span class="rk-all-go" aria-hidden="true">\u203a</span>' +
+      '</button></li>';
+  }
+
+  function paintClubRoster(panel, empty, query, club) {
+    var n = club.members.length;
+    var groups = [];
+    var byLevel = {};
+    club.members.forEach(function (e) {
+      if (!byLevel[e.level]) { byLevel[e.level] = []; groups.push(e.level); }
+      byLevel[e.level].push(e);
+    });
+    var title = club.clubs.length === 1 ? club.clubs[0] : "Clubs matching \u201c" + query.trim() + "\u201d";
+    var sub = "Club roster \u00b7 " + fmtInt(n) + (n === 1 ? " gymnast" : " gymnasts") + " across " +
+      groups.length + (groups.length === 1 ? " level" : " levels") + ", Senior Elite down to Level 3. Tap a gymnast to go to her row.";
+    if (club.clubs.length > 1) {
+      var listed = club.clubs.slice().sort(function (a, b) {
+        var ca = club.members.filter(function (e) { return e.club === a; }).length;
+        var cb = club.members.filter(function (e) { return e.club === b; }).length;
+        return cb - ca || a.localeCompare(b);
+      });
+      sub = "Club roster \u00b7 " + fmtInt(n) + (n === 1 ? " gymnast" : " gymnasts") + " across " +
+        groups.length + (groups.length === 1 ? " level" : " levels") + " \u00b7 " +
+        listed.slice(0, 4).join(", ") + (listed.length > 4 ? " + " + (listed.length - 4) + " more club names" : "") +
+        ". Senior Elite down to Level 3; tap a gymnast to go to her row.";
+    }
+    var html = "";
+    var showNames = club.names.length > 0 && !club.exact;
+    if (showNames) {
+      html += '<div class="rk-all-head"><p class="rk-all-title">Gymnasts matching \u201c' + escapeText(query.trim()) + '\u201d</p>' +
+        '<p class="rk-all-sub">' + (club.names.length === 1 ? "1 gymnast" : fmtInt(club.names.length) + " gymnasts") + ' by name, all levels.</p></div>' +
+        '<ul class="rk-all-list rk-all-names">';
+      club.names.slice(0, 6).forEach(function (e) { html += hitButtonHtml(e, true); });
+      html += "</ul>";
+      if (club.names.length > 6) html += '<p class="rk-all-more">+ ' + fmtInt(club.names.length - 6) + ' more name matches in the level boards.</p>';
+    }
+    html += '<div class="rk-all-head' + (showNames ? " rk-all-head-split" : "") + '"><p class="rk-all-title">' + escapeText(title) + '</p>' +
+      '<p class="rk-all-sub">' + escapeText(sub) + '</p></div>';
+    html += '<div class="rk-club-scroll" tabindex="0" role="region" aria-label="' + attrEsc(title + " roster") + '">';
+    groups.forEach(function (lv) {
+      var rows = byLevel[lv];
+      html += '<p class="rk-club-level">' + escapeText(LEVEL_LABELS[lv] || lv) + ' <span class="rk-club-level-n">\u00b7 ' + fmtInt(rows.length) + '</span></p>';
+      html += '<ul class="rk-all-list">';
+      rows.forEach(function (e) { html += hitButtonHtml(e, club.clubs.length > 1); });
+      html += "</ul>";
+    });
+    html += "</div>";
+    panel.innerHTML = html;
+    panel.hidden = false;
+    panel.classList.add("rk-all-club");
+    panel.classList.toggle("rk-all-primary", currentRows.length === 0);
+    if (empty) empty.classList.toggle("rk-empty-soft", currentRows.length === 0);
+  }
+
   function paintAllLevels() {
     var panel = ensureAllPanel();
     var empty = document.getElementById("rk-empty");
@@ -1703,6 +1829,12 @@
     if (!allIndex) {
       loadAllIndex().then(function (rows) { if (rows) paintAllLevels(); });
       hide();
+      return;
+    }
+    panel.classList.remove("rk-all-club");
+    var club = clubSearch(query);
+    if (club) {
+      paintClubRoster(panel, empty, query, club);
       return;
     }
     var found = searchOtherLevels(query);
@@ -1748,6 +1880,13 @@
     if (empty) empty.classList.toggle("rk-empty-soft", currentCount === 0);
   }
 
+  var jumpHighlight = null;
+  function restoreJumpHighlight() {
+    if (!jumpHighlight || Date.now() > jumpHighlight.until) return;
+    var tr = findHitRow(jumpHighlight.hit);
+    if (tr && !tr.classList.contains("rk-jump-hit")) tr.classList.add("rk-jump-hit");
+  }
+
   function findHitRow(hit) {
     var trs = document.querySelectorAll("#rk-body tr");
     var want = foldText(hit.name), wantClub = foldText(hit.club);
@@ -1788,7 +1927,8 @@
     tr.classList.remove("rk-jump-hit");
     void tr.offsetWidth;
     tr.classList.add("rk-jump-hit");
-    setTimeout(function () { tr.classList.remove("rk-jump-hit"); }, 3200);
+    jumpHighlight = { hit: hit, until: Date.now() + 3200 };
+    setTimeout(function () { tr.classList.remove("rk-jump-hit"); jumpHighlight = null; }, 3200);
     var btn = tr.querySelector(".rk-name-btn");
     if (btn) { try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); } }
   }

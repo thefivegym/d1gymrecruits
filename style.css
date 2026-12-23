@@ -1524,3 +1524,34 @@ p.rk-count {
 @media (max-width: 820px), (pointer: coarse) {
   body.rk-kbd-open .ad-marquee { display: none !important; }
 }
+
+/* Club search roster (Dec 23, 2026): every gymnast in a club, Senior Elite down to Level 3, in a scrollable panel. */
+.rk-all-head-split { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(46, 158, 91, .25); }
+.rk-club-scroll {
+  max-height: min(62vh, 560px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 2px 4px 4px 2px;
+  border-radius: 12px;
+}
+.rk-club-scroll:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.rk-club-level {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 8px 0 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eaf7ef;
+  color: var(--deep);
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+.rk-club-scroll > .rk-club-level:first-child { margin-top: 0; }
+.rk-club-level-n { font-weight: 700; color: var(--muted); }
+.rk-club-scroll .rk-all-list { margin-bottom: 4px; }
+@media (max-width: 560px) {
+  .rk-club-scroll { max-height: 58vh; padding-right: 2px; }
+}
