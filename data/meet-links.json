@@ -1,0 +1,283 @@
+{
+ "_about": "Verified official meet websites / host-gym meet pages for Youth Meet Directory auto-listings (data/auto-meets.json). Key = meet name lowercased and trimmed + '|' + two-letter state. Pilot: top 100 biggest meets (most levels covered; 2026-27 first, then 2025-26). Each URL returned HTTP 200 and its page names the meet; scoring-platform, social and aggregator links excluded.",
+ "updated": "2026-12-23",
+ "count": 46,
+ "links": {
+  "2026 atlantis crown invitational|MI": {
+   "url": "https://www.atlantiscrown.com/",
+   "verified": "2026-12-23",
+   "name": "2026 Atlantis Crown Invitational",
+   "state": "MI"
+  },
+  "2026 eagles holiday invitational|MO": {
+   "url": "https://www.eaglesgymnastics.com/events",
+   "verified": "2026-12-23",
+   "name": "2026 Eagles Holiday Invitational",
+   "state": "MO"
+  },
+  "2026 fall into gymnastics|NH": {
+   "url": "https://www.ngacademy.us/nga-hosted-meets",
+   "verified": "2026-12-23",
+   "name": "2026 Fall into Gymnastics",
+   "state": "NH"
+  },
+  "2026 florida crown championships|FL": {
+   "url": "https://usacompetitions.com/florida-crown-championship/",
+   "verified": "2026-12-23",
+   "name": "2026 Florida Crown Championships",
+   "state": "FL"
+  },
+  "2026 gymstrada invitational|VA": {
+   "url": "https://www.gymstrada.com/gymstrada-invitational-info.html",
+   "verified": "2026-12-23",
+   "name": "2026 Gymstrada Invitational",
+   "state": "VA"
+  },
+  "2026 hoho hope you're ready invitational|TN": {
+   "url": "https://hopeyourereadyinvitational.com/",
+   "verified": "2026-12-23",
+   "name": "2026 HoHo Hope You're Ready Invitational",
+   "state": "TN"
+  },
+  "2026 jingle bell bash|NH": {
+   "url": "https://www.ngacademy.us/nga-hosted-meets",
+   "verified": "2026-12-23",
+   "name": "2026 Jingle Bell Bash",
+   "state": "NH"
+  },
+  "2026 mega magic classic|MI": {
+   "url": "https://www.mega-gym.com/mega-magic-classic-2026",
+   "verified": "2026-12-23",
+   "name": "2026 MEGA Magic Classic",
+   "state": "MI"
+  },
+  "2026 naughty or nice soft-landing meet|UT": {
+   "url": "https://blackdiamondcompetitions.net/meets/2026-Naughty-or-Nice",
+   "verified": "2026-12-23",
+   "name": "2026 Naughty or Nice Soft-Landing Meet",
+   "state": "UT"
+  },
+  "2026 nifty november|GA": {
+   "url": "https://cartersvilletwistersgymnastics.com/nifty-november",
+   "verified": "2026-12-23",
+   "name": "2026 Nifty November",
+   "state": "GA"
+  },
+  "2026 nyn judges cup|NY": {
+   "url": "https://www.judgescupnyn.com/",
+   "verified": "2026-12-23",
+   "name": "2026 NYN Judges Cup",
+   "state": "NY"
+  },
+  "2026 pilgrim harvest invitational|MA": {
+   "url": "https://gigueregym.com/about-us/pilgrim-harvest-meet/",
+   "verified": "2026-12-23",
+   "name": "2026 Pilgrim Harvest Invitational",
+   "state": "MA"
+  },
+  "2026 presidential classic|FL": {
+   "url": "https://usacompetitions.com/presidential-classic/",
+   "verified": "2026-12-23",
+   "name": "2026 Presidential Classic",
+   "state": "FL"
+  },
+  "2026 rcmc|NJ": {
+   "url": "https://robins-fund.com/rcmc/",
+   "verified": "2026-12-23",
+   "name": "2026 Rcmc",
+   "state": "NJ"
+  },
+  "2026 silver bells benefitting peyton's passes|SC": {
+   "url": "https://choicegymnastics.com/home/silver-bells-invitational/",
+   "verified": "2026-12-23",
+   "name": "2026 Silver Bells Benefitting Peyton's Passes",
+   "state": "SC"
+  },
+  "2026 teddy bear classic|ID": {
+   "url": "https://www.performanceplusevents.net/",
+   "verified": "2026-12-23",
+   "name": "2026 Teddy Bear Classic",
+   "state": "ID"
+  },
+  "2026 thompsons holiday invitational|MA": {
+   "url": "https://www.thompsonsgym.com/thi",
+   "verified": "2026-12-23",
+   "name": "2026 Thompsons Holiday Invitational",
+   "state": "MA"
+  },
+  "2026 tim rand invitational|FL": {
+   "url": "https://usacompetitions.com/tim-rand-invitational/",
+   "verified": "2026-12-23",
+   "name": "2026 Tim Rand Invitational",
+   "state": "FL"
+  },
+  "37th annual peppermint twist &elite compulsory|MN": {
+   "url": "https://www.twincitytwisters.com/pepperminttwist",
+   "verified": "2026-12-23",
+   "name": "37th Annual Peppermint Twist &Elite Compulsory",
+   "state": "MN"
+  },
+  "black eyed susan invitational|MD": {
+   "url": "https://rebounders.com/meets-we-host/",
+   "verified": "2026-12-23",
+   "name": "Black Eyed Susan Invitational",
+   "state": "MD"
+  },
+  "cal state games|CA": {
+   "url": "https://www.calstategames.org/s-gymnastics",
+   "verified": "2026-12-23",
+   "name": "Cal State Games",
+   "state": "CA"
+  },
+  "camelot invitational|TN": {
+   "url": "https://www.camelotinvitational.com/",
+   "verified": "2026-12-23",
+   "name": "Camelot Invitational",
+   "state": "TN"
+  },
+  "christmas city classic 2026|PA": {
+   "url": "https://www.kidsco-op.com/christmas-city-classic-invitational/",
+   "verified": "2026-12-23",
+   "name": "Christmas City Classic 2026",
+   "state": "PA"
+  },
+  "christmas on the chesapeake 2026|MD": {
+   "url": "https://www.christmasonthechesapeake.com/",
+   "verified": "2026-12-23",
+   "name": "Christmas on the Chesapeake 2026",
+   "state": "MD"
+  },
+  "cowtown classic|OH": {
+   "url": "https://www.cowtown-classic.com/",
+   "verified": "2026-12-23",
+   "name": "Cowtown Classic",
+   "state": "OH"
+  },
+  "diamond invitational|AL": {
+   "url": "https://southernstatesgymnastics.com/diamond-invitational-2/",
+   "verified": "2026-12-23",
+   "name": "Diamond Invitational",
+   "state": "AL"
+  },
+  "flipstar's home for the holidays|IL": {
+   "url": "https://flipstargymnastics.com/h4h/",
+   "verified": "2026-12-23",
+   "name": "Flipstar's Home for the Holidays",
+   "state": "IL"
+  },
+  "gingerbread coed classic|MO": {
+   "url": "https://bransonultimate.com/gingerbread-coed-classic",
+   "verified": "2026-12-23",
+   "name": "Gingerbread Coed Classic",
+   "state": "MO"
+  },
+  "greater new york invitational|NY": {
+   "url": "https://www.greaternyinvitational.com/",
+   "verified": "2026-12-23",
+   "name": "Greater New York Invitational",
+   "state": "NY"
+  },
+  "gymnastics odyssey 2026|PA": {
+   "url": "https://gymnasticsodyssey.com/",
+   "verified": "2026-12-23",
+   "name": "Gymnastics Odyssey 2026",
+   "state": "PA"
+  },
+  "gymnastics on the grand|MI": {
+   "url": "https://gymnasticsonthegrand.com/",
+   "verified": "2026-12-23",
+   "name": "Gymnastics on the Grand",
+   "state": "MI"
+  },
+  "hula fest invitational 2026|SD": {
+   "url": "https://www.goldmedalgymsd.com/general-7",
+   "verified": "2026-12-23",
+   "name": "Hula Fest Invitational 2026",
+   "state": "SD"
+  },
+  "myrtle beach gymnastics cup|SC": {
+   "url": "https://gymnasticscup.com/myrtle-beach/",
+   "verified": "2026-12-23",
+   "name": "Myrtle Beach Gymnastics Cup",
+   "state": "SC"
+  },
+  "orlando holiday classic|FL": {
+   "url": "https://www.orlandometrogyms.com/orlando-holiday-classic/",
+   "verified": "2026-12-23",
+   "name": "Orlando Holiday Classic",
+   "state": "FL"
+  },
+  "panama city beach cup - beach resort meet|FL": {
+   "url": "https://www.edgewatergymnastics.com/pcb-cup",
+   "verified": "2026-12-23",
+   "name": "Panama City Beach Cup - BEACH RESORT MEET",
+   "state": "FL"
+  },
+  "phoenix born to fly invitational|MI": {
+   "url": "https://www.branchgymnastics.com/competitions/",
+   "verified": "2026-12-23",
+   "name": "Phoenix Born to Fly Invitational",
+   "state": "MI"
+  },
+  "radiant classic|FL": {
+   "url": "https://radgymnastics.com/radiant-classic-2/",
+   "verified": "2026-12-23",
+   "name": "Radiant Classic",
+   "state": "FL"
+  },
+  "shine bright invitational|MA": {
+   "url": "https://www.metrosouthgymnastics.com/shine-bright",
+   "verified": "2026-12-23",
+   "name": "Shine Bright Invitational",
+   "state": "MA"
+  },
+  "showdown in the smokies|TN": {
+   "url": "https://showdowninthesmokies.com/",
+   "verified": "2026-12-23",
+   "name": "Showdown in the Smokies",
+   "state": "TN"
+  },
+  "sugar plum classic 2026|GA": {
+   "url": "https://www.sugarplumclassic.com/",
+   "verified": "2026-12-23",
+   "name": "Sugar Plum Classic 2026",
+   "state": "GA"
+  },
+  "the 2026 liberty cup|PA": {
+   "url": "https://www.libertycup.net/",
+   "verified": "2026-12-23",
+   "name": "The 2026 Liberty Cup",
+   "state": "PA"
+  },
+  "tim weaver battlefield inv 2026|PA": {
+   "url": "https://www.twbattlefieldinvitational.org/",
+   "verified": "2026-12-23",
+   "name": "Tim Weaver Battlefield Inv 2026",
+   "state": "PA"
+  },
+  "will-moor snowflake 2026|NJ": {
+   "url": "https://willmoorgymnastics.com/event/snowflake-invitational/",
+   "verified": "2026-12-23",
+   "name": "Will-Moor Snowflake 2026",
+   "state": "NJ"
+  },
+  "wish classic|IL": {
+   "url": "https://www.ultimategymnasticsgurnee.com/wish-classic",
+   "verified": "2026-12-23",
+   "name": "Wish Classic",
+   "state": "IL"
+  },
+  "world class invitational 2026|NY": {
+   "url": "https://www.worldclassgymnastics.com/world-class-invitational",
+   "verified": "2026-12-23",
+   "name": "World Class Invitational 2026",
+   "state": "NY"
+  },
+  "yuletide invitational|VA": {
+   "url": "https://oceantumblers.com/competitive-teams/",
+   "verified": "2026-12-23",
+   "name": "Yuletide Invitational",
+   "state": "VA"
+  }
+ }
+}
