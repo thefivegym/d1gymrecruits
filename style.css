@@ -1740,3 +1740,12 @@ body.ngr-home .rk-main > .rk-cs-key { margin: 10px 4px 0; font-size: .76rem; }
   body.ngr-home p.rk-count { margin: 4px 0 3px; }
   body.ngr-home .rk-main > .rk-cs-key { font-size: .72rem; }
 }
+
+/* Unified National Gymnastics Rankings footer (Dec 23, 2026) */
+.site-footer .footer-about, .site-footer .footer-note { color: #f3d9e1; max-width: 980px; }
+.site-footer .footer-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 8px; }
+.site-footer .footer-links a { color: #ffc2d1; text-decoration: none; font-weight: 600; white-space: nowrap; }
+.site-footer .footer-links a:hover, .site-footer .footer-links a:focus { text-decoration: underline; }
+.site-footer .footer-contact { margin-top: 6px; }
+body.tc-page .site-footer .footer-links a { color: #ffc2d1; }
+@media (max-width: 600px) { .site-footer .footer-links { gap: 8px 14px; } }

@@ -159,8 +159,8 @@
       + '<p class="ad-list-links"><a href="/ads/">Advertiser Portal</a> \u00b7 <a href="/terms/#advertising">Advertising spots &amp; terms</a></p></div>'
       + '<button type="button" class="ad-x" aria-label="Close">&times;</button></div><div class="ad-list-body">';
     if (!slots) return h + '<p class="ad-list-empty">Loading open spots\u2026</p></div>';
-    if (!avail.length) return h + '<p class="ad-list-empty">No spots to show right now. Check back soon, or DM us on <a href="https://ig.me/m/d1gymrecruits" target="_blank" rel="noopener">Instagram</a>.</p></div>';
-    if (!avail.some(function (s) { return s.status === "available"; })) h += '<p class="ad-list-empty">All spots are currently taken. Check back soon, or DM us on <a href="https://ig.me/m/d1gymrecruits" target="_blank" rel="noopener">Instagram</a>.</p>';
+    if (!avail.length) return h + '<p class="ad-list-empty">No spots to show right now. Check back soon, or DM us on <a href="https://ig.me/m/nationalgymnasticsrankings" target="_blank" rel="noopener">Instagram</a>.</p></div>';
+    if (!avail.some(function (s) { return s.status === "available"; })) h += '<p class="ad-list-empty">All spots are currently taken. Check back soon, or DM us on <a href="https://ig.me/m/nationalgymnasticsrankings" target="_blank" rel="noopener">Instagram</a>.</p>';
     LIST_GROUPS.forEach(function (g) {
       var list = avail.filter(function (s) { return groupMatch(g[0], s); });
       if (!list.length) return;
