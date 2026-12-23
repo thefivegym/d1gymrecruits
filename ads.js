@@ -411,8 +411,6 @@
     if (ad) return bannerHtml(ad);
     if (browseOn() && slots && slots[slotId]) return openHtml(slots[slotId]);
     if (!browseOn()) {
-      // Camps & Tickets top banners use stickit-house.js while unsold, so don't double-render a slim bar.
-      if (slotId === "page_camps" || slotId === "page_tickets") return "";
       if (slots && slots[slotId] && slots[slotId].status === "available") return slimHtml(slots[slotId]);
     }
     return "";
