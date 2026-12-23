@@ -31,6 +31,8 @@
   // Dec 16, 2026: club under each name, per-row PB lines (name + club) for names shared on a board, and search by club.
   // Dec 17, 2026: per-level clubs/clubs-*.json files, in-place PB & club patching, chunked row rendering, and debounced search.
   var pbRows = {};
+  var pbSpb = {};
+  var pbSrows = {};
   var clubMaps = {};
   var clubLoaded = {};
   var clubLoading = {};
@@ -69,6 +71,9 @@
       .then(function (json) {
         pbData[lv] = (json && json.pb) || {};
         pbRows[lv] = (json && json.rows) || {};
+        // Seasonal personal bests (Dec 23, 2026): spb by name, srows for names shared on a board.
+        pbSpb[lv] = (json && json.spb) || {};
+        pbSrows[lv] = (json && json.srows) || {};
         if (lv === level) {
           patchPbsInPlace();
           if (profileAthlete) fillProfile(profileAthlete);
@@ -149,6 +154,40 @@
       if (own) rec = own;
     }
     return rec || null;
+  }
+
+  // Seasonal personal bests (Dec 23, 2026): { "2026-27": {vt..aa}, "2025-26": {...} } at her current level,
+  // within the rolling two-season window. Same lookup order as pbRecord.
+  function spbRecord(athlete, lowerEventRow) {
+    if (!athlete) return null;
+    if (isLower(level)) {
+      if (athlete.spb) return athlete.spb;
+      return (lowerEventRow && lowerEventRow.spb) || null;
+    }
+    var map = pbSpb[level];
+    var rec = map && map[athlete.name];
+    var rows = pbRows[level];
+    var srows = pbSrows[level];
+    if (rows && srows) {
+      var club = athlete._club || "";
+      var key = (club && rows[athlete.name + "|" + club]) ? athlete.name + "|" + club
+        : (rows[athlete.name + "|#" + athlete.rank + "|" + athlete.stars] ? athlete.name + "|#" + athlete.rank + "|" + athlete.stars : "");
+      if (key && srows[key]) rec = srows[key];
+    }
+    return rec || null;
+  }
+  function seasonShort(key) {
+    var m = /^(\d{4})-(\d{2})$/.exec(String(key || ""));
+    return m ? m[1].slice(2) + "\u2013" + m[2] : String(key || "");
+  }
+  function seasonLong(key) {
+    return String(key || "").replace("-", "\u2013");
+  }
+  function spbVal(seasonRec, ev) {
+    if (!seasonRec) return null;
+    var raw = seasonRec[ev];
+    var val = Array.isArray(raw) ? raw[0] : raw;
+    return pbScore(val);
   }
 
   function pbHtml(athlete) {
@@ -765,18 +804,39 @@
     document.getElementById("mp-profile-stars").textContent = starGlyphs(athlete.stars);
     document.getElementById("mp-profile-stars").hidden = !starsOn();
     // Event rank switcher (Dec 23, 2026): each PB box is a button; the tapped event's rank shows top-right.
+    var spb = spbRecord(athlete, lowerEventRow) || {};
+    var seasons = Object.keys(spb).filter(function (k) { return spb[k] && typeof spb[k] === "object"; }).sort().reverse();
+    var both = seasons.length >= 2;
     var pbBits = [["vt", "VT"], ["ub", "UB"], ["bb", "BB"], ["fx", "FX"], ["aa", "AA"]].map(function (pair) {
       var raw = rec[pair[0]];
       var val = Array.isArray(raw) ? raw[0] : raw;
       var text = pbScore(val) || "\u2014";
       var on = pair[0] === profileEvent;
-      return '<button type="button" class="mp-pb' + (pair[0] === "aa" ? " mp-pb-aa" : "") + (on ? " mp-pb-on" : "") +
+      var inner;
+      var spoken = BOARDS[pair[0]].label + " personal best " + text;
+      if (both) {
+        // Both seasons at her current level: newest season on top, prior season muted underneath, same button.
+        var cur = spbVal(spb[seasons[0]], pair[0]) || "\u2014";
+        var prev = spbVal(spb[seasons[1]], pair[0]) || "\u2014";
+        inner = '<span class="ev">' + pair[1] + '</span>' +
+          '<span class="spb-cur"><span class="spb-yr">' + escapeText(seasonShort(seasons[0])) + '</span><span class="val">' + escapeText(cur) + '</span></span>' +
+          '<span class="spb-prev"><span class="spb-yr">' + escapeText(seasonShort(seasons[1])) + '</span><span class="spb-pval">' + escapeText(prev) + '</span></span>';
+        spoken = BOARDS[pair[0]].label + " season best " + seasonLong(seasons[0]) + " " + cur + ", " + seasonLong(seasons[1]) + " " + prev;
+      } else {
+        inner = '<span class="ev">' + pair[1] + '</span><span class="val">' + escapeText(text) + "</span>";
+      }
+      return '<button type="button" class="mp-pb' + (pair[0] === "aa" ? " mp-pb-aa" : "") + (on ? " mp-pb-on" : "") + (both ? " mp-pb-cmp" : "") +
         '" data-event="' + pair[0] + '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="' +
-        escapeText(BOARDS[pair[0]].label + " personal best " + text + ". Show her " + BOARDS[pair[0]].label + " rank") +
-        '"><span class="ev">' + pair[1] +
-        '</span><span class="val">' + escapeText(text) + "</span></button>";
+        escapeText(spoken + ". Show her " + BOARDS[pair[0]].label + " rank") +
+        '">' + inner + "</button>";
     }).join("");
     document.getElementById("mp-pb-grid").innerHTML = pbBits;
+    var pbHead = document.querySelector("#mp-profile .mp-pb-head span");
+    if (pbHead) {
+      pbHead.textContent = both ? "Season bests \u00b7 " + seasonLong(seasons[0]) + " vs " + seasonLong(seasons[1])
+        : (seasons.length === 1 ? seasonLong(seasons[0]) + " Season Best \u00b7 At her current level" : "Personal bests");
+    }
+    document.getElementById("mp-pb-grid").classList.toggle("mp-pb-grid-cmp", both);
     paintProfileRank(athlete);
 
     // Meets Counted (Dec 23, 2026): every counted season, grouped by season, newest season first and newest meet
