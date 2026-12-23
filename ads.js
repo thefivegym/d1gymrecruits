@@ -406,9 +406,16 @@
       + '</span>'
       + '<span class="ad-slim-cta"><span class="ad-slim-long">Claim This Spot \u2192</span><span class="ad-slim-short">Claim \u2192</span></span></button>';
   }
+  // Dec 23, 2026 (Section 2): on the rankings page, normal browsing shows ONLY sold (live paid) ads
+  // inside the rankings table and in the athlete pop-up. Unsold price-tagged claim bars appear only
+  // in Advertising Browse Mode. College Camps / College Tickets keep their clean "Advertise here" bar.
+  function soldOnlyHere(slotId) {
+    return page === "rankings" && slotId !== "page_camps" && slotId !== "page_tickets";
+  }
   function slotContent(slotId, board) {
     var ad = live && live[slotId];
     if (ad) return bannerHtml(ad);
+    if (!browseOn() && soldOnlyHere(slotId)) return "";
     if (browseOn() && slots && slots[slotId]) return openHtml(slots[slotId]);
     if (!browseOn()) {
       if (slots && slots[slotId] && slots[slotId].status === "available") return slimHtml(slots[slotId]);
@@ -451,19 +458,8 @@
       }
     }
 
-    // Normal browsing: while no paid ad is live and the spot is open, show a slim "Advertise here" bar.
-    if (!show && !inBrowse && live !== null && slots && slots.scroll_marquee && slots.scroll_marquee.status === "available") {
-      var so = slots.scroll_marquee;
-      show = true;
-      inner = '<div class="ad-marquee-in ad-marquee-open ad-marquee-pitch" data-slot="scroll_marquee">'
-        + '<div class="ad-marquee-meta">'
-        + '<strong class="ad-marquee-title">Advertise here</strong>'
-        + '<span class="ad-marquee-sub"><span class="ad-marquee-long">\u00b7 Always-showing Sticky Bottom Bar across all rankings boards \u00b7 </span><span class="ad-marquee-short">\u00b7 Always-showing \u00b7 </span><b>' + dollars(so.monthly_cents) + '</b>/mo</span>'
-        + '</div>'
-        + '<div class="ad-marquee-actions">'
-        + '<button type="button" class="ad-claim-btn" data-claim="scroll_marquee" aria-label="Claim the Sticky Bottom Bar advertising spot, ' + dollars(so.monthly_cents) + '/mo">Claim Spot \u2192</button>'
-        + '</div></div>';
-    }
+    // Dec 23, 2026 (Section 2): normal browsing shows the sticky bottom bar ONLY when a paid ad is live.
+    // The unsold $599/mo pitch is gone; the spot stays claimable in Advertising Browse Mode and on /ads/.
 
     if (!show) {
       if (el) el.hidden = true;
@@ -573,7 +569,7 @@
     var host = document.querySelector(".tc-scroll > .wrap");
     if (!host) return;
     var box = document.getElementById("ad-page-slot");
-    if (!box) { box = document.createElement("div"); box.id = "ad-page-slot"; box.className = "ad-page-slot"; host.insertBefore(box, host.firstChild); }
+    if (!box) { box = document.createElement("div"); box.id = "ad-page-slot"; box.className = "ad-page-slot"; var hd = host.querySelector(".tc-hero"); if (hd) hd.after(box); else host.insertBefore(box, host.firstChild); }
     var html = slotContent("page_" + page);
     box.innerHTML = html;
     box.hidden = !html;

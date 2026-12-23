@@ -424,3 +424,7 @@
   .mp-pb-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
   .mp-pb-aa { grid-column: auto; order: 5; }
 }
+
+/* Section 2 (Dec 23, 2026): full brand name in the athlete pop-up header. */
+.mp-brand { letter-spacing: .01em; line-height: 1.2; min-width: 0; }
+@media (max-width: 400px) { #mp-profile .mp-brand { font-size: .84rem; } }
