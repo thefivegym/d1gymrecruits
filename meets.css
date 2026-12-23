@@ -230,7 +230,7 @@
 .mp-fix:focus-visible { outline: 3px solid #16a34a; outline-offset: 2px; }
 .mp-story {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 10px;
   margin-top: 14px;
 }
@@ -247,9 +247,78 @@
   border: 0;
 }
 .mp-story-free { background: #111827; color: #fff; }
-.mp-story-pro {
-  background: linear-gradient(90deg, #e11d74, #16a34a);
+/* Stick It App Store card in the athlete profile (Dec 23, 2026), in the Stick It app icon's emerald palette:
+   bright mint #01b26e, emerald #008b54, deep forest #00673c. */
+.mp-story a.mp-stickit-card {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+  min-height: 62px;
+  padding: 10px 11px;
+  border-radius: 16px;
+  text-align: left;
   color: #fff;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(255, 255, 255, .20) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(135deg, #01b26e 0%, #008b54 50%, #00673c 100%);
+  border: 1px solid rgba(255, 255, 255, .30);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .28),
+    0 6px 16px rgba(0, 103, 60, .28);
+  transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+.mp-story a.mp-stickit-card:hover { filter: brightness(1.05); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 8px 20px rgba(0, 103, 60, .34); }
+.mp-story a.mp-stickit-card:active { transform: translateY(1px); }
+.mp-story a.mp-stickit-card:focus-visible { outline: 3px solid #01b26e; outline-offset: 2px; }
+.mp-stickit-ico {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 22.5%;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .55), 0 3px 8px rgba(0, 40, 24, .30);
+}
+.mp-stickit-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.mp-stickit-title { font-size: 1.02rem; font-weight: 900; line-height: 1.1; letter-spacing: -.01em; color: #fff; }
+.mp-stickit-sub { font-size: .74rem; font-weight: 600; line-height: 1.2; color: rgba(255, 255, 255, .92); white-space: nowrap; }
+.mp-stickit-cta {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: #fff;
+  color: #00673c;
+  font-size: .76rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 40, 24, .22);
+}
+.mp-stickit-arrow { font-weight: 900; }
+/* Keep both Story rows inside the profile sheet: grid items otherwise size to the card's min-content width. */
+.mp-story > * { min-width: 0; max-width: 100%; }
+/* Phones: tighten spacing and type so the full subtitle and the App Store pill sit side by side without overlap. */
+@media (max-width: 430px) {
+  .mp-story a.mp-stickit-card { gap: 9px; padding: 9px 10px; }
+  .mp-stickit-ico { width: 38px; height: 38px; }
+  .mp-stickit-sub { font-size: .68rem; letter-spacing: -.005em; }
+  .mp-stickit-cta { padding: 6px 9px; font-size: .72rem; }
+}
+@media (max-width: 400px) {
+  .mp-story a.mp-stickit-card { gap: 7px; }
+  .mp-stickit-sub { font-size: .65rem; }
+}
+@media (max-width: 380px) {
+  .mp-story a.mp-stickit-card { gap: 8px; padding: 9px 9px; }
+  .mp-stickit-sub { font-size: .64rem; }
+}
+@media (max-width: 340px) {
+  .mp-stickit-ico { width: 34px; height: 34px; }
+  .mp-stickit-title { font-size: .96rem; }
+  .mp-stickit-sub { font-size: .6rem; }
+  .mp-stickit-cta { padding: 6px 8px; font-size: .7rem; }
 }
 
 .mp-form { display: grid; gap: 12px; }
@@ -428,3 +497,6 @@
 /* Section 2 (Dec 23, 2026): full brand name in the athlete pop-up header. */
 .mp-brand { letter-spacing: .01em; line-height: 1.2; min-width: 0; }
 @media (max-width: 400px) { #mp-profile .mp-brand { font-size: .84rem; } }
+@media (max-width: 380px) {
+  .mp-stickit-sub { white-space: normal; line-height: 1.15; }
+}
