@@ -1283,6 +1283,8 @@
     decorateAds(body, rows, query, star);
 
     paintRankedCount(rows, query, star);
+    paintAllLevels();
+    if (pendingJump) finishJump();
     document.querySelectorAll(".rk-table th").forEach(function (th) {
       var key = th.querySelector("button").getAttribute("data-sort");
       th.setAttribute("aria-sort", key === sortKey ? (sortDir === "asc" ? "ascending" : "descending") : "none");
@@ -1461,7 +1463,11 @@
   var searchTimer = 0;
   document.getElementById("rk-search").addEventListener("input", function () {
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(function () { renderTable(false); }, 140);
+    searchTimer = setTimeout(function () { renderTable(false); paintAllLevels(); }, 140);
+  });
+  // All-levels search: fetch the compact index the first time someone uses the search box.
+  ["focus", "input"].forEach(function (evt) {
+    document.getElementById("rk-search").addEventListener(evt, function () { loadAllIndex(); }, { passive: true });
   });
   document.getElementById("rk-stars").addEventListener("change", function () { renderTable(false); });
   document.querySelectorAll(".rk-table th button").forEach(function (btn) {
@@ -1566,4 +1572,261 @@
     .catch(function () {
       var countEl = document.getElementById("rk-count"); if (countEl) { countEl.hidden = false; countEl.textContent = "The rankings could not be loaded."; }
     });
+
+  // All-levels gymnast search (Dec 23, 2026): the search box also looks across every level, Level 3 through
+  // Senior Elite, using the compact data/search-index.json (rebuilt every Monday by the rankings refresh).
+  // The index is loaded only when someone first focuses or types in the search box, so page load stays instant.
+  var allIndex = null;
+  var allIndexLoading = null;
+  var ALL_MIN_CHARS = 2;
+  var ALL_MAX_SHOWN = 12;
+  var ALL_LEVEL_ORDER = ["sr", "jr", "h1314", "h1112", "10", "9", "8", "7", "6", "5", "4", "3"];
+  var pendingJump = null;
+  var allPanel = null;
+
+  function foldText(s) {
+    s = String(s == null ? "" : s).toLowerCase();
+    try { s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {}
+    return s.replace(/[\u2019']/g, "").replace(/\s+/g, " ").trim();
+  }
+
+  function loadAllIndex() {
+    if (allIndex) return Promise.resolve(allIndex);
+    if (allIndexLoading) return allIndexLoading;
+    var ver = encodeURIComponent((data && data.updated) || "20261223") + "-allsearch1";
+    allIndexLoading = fetch("/data/search-index.json?v=" + ver)
+      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then(function (json) {
+        var levels = (json && json.levels) || ALL_LEVEL_ORDER;
+        var clubs = (json && json.clubs) || [""];
+        var rows = ((json && json.rows) || []).map(function (r) {
+          var name = String(r[0] || "");
+          var club = String(clubs[r[1]] || "");
+          return {
+            name: name, club: club, level: String(levels[r[2]]), rank: typeof r[3] === "number" ? r[3] : null,
+            n: foldText(name), c: foldText(club)
+          };
+        });
+        allIndex = rows;
+        return rows;
+      })
+      .catch(function () { allIndexLoading = null; return null; });
+    return allIndexLoading;
+  }
+
+  function levelRankedCount(lv) {
+    var saved = level;
+    level = lv;
+    var rows = (section().athletes) || [];
+    var n = 0;
+    for (var i = 0; i < rows.length; i++) if (rows[i].rank != null) n++;
+    level = saved;
+    return n;
+  }
+
+  function searchOtherLevels(query) {
+    if (!allIndex) return { hits: [], total: 0 };
+    var q = foldText(query);
+    if (q.length < ALL_MIN_CHARS) return { hits: [], total: 0 };
+    var tokens = q.split(" ");
+    var hits = [];
+    for (var i = 0; i < allIndex.length; i++) {
+      var e = allIndex[i];
+      if (e.level === level) continue;
+      var tier = -1;
+      if (e.n === q) tier = 0;
+      else if (e.n.indexOf(q) === 0) tier = 1;
+      else if ((" " + e.n).indexOf(" " + q) !== -1) tier = 2;
+      else if (e.n.indexOf(q) !== -1) tier = 3;
+      else if (tokens.length > 1 && tokens.every(function (t) { return (" " + e.n).indexOf(" " + t) !== -1; })) tier = 3;
+      else if (e.c && e.c.indexOf(q) !== -1) tier = 4;
+      if (tier === -1) continue;
+      hits.push({ e: e, tier: tier });
+    }
+    hits.sort(function (a, b) {
+      if (a.tier !== b.tier) return a.tier - b.tier;
+      var ar = a.e.rank == null ? Infinity : a.e.rank, br = b.e.rank == null ? Infinity : b.e.rank;
+      if (a.tier < 4 && ar !== br) return ar - br;
+      var byName = a.e.name.localeCompare(b.e.name);
+      if (byName) return byName;
+      return ALL_LEVEL_ORDER.indexOf(a.e.level) - ALL_LEVEL_ORDER.indexOf(b.e.level);
+    });
+    return { hits: hits.map(function (h) { return h.e; }), total: hits.length };
+  }
+
+  function ensureAllPanel() {
+    if (allPanel) return allPanel;
+    allPanel = document.createElement("section");
+    allPanel.id = "rk-all-levels";
+    allPanel.className = "rk-all";
+    allPanel.hidden = true;
+    allPanel.setAttribute("aria-live", "polite");
+    allPanel.setAttribute("aria-label", "Matches on other levels");
+    // Right under the search box (before the Official Results Partners strip), so matches are never missed.
+    var tools = document.querySelector(".rk-tools");
+    var anchor = tools ? tools.closest("section") : null;
+    var count = document.getElementById("rk-count");
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(allPanel, anchor.nextSibling);
+    else if (count && count.parentNode) count.parentNode.insertBefore(allPanel, count);
+    else {
+      var boardEl = document.getElementById("rk-board");
+      boardEl.parentNode.insertBefore(allPanel, boardEl);
+    }
+    allPanel.addEventListener("click", function (ev) {
+      var btn = ev.target.closest && ev.target.closest(".rk-all-hit");
+      if (!btn) return;
+      jumpToHit({
+        name: btn.getAttribute("data-name"),
+        club: btn.getAttribute("data-club") || "",
+        level: btn.getAttribute("data-level"),
+        rank: btn.getAttribute("data-rank") === "" ? null : Number(btn.getAttribute("data-rank"))
+      });
+    });
+    return allPanel;
+  }
+
+  function attrEsc(v) {
+    return escapeText(v).replace(/"/g, "&quot;");
+  }
+
+  function paintAllLevels() {
+    var panel = ensureAllPanel();
+    var empty = document.getElementById("rk-empty");
+    var input = document.getElementById("rk-search");
+    var query = input ? input.value.trim() : "";
+    var hide = function () {
+      panel.hidden = true;
+      panel.innerHTML = "";
+      if (empty) empty.classList.remove("rk-empty-soft");
+    };
+    if (!data || foldText(query).length < ALL_MIN_CHARS) { hide(); return; }
+    if (!allIndex) {
+      loadAllIndex().then(function (rows) { if (rows) paintAllLevels(); });
+      hide();
+      return;
+    }
+    var found = searchOtherLevels(query);
+    var currentCount = currentRows.length;
+    if (!found.total) {
+      hide();
+      return;
+    }
+    var here = LEVEL_LABELS[level] || "";
+    var title, sub;
+    if (currentCount === 0) {
+      title = "Matches across all levels";
+      sub = "No " + here + " gymnast matches \u201c" + query + "\u201d, but " +
+        (found.total === 1 ? "1 gymnast does" : fmtInt(found.total) + " gymnasts do") + " on other levels. Tap one to go straight to her.";
+    } else {
+      title = "Also found on other levels";
+      sub = (found.total === 1 ? "1 more match" : fmtInt(found.total) + " more matches") +
+        " outside " + here + ". Tap one to jump to her level.";
+    }
+    var html = '<div class="rk-all-head"><p class="rk-all-title">' + escapeText(title) + '</p>' +
+      '<p class="rk-all-sub">' + escapeText(sub) + '</p></div><ul class="rk-all-list">';
+    found.hits.slice(0, ALL_MAX_SHOWN).forEach(function (e) {
+      var rankText = e.rank == null ? "NR" : "#" + fmtInt(e.rank);
+      var label = LEVEL_LABELS[e.level] || e.level;
+      html += '<li><button type="button" class="rk-all-hit" data-name="' + attrEsc(e.name) + '" data-club="' + attrEsc(e.club) +
+        '" data-level="' + attrEsc(e.level) + '" data-rank="' + (e.rank == null ? "" : e.rank) + '"' +
+        ' aria-label="' + attrEsc(e.name + (e.club ? ", " + e.club : "") + ", " + label + ", " + (e.rank == null ? "Not Ranked" : "rank " + e.rank) + ". Go to her level.") + '">' +
+        '<span class="rk-all-rank">' + escapeText(rankText) + '</span>' +
+        '<span class="rk-all-who"><span class="rk-all-name">' + escapeText(e.name) + '</span>' +
+        (e.club ? '<span class="rk-all-club">' + escapeText(e.club) + '</span>' : "") + '</span>' +
+        '<span class="rk-all-badge">' + escapeText(label) + '</span>' +
+        '<span class="rk-all-go" aria-hidden="true">\u203a</span>' +
+        '</button></li>';
+    });
+    html += "</ul>";
+    if (found.total > ALL_MAX_SHOWN) {
+      html += '<p class="rk-all-more">+ ' + fmtInt(found.total - ALL_MAX_SHOWN) + ' more. Type more of her name to narrow it down.</p>';
+    }
+    panel.innerHTML = html;
+    panel.hidden = false;
+    panel.classList.toggle("rk-all-primary", currentCount === 0);
+    // Current tab has nothing: lead with the other-level matches instead of a "No gymnasts found" dead end.
+    if (empty) empty.classList.toggle("rk-empty-soft", currentCount === 0);
+  }
+
+  function findHitRow(hit) {
+    var trs = document.querySelectorAll("#rk-body tr");
+    var want = foldText(hit.name), wantClub = foldText(hit.club);
+    var fallback = null;
+    for (var i = 0; i < trs.length; i++) {
+      var a = trs[i]._athlete;
+      if (!a || foldText(a.name) !== want) continue;
+      var club = foldText(a._club || clubOf(a) || "");
+      var rankOk = hit.rank == null ? a.rank == null : a.rank === hit.rank;
+      if (rankOk && (!wantClub || !club || club === wantClub)) return trs[i];
+      if (!fallback) fallback = trs[i];
+    }
+    return fallback;
+  }
+
+  function finishJump() {
+    if (!pendingJump) return;
+    var hit = pendingJump;
+    if (level !== hit.level) return;
+    if (level === "8" && !level8) return;
+    if (isLower(level) && !lowerData[level]) return;
+    var tr = findHitRow(hit);
+    if (!tr) {
+      // Not in the first rendered chunk: render the rest, then look again.
+      if (renderedCount < currentRows.length && typeof window.D1RenderAllRows === "function") {
+        window.D1RenderAllRows();
+        tr = findHitRow(hit);
+      }
+    }
+    if (!tr) {
+      // Her name may be filtered out by the star filter or an event board; fall back to showing the level.
+      pendingJump = null;
+      return;
+    }
+    pendingJump = null;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try { tr.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); } catch (e) { tr.scrollIntoView(); }
+    tr.classList.remove("rk-jump-hit");
+    void tr.offsetWidth;
+    tr.classList.add("rk-jump-hit");
+    setTimeout(function () { tr.classList.remove("rk-jump-hit"); }, 3200);
+    var btn = tr.querySelector(".rk-name-btn");
+    if (btn) { try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); } }
+  }
+
+  function jumpToHit(hit) {
+    var input = document.getElementById("rk-search");
+    if (input) input.value = hit.name;
+    var stars = document.getElementById("rk-stars");
+    if (stars && stars.value !== "all") stars.value = "all";
+    pendingJump = hit;
+    if (board !== "aa") selectBoard("aa", false);
+    if (level !== hit.level) selectLevel(hit.level, true);
+    else renderTable(true);
+    // Levels 8 and 3-7 load their file first; renderTable calls finishJump once rows are on the page.
+    setTimeout(finishJump, 60);
+  }
+
+  // iPhone keyboard (Dec 23, 2026): while an input, select or textarea is focused on a touch / small screen,
+  // hide the fixed bottom ad bar (body.rk-kbd-open), which otherwise floats mid-screen above the keyboard.
+  (function keyboardAdBar() {
+    var SKIP = { button: 1, submit: 1, checkbox: 1, radio: 1, file: 1, reset: 1, image: 1, range: 1, color: 1, hidden: 1 };
+    function isField(el) {
+      if (!el || !el.tagName) return false;
+      var tag = el.tagName.toLowerCase();
+      if (tag === "textarea" || tag === "select") return true;
+      if (tag === "input") return !SKIP[(el.type || "text").toLowerCase()];
+      return !!el.isContentEditable;
+    }
+    function smallScreen() {
+      try { return window.matchMedia("(max-width: 820px), (pointer: coarse)").matches; } catch (e) { return window.innerWidth <= 820; }
+    }
+    function sync() {
+      var on = isField(document.activeElement) && smallScreen();
+      document.body.classList.toggle("rk-kbd-open", on);
+    }
+    document.addEventListener("focusin", sync);
+    document.addEventListener("focusout", function () { setTimeout(sync, 80); });
+    window.addEventListener("resize", sync);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", sync);
+  })();
 })();
