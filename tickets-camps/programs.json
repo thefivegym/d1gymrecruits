@@ -45,7 +45,7 @@
   "campKind": "Camp registration",
   "campDates": "",
   "ticketsConfirmed": true,
-  "campsConfirmed": false
+  "campsConfirmed": true
  },
  {
   "school": "Georgia",
@@ -113,11 +113,11 @@
   "ticketUrl": "https://fightingillini.com/sports/2022/4/12/tickets-home#:~:text=Men's%20%26%20Women's%20Gymnastics",
   "ticketKind": "Gymnastics tickets",
   "price": "Free admission",
-  "campUrl": "https://joshnilsongymnasticscamp.totalcamps.com/About%20Us",
+  "campUrl": "https://joshnilsongymnasticscamp.totalcamps.com/shop/EVENT",
   "campKind": "Camp info",
   "campDates": "",
   "ticketsConfirmed": false,
-  "campsConfirmed": false
+  "campsConfirmed": true
  },
  {
   "school": "Iowa",
@@ -302,7 +302,7 @@
  {
   "school": "Utah",
   "conference": "Big 12",
-  "ticketUrl": "https://utahutes.evenue.net/event/GY26/FST",
+  "ticketUrl": "https://utahutes.evenue.net/list/GY",
   "ticketKind": "Tickets",
   "price": "",
   "campUrl": "https://www.utahgymnasticscamps.com/",
@@ -494,13 +494,13 @@
  {
   "school": "Ball State",
   "conference": "MAC",
-  "ticketUrl": "https://ballstatesports.com/sports/2023/12/8/gymnastics-tickets",
+  "ticketUrl": "https://am.ticketmaster.com/bsuathletics/buy/ism/MjdHWU0=",
   "ticketKind": "Season Tickets",
   "price": "$32 adult; $16 youth",
   "campUrl": "https://ballstatewomensgymnasticscamps.totalcamps.com/shop/EVENT",
   "campKind": "Camp registration",
   "campDates": "",
-  "ticketsConfirmed": false,
+  "ticketsConfirmed": true,
   "campsConfirmed": false
  },
  {
@@ -650,7 +650,7 @@
  {
   "school": "Brown",
   "conference": "GEC",
-  "ticketUrl": "https://brown.evenue.net/list/GY",
+  "ticketUrl": "https://brown.evenue.net/events/GY",
   "ticketKind": "Tickets",
   "price": "",
   "campUrl": "https://www.brittanyharrisgymnasticscamps.com/",
