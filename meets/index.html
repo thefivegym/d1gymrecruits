@@ -260,7 +260,7 @@
       <h1 class="rk-title">Youth Meet Directory</h1>
       <p class="md-count" id="md-count" role="status" aria-live="polite">Loading directory&hellip;</p>
     </div>
-    <p class="md-lede">2025&ndash;26 and 2026&ndash;27 youth gymnastics meets across all 50 states &mdash; listed free.</p>
+    <p class="md-lede" id="md-lede">Upcoming youth gymnastics meets &mdash; listed free.</p>
   </section>
 
 
@@ -295,27 +295,12 @@
 
   <div class="md-grid" id="md-grid" hidden></div>
 
-  <div class="md-nomatch" id="md-nomatch" hidden><p>No meets match those filters yet. Try another state, month, or search.</p><a class="md-add-btn" href="#add-a-meet" data-md-add data-md-add-from-search>Don&rsquo;t see your meet listed? Add a meet</a></div>
+  <div class="md-nomatch" id="md-nomatch" hidden><p>No upcoming meets match those filters yet. Try another state, month, or search.</p><a class="md-add-btn" href="#add-a-meet" data-md-add data-md-add-from-search>Don&rsquo;t see your meet listed? Add a meet</a></div>
 
   <section class="md-early" id="md-early" hidden>
-    <h2>Meet Directory Spots Open &mdash; Free for Participating Meets</h2>
-    <p>The Youth Meet Directory is brand new, and the first participating meets will be featured right here. If you direct a meet or run a host gym, your meet can be one of the first listed.</p>
-    <span class="md-ex-label">Example Listing Preview</span>
-    <article class="md-card md-example" aria-label="Example listing preview (not a real meet)">
-      <div class="md-top">
-        <div class="md-logo" aria-hidden="true">Your<br>Meet<br>Logo</div>
-        <div class="md-names">
-          <h3>Your Meet Name</h3>
-          <p class="md-host">Your Host Gym</p>
-        </div>
-      </div>
-      <div class="md-meta">
-        <span class="md-pill md-date">Meet dates</span>
-        <span class="md-pill md-loc">City, State</span>
-        <span class="md-pill md-levels">Levels 3&ndash;10</span>
-      </div>
-      <span class="md-btn" aria-hidden="true">Register / Visit Meet Site &rarr;</span>
-    </article>
+    <h2 id="md-early-title">No upcoming meets listed yet</h2>
+    <p id="md-early-text"></p>
+    <div class="md-early-action"><a class="md-add-btn md-add-compact" href="#add-a-meet" data-md-add>Add a Meet</a></div>
   </section>
 
   <section class="md-cta" id="list-your-meet">
@@ -419,7 +404,6 @@
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   STATES.forEach(function (s) { var o = document.createElement("option"); o.value = s[0]; o.textContent = s[1]; stateSel.appendChild(o); });
-  MONTHS.forEach(function (m, i) { var o = document.createElement("option"); o.value = String(i + 1); o.textContent = m; monthSel.appendChild(o); });
 
   function parseDate(s) {
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ""));
@@ -544,7 +528,8 @@
         for (var i = 0; i < rows.length; i++) {
           var r = rows[i];
           if (!Array.isArray(r) || !r[0]) continue;
-          out.push({ auto: true, name: String(r[0]), state: String(r[1] || ""), start_date: String(r[2] || ""), lv: String(r[3] || ""), season: String(r[4] || "") });
+          var ends = d.fields ? d.fields.indexOf("end_date") : -1;
+          out.push({ auto: true, name: String(r[0]), state: String(r[1] || ""), start_date: String(r[2] || ""), end_date: ends >= 0 && r[ends] ? String(r[ends]) : "", lv: String(r[3] || ""), season: String(r[4] || "") });
         }
         return out;
       }).catch(function () { return []; });
@@ -572,20 +557,85 @@
     li.appendChild(b);
     return li;
   }
-  function sortKey(m) { return String(m.start_date || "9999") + "|" + String(m.name || "").toLowerCase(); }
+  function sortKey(m) { return (meetStart(m) || "9999") + "|" + String(m.name || "").toLowerCase(); }
 
-  // Renders matches grouped by state, states alphabetical by full name, meets inside by date then name.
+  var lede = document.getElementById("md-lede");
+  var sources = null;
+  var renderedDay = "";
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function chicagoToday() {
+    var parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+    var v = {};
+    parts.forEach(function (p) { v[p.type] = p.value; });
+    return v.year + "-" + v.month + "-" + v.day;
+  }
+  function isoDate(s) {
+    var d = parseDate(s);
+    if (!d) return "";
+    var t = new Date(Date.UTC(d.y, d.m - 1, d.d));
+    if (t.getUTCFullYear() !== d.y || t.getUTCMonth() !== d.m - 1 || t.getUTCDate() !== d.d) return "";
+    return String(d.y).padStart(4, "0") + "-" + pad2(d.m) + "-" + pad2(d.d);
+  }
+  function meetStart(m) { return isoDate(m.start_date) || isoDate(m.end_date); }
+  function meetEnd(m) { return m.end_date ? isoDate(m.end_date) : isoDate(m.start_date); }
+  function isUpcoming(m, today) {
+    var end = meetEnd(m);
+    return !!end && end >= today;
+  }
+  function monthLabel(key) {
+    return MONTHS[+key.slice(5, 7) - 1] + " " + key.slice(0, 4);
+  }
+  function nextMonth(key) {
+    var y = +key.slice(0, 4), m = +key.slice(5, 7) + 1;
+    if (m > 12) { y++; m = 1; }
+    return y + "-" + pad2(m);
+  }
+  function upcomingMonths(m, today) {
+    var start = meetStart(m), end = meetEnd(m);
+    if (!start || !end) return [];
+    var first = (start > today ? start : today).slice(0, 7);
+    var last = end.slice(0, 7), out = [];
+    for (var k = first; k <= last; k = nextMonth(k)) out.push(k);
+    return out;
+  }
+  function refreshUpcoming(today) {
+    var upcomingFeatured = sources[0].concat(sources[1]).filter(function (m) { return isUpcoming(m, today); });
+    var seen = {}, out = [];
+    upcomingFeatured.forEach(function (m) { var k = dedupeKey(m); if (seen[k]) return; seen[k] = 1; out.push(m); });
+    featuredMeets = out;
+    autoMeets = sources[2].filter(function (m) { return isUpcoming(m, today); });
+    meets = combineMeets(featuredMeets, autoMeets);
+    renderedDay = today;
+  }
+
+  // Render upcoming meets chronologically, grouped by month.
   function render(scrollTo) {
-    var st = stateSel.value, mo = monthSel.value, q = search.value.trim().toLowerCase();
-    if (!meets.length) {
-      grid.hidden = true; nomatch.hidden = true; early.hidden = false;
-      count.textContent = "0 meets";
-      return;
+    if (!sources) return;
+    var today = chicagoToday();
+    if (today !== renderedDay) refreshUpcoming(today);
+    var months = {};
+    meets.forEach(function (m) { upcomingMonths(m, today).forEach(function (k) { months[k] = 1; }); });
+    var monthKeys = Object.keys(months).sort();
+    var selected = monthSel.value;
+    var signature = monthKeys.join(",");
+    if (monthSel.getAttribute("data-months") !== signature) {
+      monthSel.textContent = "";
+      var all = el("option", "", "All Months"); all.value = ""; monthSel.appendChild(all);
+      monthKeys.forEach(function (k) { var o = el("option", "", monthLabel(k)); o.value = k; monthSel.appendChild(o); });
+      monthSel.value = months[selected] ? selected : "";
+      monthSel.setAttribute("data-months", signature);
     }
-    early.hidden = true;
+
+    var seasons = {};
+    meets.forEach(function (m) { if (m.season) seasons[String(m.season).replace(/-/g, "\u2013")] = 1; });
+    var labels = Object.keys(seasons).sort();
+    var seasonText = labels.length < 2 ? (labels[0] || "") : labels.slice(0, -1).join(", ") + " and " + labels[labels.length - 1];
+    lede.textContent = (seasonText ? seasonText + " upcoming" : "Upcoming") + " youth gymnastics meets \u2014 listed free.";
+
+    var st = stateSel.value, mo = monthSel.value, q = search.value.trim().toLowerCase();
     var list = meets.filter(function (m) {
       if (st && stateCode(m.state) !== st) return false;
-      if (mo && String(meetMonth(m)) !== mo) return false;
+      if (mo && upcomingMonths(m, today).indexOf(mo) === -1) return false;
       if (q) {
         var code = stateCode(m.state);
         var hay = [m.name, m.host, m.city, code, stateName(code)].join(" ").toLowerCase();
@@ -593,50 +643,63 @@
       }
       return true;
     });
+    list.sort(function (a, b) { return sortKey(a).localeCompare(sortKey(b)); });
+
     grid.textContent = "";
-    var groups = {};
-    list.forEach(function (m) { var c = stateCode(m.state) || ""; (groups[c] = groups[c] || []).push(m); });
-    var codes = Object.keys(groups).sort(function (a, b) {
-      if (!a !== !b) return a ? -1 : 1; // "Other" (state not known) goes last
-      return stateLabel(a).localeCompare(stateLabel(b));
-    });
     var frag = document.createDocumentFragment();
-    codes.forEach(function (c) {
+    var groups = {}, order = [];
+    list.forEach(function (m) {
+      var k = mo || upcomingMonths(m, today)[0];
+      if (!groups[k]) { groups[k] = []; order.push(k); }
+      groups[k].push(m);
+    });
+    order.forEach(function (k) {
       var sec = el("section", "md-state");
-      sec.id = "md-state-" + (c || "other").toLowerCase();
-      var h = el("h2", "md-state-h", stateLabel(c) + (c && stateLabel(c) !== c ? " (" + c + ")" : ""));
-      var n = groups[c].length;
+      sec.id = "md-month-" + k;
+      var h = el("h2", "md-state-h", monthLabel(k));
+      var rows = groups[k], n = rows.length;
       h.appendChild(el("small", "", "\u00b7 " + n + (n === 1 ? " meet" : " meets")));
       sec.appendChild(h);
-      var rows = groups[c].sort(function (a, b) { return sortKey(a).localeCompare(sortKey(b)); });
-      var featured = rows.filter(function (m) { return !m.auto; });
-      var autos = rows.filter(function (m) { return m.auto; });
-      if (featured.length) {
-        var g = el("div", "md-state-grid");
-        if (autos.length) g.appendChild(el("p", "md-featured-label", "Featured meets"));
-        featured.forEach(function (m) { g.appendChild(card(m)); });
-        sec.appendChild(g);
-      }
-      if (autos.length) {
-        var ul = el("ul", "md-auto-list");
-        ul.setAttribute("aria-label", stateLabel(c) + " meets");
-        autos.forEach(function (m) { ul.appendChild(autoRow(m)); });
-        var wrap = el("div", "md-auto-wrap");
-        wrap.appendChild(ul);
-        if (featured.length) wrap.style.marginTop = "10px";
-        sec.appendChild(wrap);
-      }
+      var chunk = null, previousAuto = null;
+      rows.forEach(function (m, i) {
+        if (!chunk || previousAuto !== !!m.auto) {
+          if (m.auto) {
+            chunk = el("ul", "md-auto-list");
+            chunk.setAttribute("aria-label", monthLabel(k) + " meets");
+            var wrap = el("div", "md-auto-wrap");
+            if (i) wrap.style.marginTop = "10px";
+            wrap.appendChild(chunk);
+            sec.appendChild(wrap);
+          } else {
+            chunk = el("div", "md-state-grid");
+            if (i) chunk.style.marginTop = "10px";
+            sec.appendChild(chunk);
+          }
+          previousAuto = !!m.auto;
+        }
+        chunk.appendChild(m.auto ? autoRow(m) : card(m));
+      });
       frag.appendChild(sec);
     });
     grid.appendChild(frag);
     grid.hidden = !list.length;
-    nomatch.hidden = !!list.length;
+    nomatch.hidden = !meets.length || !!list.length;
+
+    var showInvite = meets.length < 5 && (!meets.length || !!list.length);
+    early.hidden = !showInvite;
+    if (showInvite) {
+      var year = today.slice(0, 4);
+      document.getElementById("md-early-title").textContent = meets.length ? "Know of another upcoming meet?" : "No upcoming meets listed yet";
+      document.getElementById("md-early-text").textContent = "We're building out our list of upcoming " + year + " meets, and meet directors can add theirs free. Please check back for new listings.";
+      // Put the empty state first; when a few meets exist, invite additions after the list.
+      if (meets.length) grid.parentNode.insertBefore(early, document.getElementById("list-your-meet"));
+      else grid.parentNode.insertBefore(early, nomatch);
+    }
     count.textContent = list.length === meets.length
-      ? meets.length.toLocaleString("en-US") + (meets.length === 1 ? " meet" : " meets")
-      : list.length.toLocaleString("en-US") + " of " + meets.length.toLocaleString("en-US") + " meets";
+      ? meets.length.toLocaleString("en-US") + (meets.length === 1 ? " upcoming meet" : " upcoming meets")
+      : list.length.toLocaleString("en-US") + " of " + meets.length.toLocaleString("en-US") + (meets.length === 1 ? " upcoming meet" : " upcoming meets");
     if (scrollTo && list.length) {
-      if (st) smoothScrollTo(document.getElementById("md-state-" + st.toLowerCase()) || grid);
-      else if (q) smoothScrollTo(grid);
+      if (st || q) smoothScrollTo(grid);
     }
   }
 
@@ -680,13 +743,17 @@
   }
   var autoMeets = [];
   Promise.all([loadJson("/data/meet-directory.json"), loadJson(API + "/meet-directory/listings"), loadAuto()]).then(function (res) {
-    var seen = {}, out = [];
-    res[0].concat(res[1]).forEach(function (m) { var k = dedupeKey(m); if (seen[k]) return; seen[k] = 1; out.push(m); });
-    featuredMeets = out;
-    autoMeets = res[2];
-    meets = combineMeets(featuredMeets, autoMeets);
+    sources = res;
     render(false);
   });
+
+  function checkDay() {
+    if (sources && chicagoToday() !== renderedDay) render(false);
+  }
+  setInterval(checkDay, 60000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) checkDay(); });
+  window.addEventListener("pageshow", checkDay);
+  window.addEventListener("focus", checkDay);
 
   // ---------- Free Add a Meet / Claim free & share results (review queue) ----------
   (function () {
